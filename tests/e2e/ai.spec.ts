@@ -92,15 +92,14 @@ test('connect an AI app, open its page in the editor, and withdraw access', asyn
 
   await test.step('answer the question of the app', async () => {
     const address = await page.getByLabel('Address for the AI app').inputValue();
-    const callback = new URL('/callback', page.url()).href;
-    await page.route('**/callback?*', (route) => route.fulfill({ body: 'Back in the app' }));
 
-    app = new App(address, callback);
+    // The app is not there, so the home page takes its place.
+    app = new App(address, new URL('/index.php', page.url()).href);
     await page.goto(await app.start(name));
     await expect(page.getByRole('heading', { name: `Allow "${name}" to work with your pages?` })).toBeVisible();
     await expect(page.getByRole('radio', { name: 'Read, create and change unpublished pages' })).toBeChecked();
     await page.getByRole('button', { name: 'Allow', exact: true }).press('Enter');
-    await expect(page.getByText('Back in the app')).toBeVisible();
+    await page.waitForURL('**/index.php?code=*');
     await app.finish(new URL(page.url()).searchParams.get('code') ?? '');
   });
 
