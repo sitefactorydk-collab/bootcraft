@@ -18,7 +18,7 @@ Use: `Not started`, `In progress`, `Blocked` or `Done`.
 | 1.4 Visual editor | Done | 0.4.2 | 29 December 2026 |
 | 1.5 Proof of concept review | Done | 0.5.0 | 29 December 2026 |
 | **Phase 2: Usable builder** | | | |
-| 2.0a AI access: pages (MCP server) | Not started | | |
+| 2.0a AI access: pages (MCP server) | In progress | 0.6.0 | |
 | 2.0b AI access: new elements | Not started | | |
 | 2.0c Add-ons as Joomla plugins | Not started | | |
 | 2.1 Editor interface | Not started | | |
@@ -365,4 +365,7 @@ Add ideas here instead of extending the current milestone.
 - Browser tests in WebKit (Safari).
 - Keep bold and italic when pasting from Google Docs, which marks them with styles instead of tags.
 - Clean up what Firefox leaves behind in the text editor: spaces that do not break the line, and empty lines after pasting.
+- AI access: register apps with Client ID Metadata Documents, the successor of today's way. Decide before 2.6, see decision 0009.
+- AI access: end the connections of a user whose password changes.
+- AI access: let an AI choose images from the media manager (needs 2.3), and let it see a picture of a page.
 - Links to other pages that do not depend on Joomla's addresses, for import, export and WordPress (3.3, 5.2).
