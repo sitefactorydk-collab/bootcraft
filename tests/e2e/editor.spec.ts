@@ -141,8 +141,9 @@ test('write and format text', async ({ administration, page: tab }) => {
     await editor.panel.getByLabel('Address').fill('/cake?a=1&b=2');
     await tool('Apply').click();
 
+    // In front of a new format, Firefox leaves a space that does not break the line.
     expect(await content()).toMatch(
-      /^<p>Open <(b|strong)>daily<\/\1><\/p><ul><li>Coffee<\/li><li><a href="\/cake\?a=1&amp;b=2">Cake<\/a><\/li><\/ul>$/,
+      /^<p>Open[ \u00a0]<(b|strong)>daily<\/\1><\/p><ul><li>Coffee<\/li><li><a href="\/cake\?a=1&amp;b=2">Cake<\/a><\/li><\/ul>$/,
     );
   });
 

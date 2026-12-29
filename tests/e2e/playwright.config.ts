@@ -10,7 +10,9 @@ import { defineConfig, devices } from '@playwright/test';
  * Tests in real browsers on a real Joomla site. tests/joomla/install-cycle.sh starts them. By hand, on a test site only,
  * because they add pages and menu items:
  *
- * SFPB_SITE=http://127.0.0.1:8090 SFPB_PASSWORD=... npm run test:e2e
+ * SFPB_SITE=http://127.0.0.1:8090 SFPB_PASSWORD=... npm run test:e2e -- --project=chromium
+ *
+ * The user is "admin". Joomla's welcome tour must be off, because it leaves the page that was opened.
  *
  * SFPB_CHROMIUM is the path of another Chromium than the one that "npx playwright install" downloads.
  */

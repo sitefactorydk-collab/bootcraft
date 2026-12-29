@@ -32,6 +32,7 @@ This is the overview. See [PLAN.md](PLAN.md) for the detailed milestones and cur
 - [x] Section, row/column, heading, text and button elements
 - [x] Save pages as JSON and show them in Joomla
 - [x] Menu item type for the public page
+- [x] Tests in real browsers, security review, and a [review of the architecture](docs/decisions/0008-proof-of-concept-review.md)
 
 ### 2. Usable builder
 - [ ] Built-in MCP server for AI assistants
@@ -109,7 +110,7 @@ joomla/
   module/          Builder content in template positions (planned)
 wordpress/         Added in the WordPress phase (planned)
 build/             Scripts for the editor, the installable ZIP and the JSON Schema
-tests/             Tests for PHP and the editor, and the install test on a real Joomla site
+tests/             Tests for PHP and the editor, the install test on a real Joomla site, and tests in real browsers
 docs/
   element-definitions.md  How to write an element
   decisions/       Records of major technical decisions
@@ -161,7 +162,16 @@ To test everything on a new Joomla site, from the update to the pages and their 
 DB_USER=root DB_PASS=root DB_NAME=sfpb_test tests/joomla/install-cycle.sh 6.2.2
 ```
 
-GitHub runs all of these checks on every push, on Joomla 5.4 and 6 with several PHP and database versions.
+Add browsers to also test the editor as a person uses it: dragging, writing, saving, reopening and viewing a page. [Playwright](https://playwright.dev) controls them.
+
+```bash
+npx playwright install chromium firefox
+tests/joomla/install-cycle.sh 6.2.2 chromium firefox
+```
+
+`npm run test:e2e` runs only the browser tests, on a test site that already exists. `tests/e2e/playwright.config.ts` explains the settings.
+
+GitHub runs all of these checks on every push, on Joomla 5.4 and 6 with several PHP and database versions, in Chromium and Firefox.
 
 The workflow for each change:
 

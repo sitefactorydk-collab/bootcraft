@@ -27,7 +27,7 @@ Names are camelCase. Every setting has `type`, `title`, `description` and `defau
 | `type` | Extra keys | Value |
 |---|---|---|
 | `text` | `maxLength` | One line of plain text |
-| `richText` | `maxLength` | Simple HTML. The allowed tags are in `RichText::ALLOWED`. |
+| `richText` | `maxLength` | Simple HTML. The allowed tags are in `RichText::ALLOWED`. It is saved with one fixed structure: no block inside another block or inside formatting. |
 | `integer` | `min`, `max` | Whole number |
 | `boolean` | | `true` or `false` |
 | `choice` | `options` with `value` and `title` | One of the values |

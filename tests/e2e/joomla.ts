@@ -204,6 +204,9 @@ async function box(locator: Locator): Promise<Box> {
   return found as unknown as Box;
 }
 
+/** Firefox reports this if the page transitions of Joomla 6's administration start while no window is visible. */
+const HARMLESS = /Skipped ViewTransition due to document being hidden/;
+
 /**
  * Every test starts logged in, and fails if the browser reports an error or loads something from another server.
  */
@@ -213,7 +216,7 @@ export const test = base.extend<{ administration: Administration; trouble: strin
       const trouble: string[] = [];
 
       context.on('console', (message) => {
-        if (message.type() === 'error') {
+        if (message.type() === 'error' && !HARMLESS.test(message.text())) {
           trouble.push(`console: ${message.text()} (${message.location().url})`);
         }
       });
