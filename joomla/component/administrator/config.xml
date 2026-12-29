@@ -1,5 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <config>
+    <fieldset name="display" label="COM_SFPAGEBUILDER_CONFIG_DISPLAY_LABEL">
+        <field
+            name="load_bootstrap"
+            type="list"
+            label="COM_SFPAGEBUILDER_CONFIG_BOOTSTRAP_LABEL"
+            description="COM_SFPAGEBUILDER_CONFIG_BOOTSTRAP_DESC"
+            default="auto"
+            validate="options"
+        >
+            <option value="auto">COM_SFPAGEBUILDER_CONFIG_BOOTSTRAP_AUTO</option>
+            <option value="always">COM_SFPAGEBUILDER_CONFIG_BOOTSTRAP_ALWAYS</option>
+            <option value="never">COM_SFPAGEBUILDER_CONFIG_BOOTSTRAP_NEVER</option>
+        </field>
+    </fieldset>
     <fieldset name="permissions" label="JCONFIG_PERMISSIONS_LABEL">
         <field
             name="rules"

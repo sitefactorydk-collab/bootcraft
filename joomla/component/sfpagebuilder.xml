@@ -9,18 +9,36 @@
     <version>{{VERSION}}</version>
     <description>COM_SFPAGEBUILDER_XML_DESCRIPTION</description>
     <namespace path="src">Sitefactory\SFPageBuilder</namespace>
+    <install>
+        <sql>
+            <file driver="mysql" charset="utf8">sql/install.mysql.sql</file>
+        </sql>
+    </install>
+    <uninstall>
+        <sql>
+            <file driver="mysql" charset="utf8">sql/uninstall.mysql.sql</file>
+        </sql>
+    </uninstall>
     <!-- Recorded from the first version, so later database changes run in the right order. -->
     <update>
         <schemas>
             <schemapath type="mysql">sql/updates/mysql</schemapath>
         </schemas>
     </update>
+    <files folder="site">
+        <folder>language</folder>
+        <folder>src</folder>
+        <folder>tmpl</folder>
+    </files>
     <administration>
         <menu img="class:file-alt">COM_SFPAGEBUILDER</menu>
         <files folder="administrator">
             <filename>access.xml</filename>
             <filename>config.xml</filename>
+            <folder>forms</folder>
             <folder>language</folder>
+            <!-- The code shared by every CMS. The build script adds it. -->
+            <folder>packages</folder>
             <folder>services</folder>
             <folder>sql</folder>
             <folder>src</folder>

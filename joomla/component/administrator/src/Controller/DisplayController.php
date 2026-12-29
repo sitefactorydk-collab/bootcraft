@@ -8,7 +8,9 @@
 
 namespace Sitefactory\SFPageBuilder\Administrator\Controller;
 
+use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\BaseController;
+use Joomla\CMS\Router\Route;
 
 defined('_JEXEC') or die;
 
@@ -28,4 +30,26 @@ class DisplayController extends BaseController
      * @var string
      */
     protected $default_view = 'pages';
+
+    /**
+     * @param   bool   $cachable   Whether the view may be cached.
+     * @param   array  $urlparams  Address parameters that belong to the cache key.
+     */
+    public function display($cachable = false, $urlparams = []): static
+    {
+        $id = $this->input->getInt('id', 0);
+
+        // The edit screen only opens through the "edit" and "add" tasks, which check the permissions.
+        if (
+            $this->input->getCmd('view', $this->default_view) === 'page'
+            && !$this->checkEditId('com_sfpagebuilder.edit.page', $id)
+        ) {
+            $this->setMessage(Text::sprintf('JLIB_APPLICATION_ERROR_UNHELD_ID', $id), 'error');
+            $this->setRedirect(Route::_('index.php?option=com_sfpagebuilder&view=pages', false));
+
+            return $this;
+        }
+
+        return parent::display($cachable, $urlparams);
+    }
 }

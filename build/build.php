@@ -43,6 +43,24 @@ function listFiles(string $directory): array
 }
 
 /**
+ * The code shared by every CMS, as it goes into the component.
+ *
+ * @return array<string, string> Path in the ZIP => file to add.
+ */
+function sharedFiles(): array
+{
+    $files = [];
+
+    foreach (['elements/definitions', 'elements/src', 'renderer/src'] as $folder) {
+        foreach (listFiles(ROOT . "/packages/$folder") as $path) {
+            $files["administrator/packages/$folder/$path"] = ROOT . "/packages/$folder/$path";
+        }
+    }
+
+    return $files;
+}
+
+/**
  * Zips a source directory together with the licence and any extra files.
  *
  * @param array<string, string> $markers Marker => value, replaced in XML and INI files.
@@ -102,7 +120,7 @@ try {
     $component = "$output/com_sfpagebuilder.zip";
     $package   = "$output/pkg_sfpagebuilder-$version.zip";
 
-    createZip($component, ROOT . '/joomla/component', $markers);
+    createZip($component, ROOT . '/joomla/component', $markers, sharedFiles());
     createZip($package, ROOT . '/joomla/package', $markers, ['packages/com_sfpagebuilder.zip' => $component]);
 
     // Only the package is meant to be installed.

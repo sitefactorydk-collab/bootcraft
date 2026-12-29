@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 #
 # Installs, updates and uninstalls the package on a new, real Joomla site and checks every step.
+# In between, pages.php tests the pages themselves.
 #
 # Usage:   tests/joomla/install-cycle.sh <joomla-version>
 # Example: tests/joomla/install-cycle.sh 6.2.2
 #
-# Needs: PHP with mysqli, curl, unzip, the mysql client, and an EMPTY database.
+# Needs: PHP with mysqli and curl, git, curl, unzip, the mysql client, and an EMPTY database.
 # Database settings: DB_HOST (127.0.0.1), DB_USER (root), DB_PASS (root), DB_NAME (sfpb_test).
 # Set JOOMLA_ZIP to use a package that is already downloaded, and PORT to change the web port.
 
@@ -17,6 +18,10 @@ DB_USER="${DB_USER:-root}"
 DB_PASS="${DB_PASS:-root}"
 DB_NAME="${DB_NAME:-sfpb_test}"
 PORT="${PORT:-8090}"
+
+# The version that the update starts from. It is built from this commit.
+OLD_VERSION='0.2.0'
+OLD_COMMIT='e1c75a755ab4e3ab10102c16ab270cd7a6a3d151'
 
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 WORK="$(mktemp -d)"
@@ -66,10 +71,14 @@ log_in() {
         --data-urlencode "return=$field" -d "option=com_login&task=login&$token=1" "$ADMIN"
 }
 
-check_screen() {
+table_structure() {
+    sql 'SHOW CREATE TABLE t_sfpagebuilder_pages' | sed 's/ AUTO_INCREMENT=[0-9]*//'
+}
+
+check_screen() { # text that the empty page list shows
     local page
     page="$(fetch "$ADMIN?option=com_sfpagebuilder")"
-    grep -q 'No pages yet' <<<"$page" || fail 'administration screen shows the empty page list'
+    grep -q "$1" <<<"$page" || fail 'administration screen shows the empty page list'
     grep -q 'SF Page Builder: Pages' <<<"$page" || fail 'administration screen shows its title'
     if grep -qE 'COM_SFPAGEBUILDER|<b>(Warning|Notice|Deprecated|Fatal error)' <<<"$page"; then
         fail 'administration screen has no untranslated text or PHP messages'
@@ -85,10 +94,13 @@ echo "Joomla $JOOMLA_VERSION on PHP $(php -r 'echo PHP_VERSION;')"
 
 [ -z "$(sql 'SHOW TABLES')" ] || fail "database $DB_NAME must be empty"
 
-php "$REPO/build/build.php" --version=0.0.1 --output="$WORK/zips" >/dev/null
+git -C "$REPO" cat-file -e "$OLD_COMMIT" 2>/dev/null || git -C "$REPO" fetch -q --depth 1 origin "$OLD_COMMIT"
+mkdir "$WORK/old"
+git -C "$REPO" archive "$OLD_COMMIT" | tar -x -C "$WORK/old"
+php "$WORK/old/build/build.php" --output="$WORK/zips" >/dev/null
 php "$REPO/build/build.php" --output="$WORK/zips" >/dev/null
 NEW_VERSION="$(php -r 'echo json_decode(file_get_contents($argv[1]))->version;' "$REPO/project.json")"
-OLD_ZIP="$WORK/zips/pkg_sfpagebuilder-0.0.1.zip"
+OLD_ZIP="$WORK/zips/pkg_sfpagebuilder-$OLD_VERSION.zip"
 NEW_ZIP="$WORK/zips/pkg_sfpagebuilder-$NEW_VERSION.zip"
 
 if [ -z "${JOOMLA_ZIP:-}" ]; then
@@ -102,7 +114,8 @@ unzip -q "$JOOMLA_ZIP" -d "$SITE"
     --admin-email=admin@example.test --db-type=mysqli --db-host="$DB_HOST" --db-user="$DB_USER" \
     --db-pass="$DB_PASS" --db-name="$DB_NAME" --db-prefix=t_ --db-encryption=0) >"$WORK/install.log" 2>&1 \
     || { cat "$WORK/install.log" >&2; fail 'Joomla installation'; }
-joomla config:set error_reporting=maximum >/dev/null
+# PHP's own web server does not tell Joomla its address correctly, so it is set here.
+joomla config:set error_reporting=maximum "live_site=http://127.0.0.1:$PORT" >/dev/null
 joomla --version | grep -q "$JOOMLA_VERSION" || fail "site runs Joomla $JOOMLA_VERSION"
 
 php -S "127.0.0.1:$PORT" -t "$SITE" >"$WORK/server.log" 2>&1 &
@@ -111,16 +124,16 @@ for _ in $(seq 20); do curl -s -o /dev/null "http://127.0.0.1:$PORT/" && break; 
 
 echo 'Install'
 joomla extension:install --path="$OLD_ZIP" >"$WORK/out" || { cat "$WORK/out" >&2; fail 'installs'; }
-expect 'package is registered' 0.0.1 "$(installed_version pkg_sfpagebuilder)"
-expect 'component is registered' 0.0.1 "$(installed_version com_sfpagebuilder)"
+expect 'package is registered' "$OLD_VERSION" "$(installed_version pkg_sfpagebuilder)"
+expect 'component is registered' "$OLD_VERSION" "$(installed_version com_sfpagebuilder)"
 expect 'database version is recorded' 0.1.0 "$(sql "SELECT version_id FROM t_schemas JOIN t_extensions USING (extension_id) WHERE element = 'com_sfpagebuilder'")"
 expect 'administration menu item exists' 1 "$(sql "SELECT COUNT(*) FROM t_menu WHERE client_id = 1 AND link LIKE '%option=com_sfpagebuilder%'")"
 log_in
-check_screen
+check_screen 'No pages yet'
 
 echo 'Permissions'
 expect 'a visitor who is not logged in does not see the screen' 0 \
-    "$(curl -s -L "$ADMIN?option=com_sfpagebuilder" | grep -c 'No pages yet' || true)"
+    "$(curl -s -L "$ADMIN?option=com_sfpagebuilder" | grep -c 'SF Page Builder: Pages' || true)"
 
 echo 'Update'
 ID_BEFORE="$(sql "SELECT extension_id FROM t_extensions WHERE element = 'com_sfpagebuilder'")"
@@ -129,8 +142,17 @@ expect 'package has the new version' "$NEW_VERSION" "$(installed_version pkg_sfp
 expect 'component has the new version' "$NEW_VERSION" "$(installed_version com_sfpagebuilder)"
 expect 'component keeps its record' "$ID_BEFORE" "$(sql "SELECT extension_id FROM t_extensions WHERE element = 'com_sfpagebuilder'")"
 expect 'there is still one menu item' 1 "$(sql "SELECT COUNT(*) FROM t_menu WHERE client_id = 1 AND link LIKE '%option=com_sfpagebuilder%'")"
-check_screen
+expect 'database is up to date' "$(basename "$(find "$REPO/joomla/component/administrator/sql/updates/mysql" -name '*.sql' | sort -V | tail -1)" .sql)" \
+    "$(sql "SELECT version_id FROM t_schemas JOIN t_extensions USING (extension_id) WHERE element = 'com_sfpagebuilder'")"
+STRUCTURE_AFTER_UPDATE="$(table_structure)"
+check_screen 'No pages have been created yet'
 
+php "$REPO/tests/joomla/pages.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" || fail 'pages'
+
+echo 'Reinstall and downgrade'
+PAGES="$(sql 'SELECT COUNT(*), MD5(GROUP_CONCAT(MD5(content) ORDER BY id)) FROM t_sfpagebuilder_pages')"
+joomla extension:install --path="$NEW_ZIP" >"$WORK/out" || { cat "$WORK/out" >&2; fail 'installs over itself'; }
+expect 'pages are kept' "$PAGES" "$(sql 'SELECT COUNT(*), MD5(GROUP_CONCAT(MD5(content) ORDER BY id)) FROM t_sfpagebuilder_pages')"
 joomla extension:install --path="$OLD_ZIP" >"$WORK/out" 2>&1 || true
 expect 'an older version is refused' "$NEW_VERSION" "$(installed_version pkg_sfpagebuilder)"
 
@@ -141,6 +163,11 @@ expect 'no database records are left' 0 "$(count_records)"
 expect 'no tables are left' '' "$(sql "SHOW TABLES LIKE '%sfpagebuilder%'")"
 # Joomla 6 keeps compiled language files of every extension in its own cache, so that is left out.
 expect 'no files are left' '' "$(find "$SITE" -iname '*sfpagebuilder*' -not -path "$SITE/administrator/cache/*")"
+
+echo 'New installation'
+joomla extension:install --path="$NEW_ZIP" >"$WORK/out" || { cat "$WORK/out" >&2; fail 'installs'; }
+expect 'the tables are the same as after an update' "$STRUCTURE_AFTER_UPDATE" "$(table_structure)"
+check_screen 'No pages have been created yet'
 
 if grep -qE 'PHP (Warning|Notice|Deprecated|Fatal)' "$WORK/server.log"; then
     grep -E 'PHP (Warning|Notice|Deprecated|Fatal)' "$WORK/server.log" >&2

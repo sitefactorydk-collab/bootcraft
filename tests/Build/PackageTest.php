@@ -64,24 +64,74 @@ final class PackageTest extends TestCase
         }
     }
 
-    public function testComponentManifestListsExactlyTheAdministrationFiles(): void
+    /**
+     * @dataProvider parts
+     */
+    public function testComponentManifestListsExactlyTheFiles(string $folder): void
     {
         $manifest = $this->manifest(self::$component, 'sfpagebuilder.xml');
+        $files    = $folder === 'site' ? $manifest->files : $manifest->administration->files;
         $listed   = [];
 
-        foreach ($manifest->administration->files->children() as $entry) {
+        self::assertSame($folder, (string) $files['folder']);
+
+        foreach ($files->children() as $entry) {
             $listed[] = (string) $entry;
         }
 
         $present = [];
 
         foreach (array_keys(self::$component) as $path) {
-            if (str_starts_with($path, 'administrator/')) {
+            if (str_starts_with($path, "$folder/")) {
                 $present[explode('/', $path)[1]] = true;
             }
         }
 
         self::assertEqualsCanonicalizing(array_keys($present), $listed);
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function parts(): array
+    {
+        return ['administration' => ['administrator'], 'site' => ['site']];
+    }
+
+    public function testSharedCodeIsIncluded(): void
+    {
+        foreach (['elements/definitions', 'elements/src', 'elements/src/Setting', 'renderer/src'] as $folder) {
+            $files = glob(dirname(__DIR__, 2) . "/packages/$folder/*.*") ?: [];
+            self::assertNotEmpty($files);
+
+            foreach ($files as $file) {
+                $path = "administrator/packages/$folder/" . basename($file);
+                self::assertStringEqualsFile($file, self::$component[$path] ?? '', $path);
+            }
+        }
+    }
+
+    public function testDatabaseFilesExistAndGiveTheSameTables(): void
+    {
+        $manifest = $this->manifest(self::$component, 'sfpagebuilder.xml');
+        $install  = self::$component['administrator/' . $manifest->install->sql->file];
+        $remove   = self::$component['administrator/' . $manifest->uninstall->sql->file];
+        $updates  = '';
+
+        foreach (self::$component as $path => $content) {
+            $updates .= str_starts_with($path, 'administrator/sql/updates/mysql/') ? $content : '';
+        }
+
+        preg_match_all('/CREATE TABLE IF NOT EXISTS (`#__\w+`)/', $install, $created);
+        self::assertNotEmpty($created[1]);
+
+        foreach ($created[1] as $table) {
+            self::assertStringContainsString("CREATE TABLE IF NOT EXISTS $table", $updates);
+            self::assertStringContainsString("DROP TABLE IF EXISTS $table", $remove);
+        }
+
+        // Updates must never remove what users have made.
+        self::assertDoesNotMatchRegularExpression('/\b(DROP|TRUNCATE|DELETE)\b/i', $updates);
     }
 
     public function testPackageManifestFilesExist(): void
@@ -117,6 +167,30 @@ final class PackageTest extends TestCase
                 preg_match_all('/\bCOM_SFPAGEBUILDER[A-Z0-9_]*\b/', $content, $matches);
                 $used = array_merge($used, $matches[0]);
             }
+        }
+
+        // The start of keys that Joomla or our code completes.
+        $used = array_diff($used, ['COM_SFPAGEBUILDER_PAGES', 'COM_SFPAGEBUILDER_PROBLEM_']);
+
+        foreach (['PUBLISHED', 'UNPUBLISHED', 'TRASHED', 'DELETED', 'CHECKED_IN'] as $action) {
+            array_push(
+                $used,
+                "COM_SFPAGEBUILDER_PAGES_N_ITEMS_$action",
+                "COM_SFPAGEBUILDER_PAGES_N_ITEMS_{$action}_1"
+            );
+        }
+
+        foreach (['TITLE', 'CONTENT', 'BUTTON_ADD'] as $part) {
+            $used[] = "COM_SFPAGEBUILDER_PAGES_EMPTYSTATE_$part";
+        }
+
+        // Every reason to refuse a page has a message.
+        $reader = self::$component['administrator/packages/elements/src/PageReader.php'];
+        preg_match_all("/'([a-z]+(?:_[a-z]+)+)'/", $reader, $codes);
+        self::assertContains('unknown_type', $codes[1]);
+
+        foreach ($codes[1] as $code) {
+            $used[] = 'COM_SFPAGEBUILDER_PROBLEM_' . strtoupper($code);
         }
 
         self::assertNotEmpty($used);

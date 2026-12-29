@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form>
+    <fieldset name="details">
+        <field name="id" type="hidden" default="0" filter="integer"/>
+        <field name="title" type="text" label="JGLOBAL_TITLE" required="true" maxlength="255"/>
+        <field
+            name="alias"
+            type="text"
+            label="JFIELD_ALIAS_LABEL"
+            description="JFIELD_ALIAS_DESC"
+            hint="JFIELD_ALIAS_PLACEHOLDER"
+            maxlength="400"
+        />
+        <!-- The page itself. It is checked in PageModel. Milestone 1.4 replaces this field with the visual editor. -->
+        <field
+            name="content"
+            type="textarea"
+            label="COM_SFPAGEBUILDER_FIELD_CONTENT_LABEL"
+            description="COM_SFPAGEBUILDER_FIELD_CONTENT_DESC"
+            rows="25"
+            class="font-monospace"
+            spellcheck="false"
+            filter="raw"
+        />
+        <field
+            name="published"
+            type="list"
+            label="JSTATUS"
+            default="1"
+            class="form-select-color-state"
+            validate="options"
+        >
+            <option value="1">JPUBLISHED</option>
+            <option value="0">JUNPUBLISHED</option>
+            <option value="-2">JTRASHED</option>
+        </field>
+        <field name="access" type="accesslevel" label="JFIELD_ACCESS_LABEL" filter="UINT" validate="options"/>
+        <field name="language" type="contentlanguage" label="JFIELD_LANGUAGE_LABEL" default="*" validate="options">
+            <option value="*">JALL</option>
+        </field>
+    </fieldset>
+    <fieldset name="publishing">
+        <field
+            name="publish_up"
+            type="calendar"
+            label="JGLOBAL_FIELD_PUBLISH_UP_LABEL"
+            translateformat="true"
+            showtime="true"
+            filter="user_utc"
+        />
+        <field
+            name="publish_down"
+            type="calendar"
+            label="JGLOBAL_FIELD_PUBLISH_DOWN_LABEL"
+            translateformat="true"
+            showtime="true"
+            filter="user_utc"
+        />
+        <field
+            name="created"
+            type="calendar"
+            label="JGLOBAL_FIELD_CREATED_LABEL"
+            class="readonly"
+            translateformat="true"
+            showtime="true"
+            readonly="true"
+            filter="unset"
+        />
+        <field
+            name="created_by"
+            type="user"
+            label="JGLOBAL_FIELD_CREATED_BY_LABEL"
+            class="readonly"
+            readonly="true"
+            filter="unset"
+        />
+        <field
+            name="modified"
+            type="calendar"
+            label="JGLOBAL_FIELD_MODIFIED_LABEL"
+            class="readonly"
+            translateformat="true"
+            showtime="true"
+            readonly="true"
+            filter="unset"
+        />
+        <field
+            name="modified_by"
+            type="user"
+            label="JGLOBAL_FIELD_MODIFIED_BY_LABEL"
+            class="readonly"
+            readonly="true"
+            filter="unset"
+        />
+    </fieldset>
+    <fieldset name="metadata">
+        <field
+            name="metadesc"
+            type="textarea"
+            label="JFIELD_META_DESCRIPTION_LABEL"
+            rows="3"
+            maxlength="300"
+            charcounter="true"
+            filter="string"
+        />
+        <field name="robots" type="list" label="JFIELD_METADATA_ROBOTS_LABEL" default="" validate="options">
+            <option value="">JGLOBAL_USE_GLOBAL</option>
+            <option value="index, follow">index, follow</option>
+            <option value="noindex, follow">noindex, follow</option>
+            <option value="index, nofollow">index, nofollow</option>
+            <option value="noindex, nofollow">noindex, nofollow</option>
+        </field>
+    </fieldset>
+    <fieldset name="accesscontrol">
+        <field name="asset_id" type="hidden" filter="unset"/>
+        <field
+            name="rules"
+            type="rules"
+            label="JFIELD_RULES_LABEL"
+            translate_label="false"
+            component="com_sfpagebuilder"
+            section="page"
+            filter="rules"
+            validate="rules"
+        />
+    </fieldset>
+</form>

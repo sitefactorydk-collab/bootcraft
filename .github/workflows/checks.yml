@@ -80,7 +80,7 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
-          extensions: gd, intl, mbstring, mysqli, simplexml, zip
+          extensions: curl, gd, intl, mbstring, mysqli, simplexml, zip
           coverage: none
       - name: Wait for the database
         run: |

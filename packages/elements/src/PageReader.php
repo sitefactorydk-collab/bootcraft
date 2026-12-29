@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace Sitefactory\SFPageBuilder\Elements;
 
 use JsonException;
+use Sitefactory\SFPageBuilder\Elements\Setting\RichTextType;
 
 /**
  * Turns page JSON into a checked page: it brings elements up to date, checks everything and fills in defaults.
@@ -39,6 +40,16 @@ final class PageReader
 
     private bool $stored = false;
 
+    /**
+     * The page as it was saved last: id => the element, and the type of the element around it.
+     *
+     * @var array<string, array{Node, ?string}>
+     */
+    private array $before = [];
+
+    /** @var null|callable(string): string */
+    private $filter = null;
+
     public function __construct(private readonly Registry $registry)
     {
     }
@@ -46,11 +57,26 @@ final class PageReader
     /**
      * Reads a page that somebody wants to save. Anything unknown or invalid is refused.
      *
+     * An element whose add-on is missing can only pass if $before holds exactly the same element in the same kind
+     * of place. A page can therefore still be edited while an add-on is switched off, without losing its content
+     * and without letting anything unchecked in.
+     *
+     * @param Page|null                      $before The saved version of the same page, from readStored().
+     * @param null|callable(string): string $filter  The site's own filter for formatted text. It runs on texts
+     *                                               that are new or changed, and the result is cleaned again.
+     *
      * @throws InvalidPage
      */
-    public function read(string $json): Page
+    public function read(string $json, ?Page $before = null, ?callable $filter = null): Page
     {
-        return $this->process($json, false);
+        $page = $this->process($json, false, $before, $filter);
+
+        // Filled in defaults make a page larger. It must still be readable after it is saved.
+        if (strlen($page->toJson()) > self::MAX_BYTES) {
+            throw new InvalidPage([self::tooLarge()]);
+        }
+
+        return $page;
     }
 
     /**
@@ -62,15 +88,19 @@ final class PageReader
      */
     public function readStored(string $json): Page
     {
-        return $this->process($json, true);
+        return $this->process($json, true, null, null);
     }
 
-    private function process(string $json, bool $stored): Page
+    private function process(string $json, bool $stored, ?Page $before, ?callable $filter): Page
     {
         $this->problems = [];
         $this->ids      = [];
         $this->elements = 0;
         $this->stored   = $stored;
+        $this->filter   = $filter;
+        $this->before   = [];
+
+        $this->remember($before->root ?? [], null);
 
         $root = $this->nodes($this->decode($json), '/root', null, 1);
 
@@ -81,10 +111,26 @@ final class PageReader
         return new Page($root);
     }
 
+    /**
+     * @param Node[] $nodes
+     */
+    private function remember(array $nodes, ?string $parent): void
+    {
+        foreach ($nodes as $node) {
+            $this->before[$node->id] = [$node, $parent];
+            $this->remember($node->children, $node->type);
+        }
+    }
+
+    private static function tooLarge(): Problem
+    {
+        return new Problem('', 'too_large', 'The page is larger than 5 MB');
+    }
+
     private function decode(string $json): mixed
     {
         if (strlen($json) > self::MAX_BYTES) {
-            throw new InvalidPage([new Problem('', 'too_large', 'The page is larger than 5 MB')]);
+            throw new InvalidPage([self::tooLarge()]);
         }
 
         try {
@@ -178,6 +224,12 @@ final class PageReader
             return new Node($id, $type, $version, [], [], $data);
         }
 
+        if (is_string($id) && ($definition === null || $isNewer) && $this->isUnchanged($id, $data, $parent)) {
+            $this->claim($children, "$path/children", $depth + 1);
+
+            return $this->before[$id][0];
+        }
+
         if ($definition === null) {
             $this->problem("$path/type", 'unknown_type', "There is no element of type $type");
 
@@ -200,6 +252,10 @@ final class PageReader
 
         $checked = $versionIsValid && !$isNewer ? $this->props($props, $definition, $version, "$path/props") : [];
 
+        if ($checked !== [] && $this->filter !== null && is_string($id)) {
+            $checked = $this->filtered($checked, $definition, $this->before[$id][0] ?? null, "$path/props");
+        }
+
         return new Node(
             is_string($id) ? $id : '',
             $type,
@@ -207,6 +263,100 @@ final class PageReader
             $checked,
             $this->nodes($children, "$path/children", $definition, $depth + 1)
         );
+    }
+
+    /**
+     * @param array<string, mixed> $data
+     */
+    private function isUnchanged(string $id, array $data, ?Definition $parent): bool
+    {
+        [$node, $parentType] = $this->before[$id] ?? [null, null];
+
+        return $node?->unavailable !== null
+            && $parentType === $parent?->type
+            && self::sorted($node->unavailable) === self::sorted($data);
+    }
+
+    /**
+     * Applies the limits of the page to what is inside an element that cannot be used now. Otherwise, the page
+     * could become invalid as soon as the add-on is back.
+     */
+    private function claim(mixed $children, string $path, int $depth): void
+    {
+        if (!is_array($children) || $children === []) {
+            return;
+        }
+
+        if ($depth > self::MAX_DEPTH) {
+            $this->problem($path, 'too_deep', 'Elements are nested more than ' . self::MAX_DEPTH . ' levels deep');
+
+            return;
+        }
+
+        foreach ($children as $i => $child) {
+            $id = $child['id'] ?? null;
+
+            if (++$this->elements > self::MAX_ELEMENTS) {
+                $this->problem($path, 'too_many_elements', 'More than ' . self::MAX_ELEMENTS . ' elements');
+                throw new InvalidPage($this->problems);
+            }
+
+            if (is_string($id) && isset($this->ids[$id])) {
+                $this->problem("$path/$i/id", 'duplicate_id', "The id $id is used more than once");
+            } elseif (is_string($id)) {
+                $this->ids[$id] = true;
+            }
+
+            $this->claim($child['children'] ?? null, "$path/$i/children", $depth + 1);
+        }
+    }
+
+    /**
+     * JSON objects have no fixed order, so the order of keys must not count as a change.
+     */
+    private static function sorted(mixed $value): mixed
+    {
+        if (!is_array($value)) {
+            return $value;
+        }
+
+        if (!array_is_list($value)) {
+            ksort($value);
+        }
+
+        return array_map(self::sorted(...), $value);
+    }
+
+    /**
+     * Applies the site's own filter to formatted texts. A text that was saved like this before is left alone, so
+     * that someone with fewer rights can work on a page without damaging what others wrote.
+     *
+     * @param array<string, mixed> $props Checked settings.
+     *
+     * @return array<string, mixed>
+     */
+    private function filtered(array $props, Definition $definition, ?Node $before, string $path): array
+    {
+        $before = $before?->type === $definition->type ? $before->props : [];
+
+        foreach ($props as $name => $value) {
+            $setting = $definition->settings[$name];
+
+            if (!$setting->type instanceof RichTextType || ($before[$name] ?? null) === $value) {
+                continue;
+            }
+
+            $apply = fn (string $text): string => $text === '' ? '' : RichText::clean(($this->filter)($text));
+            $value = $setting->responsive ? array_map($apply, $value) : $apply($value);
+
+            foreach ($setting->problems($value) as [$below, $message]) {
+                $this->problem("$path/$name$below", 'invalid_value', "$setting->title $message");
+            }
+
+            $props[$name] = $value;
+        }
+
+        return $props;
     }
 
     /**

@@ -8,23 +8,66 @@
 
 namespace Sitefactory\SFPageBuilder\Administrator\View\Pages;
 
+use Joomla\CMS\Form\Form;
 use Joomla\CMS\Helper\ContentHelper;
+use Joomla\CMS\Language\Multilanguage;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
+use Joomla\CMS\Pagination\Pagination;
 use Joomla\CMS\Toolbar\ToolbarHelper;
+use Joomla\Registry\Registry;
+use Sitefactory\SFPageBuilder\Administrator\Model\PagesModel;
 
 defined('_JEXEC') or die;
 
 /**
- * The page list. It is empty until pages can be stored.
+ * The page list.
  */
 class HtmlView extends BaseHtmlView
 {
+    /** @var object[] */
+    protected array $items = [];
+
+    protected Pagination $pagination;
+
+    /** @var Registry */
+    protected $state;
+
+    // Joomla's search tools read these two.
+    public ?Form $filterForm = null;
+
+    /** @var array<string, mixed> */
+    public array $activeFilters = [];
+
+    private bool $isEmptyState = false;
+
     /**
      * @param   string|null  $tpl  The name of the template file to parse.
      */
     public function display($tpl = null): void
     {
+        /** @var PagesModel $model */
+        $model = $this->getModel();
+        $model->setUseExceptions(true);
+
+        $this->items         = $model->getItems();
+        $this->pagination    = $model->getPagination();
+        $this->state         = $model->getState();
+        $this->filterForm    = $model->getFilterForm();
+        $this->activeFilters = $model->getActiveFilters();
+        $this->isEmptyState  = $this->items === [] && $model->getIsEmptyState();
+
+        $this->filterForm->addControlField('task')->addControlField('boxchecked', '0');
+
+        if (!Multilanguage::isEnabled()) {
+            unset($this->activeFilters['language']);
+            $this->filterForm->removeField('language', 'filter');
+        }
+
+        if ($this->isEmptyState) {
+            $this->setLayout('emptystate');
+        }
+
         $this->addToolbar();
 
         parent::display($tpl);
@@ -35,9 +78,41 @@ class HtmlView extends BaseHtmlView
         ToolbarHelper::title(Text::_('COM_SFPAGEBUILDER_PAGES_TITLE'), 'file-alt');
 
         $actions = ContentHelper::getActions('com_sfpagebuilder');
+        $toolbar = $this->getDocument()->getToolbar();
+        $isTrash = $this->state->get('filter.published') == -2;
+
+        if ($actions->get('core.create')) {
+            $toolbar->addNew('page.add');
+        }
+
+        if (!$this->isEmptyState && $actions->get('core.edit.state')) {
+            $status = $toolbar->dropdownButton('status-group', 'JTOOLBAR_CHANGE_STATUS')
+                ->toggleSplit(false)
+                ->icon('icon-ellipsis-h')
+                ->buttonClass('btn btn-action')
+                ->listCheck(true)
+                ->getChildToolbar();
+
+            $status->publish('pages.publish')->listCheck(true);
+            $status->unpublish('pages.unpublish')->listCheck(true);
+
+            if ($this->getCurrentUser()->authorise('core.manage', 'com_checkin')) {
+                $status->checkin('pages.checkin')->listCheck(true);
+            }
+
+            if (!$isTrash) {
+                $status->trash('pages.trash')->listCheck(true);
+            }
+        }
+
+        if (!$this->isEmptyState && $isTrash && $actions->get('core.delete')) {
+            $toolbar->delete('pages.delete', 'JTOOLBAR_DELETE_FROM_TRASH')
+                ->message('JGLOBAL_CONFIRM_DELETE')
+                ->listCheck(true);
+        }
 
         if ($actions->get('core.admin') || $actions->get('core.options')) {
-            $this->getDocument()->getToolbar()->preferences('com_sfpagebuilder');
+            $toolbar->preferences('com_sfpagebuilder');
         }
     }
 }
