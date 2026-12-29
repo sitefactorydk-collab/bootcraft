@@ -118,7 +118,8 @@ unzip -q "$JOOMLA_ZIP" -d "$SITE"
 joomla config:set error_reporting=maximum "live_site=http://127.0.0.1:$PORT" >/dev/null
 joomla --version | grep -q "$JOOMLA_VERSION" || fail "site runs Joomla $JOOMLA_VERSION"
 
-php -S "127.0.0.1:$PORT" -t "$SITE" >"$WORK/server.log" 2>&1 &
+# Without the code cache: the command line installs new files, and the server would not notice for two seconds.
+php -d opcache.enable=0 -S "127.0.0.1:$PORT" -t "$SITE" >"$WORK/server.log" 2>&1 &
 SERVER_PID=$!
 for _ in $(seq 20); do curl -s -o /dev/null "http://127.0.0.1:$PORT/" && break; sleep 0.5; done
 
