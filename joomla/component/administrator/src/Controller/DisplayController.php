@@ -8,9 +8,11 @@
 
 namespace Sitefactory\SFPageBuilder\Administrator\Controller;
 
+use Joomla\CMS\Access\Exception\NotAllowed;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\BaseController;
 use Joomla\CMS\Router\Route;
+use Sitefactory\SFPageBuilder\Administrator\Ai\Gate;
 
 defined('_JEXEC') or die;
 
@@ -48,6 +50,11 @@ class DisplayController extends BaseController
             $this->setRedirect(Route::_('index.php?option=com_sfpagebuilder&view=pages', false));
 
             return $this;
+        }
+
+        // Without AI access, the screen still opens and says how to switch it on.
+        if ($this->input->getCmd('view') === 'ai' && !Gate::admits($this->app->getIdentity())) {
+            throw new NotAllowed(Text::_('COM_SFPAGEBUILDER_AI_NOT_ALLOWED'), 403);
         }
 
         return parent::display($cachable, $urlparams);

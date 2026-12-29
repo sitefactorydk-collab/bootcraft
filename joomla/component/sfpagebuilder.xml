@@ -37,6 +37,12 @@
         <folder>css</folder>
         <folder>js</folder>
     </media>
+    <!-- The address for AI apps. -->
+    <api>
+        <files folder="api">
+            <folder>src</folder>
+        </files>
+    </api>
     <administration>
         <menu img="class:file-alt">COM_SFPAGEBUILDER</menu>
         <files folder="administrator">

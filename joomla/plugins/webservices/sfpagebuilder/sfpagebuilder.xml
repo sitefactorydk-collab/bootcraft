@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<extension type="plugin" group="webservices" method="upgrade">
+    <name>plg_webservices_sfpagebuilder</name>
+    <author>Sitefactory</author>
+    <creationDate>2026-12</creationDate>
+    <copyright>(C) 2026 Sitefactory</copyright>
+    <license>GNU General Public License version 2 or later; see LICENSE</license>
+    <authorUrl>https://github.com/sitefactorydk-collab/sf-page-builder</authorUrl>
+    <version>{{VERSION}}</version>
+    <description>PLG_WEBSERVICES_SFPAGEBUILDER_XML_DESCRIPTION</description>
+    <namespace path="src">Sitefactory\SFPageBuilder\Plugin\WebServices</namespace>
+    <scriptfile>script.php</scriptfile>
+    <files>
+        <folder>language</folder>
+        <folder plugin="sfpagebuilder">services</folder>
+        <folder>src</folder>
+    </files>
+</extension>

@@ -6,6 +6,7 @@ Code here is used by every CMS. It must not contain Joomla or WordPress classes,
 |---|---|---|
 | `elements/` | Element definitions, page format, validation, migrations, JSON Schema | PHP only |
 | `renderer/` | Turns a page into Bootstrap 5.3 HTML | `elements/` |
+| `mcp/` | Lets AI apps work with pages: protocol, tools and sign-in | `elements/`, `renderer/` |
 | `editor/` | Visual editor in TypeScript | GrapesJS, and `EditorSchema` from `elements/` as JSON |
 
 ```php
@@ -25,6 +26,20 @@ $html   = (new PageRenderer($registry, $links))->render($page);
 ```
 
 `$links` is optional and implements `LinkResolver`, so the CMS can turn stored addresses into readable ones.
+
+## AI access
+
+```php
+// Sign-in. $connections implements OAuth\Connections, and $secret is a long random text of the website.
+$sign       = new AuthorizationServer(new Addresses($baseAddress), $connections, $secret, time());
+$connection = $sign->authenticate($request);             // null: answer with $sign->challenge($request)
+
+// $pages implements PageStore for the user of the connection.
+$tools    = new Tools($registry, $pages, $connection->access, $links);
+$response = (new Server($tools, $name, $version))->handle($request);
+```
+
+`PageStore` must check the permissions of the user, and save through `$reader->read()`. The CMS also has to check on every request that AI access is on, that the address uses https, and that the user may still use it. For Joomla, see `joomla/component/administrator/src/Ai/` and [decision 0009](../docs/decisions/0009-ai-access.md).
 
 ## Editor
 

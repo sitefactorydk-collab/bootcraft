@@ -25,6 +25,7 @@ final class SharedCodeTest extends TestCase
     private const MAY_USE = [
         'elements' => [self::ROOT . 'Elements'],
         'renderer' => [self::ROOT . 'Renderer', self::ROOT . 'Elements'],
+        'mcp'      => [self::ROOT . 'Mcp', self::ROOT . 'Renderer', self::ROOT . 'Elements'],
     ];
 
     public function testPackagesUseOnlyPhpAndEachOther(): void

@@ -13,6 +13,7 @@
     <scriptfile>script.php</scriptfile>
     <files folder="packages">
         <file type="component" id="com_sfpagebuilder">com_sfpagebuilder.zip</file>
+        <file type="plugin" id="sfpagebuilder" group="webservices">plg_webservices_sfpagebuilder.zip</file>
     </files>
     <languages folder="language">
         <language tag="en-GB">en-GB/pkg_sfpagebuilder.sys.ini</language>

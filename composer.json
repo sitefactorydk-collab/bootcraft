@@ -18,6 +18,7 @@
     "autoload": {
         "psr-4": {
             "Sitefactory\\SFPageBuilder\\Elements\\": "packages/elements/src/",
+            "Sitefactory\\SFPageBuilder\\Mcp\\": "packages/mcp/src/",
             "Sitefactory\\SFPageBuilder\\Renderer\\": "packages/renderer/src/"
         }
     },

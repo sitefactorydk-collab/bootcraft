@@ -21,6 +21,11 @@ final class PackageTest extends TestCase
 {
     private const VERSION = '9.8.7';
 
+    private const SHARED = [
+        'elements/definitions', 'elements/src', 'elements/src/Setting', 'mcp/src', 'mcp/src/Http', 'mcp/src/OAuth',
+        'renderer/src',
+    ];
+
     private static string $directory;
 
     /** @var array<string, string> Path => content */
@@ -73,6 +78,7 @@ final class PackageTest extends TestCase
         $files    = match ($folder) {
             'site'  => $manifest->files,
             'media' => $manifest->media,
+            'api'   => $manifest->api->files,
             default => $manifest->administration->files,
         };
         $listed   = [];
@@ -99,12 +105,14 @@ final class PackageTest extends TestCase
      */
     public static function parts(): array
     {
-        return ['administration' => ['administrator'], 'site' => ['site'], 'media' => ['media']];
+        return [
+            'administration' => ['administrator'], 'site' => ['site'], 'media' => ['media'], 'api' => ['api'],
+        ];
     }
 
     public function testSharedCodeIsIncluded(): void
     {
-        foreach (['elements/definitions', 'elements/src', 'elements/src/Setting', 'renderer/src'] as $folder) {
+        foreach (self::SHARED as $folder) {
             $files = glob(dirname(__DIR__, 2) . "/packages/$folder/*.*") ?: [];
             self::assertNotEmpty($files);
 

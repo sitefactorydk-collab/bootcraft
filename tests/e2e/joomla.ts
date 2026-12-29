@@ -65,7 +65,7 @@ export class Administration {
   }
 
   /** Joomla ignores its toolbar buttons until their script is loaded. */
-  private async press(button: Locator): Promise<void> {
+  async press(button: Locator): Promise<void> {
     await expect(button.first()).toBeVisible();
     await this.page.waitForFunction(
       () =>

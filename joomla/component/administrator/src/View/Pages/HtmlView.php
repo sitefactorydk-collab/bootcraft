@@ -14,6 +14,7 @@ use Joomla\CMS\Language\Multilanguage;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Pagination\Pagination;
+use Joomla\CMS\Router\Route;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 use Joomla\Registry\Registry;
 use Sitefactory\SFPageBuilder\Administrator\Model\PagesModel;
@@ -109,6 +110,12 @@ class HtmlView extends BaseHtmlView
             $toolbar->delete('pages.delete', 'JTOOLBAR_DELETE_FROM_TRASH')
                 ->message('JGLOBAL_CONFIRM_DELETE')
                 ->listCheck(true);
+        }
+
+        if ($this->getCurrentUser()->authorise('ai.connect', 'com_sfpagebuilder')) {
+            $toolbar->linkButton('ai', 'COM_SFPAGEBUILDER_AI_TITLE')
+                ->url(Route::_('index.php?option=com_sfpagebuilder&view=ai'))
+                ->icon('icon-plug');
         }
 
         if ($actions->get('core.admin') || $actions->get('core.options')) {

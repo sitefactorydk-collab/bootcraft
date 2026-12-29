@@ -1,6 +1,6 @@
 # Element definitions
 
-An element is one JSON file. It needs no PHP. The page reader, the renderer, the JSON Schema and the editor all read this file, and later the MCP server.
+An element is one JSON file. It needs no PHP. The page reader, the renderer, the JSON Schema, the editor and the MCP server for AI apps all read this file.
 
 - Our own elements: `packages/elements/definitions/`
 - A complete example of an element from outside, with migrations: `tests/fixtures/addon/notice.json`
@@ -19,6 +19,8 @@ A mistake in a definition is refused with a message that says where it is.
 | `settings` | See below. |
 | `template` | See below. |
 | `migrations` | Needed from version 2. |
+
+AI apps choose elements and settings by their `description` and learn from `example`. Say what something is for, not only what it is.
 
 ## Settings
 

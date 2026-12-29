@@ -9,7 +9,7 @@ SF Page Builder (Sitefactory Page Builder) is an open source visual page builder
 - **Fully open source.** No paid version is needed to unlock features.
 - **Standard Bootstrap 5.3.** Pages use markup that developers already know.
 - **Structured content.** Pages are stored as versioned JSON, not as finished HTML, so elements can improve without breaking existing pages.
-- **Made for AI too.** A built-in MCP server is planned, so AI assistants can build pages with every element and create new elements.
+- **Made for AI too.** AI apps such as Claude can connect to your site and build pages with every element. Creating new elements with AI is planned.
 - **Open to add-ons.** Add-ons with new elements will be installed as normal Joomla plugins.
 - **Made for more than one CMS.** The editor and renderer do not depend on Joomla.
 
@@ -35,7 +35,7 @@ This is the overview. See [PLAN.md](PLAN.md) for the detailed milestones and cur
 - [x] Tests in real browsers, security review, and a [review of the architecture](docs/decisions/0008-proof-of-concept-review.md)
 
 ### 2. Usable builder
-- [ ] Built-in MCP server for AI assistants
+- [x] Built-in MCP server for AI assistants
 - [ ] Add-ons as Joomla plugins
 - [ ] About 25 elements
 - [ ] Responsive controls
@@ -102,11 +102,12 @@ packages/          Code shared by every CMS
   elements/        Element definitions, page format, validation and JSON Schema
   renderer/        PHP renderer with no CMS code
   editor/          Visual editor in TypeScript, with GrapesJS as its canvas
+  mcp/             MCP server for AI apps: protocol, tools and sign-in
 joomla/
   component/       com_sfpagebuilder
   editor/          Connects the editor to Joomla
   package/         Installable Joomla package
-  plugins/         Article and editor integration (planned)
+  plugins/         The address for AI apps. Article and editor integration are planned
   module/          Builder content in template positions (planned)
 wordpress/         Added in the WordPress phase (planned)
 build/             Scripts for the editor, the installable ZIP and the JSON Schema
@@ -132,6 +133,19 @@ Everything also works with the keyboard: the panel on the right lists what is on
 
 Pages need the CSS of Bootstrap 5. By default, it is only loaded if your template does not include it. You can change this under **Options**.
 
+### Connect an AI app
+
+AI access is off by default. It needs https.
+
+1. Under **Components > SF Page Builder > Options > AI access**, switch on **Allow AI Apps to Connect**. Other users than Super Users also need the permission **Connect AI Apps**.
+2. Open **Components > SF Page Builder > AI access** and copy the address.
+3. In your AI app, add a connector (also called MCP server) with this address. In Claude, this is a custom connector.
+4. The app opens your site. Log in if asked, check who is asking, and choose what the app may do: only read, create and change unpublished pages, or also publish.
+
+The app has your permissions and never more. It cannot delete pages. You can withdraw its access on the same screen at any time. How it works, and what the risks are: [decision 0009](docs/decisions/0009-ai-access.md).
+
+If an app cannot connect, check that the plugin **Web Services - SF Page Builder** is enabled, and that nothing in front of the site blocks `/api/index.php/v1/sfpagebuilder/`.
+
 **Uninstalling also deletes all pages.** To remove it, uninstall the **SF Page Builder** package under **System > Manage > Extensions**.
 
 ## Development
@@ -156,7 +170,7 @@ The editor tests also run PHP, because they compare the preview with the public 
 
 The version and display name are set in `project.json`.
 
-To test everything on a new Joomla site, from the update to the pages and their permissions, compile the editor with `npm run build`, create an empty MySQL or MariaDB database and run this on Linux, macOS or WSL:
+To test everything on a new Joomla site, from the update to the pages, their permissions and AI access, compile the editor with `npm run build`, create an empty MySQL or MariaDB database and run this on Linux, macOS or WSL:
 
 ```bash
 DB_USER=root DB_PASS=root DB_NAME=sfpb_test tests/joomla/install-cycle.sh 6.2.2

@@ -9,6 +9,11 @@
         <action name="core.edit" title="JACTION_EDIT"/>
         <action name="core.edit.state" title="JACTION_EDITSTATE"/>
         <action name="core.edit.own" title="JACTION_EDITOWN"/>
+        <action
+            name="ai.connect"
+            title="COM_SFPAGEBUILDER_ACTION_AI_CONNECT"
+            description="COM_SFPAGEBUILDER_ACTION_AI_CONNECT_DESC"
+        />
     </section>
     <section name="page">
         <action name="core.delete" title="JACTION_DELETE"/>

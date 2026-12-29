@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # Installs, updates and uninstalls the package on a new, real Joomla site and checks every step.
-# In between, pages.php tests the pages themselves.
+# In between, pages.php tests the pages themselves, and ai.php tests AI access.
 #
 # Usage:   tests/joomla/install-cycle.sh <joomla-version> [browser ...]
 # Example: tests/joomla/install-cycle.sh 6.2.2 chromium firefox
@@ -25,8 +25,8 @@ DB_NAME="${DB_NAME:-sfpb_test}"
 PORT="${PORT:-8090}"
 
 # The version that the update starts from. It is built from this commit.
-OLD_VERSION='0.4.2'
-OLD_COMMIT='5b8ef34e96edccab115ae772d928fea6b72dade0'
+OLD_VERSION='0.5.0'
+OLD_COMMIT='8a10e83f51127ffce4c300114c4a25e13b9995c8'
 
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 WORK="$(mktemp -d)"
@@ -65,6 +65,8 @@ count_records() {
                  WHERE e.extension_id IS NULL)"
 }
 
+plugin_enabled() { sql "SELECT enabled FROM t_extensions WHERE type = 'plugin' AND element = 'sfpagebuilder'"; }
+
 installed_version() {
     sql "SELECT JSON_UNQUOTE(JSON_EXTRACT(manifest_cache, '\$.version')) FROM t_extensions WHERE element = '$1'"
 }
@@ -83,7 +85,10 @@ log_in() {
 }
 
 table_structure() {
-    sql 'SHOW CREATE TABLE t_sfpagebuilder_pages' | sed 's/ AUTO_INCREMENT=[0-9]*//'
+    local table
+    for table in $(sql "SHOW TABLES LIKE '%sfpagebuilder%'"); do
+        sql "SHOW CREATE TABLE $table" | sed 's/ AUTO_INCREMENT=[0-9]*//'
+    done
 }
 
 check_screen() { # text that the empty page list shows
@@ -165,14 +170,18 @@ expect 'component keeps its record' "$ID_BEFORE" "$(sql "SELECT extension_id FRO
 expect 'there is still one menu item' 1 "$(sql "SELECT COUNT(*) FROM t_menu WHERE client_id = 1 AND link LIKE '%option=com_sfpagebuilder%'")"
 expect 'database is up to date' "$(basename "$(find "$REPO/joomla/component/administrator/sql/updates/mysql" -name '*.sql' | sort -V | tail -1)" .sql)" \
     "$(sql "SELECT version_id FROM t_schemas JOIN t_extensions USING (extension_id) WHERE element = 'com_sfpagebuilder'")"
+expect 'the plugin for AI apps is installed and switched on' 1 "$(plugin_enabled)"
 STRUCTURE_AFTER_UPDATE="$(table_structure)"
 check_screen 'No pages have been created yet'
 
 php "$REPO/tests/joomla/pages.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" || fail 'pages'
+php "$REPO/tests/joomla/ai.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" || fail 'AI access'
 
 echo 'Reinstall and downgrade'
 PAGES="$(sql 'SELECT COUNT(*), MD5(GROUP_CONCAT(MD5(content) ORDER BY id)) FROM t_sfpagebuilder_pages')"
+sql "UPDATE t_extensions SET enabled = 0 WHERE type = 'plugin' AND element = 'sfpagebuilder'"
 joomla extension:install --path="$NEW_ZIP" >"$WORK/out" || { cat "$WORK/out" >&2; fail 'installs over itself'; }
+expect 'a plugin that was switched off stays off' 0 "$(plugin_enabled)"
 expect 'pages are kept' "$PAGES" "$(sql 'SELECT COUNT(*), MD5(GROUP_CONCAT(MD5(content) ORDER BY id)) FROM t_sfpagebuilder_pages')"
 joomla extension:install --path="$OLD_ZIP" >"$WORK/out" 2>&1 || true
 expect 'an older version is refused' "$NEW_VERSION" "$(installed_version pkg_sfpagebuilder)"

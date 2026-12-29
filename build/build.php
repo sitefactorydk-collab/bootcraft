@@ -53,7 +53,7 @@ function sharedFiles(): array
 {
     $files = [];
 
-    foreach (['elements/definitions', 'elements/src', 'renderer/src'] as $folder) {
+    foreach (['elements/definitions', 'elements/src', 'mcp/src', 'renderer/src'] as $folder) {
         foreach (listFiles(ROOT . "/packages/$folder") as $path) {
             $files["administrator/packages/$folder/$path"] = ROOT . "/packages/$folder/$path";
         }
@@ -142,13 +142,19 @@ try {
 
     $markers   = ['{{VERSION}}' => $version, '{{DISPLAY_NAME}}' => $project['displayName']];
     $component = "$output/com_sfpagebuilder.zip";
+    $plugin    = "$output/plg_webservices_sfpagebuilder.zip";
     $package   = "$output/pkg_sfpagebuilder-$version.zip";
 
     createZip($component, ROOT . '/joomla/component', $markers, sharedFiles() + editorFiles());
-    createZip($package, ROOT . '/joomla/package', $markers, ['packages/com_sfpagebuilder.zip' => $component]);
+    createZip($plugin, ROOT . '/joomla/plugins/webservices/sfpagebuilder', $markers);
+    createZip($package, ROOT . '/joomla/package', $markers, [
+        'packages/com_sfpagebuilder.zip'             => $component,
+        'packages/plg_webservices_sfpagebuilder.zip' => $plugin,
+    ]);
 
     // Only the package is meant to be installed.
     unlink($component);
+    unlink($plugin);
 
     echo 'Built ', basename($package), ' in ', realpath($output), PHP_EOL;
 } catch (Throwable $e) {
