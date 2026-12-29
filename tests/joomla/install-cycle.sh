@@ -194,6 +194,8 @@ if [ $# -gt 0 ]; then
     echo "Browsers: $*"
     # On the first login, Joomla's welcome tour leaves the page that was opened.
     sql 'UPDATE t_guidedtours SET autostart = 0'
+    # This plugin contacts Joomla's servers, and reports an error if the browser moves on before the answer.
+    sql "UPDATE t_extensions SET enabled = 0 WHERE type = 'plugin' AND folder = 'system' AND element = 'stats'"
     (cd "$REPO" && SFPB_SITE="http://127.0.0.1:$PORT" SFPB_PASSWORD="$ADMIN_PASSWORD" \
         npm run test:e2e -- "${@/#/--project=}") || fail 'browser tests'
 fi
