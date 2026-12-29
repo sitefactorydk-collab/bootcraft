@@ -142,6 +142,8 @@ expect 'a visitor who is not logged in does not see the screen' 0 \
     "$(curl -s -L "$ADMIN?option=com_sfpagebuilder" | grep -c 'SF Page Builder: Pages' || true)"
 
 echo 'Update'
+# Joomla 6 caches language files by their time in whole seconds. Two versions within one second would show old texts.
+sleep 2
 ID_BEFORE="$(sql "SELECT extension_id FROM t_extensions WHERE element = 'com_sfpagebuilder'")"
 joomla extension:install --path="$NEW_ZIP" >"$WORK/out" || { cat "$WORK/out" >&2; fail 'updates'; }
 expect 'package has the new version' "$NEW_VERSION" "$(installed_version pkg_sfpagebuilder)"
