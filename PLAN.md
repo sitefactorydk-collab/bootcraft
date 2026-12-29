@@ -3,7 +3,7 @@
 The plan has five phases, split into milestones. **Each milestone is worked on in its own chat.** The Git repository and this file carry the work from one chat to the next.
 
 - **Repository:** https://github.com/sitefactorydk-collab/sf-page-builder
-- **Current milestone:** 1.2
+- **Current milestone:** 1.3
 
 ## Status
 
@@ -13,7 +13,7 @@ Use: `Not started`, `In progress`, `Blocked` or `Done`.
 |---|---|---|---|
 | **Phase 1: Proof of concept** | | | |
 | 1.1 Repository and empty component | Done | 0.1.0 | 29 December 2026 |
-| 1.2 Page format and renderer | Not started | | |
+| 1.2 Page format and renderer | Done | 0.2.0 | 29 December 2026 |
 | 1.3 Joomla pages and public view | Not started | | |
 | 1.4 Visual editor | Not started | | |
 | 1.5 Proof of concept review | Not started | | |
