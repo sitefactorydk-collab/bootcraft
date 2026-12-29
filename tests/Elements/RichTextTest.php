@@ -57,8 +57,44 @@ final class RichTextTest extends TestCase
             'comment'             => ['a<!-- b -->c', 'ac'],
             'stray end of page'   => ['<p>a</p></body></html><p>b</p>', '<p>a</p><p>b</p>'],
             'handler on body'     => ['<body onload="alert(1)">a', 'a'],
+            'blocks in a block'   => ['<h2><p>a</p></h2>', '<h2></h2><p>a</p>', $noProblems],
+            'link around a block' => ['<a href="/a"><p>b</p></a>', '<p><a href="/a">b</a></p>', $noProblems],
+            'list in a list'      => [
+                '<ul><ul><li>a</li></ul></ul>',
+                '<ul><li><ul><li>a</li></ul></li></ul>',
+                $noProblems,
+            ],
+            'separate lines'      => ['<div>a</div><div>b</div>', '<p>a</p><p>b</p>'],
             'bad list start'      => ['<ol start="x"><li>a</li></ol>', '<ol><li>a</li></ol>'],
         ];
+    }
+
+    /**
+     * PHP's parser stops at 256 levels and drops what follows. That must not happen unnoticed.
+     */
+    public function testDeepNestingIsReported(): void
+    {
+        $nested = static fn (int $levels): string => str_repeat('<b>', $levels) . 'a' . str_repeat('</b>', $levels);
+
+        self::assertSame([], RichText::problems($nested(100)));
+
+        foreach ([101, 255, 256, 5000] as $levels) {
+            self::assertSame(
+                ['tags are nested more than 100 levels deep'],
+                RichText::problems($nested($levels)),
+                "$levels levels"
+            );
+        }
+    }
+
+    public function testBrokenTagsCannotKeepTheServerBusy(): void
+    {
+        $formatted = str_repeat('<sup>', 98) . str_repeat('<p>x', 5_000);
+        $start     = microtime(true);
+        RichText::problems(str_repeat('<bo', 15_000) . str_repeat('dy>', 15_000));
+
+        self::assertLessThan(10 * strlen($formatted), strlen(RichText::clean($formatted)));
+        self::assertLessThan(0.5, microtime(true) - $start);
     }
 
     public function testAddressesAreResolvedAndCheckedAgain(): void

@@ -1,0 +1,241 @@
+/**
+ * @package    SFPageBuilder
+ * @copyright  (C) 2026 Sitefactory
+ * @license    GPL-2.0-or-later
+ */
+
+import type { FrameLocator, Locator, Page } from '@playwright/test';
+import { expect, test as base } from '@playwright/test';
+
+const ADMIN = '/administrator/index.php';
+
+/** The administration, used as a person uses it. */
+export class Administration {
+  constructor(readonly page: Page) {}
+
+  async logIn(page: Page = this.page): Promise<void> {
+    await page.goto(ADMIN);
+    await page.locator('input[name="username"]').fill('admin');
+    await page.locator('input[name="passwd"]').fill(process.env.SFPB_PASSWORD ?? 'Local-test-12345');
+    await page.locator('#btn-login-submit').click();
+    await expect(page.getByRole('heading', { name: 'Home Dashboard' })).toBeVisible();
+  }
+
+  /** Makes a published page and opens it in the editor. */
+  async createPage(title: string): Promise<Editor> {
+    await this.page.goto(`${ADMIN}?option=com_sfpagebuilder`);
+    await this.page.locator('.button-new, a[href*="page.add"]').first().click();
+    await this.page.getByLabel('Title', { exact: false }).first().fill(title);
+    await this.page.locator('select[name="jform[published]"]').selectOption('1');
+    await this.page.getByRole('button', { name: 'Edit page content' }).first().click();
+
+    return this.editor();
+  }
+
+  async openPage(title: string): Promise<Editor> {
+    await this.page.goto(`${ADMIN}?option=com_sfpagebuilder`);
+    await this.page.getByRole('link', { name: title, exact: true }).click();
+    await this.page.getByRole('button', { name: 'Edit page content' }).first().click();
+
+    return this.editor();
+  }
+
+  async createMenuItem(title: string, pageTitle: string): Promise<void> {
+    const { page } = this;
+
+    await page.goto(`${ADMIN}?option=com_menus&view=item&client_id=0&menutype=mainmenu&layout=edit`);
+    await page.locator('#jform_title').fill(title);
+    await page.getByRole('button', { name: 'Select', exact: true }).first().click();
+
+    const types = page.frameLocator('iframe[src*="menutypes"]');
+    await types.getByRole('button', { name: 'SF Page Builder' }).click();
+    await types.getByRole('link', { name: /^Page/ }).click();
+
+    const choice = page.locator('joomla-field-fancy-select').filter({ has: page.locator('#jform_request_id') });
+    await choice.locator('.choices').click();
+    await choice.getByRole('option', { name: pageTitle, exact: true }).click();
+    await page.getByRole('button', { name: 'Save & Close' }).first().click();
+    await expect(page.getByText('Menu item saved.')).toBeVisible();
+  }
+
+  private async editor(): Promise<Editor> {
+    const editor = new Editor(this.page);
+    await expect(this.page.getByRole('heading', { name: 'Page editor' })).toBeVisible();
+    await editor.isReady();
+
+    return editor;
+  }
+}
+
+/** The page editor. */
+export class Editor {
+  readonly canvas: FrameLocator;
+  readonly wrapper: Locator;
+  readonly panel: Locator;
+  readonly status: Locator;
+  readonly text: Locator;
+
+  constructor(readonly page: Page) {
+    this.canvas = page.frameLocator('iframe[title="Page preview"]');
+    this.wrapper = this.canvas.locator('[data-gjs-type="wrapper"]');
+    this.panel = page.getByRole('region', { name: 'Settings' });
+    this.status = page.getByRole('status');
+    this.text = this.panel.getByRole('textbox', { name: 'Text' });
+  }
+
+  async isReady(): Promise<void> {
+    await expect(this.page.locator('#sfpb-editor')).not.toHaveAttribute('inert');
+    await expect(this.wrapper).toBeVisible();
+  }
+
+  item(name: string): Locator {
+    return this.page.getByRole('button', { name: `Add ${name}`, exact: true });
+  }
+
+  /** Drags with the mouse, in small steps as a hand does, and lets go over a point of the target. */
+  async drag(source: Locator, target: Locator, at: { x: number; y: number } = { x: 0.5, y: 0.5 }): Promise<void> {
+    const { mouse } = this.page;
+    const from = await box(source);
+
+    await mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+    await mouse.down();
+    await mouse.move(from.x + from.width / 2 + 8, from.y + from.height / 2 + 8, { steps: 4 });
+
+    const to = await box(target);
+    const x = to.x + to.width * at.x;
+    const y = to.y + to.height * at.y;
+
+    await mouse.move(x - 30, y - 10, { steps: 12 });
+
+    // Browsers report a drag only every 50 ms or so. Without a pause, it would be over before the editor sees it.
+    for (const offset of [0, 1, 2]) {
+      await mouse.move(x + offset, y + offset, { steps: 4 });
+      await this.page.waitForTimeout(100);
+    }
+
+    await mouse.up();
+  }
+
+  /** An element on the page, by its type. */
+  element(type: string, index = 0): Locator {
+    const name = { section: '.container, .container-fluid', row: '.row', column: '.row > *' }[type] ?? type;
+
+    return this.canvas.locator(name).nth(index);
+  }
+
+  /** Puts HTML from another program into the text editor. */
+  async paste(html: string): Promise<void> {
+    await this.text.evaluate((area, data) => {
+      const clipboardData = new DataTransfer();
+      clipboardData.setData('text/html', data);
+      area.dispatchEvent(new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true }));
+    }, html);
+  }
+
+  /** Replaces the whole page, as another program would, and opens it. */
+  async load(content: string): Promise<void> {
+    const status = await this.page.evaluate(async (json) => {
+      const { Joomla } = window as unknown as { Joomla: { getOptions(name: string): Record<string, string> } };
+      const options = Joomla.getOptions('com_sfpagebuilder.editor');
+      const body = new FormData();
+      const fields = { task: 'page.saveContent', id: String(options.id), content: json, [String(options.token)]: '1' };
+      Object.entries(fields).forEach(([name, value]) => body.set(name, value));
+
+      return (await fetch(`${options.formUrl}&format=json`, { method: 'POST', body })).status;
+    }, content);
+    expect(status).toBe(200);
+    await this.page.reload();
+    await this.isReady();
+  }
+
+  async save(): Promise<StoredPage> {
+    const answer = this.page.waitForResponse(
+      (response) => response.ok() && response.request().postData()?.includes('page.saveContent') === true,
+    );
+    await this.page.getByRole('button', { name: 'Save', exact: true }).click();
+    const { data } = (await (await answer).json()) as { data: { page: StoredPage } };
+    await expect(this.status).toHaveText('Saved');
+
+    return data.page;
+  }
+
+  async close(): Promise<void> {
+    await this.page.getByRole('button', { name: 'Close', exact: true }).click();
+    await expect(this.page.getByRole('heading', { name: 'SF Page Builder: Pages' })).toBeVisible();
+  }
+}
+
+export interface StoredNode {
+  id: string;
+  type: string;
+  props: Record<string, unknown>;
+  children: StoredNode[];
+}
+
+export interface StoredPage {
+  schemaVersion: number;
+  root: StoredNode[];
+}
+
+/** "heading", or { row: [...] } for an element with others inside. */
+export type Outline = string | Record<string, Outline[]>;
+
+export function outlineOf({ type, children }: StoredNode): Outline {
+  return children.length === 0 ? type : { [type]: children.map(outlineOf) };
+}
+
+interface Box {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+async function box(locator: Locator): Promise<Box> {
+  let found: Awaited<ReturnType<Locator['boundingBox']>> = null;
+
+  // The editor draws the buttons on an element again when its place changes.
+  await expect(async () => {
+    await locator.scrollIntoViewIfNeeded({ timeout: 2_000 });
+    found = await locator.boundingBox();
+    expect(found).not.toBeNull();
+  }).toPass({ timeout: 15_000 });
+
+  return found as unknown as Box;
+}
+
+/**
+ * Every test starts logged in, and fails if the browser reports an error or loads something from another server.
+ */
+export const test = base.extend<{ administration: Administration; trouble: string[] }>({
+  trouble: [
+    async ({ context, baseURL }, use) => {
+      const trouble: string[] = [];
+
+      context.on('console', (message) => {
+        if (message.type() === 'error') {
+          trouble.push(`console: ${message.text()} (${message.location().url})`);
+        }
+      });
+      context.on('weberror', (error) => trouble.push(`error: ${error.error().stack ?? error.error().message}`));
+      context.on('request', (request) => {
+        const url = request.url();
+
+        if (/^(https?|wss?):/.test(url) && !url.startsWith(`${baseURL}/`)) {
+          trouble.push(`request to another server: ${url}`);
+        }
+      });
+
+      await use(trouble);
+      expect(trouble).toEqual([]);
+    },
+    { auto: true },
+  ],
+  administration: async ({ page }, use) => {
+    const administration = new Administration(page);
+    await administration.logIn();
+    await use(administration);
+  },
+});
+
+export { expect };

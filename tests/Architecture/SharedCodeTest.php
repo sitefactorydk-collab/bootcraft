@@ -51,7 +51,7 @@ final class SharedCodeTest extends TestCase
                 $namespaces = self::MAY_USE[explode('/', $path)[0]] ?? [];
                 $found      = SharedCodeScanner::scan($content, $namespaces);
             } else {
-                $found = preg_match('/joomla|wordpress|com_sfpagebuilder/i', $content, $match) ? $match : [];
+                $found = self::scanOther($content);
             }
 
             foreach ($found as $problem) {
@@ -61,6 +61,42 @@ final class SharedCodeTest extends TestCase
 
         self::assertGreaterThan(20, $checked);
         self::assertSame([], $problems);
+    }
+
+    /**
+     * TypeScript, CSS and JSON. A script may only load files of its own package and GrapesJS, and may not use what a
+     * CMS puts on the page.
+     *
+     * @return string[]
+     */
+    private static function scanOther(string $content): array
+    {
+        $names   = '/joomla|wordpress|com_sfpagebuilder|\bwp\.|\bwindow\s*(?:as\b|\[)|\bglobalThis\b|\bdeclare\s/i';
+        $imports = '/\b(?:from|import)\s*\(?\s*[\'"]([^\'"]+)[\'"]/';
+        $found   = preg_match($names, $content, $match) ? $match : [];
+        preg_match_all($imports, $content, $matches);
+
+        foreach ($matches[1] as $source) {
+            if (!preg_match('~^(?:\./[a-z-]+|grapesjs|grapesjs/dist/css/grapes\.min\.css)$~D', $source)) {
+                $found[] = "import of $source";
+            }
+        }
+
+        return $found;
+    }
+
+    public function testTheCheckFindsForbiddenScripts(): void
+    {
+        self::assertSame([], self::scanOther("import type { A } from './page';\nimport grapesjs from 'grapesjs';"));
+
+        foreach (
+            [
+                "import { a } from '../../../joomla/editor/main';", "import a from 'jquery';", "import '../x';",
+                "await import('/a.js');", 'wp.media();', '(window as Cms).editor;', 'declare const Cms: object;',
+            ] as $code
+        ) {
+            self::assertNotSame([], self::scanOther($code), $code);
+        }
     }
 
     /**

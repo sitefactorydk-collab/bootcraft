@@ -69,6 +69,8 @@ class Shell implements PageEditor {
     const { translate } = this.host;
 
     this.container.classList.add('sfpb');
+    // Nothing can be added before the canvas is there.
+    this.container.inert = true;
     this.container.replaceChildren(
       this.bar(),
       this.alert,
@@ -86,6 +88,8 @@ class Shell implements PageEditor {
 
     this.editor.on('component:selected component:deselected', () => this.renderPanel());
     this.editor.on('component:add component:remove', () => this.changed());
+    // The panel shows where the element is, and that has changed.
+    this.editor.on('component:drag:end', () => this.renderPanel());
     new ResizeObserver(() => fit(this.editor, this.canvas)).observe(this.canvas);
     addEventListener('beforeunload', (event) => {
       if (this.isChanged()) {
@@ -96,6 +100,7 @@ class Shell implements PageEditor {
     fit(this.editor, this.canvas);
     this.renderPanel();
     this.changed();
+    this.container.inert = false;
   }
 
   getPage(): Page {
@@ -308,7 +313,7 @@ class Shell implements PageEditor {
     }
 
     this.select(added);
-    (this.panel.querySelector<HTMLElement>('input, select, [contenteditable]') ?? this.panelHeading())?.focus();
+    this.firstControl().focus();
     this.status.textContent = this.host.translate('addedElement', this.titleOf(type));
   }
 
@@ -389,6 +394,14 @@ class Shell implements PageEditor {
 
   private titleOf(type: string): string {
     return this.elements.get(type)?.title ?? type;
+  }
+
+  /** Where typing starts. In front of the text itself, the text editor has its own buttons. */
+  private firstControl(): HTMLElement {
+    const controls = this.panel.querySelectorAll<HTMLElement>('input, select, [contenteditable]');
+    const first = [...controls].find((control) => control.closest('.sfpb-text-tools, [hidden]') === null);
+
+    return first ?? (this.panelHeading() as HTMLElement);
   }
 
   private panelHeading(): HTMLElement | null {

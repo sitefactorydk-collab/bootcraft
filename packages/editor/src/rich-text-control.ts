@@ -6,7 +6,7 @@
 
 import type { Tools } from './controls';
 import { h, uniqueId } from './dom';
-import { escape } from './rich-text';
+import { escape, fromClipboard } from './rich-text';
 
 const BLOCKS = 'p, h2, h3, h4, h5, h6, ul, ol, blockquote, pre';
 
@@ -41,7 +41,7 @@ export function richTextControl(
       const plain = event.clipboardData?.getData('text/plain') ?? '';
 
       if (html !== '') {
-        document.execCommand('insertHTML', false, richText.clean(html));
+        document.execCommand('insertHTML', false, richText.clean(fromClipboard(html)));
       } else {
         document.execCommand('insertText', false, plain);
       }

@@ -14,7 +14,7 @@ export interface Schema {
   breakpoints: string[];
   voidTags: string[];
   url: { pattern: string; maxLength: number };
-  richText: { allowed: [string, string[]][]; dropped: string[] };
+  richText: { allowed: [string, string[]][]; dropped: string[]; blocks: string[]; paragraphs: string[] };
   elements: Definition[];
 }
 

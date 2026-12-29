@@ -38,7 +38,8 @@ final class RichTextType implements SettingType
             return ['must be valid UTF-8'];
         }
 
-        if ($length > $this->maxLength) {
+        // The cleaned text is what gets saved. It can be longer, and must still be valid when it is read again.
+        if (max($length, preg_match_all('/./us', RichText::clean($value))) > $this->maxLength) {
             return ["must not be longer than $this->maxLength characters"];
         }
 
@@ -49,9 +50,12 @@ final class RichTextType implements SettingType
         return RichText::problems($value);
     }
 
+    /**
+     * Saves the text with the structure that is shown, so that the editor and visitors get the same.
+     */
     public function normalise(mixed $value): mixed
     {
-        return $value;
+        return RichText::clean($value);
     }
 
     public function jsonSchema(): array
@@ -61,7 +65,8 @@ final class RichTextType implements SettingType
             'maxLength'        => $this->maxLength,
             'contentMediaType' => 'text/html',
             'description'      => 'Allowed tags: ' . implode(', ', array_keys(RichText::ALLOWED))
-                . '. Allowed attributes: href and target="_blank" on a, start on ol.',
+                . '. Allowed attributes: href and target="_blank" on a, start on ol. Paragraphs, headings and lists'
+                . ' must not be inside a paragraph, a heading or formatting such as strong.',
         ];
     }
 }

@@ -3,8 +3,10 @@
 # Installs, updates and uninstalls the package on a new, real Joomla site and checks every step.
 # In between, pages.php tests the pages themselves.
 #
-# Usage:   tests/joomla/install-cycle.sh <joomla-version>
-# Example: tests/joomla/install-cycle.sh 6.2.2
+# Usage:   tests/joomla/install-cycle.sh <joomla-version> [browser ...]
+# Example: tests/joomla/install-cycle.sh 6.2.2 chromium firefox
+#
+# With browsers, it also runs the tests in tests/e2e. Install them first: npx playwright install chromium firefox
 #
 # Compile the editor first: npm ci && npm run build
 #
@@ -14,17 +16,17 @@
 
 set -euo pipefail
 
-JOOMLA_VERSION="${1:?Usage: $0 <joomla-version>}"
+JOOMLA_VERSION="${1:?Usage: $0 <joomla-version> [browser ...]}"
+shift
 DB_HOST="${DB_HOST:-127.0.0.1}"
 DB_USER="${DB_USER:-root}"
 DB_PASS="${DB_PASS:-root}"
 DB_NAME="${DB_NAME:-sfpb_test}"
 PORT="${PORT:-8090}"
 
-# The version that the update starts from. It is built from this commit. From 0.4.0 on, its editor has to be compiled
-# too, so add "(cd "$WORK/old" && npm ci && npm run build)" before it is built.
-OLD_VERSION='0.3.0'
-OLD_COMMIT='44a94c27366133c1a4910e5324a039fec0f36c12'
+# The version that the update starts from. It is built from this commit.
+OLD_VERSION='0.4.2'
+OLD_COMMIT='5b8ef34e96edccab115ae772d928fea6b72dade0'
 
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 WORK="$(mktemp -d)"
@@ -35,6 +37,8 @@ SERVER_PID=''
 
 cleanup() {
     if [ -n "$SERVER_PID" ]; then
+        # Its workers do not stop on their own.
+        pkill -P "$SERVER_PID" 2>/dev/null || true
         kill "$SERVER_PID" 2>/dev/null || true
         # It may still be writing, and the folder could then not be deleted.
         wait "$SERVER_PID" 2>/dev/null || true
@@ -110,6 +114,7 @@ echo "Joomla $JOOMLA_VERSION on PHP $(php -r 'echo PHP_VERSION;')"
 git -C "$REPO" cat-file -e "$OLD_COMMIT" 2>/dev/null || git -C "$REPO" fetch -q --depth 1 origin "$OLD_COMMIT"
 mkdir "$WORK/old"
 git -C "$REPO" archive "$OLD_COMMIT" | tar -x -C "$WORK/old"
+(cd "$WORK/old" && npm ci --silent && npm run build --silent) >/dev/null
 php "$WORK/old/build/build.php" --output="$WORK/zips" >/dev/null
 php "$REPO/build/build.php" --output="$WORK/zips" >/dev/null
 NEW_VERSION="$(php -r 'echo json_decode(file_get_contents($argv[1]))->version;' "$REPO/project.json")"
@@ -131,7 +136,8 @@ unzip -q "$JOOMLA_ZIP" -d "$SITE"
 joomla config:set error_reporting=maximum "live_site=http://127.0.0.1:$PORT" >/dev/null
 joomla --version | grep -q "$JOOMLA_VERSION" || fail "site runs Joomla $JOOMLA_VERSION"
 
-php -S "127.0.0.1:$PORT" -t "$SITE" >"$WORK/server.log" 2>&1 &
+# Browsers ask for many files at once.
+PHP_CLI_SERVER_WORKERS=4 php -S "127.0.0.1:$PORT" -t "$SITE" >"$WORK/server.log" 2>&1 &
 SERVER_PID=$!
 for _ in $(seq 20); do curl -s -o /dev/null "http://127.0.0.1:$PORT/" && break; sleep 0.5; done
 
@@ -183,6 +189,14 @@ echo 'New installation'
 joomla extension:install --path="$NEW_ZIP" >"$WORK/out" || { cat "$WORK/out" >&2; fail 'installs'; }
 expect 'the tables are the same as after an update' "$STRUCTURE_AFTER_UPDATE" "$(table_structure)"
 check_screen 'No pages have been created yet'
+
+if [ $# -gt 0 ]; then
+    echo "Browsers: $*"
+    # On the first login, Joomla's welcome tour leaves the page that was opened.
+    sql 'UPDATE t_guidedtours SET autostart = 0'
+    (cd "$REPO" && SFPB_SITE="http://127.0.0.1:$PORT" SFPB_PASSWORD="$ADMIN_PASSWORD" \
+        npm run test:e2e -- "${@/#/--project=}") || fail 'browser tests'
+fi
 
 if grep -qE 'PHP (Warning|Notice|Deprecated|Fatal)' "$WORK/server.log"; then
     grep -E 'PHP (Warning|Notice|Deprecated|Fatal)' "$WORK/server.log" >&2

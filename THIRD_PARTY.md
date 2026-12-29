@@ -26,8 +26,9 @@ These are not part of the ZIP. Composer and npm also install the packages they d
 | [jsdom](https://github.com/jsdom/jsdom) | 31.3.0 | MIT | A browser without a window, for the editor tests |
 | [Prettier](https://github.com/prettier/prettier) | 3.10.3 | MIT | Code format |
 | [ESLint](https://github.com/eslint/eslint) and [typescript-eslint](https://github.com/typescript-eslint/typescript-eslint) | 10.17.0, 8.79.0 | MIT, with parts under Apache-2.0 | Code checks |
+| [Playwright](https://github.com/microsoft/playwright) | 1.66.1 | Apache-2.0 | Tests in real browsers |
 | [TypeScript](https://github.com/microsoft/TypeScript) | 6.0.3 | Apache-2.0 | Type checks |
 
-**Exception:** TypeScript and some parts of ESLint and Vitest use Apache-2.0, which is not allowed for software that we ship. They are only tools: they check our code, and nothing of them ends up in the ZIP. esbuild does the compiling. The project instructions ask for TypeScript and ESLint.
+**Exception:** TypeScript, Playwright and some parts of ESLint and Vitest use Apache-2.0, which is not allowed for software that we ship. They are only tools: they check our code, and nothing of them ends up in the ZIP. esbuild does the compiling. The project instructions ask for TypeScript and ESLint, and [decision 0007](docs/decisions/0007-playwright-for-browser-tests.md) allows Playwright.
 
 `tests/fixtures/bootstrap-5.3-classes.txt` is a list of the class names in [Bootstrap](https://github.com/twbs/bootstrap) 5.3.9 (MIT). A test uses it to check that the renderer only outputs classes that exist.

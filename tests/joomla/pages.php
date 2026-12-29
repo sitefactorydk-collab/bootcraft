@@ -407,6 +407,43 @@ $html = $visitor->get('index.php?option=com_sfpagebuilder&view=canvas&tmpl=compo
 check('the preview gets the style sheets of the website', $visitor->status === 200
     && has($html, 'data-sfpb-canvas', 'cassiopeia/css/template', 'noindex'));
 
+check('and nothing else', !has($html, 'First page', 'Book a table'));
+
+echo "Requests that were made up\n";
+$token = $admin->token("administrator/index.php?option=com_sfpagebuilder&task=page.edit&id=$id");
+$admin->post("administrator/index.php?option=com_sfpagebuilder&layout=edit&id=$id", [
+    'jform' => [
+        'id' => $id, 'title' => 'First page', 'alias' => 'first-page', 'published' => 1, 'access' => 1,
+        'language' => '*', 'content' => $other, 'created_by' => 999, 'asset_id' => 1, 'checked_out' => 999,
+    ],
+    'content' => $other, 'task' => 'page.save', $token => 1,
+]);
+check('the settings form changes neither the content nor the author', column($id, 'content') === $before
+    && (int) column($id, 'created_by') !== 999 && (int) column($id, 'asset_id') !== 1
+    && column($id, 'checked_out') === null);
+preg_match('/"token":"([0-9a-f]{32})"/', openEditor($admin, $id), $match);
+$admin->get('administrator/index.php?' . http_build_query([
+    'option' => 'com_sfpagebuilder', 'format' => 'json', 'task' => 'page.saveContent', 'id' => $id,
+    'content' => $other, $match[1] => 1,
+]));
+check('content is not saved from an address', $admin->status === 403 && column($id, 'content') === $before);
+closePage($admin, $id);
+$visitor->post('index.php?option=com_sfpagebuilder', [
+    'task' => 'page.saveContent', 'id' => $id, 'content' => $other,
+    $visitor->token('index.php?option=com_users&view=login') => 1,
+]);
+check('the website itself cannot save pages', $visitor->status === 404 && column($id, 'content') === $before);
+$script = page(element('t1', 'text', ['content' => '<p onclick="alert(1)">a</p>']));
+$answer = saveContent($admin, $id, $script);
+check('unsafe text is refused', $admin->status === 422 && column($id, 'content') === $before);
+saveContent($admin, $id, page(element('t1', 'text', ['content' => '<a href="/x"><p>a</p></a>'])));
+check('text is stored as it is shown', has(
+    (string) column($id, 'content'),
+    json_encode('<p><a href="/x">a</a></p>', JSON_UNESCAPED_SLASHES)
+));
+saveContent($admin, $id, $before);
+closePage($admin, $id);
+
 echo "Settings\n";
 $html = save($admin, $id, ['title' => ' <b>Broken', 'alias' => 'first-page', 'publish_up' => '2030-02-01 00:00:00',
     'publish_down' => '2030-01-01 00:00:00']);
@@ -649,7 +686,7 @@ sql("UPDATE #__extensions SET params = ? WHERE element = 'com_config'", [$settin
 clearCache();
 
 echo "Missing add-ons and damaged content\n";
-$faq   = element('q1', 'vendor/faq', ['items' => ['One'], 'open' => true], [], 4);
+$faq   = element('q1', 'vendor/faq', ['items' => ['One'], 'open' => true, 'colors' => (object) []], [], 4);
 $saved = page($faq, element('h1', 'heading', ['text' => 'Visible']));
 sql('UPDATE ' . TABLE . ' SET content = ? WHERE id = ?', [$saved, $second]);
 $html = $visitor->get("index.php/component/sfpagebuilder/page/$second-links");

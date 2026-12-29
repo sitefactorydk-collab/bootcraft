@@ -43,12 +43,14 @@ final class EditorSchema
             'url'           => ['pattern' => SafeUrl::PATTERN, 'maxLength' => SafeUrl::MAX_LENGTH],
             'richText'      => [
                 // A list of pairs, because PHP would write a tag without attributes and an empty object alike.
-                'allowed' => array_map(
+                'allowed'    => array_map(
                     static fn (string $tag, array $attributes): array => [$tag, $attributes],
                     array_keys(RichText::ALLOWED),
                     RichText::ALLOWED
                 ),
-                'dropped' => RichText::DROPPED,
+                'dropped'    => RichText::DROPPED,
+                'blocks'     => RichText::BLOCKS,
+                'paragraphs' => RichText::PARAGRAPHS,
             ],
             'elements'      => array_map($this->element(...), array_values($this->registry->all())),
         ];

@@ -145,6 +145,37 @@ final class PageReaderTest extends TestCase
         );
     }
 
+    public function testElementsOfMissingAddOnsAreNotRewritten(): void
+    {
+        $element = '{"id":"x","type":"vendor/faq","version":1,'
+            . '"props":{"a":{},"b":[],"c":{"0":"d","e":[{}]},"f":1.0},"children":[]}';
+        $json    = '{"schemaVersion":1,"root":[{"id":"s","type":"section","version":1,"props":{"container":"fixed"},'
+            . '"children":[' . $element . ']}]}';
+        $reader  = new PageReader(Registry::builtIn());
+        $stored  = $reader->readStored($json);
+
+        self::assertStringContainsString('"props":{"a":{},"b":[],"c":{"0":"d","e":[{}]}', $stored->toJson());
+        self::assertSame($stored->toJson(), $reader->read($stored->toJson(), $stored)->toJson());
+    }
+
+    public function testFormattedTextIsSavedAsItIsShown(): void
+    {
+        $page = static fn (string $html): string => self::page([
+            self::element('s', 'section', [self::element('t', 'text', [], ['content' => $html])]),
+        ]);
+        $reader = new PageReader(Registry::builtIn());
+
+        $saved = $reader->read($page('<a href="/x"><p>A</p></a>'));
+        self::assertSame('<p><a href="/x">A</a></p>', $saved->root[0]->children[0]->props['content']);
+
+        // Escaping makes a text longer. What is saved must fit too, or the page could not be opened again.
+        self::assertSame([], self::problems($page(str_repeat("'", 16_000))));
+        self::assertSame(
+            ['/root/0/children/0/props/content invalid_value'],
+            self::problems($page(str_repeat("'", 17_000)))
+        );
+    }
+
     /**
      * @return array{PageReader, Page, array<string, mixed>} A reader without the add-on, the saved page, its data.
      */

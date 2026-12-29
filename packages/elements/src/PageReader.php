@@ -12,6 +12,7 @@ namespace Sitefactory\SFPageBuilder\Elements;
 
 use JsonException;
 use Sitefactory\SFPageBuilder\Elements\Setting\RichTextType;
+use stdClass;
 
 /**
  * Turns page JSON into a checked page: it brings elements up to date, checks everything and fills in defaults.
@@ -39,6 +40,11 @@ final class PageReader
     private int $elements = 0;
 
     private bool $stored = false;
+
+    private string $json = '';
+
+    /** The same JSON, but with objects. Only read if it is needed. */
+    private ?stdClass $objects = null;
 
     /**
      * The page as it was saved last: id => the element, and the type of the element around it.
@@ -99,6 +105,8 @@ final class PageReader
         $this->stored   = $stored;
         $this->filter   = $filter;
         $this->before   = [];
+        $this->json     = $json;
+        $this->objects  = null;
 
         $this->remember($before->root ?? [], null);
 
@@ -221,7 +229,7 @@ final class PageReader
         $isNewer    = $definition !== null && $versionIsValid && $version > $definition->version;
 
         if ($this->stored && $versionIsValid && is_string($id) && ($definition === null || $isNewer)) {
-            return new Node($id, $type, $version, [], [], $data);
+            return new Node($id, $type, $version, [], [], $this->original($path));
         }
 
         if (is_string($id) && ($definition === null || $isNewer) && $this->isUnchanged($id, $data, $parent)) {
@@ -266,15 +274,35 @@ final class PageReader
     }
 
     /**
+     * An element exactly as it is in the JSON. Arrays do not tell {} from [], so they would change what an add-on has
+     * saved.
+     */
+    private function original(string $path): stdClass
+    {
+        $this->objects ??= json_decode($this->json, false, 64, JSON_THROW_ON_ERROR);
+        $found = $this->objects;
+
+        foreach (explode('/', substr($path, 1)) as $key) {
+            $found = is_array($found) ? $found[(int) $key] : $found->$key;
+        }
+
+        return $found;
+    }
+
+    /**
      * @param array<string, mixed> $data
      */
     private function isUnchanged(string $id, array $data, ?Definition $parent): bool
     {
         [$node, $parentType] = $this->before[$id] ?? [null, null];
 
-        return $node?->unavailable !== null
-            && $parentType === $parent?->type
-            && self::sorted($node->unavailable) === self::sorted($data);
+        if ($node?->unavailable === null || $parentType !== $parent?->type) {
+            return false;
+        }
+
+        $before = json_decode((string) json_encode($node->unavailable), true, 64, JSON_THROW_ON_ERROR);
+
+        return self::sorted($before) === self::sorted($data);
     }
 
     /**
