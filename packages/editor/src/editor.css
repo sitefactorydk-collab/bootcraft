@@ -52,6 +52,11 @@
   font-family: inherit;
 }
 
+/* The administration has its own colours for these, and other ones in dark mode. */
+.sfpb :is(label, legend, summary, span, strong, li) {
+  color: inherit;
+}
+
 .sfpb h1 {
   font-size: 15px;
   font-weight: 600;
@@ -79,7 +84,7 @@
 }
 
 /* Buttons. GrapesJS has its own, which start with "gjs-". */
-.sfpb :is(.sfpb-bar, .sfpb-alert, .sfpb-panel) :is(button, a) {
+.sfpb :is(.sfpb-bar a, .sfpb-bar button, .sfpb-alert button, .sfpb-panel button) {
   min-height: 32px;
   padding: 4px 10px;
   border: 1px solid var(--sfpb-line);
@@ -91,7 +96,7 @@
   cursor: pointer;
 }
 
-.sfpb :is(.sfpb-bar, .sfpb-alert, .sfpb-panel) :is(button, a):hover {
+.sfpb :is(.sfpb-bar a, .sfpb-bar button, .sfpb-alert button, .sfpb-panel button):hover {
   background: var(--sfpb-soft);
 }
 
@@ -210,6 +215,7 @@
   padding: 12px 20px !important;
   border: 1px dashed var(--sfpb-muted);
   background: #fff;
+  z-index: 2;
   pointer-events: none;
 }
 
@@ -427,6 +433,11 @@ fieldset.sfpb-setting .sfpb-label {
 
 .sfpb-text-area :is(ul, ol) {
   padding-inline-start: 22px;
+}
+
+.sfpb-text-area a {
+  color: var(--sfpb-accent);
+  text-decoration: underline;
 }
 
 .sfpb-text-area blockquote {

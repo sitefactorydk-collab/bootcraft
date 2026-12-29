@@ -20,6 +20,7 @@ export type Device = keyof typeof DEVICES;
 
 /** What only the editor shows: places that are still empty, and elements that visitors do not see. */
 const CANVAS_CSS = `
+  [data-gjs-type="wrapper"] { min-height: 90vh; }
   [${SLOT}]:empty { min-height: 4rem; outline: 1px dashed #6b7280; outline-offset: -2px; }
   [${PLACEHOLDER}] {
     display: inline-block; padding: .5rem .75rem; border: 1px dashed #6b7280;
