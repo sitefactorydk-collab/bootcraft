@@ -78,7 +78,13 @@ table_structure() {
 check_screen() { # text that the empty page list shows
     local page
     page="$(fetch "$ADMIN?option=com_sfpagebuilder")"
-    grep -q "$1" <<<"$page" || fail 'administration screen shows the empty page list'
+    if ! grep -q "$1" <<<"$page"; then
+        # What Joomla shows instead, without the markup.
+        php -r 'echo preg_replace("/\s+/", " ", strip_tags(preg_replace("#<(script|style).*?</\\1>#s", "", stream_get_contents(STDIN)))), "\n";' <<<"$page" >&2
+        grep -oE '"joomla.messages":.{0,600}' <<<"$page" >&2 || true
+        tail -20 "$WORK/server.log" >&2
+        fail 'administration screen shows the empty page list'
+    fi
     grep -q 'SF Page Builder: Pages' <<<"$page" || fail 'administration screen shows its title'
     if grep -qE 'COM_SFPAGEBUILDER|<b>(Warning|Notice|Deprecated|Fatal error)' <<<"$page"; then
         fail 'administration screen has no untranslated text or PHP messages'
@@ -118,8 +124,7 @@ unzip -q "$JOOMLA_ZIP" -d "$SITE"
 joomla config:set error_reporting=maximum "live_site=http://127.0.0.1:$PORT" >/dev/null
 joomla --version | grep -q "$JOOMLA_VERSION" || fail "site runs Joomla $JOOMLA_VERSION"
 
-# Without the code cache: the command line installs new files, and the server would not notice for two seconds.
-php -d opcache.enable=0 -S "127.0.0.1:$PORT" -t "$SITE" >"$WORK/server.log" 2>&1 &
+php -S "127.0.0.1:$PORT" -t "$SITE" >"$WORK/server.log" 2>&1 &
 SERVER_PID=$!
 for _ in $(seq 20); do curl -s -o /dev/null "http://127.0.0.1:$PORT/" && break; sleep 0.5; done
 
