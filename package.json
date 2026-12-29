@@ -4,12 +4,29 @@
   "license": "GPL-2.0-or-later",
   "type": "module",
   "engines": {
-    "node": ">=20"
+    "node": ">=22.13"
   },
   "scripts": {
-    "test:schema": "node tests/schema/check.mjs"
+    "build": "node build/build-editor.mjs",
+    "check": "npm run types && npm run lint && npm run test",
+    "format": "prettier --write .",
+    "lint": "eslint . && prettier --check .",
+    "test": "vitest run",
+    "test:schema": "node tests/schema/check.mjs",
+    "types": "tsc"
   },
   "devDependencies": {
-    "ajv": "8.21.0"
+    "@types/node": "22.20.8",
+    "ajv": "8.21.0",
+    "esbuild": "0.28.2",
+    "eslint": "10.17.0",
+    "jsdom": "31.3.0",
+    "prettier": "3.10.3",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.79.0",
+    "vitest": "5.1.2"
+  },
+  "dependencies": {
+    "grapesjs": "0.23.9"
   }
 }

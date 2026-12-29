@@ -1,0 +1,441 @@
+/**
+ * @package    SFPageBuilder
+ * @copyright  (C) 2026 Sitefactory
+ * @license    GPL-2.0-or-later
+ */
+@import 'grapesjs/dist/css/grapes.min.css';
+
+.sfpb {
+  --sfpb-ink: #1c2430;
+  --sfpb-muted: #55606f;
+  --sfpb-line: #c9d0d9;
+  --sfpb-soft: #f1f4f7;
+  --sfpb-accent: #0b6b61;
+  --sfpb-error: #a51d2d;
+  --gjs-color-blue: #1f6bb0;
+  --gjs-placeholder-background-color: #d9480f;
+
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  color: var(--sfpb-ink);
+  color-scheme: light;
+  font:
+    14px/1.45 system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
+}
+
+.sfpb *,
+.sfpb *::before,
+.sfpb *::after {
+  box-sizing: border-box;
+}
+
+.sfpb [hidden] {
+  display: none !important;
+}
+
+.sfpb h1,
+.sfpb h2,
+.sfpb h3,
+.sfpb p,
+.sfpb ul,
+.sfpb ol {
+  margin: 0;
+  padding: 0;
+  color: inherit;
+  font-family: inherit;
+}
+
+.sfpb h1 {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.sfpb h2 {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.sfpb h3 {
+  margin-top: 20px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.sfpb :is(button, a, input, select, summary, [role='button'], [role='textbox']):focus-visible,
+.sfpb .sfpb-buttons input:focus-visible + span {
+  outline: 2px solid var(--sfpb-accent);
+  outline-offset: 2px;
+}
+
+.sfpb h2:focus {
+  outline: none;
+}
+
+/* Buttons. GrapesJS has its own, which start with "gjs-". */
+.sfpb :is(.sfpb-bar, .sfpb-alert, .sfpb-panel) :is(button, a) {
+  min-height: 32px;
+  padding: 4px 10px;
+  border: 1px solid var(--sfpb-line);
+  border-radius: 4px;
+  background: #fff;
+  color: var(--sfpb-ink);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.sfpb :is(.sfpb-bar, .sfpb-alert, .sfpb-panel) :is(button, a):hover {
+  background: var(--sfpb-soft);
+}
+
+.sfpb :is(.sfpb-bar, .sfpb-panel) button[aria-pressed='true'] {
+  border-color: var(--sfpb-accent);
+  background: var(--sfpb-accent);
+  color: #fff;
+}
+
+.sfpb button[aria-disabled='true'] {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.sfpb .sfpb-bar .sfpb-primary {
+  border-color: var(--sfpb-accent);
+  background: var(--sfpb-accent);
+  color: #fff;
+  font-weight: 600;
+}
+
+.sfpb .sfpb-bar .sfpb-primary:hover {
+  background: #095a51;
+}
+
+.sfpb-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--sfpb-line);
+}
+
+.sfpb-bar a {
+  display: inline-flex;
+  align-items: center;
+}
+
+.sfpb-devices {
+  display: flex;
+  gap: 4px;
+  margin-inline: 16px;
+}
+
+.sfpb-status {
+  flex: 1;
+  min-width: 120px;
+  color: var(--sfpb-muted);
+  text-align: end;
+}
+
+.sfpb-alert:not(:empty) {
+  max-height: 30vh;
+  padding: 12px 16px;
+  overflow: auto;
+  border-bottom: 1px solid var(--sfpb-line);
+  background: #fdf3dc;
+}
+
+.sfpb-alert ul {
+  padding-inline-start: 20px;
+}
+
+.sfpb-alert li {
+  margin-top: 6px;
+}
+
+.sfpb-main {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 180px minmax(0, 1fr) 320px;
+  min-height: 0;
+}
+
+.sfpb-side {
+  padding: 16px;
+  overflow: auto;
+}
+
+.sfpb-side:first-child {
+  border-inline-end: 1px solid var(--sfpb-line);
+}
+
+.sfpb-side:last-child {
+  border-inline-start: 1px solid var(--sfpb-line);
+}
+
+.sfpb-stage {
+  position: relative;
+  min-width: 0;
+  background: #dfe4ea;
+}
+
+.sfpb-canvas {
+  height: 100%;
+  overflow: hidden;
+}
+
+.sfpb-canvas .gjs-cv-canvas {
+  top: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.sfpb-canvas :is(.gjs-cv-canvas, .gjs-editor, .gjs-editor-cont) {
+  background: none;
+}
+
+.sfpb-empty {
+  position: absolute;
+  inset-inline: 0;
+  top: 96px;
+  width: fit-content;
+  margin-inline: auto !important;
+  padding: 12px 20px !important;
+  border: 1px dashed var(--sfpb-muted);
+  background: #fff;
+  pointer-events: none;
+}
+
+.sfpb-elements {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px !important;
+  list-style: none;
+}
+
+.sfpb-elements [role='button'] {
+  padding: 9px 12px;
+  border: 1px solid var(--sfpb-line);
+  border-radius: 4px;
+  background: #fff;
+  cursor: grab;
+}
+
+.sfpb-elements [role='button']:hover {
+  border-color: var(--sfpb-accent);
+}
+
+.sfpb-help {
+  margin-top: 4px !important;
+  color: var(--sfpb-muted);
+  font-size: 13px;
+}
+
+.sfpb-path {
+  display: flex;
+  flex-wrap: wrap;
+  margin-bottom: 8px !important;
+  list-style: none;
+}
+
+.sfpb-path li:not(:last-child)::after {
+  margin-inline: 2px;
+  color: var(--sfpb-muted);
+  content: '/';
+}
+
+.sfpb .sfpb-path button {
+  min-height: 24px;
+  padding: 0 4px;
+  border: 0;
+  color: var(--sfpb-accent);
+  text-decoration: underline;
+}
+
+.sfpb-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.sfpb-content {
+  display: grid;
+  gap: 4px;
+  margin-top: 8px !important;
+  list-style: none;
+}
+
+.sfpb-content button {
+  width: 100%;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.sfpb-setting {
+  min-width: 0;
+  margin: 18px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.sfpb-setting legend {
+  float: none;
+  width: auto;
+  margin: 0;
+  padding: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.sfpb-setting details {
+  margin: 8px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.sfpb-setting summary {
+  margin: 0;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--sfpb-accent);
+  cursor: pointer;
+}
+
+.sfpb-label {
+  display: block;
+  margin: 8px 0 4px;
+  font-weight: 600;
+}
+
+.sfpb-setting > .sfpb-field > .sfpb-label {
+  margin-top: 0;
+}
+
+fieldset.sfpb-setting .sfpb-label {
+  font-weight: 400;
+}
+
+.sfpb-field :is(input[type='text'], input[type='number'], select),
+.sfpb-link input[type='text'] {
+  width: 100%;
+  min-height: 34px;
+  padding: 5px 8px;
+  border: 1px solid #7d8896;
+  border-radius: 4px;
+  background: #fff;
+  color: var(--sfpb-ink);
+  font: inherit;
+}
+
+.sfpb-field [aria-invalid='true'] {
+  border-color: var(--sfpb-error);
+}
+
+.sfpb-error {
+  margin-top: 4px !important;
+  color: var(--sfpb-error);
+  font-size: 13px;
+}
+
+.sfpb-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 24px;
+  margin: 8px 0;
+}
+
+.sfpb-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.sfpb-buttons label {
+  position: relative;
+  margin: 0;
+}
+
+.sfpb-buttons input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.sfpb-buttons span {
+  display: block;
+  padding: 5px 10px;
+  border: 1px solid #7d8896;
+  border-radius: 4px;
+}
+
+.sfpb-buttons input:checked + span {
+  border-color: var(--sfpb-accent);
+  background: var(--sfpb-accent);
+  color: #fff;
+}
+
+.sfpb-text-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+
+.sfpb-icon::before {
+  content: attr(data-icon);
+}
+
+.sfpb-text-tools select {
+  width: auto !important;
+  max-width: 130px;
+}
+
+.sfpb-link {
+  margin-bottom: 8px;
+  padding: 8px;
+  border: 1px solid var(--sfpb-line);
+  background: var(--sfpb-soft);
+}
+
+.sfpb-text-area {
+  min-height: 160px;
+  max-height: 50vh;
+  padding: 8px 10px;
+  overflow: auto;
+  border: 1px solid #7d8896;
+  border-radius: 4px;
+  overflow-wrap: anywhere;
+}
+
+.sfpb-text-area :is(p, ul, ol, blockquote, pre, h2, h3, h4, h5, h6) {
+  margin: 0 0 8px;
+}
+
+.sfpb-text-area :is(ul, ol) {
+  padding-inline-start: 22px;
+}
+
+.sfpb-text-area blockquote {
+  padding-inline-start: 10px;
+  border-inline-start: 3px solid var(--sfpb-line);
+}
+
+@media (max-width: 900px) {
+  .sfpb-main {
+    grid-template-columns: 130px minmax(0, 1fr) 260px;
+  }
+}

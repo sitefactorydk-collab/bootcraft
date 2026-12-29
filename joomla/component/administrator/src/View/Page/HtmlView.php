@@ -11,18 +11,25 @@ namespace Sitefactory\SFPageBuilder\Administrator\View\Page;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Form;
 use Joomla\CMS\Helper\ContentHelper;
+use Joomla\CMS\Language\LanguageHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Router\Route;
+use Joomla\CMS\Session\Session;
 use Joomla\CMS\Toolbar\ToolbarHelper;
+use Joomla\CMS\Uri\Uri;
+use Sitefactory\SFPageBuilder\Administrator\Controller\PageController;
+use Sitefactory\SFPageBuilder\Administrator\Extension\SFPageBuilderComponent;
 use Sitefactory\SFPageBuilder\Administrator\Model\PageModel;
+use Sitefactory\SFPageBuilder\Elements\EditorSchema;
 use Sitefactory\SFPageBuilder\Elements\InvalidPage;
+use Sitefactory\SFPageBuilder\Elements\Page;
 use Sitefactory\SFPageBuilder\Site\Helper\RouteHelper;
 
 defined('_JEXEC') or die;
 
 /**
- * The settings and content of one page.
+ * The settings of one page, and with the layout "builder" the editor for its content.
  */
 class HtmlView extends BaseHtmlView
 {
@@ -30,6 +37,9 @@ class HtmlView extends BaseHtmlView
     public Form $form;
 
     public object $item;
+
+    /** The content for the editor, or null if it is damaged. */
+    protected ?string $content = null;
 
     /**
      * @param   string|null  $tpl  The name of the template file to parse.
@@ -41,6 +51,14 @@ class HtmlView extends BaseHtmlView
         $model->setUseExceptions(true);
 
         $this->item = $model->getItem();
+
+        if ($this->getLayout() === 'builder') {
+            $this->prepareEditor($model);
+            parent::display($tpl);
+
+            return;
+        }
+
         $this->form = $model->getForm();
         $this->form->addControlField('task');
 
@@ -48,6 +66,89 @@ class HtmlView extends BaseHtmlView
         $this->addToolbar($model);
 
         parent::display($tpl);
+    }
+
+    private function prepareEditor(PageModel $model): void
+    {
+        $id = (int) $this->item->id;
+
+        if ($id < 1) {
+            // Only a page that was saved once can be opened. The button in the form takes care of that.
+            Factory::getApplication()->redirect(Route::_('index.php?option=com_sfpagebuilder&task=page.add', false));
+        }
+
+        $this->setDocumentTitle(Text::sprintf('COM_SFPAGEBUILDER_EDITOR_TITLE', $this->item->title));
+
+        if (Factory::getApplication()->getInput()->getBool('empty')) {
+            $this->content = (new Page([]))->toJson();
+        } else {
+            try {
+                $this->content = $model->readContent($this->item->content)->toJson();
+            } catch (InvalidPage) {
+                // The layout explains it and offers to start again.
+                return;
+            }
+        }
+
+        $document = $this->getDocument();
+        $assets   = $document->getWebAssetManager();
+        $assets->getRegistry()->addExtensionRegistryFile('com_sfpagebuilder');
+        $assets->useStyle('com_sfpagebuilder.editor')->useScript('com_sfpagebuilder.editor')->useScript('keepalive');
+
+        /** @var SFPageBuilderComponent $component */
+        $component = Factory::getApplication()->bootComponent('com_sfpagebuilder');
+        $site      = Uri::root();
+
+        $document->addScriptOptions('com_sfpagebuilder.editor', [
+            'id'           => $id,
+            'token'        => Session::getFormToken(),
+            'schema'       => (new EditorSchema($component->getElements(), self::translate(...)))->toArray(),
+            'editUrl'      => Route::_(PageController::getEditorUrl($id), false),
+            'settingsUrl'  => Route::_("index.php?option=com_sfpagebuilder&task=page.edit&id=$id", false),
+            'formUrl'      => Route::_('index.php?option=com_sfpagebuilder', false),
+            'canvasUrl'    => $site . 'index.php?option=com_sfpagebuilder&view=canvas&tmpl=component',
+            'bootstrapUrl' => $site . 'media/vendor/bootstrap/css/bootstrap.min.css',
+            'viewUrl'      => $this->getPublicUrl(),
+        ]);
+
+        self::addTexts();
+    }
+
+    /**
+     * Hands every text of the editor to JavaScript.
+     */
+    private static function addTexts(): void
+    {
+        $file = JPATH_ADMINISTRATOR . '/components/com_sfpagebuilder/language/en-GB/com_sfpagebuilder.ini';
+
+        foreach (array_keys(LanguageHelper::parseIniFile($file)) as $key) {
+            if (str_starts_with($key, 'COM_SFPAGEBUILDER_EDITOR_')) {
+                Text::script($key);
+            }
+        }
+    }
+
+    /**
+     * Titles in element definitions are English. A language file can translate them: "heading.settings.level.title"
+     * becomes COM_SFPAGEBUILDER_ELEMENT_HEADING_SETTINGS_LEVEL_TITLE.
+     */
+    private static function translate(string $key, string $english): string
+    {
+        $words = preg_replace(['/(?<=[a-z0-9])(?=[A-Z])/', '/[^A-Za-z0-9]+/'], '_', $key);
+        $name  = 'COM_SFPAGEBUILDER_ELEMENT_' . strtoupper((string) $words);
+
+        return Factory::getApplication()->getLanguage()->hasKey($name) ? Text::_($name) : $english;
+    }
+
+    private function getPublicUrl(): ?string
+    {
+        if (!$this->item->id || (int) $this->item->published !== 1) {
+            return null;
+        }
+
+        $url = RouteHelper::getPageRoute("{$this->item->id}:{$this->item->alias}", $this->item->language);
+
+        return Route::link('site', $url, false);
     }
 
     private function addWarnings(PageModel $model): void
@@ -89,6 +190,10 @@ class HtmlView extends BaseHtmlView
         );
 
         if (!$checkedOut && ($id ? $model->canEdit($id) : $canCreate)) {
+            $toolbar->standardButton('build', 'COM_SFPAGEBUILDER_TOOLBAR_BUILD', 'page.build')
+                ->icon('icon-pencil-alt')
+                ->buttonClass('btn btn-primary')
+                ->formValidation(true);
             $toolbar->apply('page.apply');
 
             $group = $toolbar->dropdownButton('save-group')->getChildToolbar();
@@ -101,9 +206,8 @@ class HtmlView extends BaseHtmlView
 
         $toolbar->cancel('page.cancel', $id ? 'JTOOLBAR_CLOSE' : 'JTOOLBAR_CANCEL');
 
-        if ($id && (int) $this->item->published === 1) {
-            $url = RouteHelper::getPageRoute("$id:{$this->item->alias}", $this->item->language);
-            $toolbar->preview(Route::link('site', $url, false), 'JGLOBAL_PREVIEW', true);
+        if (($url = $this->getPublicUrl()) !== null) {
+            $toolbar->preview($url, 'JGLOBAL_PREVIEW', true);
         }
     }
 }

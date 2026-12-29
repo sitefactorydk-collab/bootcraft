@@ -3,10 +3,12 @@
 /**
  * Builds the installable Joomla package.
  *
+ * The editor must be compiled first: npm ci && npm run build
+ *
  * Usage: php build/build.php [--version=X.Y.Z] [--output=directory]
  *
  * The version and display name come from project.json and replace the {{VERSION}} and
- * {{DISPLAY_NAME}} markers in the XML and INI files. --version is for testing updates.
+ * {{DISPLAY_NAME}} markers in the XML, INI and JSON files. --version is for testing updates.
  *
  * @package    SFPageBuilder
  * @copyright  (C) 2026 Sitefactory
@@ -61,9 +63,31 @@ function sharedFiles(): array
 }
 
 /**
+ * The compiled editor.
+ *
+ * @return array<string, string> Path in the ZIP => file to add.
+ */
+function editorFiles(): array
+{
+    $files = [];
+
+    foreach (['js/editor.min.js', 'css/editor.min.css', 'licenses.txt'] as $path) {
+        $file = ROOT . "/dist/media/$path";
+
+        if (!is_file($file)) {
+            throw new RuntimeException('The editor is not compiled yet. Run: npm ci && npm run build');
+        }
+
+        $files["media/$path"] = $file;
+    }
+
+    return $files;
+}
+
+/**
  * Zips a source directory together with the licence and any extra files.
  *
- * @param array<string, string> $markers Marker => value, replaced in XML and INI files.
+ * @param array<string, string> $markers Marker => value, replaced in XML, INI and JSON files.
  * @param array<string, string> $extra   Path in the ZIP => file to add.
  */
 function createZip(string $target, string $source, array $markers, array $extra = []): void
@@ -81,7 +105,7 @@ function createZip(string $target, string $source, array $markers, array $extra 
             throw new RuntimeException("Cannot read $source/$path");
         }
 
-        if (preg_match('/\.(xml|ini)$/', $path)) {
+        if (preg_match('/\.(xml|ini|json)$/', $path)) {
             // Values must be safe in both formats, so project.json may not contain markup or quotes.
             $content = strtr($content, $markers);
         }
@@ -120,7 +144,7 @@ try {
     $component = "$output/com_sfpagebuilder.zip";
     $package   = "$output/pkg_sfpagebuilder-$version.zip";
 
-    createZip($component, ROOT . '/joomla/component', $markers, sharedFiles());
+    createZip($component, ROOT . '/joomla/component', $markers, sharedFiles() + editorFiles());
     createZip($package, ROOT . '/joomla/package', $markers, ['packages/com_sfpagebuilder.zip' => $component]);
 
     // Only the package is meant to be installed.

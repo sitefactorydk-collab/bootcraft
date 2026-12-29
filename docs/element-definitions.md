@@ -1,6 +1,6 @@
 # Element definitions
 
-An element is one JSON file. It needs no PHP. The page reader, the renderer, the JSON Schema and later the editor and the MCP server all read this file.
+An element is one JSON file. It needs no PHP. The page reader, the renderer, the JSON Schema and the editor all read this file, and later the MCP server.
 
 - Our own elements: `packages/elements/definitions/`
 - A complete example of an element from outside, with migrations: `tests/fixtures/addon/notice.json`
@@ -73,9 +73,13 @@ One entry for each older version. Steps run in order:
 | `{"op": "responsive", "setting": "a"}` | `5` becomes `{"base": 5}` |
 | `{"op": "set", "setting": "a", "value": 1}` | Fills it in if it is missing. Use this when a default changes. |
 
+## Translations
+
+The texts in a definition are English. In Joomla, a language file can translate them. The key consists of the type, the place and the name: `COM_SFPAGEBUILDER_ELEMENT_HEADING_TITLE`, `COM_SFPAGEBUILDER_ELEMENT_HEADING_SETTINGS_LEVEL_DESCRIPTION`, `COM_SFPAGEBUILDER_ELEMENT_HEADING_SETTINGS_LEVEL_OPTIONS_1`. For `vendor/faq`, it starts with `COM_SFPAGEBUILDER_ELEMENT_VENDOR_FAQ_`.
+
 ## Rules for anything that reads templates
 
-The editor preview must give the same HTML as `TemplateRenderer.php`:
+The editor preview (`packages/editor/src/template.ts`) must give the same HTML as `TemplateRenderer.php`:
 
 - Elements next to each other are separated by one line break. An element that renders nothing is left out completely.
 - `class` comes first, then `attributes` in their order, then `href`, `target` and `rel`.

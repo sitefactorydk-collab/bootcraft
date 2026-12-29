@@ -1,0 +1,20 @@
+{
+    "$schema": "https://developer.joomla.org/schemas/json-schema/web_assets.json",
+    "name": "com_sfpagebuilder",
+    "version": "{{VERSION}}",
+    "license": "GPL-2.0-or-later",
+    "assets": [
+        {
+            "name": "com_sfpagebuilder.editor",
+            "type": "style",
+            "uri": "com_sfpagebuilder/editor.min.css"
+        },
+        {
+            "name": "com_sfpagebuilder.editor",
+            "type": "script",
+            "uri": "com_sfpagebuilder/editor.min.js",
+            "dependencies": ["core"],
+            "attributes": { "defer": true }
+        }
+    ]
+}

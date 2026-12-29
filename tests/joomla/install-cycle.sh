@@ -6,6 +6,8 @@
 # Usage:   tests/joomla/install-cycle.sh <joomla-version>
 # Example: tests/joomla/install-cycle.sh 6.2.2
 #
+# Compile the editor first: npm ci && npm run build
+#
 # Needs: PHP with mysqli and curl, git, curl, unzip, the mysql client, and an EMPTY database.
 # Database settings: DB_HOST (127.0.0.1), DB_USER (root), DB_PASS (root), DB_NAME (sfpb_test).
 # Set JOOMLA_ZIP to use a package that is already downloaded, and PORT to change the web port.
@@ -19,9 +21,10 @@ DB_PASS="${DB_PASS:-root}"
 DB_NAME="${DB_NAME:-sfpb_test}"
 PORT="${PORT:-8090}"
 
-# The version that the update starts from. It is built from this commit.
-OLD_VERSION='0.2.0'
-OLD_COMMIT='e1c75a755ab4e3ab10102c16ab270cd7a6a3d151'
+# The version that the update starts from. It is built from this commit. From 0.4.0 on, its editor has to be compiled
+# too, so add "(cd "$WORK/old" && npm ci && npm run build)" before it is built.
+OLD_VERSION='0.3.0'
+OLD_COMMIT='44a94c27366133c1a4910e5324a039fec0f36c12'
 
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 WORK="$(mktemp -d)"
@@ -136,10 +139,10 @@ echo 'Install'
 joomla extension:install --path="$OLD_ZIP" >"$WORK/out" || { cat "$WORK/out" >&2; fail 'installs'; }
 expect 'package is registered' "$OLD_VERSION" "$(installed_version pkg_sfpagebuilder)"
 expect 'component is registered' "$OLD_VERSION" "$(installed_version com_sfpagebuilder)"
-expect 'database version is recorded' 0.1.0 "$(sql "SELECT version_id FROM t_schemas JOIN t_extensions USING (extension_id) WHERE element = 'com_sfpagebuilder'")"
+expect 'database version is recorded' 0.3.0 "$(sql "SELECT version_id FROM t_schemas JOIN t_extensions USING (extension_id) WHERE element = 'com_sfpagebuilder'")"
 expect 'administration menu item exists' 1 "$(sql "SELECT COUNT(*) FROM t_menu WHERE client_id = 1 AND link LIKE '%option=com_sfpagebuilder%'")"
 log_in
-check_screen 'No pages yet'
+check_screen 'No pages have been created yet'
 
 echo 'Permissions'
 expect 'a visitor who is not logged in does not see the screen' 0 \

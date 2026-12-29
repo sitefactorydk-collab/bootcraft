@@ -1,0 +1,9 @@
+/dist/
+/vendor/
+/joomla/component/
+/packages/elements/
+/packages/renderer/
+/tests/fixtures/
+*.md
+*.json
+*.yml

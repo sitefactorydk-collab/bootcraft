@@ -27,7 +27,10 @@
         }
     },
     "scripts": {
-        "build": "@php build/build.php",
+        "build": [
+            "npm run build",
+            "@php build/build.php"
+        ],
         "schema": "@php build/export-schema.php",
         "lint": "phpcs",
         "test": "phpunit",
@@ -37,11 +40,11 @@
         ]
     },
     "scripts-descriptions": {
-        "build": "Build the installable Joomla ZIP in dist/",
+        "build": "Compile the editor and build the installable Joomla ZIP in dist/",
         "schema": "Export the page format as JSON Schema to dist/page.schema.json",
         "lint": "Check PHP code style (PSR-12)",
         "test": "Run the unit tests",
-        "check": "Run the code style check and the unit tests"
+        "check": "Run the code style check and the unit tests for PHP"
     },
     "config": {
         "platform": {

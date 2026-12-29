@@ -35,7 +35,7 @@ final class RichText
     /**
      * Removed together with what is inside. Any other unknown tag is removed, but its text stays.
      */
-    private const DROPPED = [
+    public const DROPPED = [
         'script', 'style', 'template', 'noscript', 'iframe', 'object', 'embed', 'applet', 'svg', 'math',
         'head', 'title', 'textarea', 'select', 'xmp', 'noembed', 'noframes', 'plaintext',
     ];

@@ -13,6 +13,7 @@ use Joomla\CMS\Language\Multilanguage;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
+use Sitefactory\SFPageBuilder\Administrator\Controller\PageController;
 
 /** @var \Sitefactory\SFPageBuilder\Administrator\View\Pages\HtmlView $this */
 
@@ -117,6 +118,13 @@ $sort      = static fn (string $label, string $column): string
                                 <div class="small break-word">
                                     <?php echo Text::sprintf('JGLOBAL_LIST_ALIAS', $this->escape($item->alias)); ?>
                                 </div>
+                                <?php if ($canEdit) : ?>
+                                    <a
+                                        class="small"
+                                        href="<?php echo Route::_(PageController::getEditorUrl((int) $item->id)); ?>"
+                                        aria-label="<?php echo Text::_('COM_SFPAGEBUILDER_LIST_BUILD') . " $title"; ?>"
+                                    ><?php echo Text::_('COM_SFPAGEBUILDER_LIST_BUILD'); ?></a>
+                                <?php endif; ?>
                             </th>
                             <td class="small d-none d-md-table-cell">
                                 <?php echo $this->escape($item->access_level); ?>

@@ -58,7 +58,7 @@ final class PackageTest extends TestCase
     public function testNoMarkersAreLeft(): void
     {
         foreach (self::$package + self::$component as $path => $content) {
-            if (preg_match('/\.(xml|ini)$/', $path)) {
+            if (preg_match('/\.(xml|ini|json)$/', $path)) {
                 self::assertStringNotContainsString('{{', $content, $path);
             }
         }
@@ -70,7 +70,11 @@ final class PackageTest extends TestCase
     public function testComponentManifestListsExactlyTheFiles(string $folder): void
     {
         $manifest = $this->manifest(self::$component, 'sfpagebuilder.xml');
-        $files    = $folder === 'site' ? $manifest->files : $manifest->administration->files;
+        $files    = match ($folder) {
+            'site'  => $manifest->files,
+            'media' => $manifest->media,
+            default => $manifest->administration->files,
+        };
         $listed   = [];
 
         self::assertSame($folder, (string) $files['folder']);
@@ -95,7 +99,7 @@ final class PackageTest extends TestCase
      */
     public static function parts(): array
     {
-        return ['administration' => ['administrator'], 'site' => ['site']];
+        return ['administration' => ['administrator'], 'site' => ['site'], 'media' => ['media']];
     }
 
     public function testSharedCodeIsIncluded(): void
@@ -108,6 +112,27 @@ final class PackageTest extends TestCase
                 $path = "administrator/packages/$folder/" . basename($file);
                 self::assertStringEqualsFile($file, self::$component[$path] ?? '', $path);
             }
+        }
+    }
+
+    public function testEditorIsIncludedAndLoadsNothingFromElsewhere(): void
+    {
+        $assets = json_decode(self::$component['media/joomla.asset.json'], true, 8, JSON_THROW_ON_ERROR);
+
+        self::assertSame(self::VERSION, $assets['version']);
+
+        foreach ($assets['assets'] as $asset) {
+            $folder = $asset['type'] === 'style' ? 'css' : 'js';
+            self::assertArrayHasKey("media/$folder/" . basename($asset['uri']), self::$component);
+        }
+
+        self::assertDoesNotMatchRegularExpression(
+            '~(?:url\(|@import)\s*["\']?(?:https?:)?//~',
+            self::$component['media/css/editor.min.css']
+        );
+
+        foreach (['grapesjs', 'backbone', 'underscore', 'codemirror', 'Oliver Sartun'] as $name) {
+            self::assertStringContainsString($name, self::$component['media/licenses.txt']);
         }
     }
 
@@ -170,7 +195,10 @@ final class PackageTest extends TestCase
         }
 
         // The start of keys that Joomla or our code completes.
-        $used = array_diff($used, ['COM_SFPAGEBUILDER_PAGES', 'COM_SFPAGEBUILDER_PROBLEM_']);
+        $used = array_diff($used, [
+            'COM_SFPAGEBUILDER_PAGES', 'COM_SFPAGEBUILDER_PROBLEM_', 'COM_SFPAGEBUILDER_EDITOR_',
+            'COM_SFPAGEBUILDER_ELEMENT_', 'COM_SFPAGEBUILDER_ELEMENT_HEADING_SETTINGS_LEVEL_TITLE',
+        ]);
 
         foreach (['PUBLISHED', 'UNPUBLISHED', 'TRASHED', 'DELETED', 'CHECKED_IN'] as $action) {
             array_push(

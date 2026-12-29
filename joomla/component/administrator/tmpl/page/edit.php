@@ -40,7 +40,15 @@ $title = Text::_($id ? 'COM_SFPAGEBUILDER_PAGE_EDIT_TITLE' : 'COM_SFPAGEBUILDER_
         <?php echo HTMLHelper::_('uitab.addTab', 'pageTab', 'content', Text::_('COM_SFPAGEBUILDER_TAB_CONTENT')); ?>
         <div class="row">
             <div class="col-lg-9">
-                <div class="form-vertical"><?php echo $this->form->renderField('content'); ?></div>
+                <fieldset class="options-form">
+                    <legend><?php echo Text::_('COM_SFPAGEBUILDER_CONTENT_LEGEND'); ?></legend>
+                    <p><?php echo Text::_('COM_SFPAGEBUILDER_CONTENT_DESC'); ?></p>
+                    <joomla-toolbar-button task="page.build" form="#page-form" form-validation>
+                        <button type="button" class="btn btn-primary">
+                            <?php echo Text::_('COM_SFPAGEBUILDER_TOOLBAR_BUILD'); ?>
+                        </button>
+                    </joomla-toolbar-button>
+                </fieldset>
             </div>
             <div class="col-lg-3"><?php echo LayoutHelper::render('joomla.edit.global', $this); ?></div>
         </div>

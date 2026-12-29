@@ -25,8 +25,13 @@ final class Setting
 
     private const OPTIONAL = ['responsive', 'control', 'example'];
 
+    /**
+     * @param array<string, mixed> $limits What the kind of setting needs besides: maxLength, min and max, or options.
+     */
     private function __construct(
         public readonly string $name,
+        public readonly string $kind,
+        public readonly array $limits,
         public readonly string $title,
         public readonly string $description,
         public readonly SettingType $type,
@@ -84,6 +89,8 @@ final class Setting
 
         $setting = new self(
             $name,
+            $kind,
+            array_intersect_key($data, array_flip($keys)),
             Shape::text($data['title'], "$where: \"title\""),
             Shape::text($data['description'], "$where: \"description\""),
             $type,

@@ -30,6 +30,13 @@
         <folder>src</folder>
         <folder>tmpl</folder>
     </files>
+    <!-- The compiled editor. The build script adds it. -->
+    <media destination="com_sfpagebuilder" folder="media">
+        <filename>joomla.asset.json</filename>
+        <filename>licenses.txt</filename>
+        <folder>css</folder>
+        <folder>js</folder>
+    </media>
     <administration>
         <menu img="class:file-alt">COM_SFPAGEBUILDER</menu>
         <files folder="administrator">

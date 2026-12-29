@@ -18,23 +18,23 @@ const failures = [];
 let checked = 0;
 
 for (const name of list('tests/fixtures/pages/')) {
-  checked++;
-  if (!validate(read(`tests/fixtures/pages/${name}`))) {
-    failures.push(`${name} should be accepted: ${ajv.errorsText(validate.errors)}`);
-  }
+    checked++;
+    if (!validate(read(`tests/fixtures/pages/${name}`))) {
+        failures.push(`${name} should be accepted: ${ajv.errorsText(validate.errors)}`);
+    }
 }
 
 for (const name of list('tests/fixtures/invalid-pages/')) {
-  const { page, schemaRejects } = read(`tests/fixtures/invalid-pages/${name}`);
-  checked++;
-  if (validate(page) === schemaRejects) {
-    failures.push(`${name} should be ${schemaRejects ? 'refused' : 'accepted, because only PHP can check it'}`);
-  }
+    const { page, schemaRejects } = read(`tests/fixtures/invalid-pages/${name}`);
+    checked++;
+    if (validate(page) === schemaRejects) {
+        failures.push(`${name} should be ${schemaRejects ? 'refused' : 'accepted, because only PHP can check it'}`);
+    }
 }
 
 if (failures.length > 0 || checked === 0) {
-  console.error(failures.join('\n') || 'No pages found');
-  process.exit(1);
+    console.error(failures.join('\n') || 'No pages found');
+    process.exit(1);
 }
 
 console.log(`The schema is correct for ${checked} pages`);

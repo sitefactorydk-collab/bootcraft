@@ -45,6 +45,9 @@ class PageModel extends AdminModel
      */
     public $typeAlias = 'com_sfpagebuilder.page';
 
+    /** @var Problem[] */
+    private array $problems = [];
+
     /**
      * Whether the user may edit a page. "Edit own" is enough for pages that the user has created.
      */
@@ -104,6 +107,8 @@ class PageModel extends AdminModel
      */
     public function save($data): bool
     {
+        $this->problems = [];
+
         if (!$this->getCurrentUser()->authorise('core.admin', $this->option)) {
             unset($data['rules']);
         }
@@ -121,13 +126,25 @@ class PageModel extends AdminModel
         return $this->getPageReader()->readStored($content);
     }
 
+    /**
+     * What was wrong with the content when it was saved last. The texts are not escaped.
+     *
+     * @return  list<array{path: string, message: string}>
+     */
+    public function getProblems(): array
+    {
+        return array_map(
+            static fn (Problem $problem): array => ['path' => $problem->path, 'message' => self::text($problem)],
+            array_slice($this->problems, 0, self::SHOWN_PROBLEMS)
+        );
+    }
+
     protected function loadFormData(): object
     {
         $data = $this->getItem();
 
-        if (!empty($data->content)) {
-            $data->content = $this->readable($data->content);
-        }
+        // The settings form does not hold the content. The editor saves it on its own.
+        unset($data->content);
 
         if (!$data->id) {
             $data->access = Factory::getApplication()->get('access', 1);
@@ -181,6 +198,8 @@ class PageModel extends AdminModel
                 ->read($content, $before, ComponentHelper::filterText(...))
                 ->toJson();
         } catch (InvalidPage $e) {
+            $this->problems = $e->problems;
+
             throw new RuntimeException($this->describe($e->problems));
         }
     }
@@ -229,23 +248,6 @@ class PageModel extends AdminModel
     }
 
     /**
-     * Brings saved content up to date and lays it out for reading. Damaged content is shown as it is.
-     */
-    private function readable(string $content): string
-    {
-        try {
-            $content = $this->readContent($content)->toJson();
-        } catch (InvalidPage) {
-            return $content;
-        }
-
-        return json_encode(
-            json_decode($content, false, 512, JSON_THROW_ON_ERROR),
-            JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE
-        );
-    }
-
-    /**
      * Messages in Joomla may contain HTML, and problems can quote what the user sent.
      *
      * @param   Problem[]  $problems
@@ -255,11 +257,7 @@ class PageModel extends AdminModel
         $lines = [Text::_('COM_SFPAGEBUILDER_ERROR_CONTENT_INVALID')];
 
         foreach (array_slice($problems, 0, self::SHOWN_PROBLEMS) as $problem) {
-            $lines[] = htmlspecialchars(
-                Text::_('COM_SFPAGEBUILDER_PROBLEM_' . strtoupper($problem->code)) . " [$problem]",
-                ENT_QUOTES | ENT_SUBSTITUTE,
-                'UTF-8'
-            );
+            $lines[] = htmlspecialchars(self::text($problem), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
         }
 
         if (count($problems) > self::SHOWN_PROBLEMS) {
@@ -267,5 +265,10 @@ class PageModel extends AdminModel
         }
 
         return implode('<br>', $lines);
+    }
+
+    private static function text(Problem $problem): string
+    {
+        return Text::_('COM_SFPAGEBUILDER_PROBLEM_' . strtoupper($problem->code)) . " [$problem]";
     }
 }

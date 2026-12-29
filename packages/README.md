@@ -6,7 +6,7 @@ Code here is used by every CMS. It must not contain Joomla or WordPress classes,
 |---|---|---|
 | `elements/` | Element definitions, page format, validation, migrations, JSON Schema | PHP only |
 | `renderer/` | Turns a page into Bootstrap 5.3 HTML | `elements/` |
-| `editor/` | Visual editor, from milestone 1.4 | |
+| `editor/` | Visual editor in TypeScript | GrapesJS, and `EditorSchema` from `elements/` as JSON |
 
 ```php
 $registry = Registry::builtIn();
@@ -25,5 +25,19 @@ $html   = (new PageRenderer($registry, $links))->render($page);
 ```
 
 `$links` is optional and implements `LinkResolver`, so the CMS can turn stored addresses into readable ones.
+
+## Editor
+
+```ts
+import { createEditor } from './editor/src/index';
+
+await createEditor(container, { page, schema, host });
+```
+
+- `page` comes from `$reader->readStored($json)->toJson()`.
+- `schema` comes from `(new EditorSchema($registry, $translate))->toArray()`. The editor knows no element by itself.
+- `host` is what the CMS provides: texts, saving, the style sheets of the website, and closing. See `editor/src/host.ts`. For Joomla, it is in `joomla/editor/`.
+
+What the editor sends to `host.save()` must go through `$reader->read()`, like any other input.
 
 See [docs/element-definitions.md](../docs/element-definitions.md) for how to write an element.

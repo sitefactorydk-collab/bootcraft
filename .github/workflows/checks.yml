@@ -25,6 +25,11 @@ jobs:
           coverage: none
       - run: composer validate --strict
       - run: composer install --no-interaction --no-progress
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run build
       - run: composer check
       - run: composer build
       - uses: actions/upload-artifact@v4
@@ -33,6 +38,22 @@ jobs:
           name: pkg_sfpagebuilder
           path: dist/*.zip
           if-no-files-found: error
+
+  editor:
+    name: Editor
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: composer install --no-interaction --no-progress
+      - run: npm ci
+      - run: npm run check
 
   schema:
     name: JSON Schema
@@ -82,6 +103,11 @@ jobs:
           php-version: ${{ matrix.php }}
           extensions: curl, gd, intl, mbstring, mysqli, simplexml, zip
           coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run build
       - name: Wait for the database
         run: |
           for _ in $(seq 60); do

@@ -94,7 +94,8 @@ final class Browser
         $this->status = curl_getinfo($this->curl, CURLINFO_RESPONSE_CODE);
 
         // PHP messages and missing translations are never right, whatever is being tested.
-        $wrong = '/<b>(Warning|Notice|Deprecated|Fatal error)<.{0,300}|\bCOM_SFPAGEBUILDER_\w+/s';
+        // The names of texts for JavaScript are fine: "COM_...":"Text".
+        $wrong = '/<b>(Warning|Notice|Deprecated|Fatal error)<.{0,300}|\bCOM_SFPAGEBUILDER_\w++(?!":)/s';
 
         if (preg_match($wrong, $html, $match)) {
             check("$path shows no PHP message and no untranslated text", false, $match[0]);
@@ -184,20 +185,78 @@ function page(array ...$content): string
 }
 
 /**
- * Saves a page as the form does.
+ * Opens a page in the editor.
+ */
+function openEditor(Browser $browser, int $id): string
+{
+    return $browser->get(
+        "administrator/index.php?option=com_sfpagebuilder&task=page.edit&layout=builder&tmpl=component&id=$id"
+    );
+}
+
+/**
+ * Saves the content of a page as the editor does.
+ *
+ * @return array{success: bool, message: ?string, data: ?array<string, mixed>}
+ */
+function saveContent(Browser $browser, int $id, string $content, ?string $token = null): array
+{
+    if ($token === null) {
+        preg_match('/"token":"([0-9a-f]{32})"/', openEditor($browser, $id), $match);
+        $token = $match[1] ?? 'none';
+    }
+
+    $json = $browser->post('administrator/index.php?option=com_sfpagebuilder&format=json', [
+        'task' => 'page.saveContent', 'id' => $id, 'content' => $content, $token => 1,
+    ]);
+
+    return (json_decode($json, true) ?: []) + ['success' => false, 'message' => $json, 'data' => null];
+}
+
+/**
+ * The page that the editor gets.
+ */
+function editorPage(string $html): string
+{
+    preg_match('/id="sfpb-editor" data-page="([^"]*)"/', $html, $match);
+
+    return html_entity_decode($match[1] ?? '', ENT_QUOTES | ENT_HTML5);
+}
+
+/**
+ * Saves the settings of a page as the form does, and then its content as the editor does.
  *
  * @param array<string, mixed> $fields
  */
 function save(Browser $browser, int $id, array $fields, ?string $token = null): string
 {
+    $content = $fields['content'] ?? '';
+    $count   = countPages();
+    unset($fields['content']);
+
     // This is what the "New" button and the title in the list do. It also reserves the page for the user.
     $task  = $id ? "page.edit&id=$id" : 'page.add';
     $token ??= $browser->token("administrator/index.php?option=com_sfpagebuilder&task=$task");
 
-    return $browser->post("administrator/index.php?option=com_sfpagebuilder&layout=edit&id=$id", [
+    $html = $browser->post("administrator/index.php?option=com_sfpagebuilder&layout=edit&id=$id", [
         'jform' => $fields + ['id' => $id, 'published' => 1, 'access' => 1, 'language' => '*'],
         'task'  => 'page.save',
         $token  => 1,
+    ]);
+
+    if ($content !== '' && ($id > 0 || countPages() > $count)) {
+        saveContent($browser, $id ?: newest(), $content);
+        // As the "Close" button does.
+        closePage($browser, $id ?: newest());
+    }
+
+    return $html;
+}
+
+function closePage(Browser $browser, int $id): void
+{
+    $browser->post('administrator/index.php?option=com_sfpagebuilder', [
+        'task' => 'page.cancel', 'id' => $id, $browser->token(LIST_VIEW) => 1,
     ]);
 }
 
@@ -286,25 +345,74 @@ check('the page has its own permissions', (int) value(
     ["com_sfpagebuilder.page.$id", 'com_sfpagebuilder', column($id, 'asset_id')]
 ) === 1);
 
-$html = $admin->get("administrator/index.php?option=com_sfpagebuilder&task=page.edit&id=$id");
-preg_match('#<textarea[^>]*name="jform\[content\]"[^>]*>(.*?)</textarea>#s', $html, $match);
-$shown  = html_entity_decode($match[1] ?? '', ENT_QUOTES | ENT_HTML5);
 $before = (string) column($id, 'content');
-check('the form shows the saved content', json_decode($shown) == json_decode($before) && $shown !== '');
-save($admin, $id, ['title' => 'First page', 'alias' => 'first-page', 'content' => $shown]);
-check('saving it again changes nothing in the content', column($id, 'content') === $before);
+save($admin, $id, ['title' => 'First page', 'alias' => 'first-page']);
 check('the title is changed', column($id, 'title') === 'First page');
+check('saving the settings does not touch the content', column($id, 'content') === $before);
 check('the page is free for others after closing', column($id, 'checked_out') === null);
 
+echo "Editor\n";
+$html = openEditor($admin, $id);
+check('the editor gets the saved content', editorPage($html) === $before && $before !== '');
+check('and every element with its settings', has($html, '"type":"button"', '"title":"Colour"', '"template":'));
+preg_match_all('#/media/com_sfpagebuilder/(?:js|css)/editor\.min\.(?:js|css)#', $html, $files);
+check('its files exist', count($files[0]) === 2
+    && array_filter($files[0], static fn (string $file): bool => !is_file($directory . $file)) === []);
+check('the page is reserved while it is open', column($id, 'checked_out') !== null);
+$answer = saveContent($admin, $id, $before);
+check('saving it again changes nothing', $answer['success'] && column($id, 'content') === $before);
+check('the answer holds the stored page', json_encode(
+    $answer['data']['page'] ?? null
+) === json_encode(json_decode($before, true)));
+
+$other  = page(element('h1', 'heading', ['text' => '"Other" <b>text</b> <!--<script>']));
+$answer = saveContent($admin, $id, $other, str_repeat('0', 32));
+check('content without a valid form token is refused', $admin->status === 403 && column($id, 'content') === $before);
+check('and the editor can tell that it needs a new one', !$answer['success'] && $answer['data'] === null);
+$token = $visitor->token('index.php?option=com_users&view=login');
+saveContent($visitor, $id, $other, $token);
+check('visitors cannot save content', column($id, 'content') === $before);
+preg_match('/"token":"([0-9a-f]{32})"/', openEditor($admin, $id), $match);
+closePage($admin, $id);
+saveContent($admin, $id, $other, $match[1]);
+check('nor can anyone save a page that is not open', column($id, 'content') === $before);
+$answer = saveContent($admin, $id, $other);
+check('changed content is saved', $answer['success'] && column($id, 'title') === 'First page'
+    && has((string) column($id, 'content'), '<b>text</b> <!--<script>'));
+check('text with markup reaches the editor unharmed', editorPage(openEditor($admin, $id)) === column($id, 'content'));
+saveContent($admin, $id, $before);
+
 $attack = str_replace('"props":{}', '"props":{"<img src=x onerror=alert(1)>":1}', page());
-$html   = save($admin, $id, ['title' => 'Broken', 'alias' => 'first-page', 'content' => $attack]);
-check('content with mistakes is refused', column($id, 'content') === $before && column($id, 'title') === 'First page');
-check('the message says why', has($html, 'The page content has mistakes:', 'has a setting that does not exist'));
-check('the message is escaped', !str_contains($html, '<img src=x') && has($html, '&lt;img src=x'));
-check('what was typed is still in the form', has($html, 'value="Broken"'));
+$answer = saveContent($admin, $id, $attack);
+check('content with mistakes is refused', $admin->status === 422 && column($id, 'content') === $before);
+check('the answer says what and where', $answer['message'] === 'The page content has mistakes:'
+    && str_starts_with($answer['data']['problems'][0]['path'] ?? '', '/root/0/props/')
+    && has($answer['data']['problems'][0]['message'], 'has a setting that does not exist'), json_encode($answer));
+$answer = saveContent($admin, $id, '{"schemaVersion":1,');
+check('broken JSON is refused', has($answer['data']['problems'][0]['message'] ?? '', 'This is not valid JSON.')
+    && column($id, 'content') === $before);
+closePage($admin, $id);
+
+$token = $admin->token('administrator/index.php?option=com_sfpagebuilder&task=page.add');
+$count = countPages();
+$html  = $admin->post('administrator/index.php?option=com_sfpagebuilder&layout=edit&id=0', [
+    'jform' => ['id' => 0, 'title' => 'Straight to the editor', 'published' => 0, 'access' => 1, 'language' => '*'],
+    'task'  => 'page.build', $token => 1,
+]);
+check('a new page is saved and opens in the editor', countPages() === $count + 1
+    && editorPage($html) === '{"schemaVersion":1,"root":[]}', messages($html));
+closePage($admin, newest());
+sql('DELETE FROM ' . TABLE . ' WHERE id = ?', [newest()]);
+$html = $visitor->get('index.php?option=com_sfpagebuilder&view=canvas&tmpl=component');
+check('the preview gets the style sheets of the website', $visitor->status === 200
+    && has($html, 'data-sfpb-canvas', 'cassiopeia/css/template', 'noindex'));
+
+echo "Settings\n";
+$html = save($admin, $id, ['title' => ' <b>Broken', 'alias' => 'first-page', 'publish_up' => '2030-02-01 00:00:00',
+    'publish_down' => '2030-01-01 00:00:00']);
+check('settings with mistakes are refused', column($id, 'title') === 'First page');
+check('what was typed is still in the form', has($html, 'Broken"'));
 check('the author is still shown', has($html, 'value="Admin"'));
-$html = save($admin, $id, ['title' => 'First page', 'content' => '{"schemaVersion":1,']);
-check('broken JSON is refused', has($html, 'This is not valid JSON.') && column($id, 'content') === $before);
 save($admin, $id, ['title' => ' ', 'content' => $before]);
 check('a page needs a title', column($id, 'title') === 'First page');
 
@@ -473,9 +581,13 @@ save($manager, 0, ['title' => 'Refused', 'content' => ''], $token);
 check('creating is refused', countPages() === $count);
 save($manager, $id, ['title' => 'Refused', 'content' => ''], $token);
 check('editing is refused', column($id, 'title') === 'First page');
+$stored = column($id, 'content');
+saveContent($manager, $id, $other, $token);
+$html = openEditor($manager, $id);
+check('the editor does not open either', editorPage($html) === '' && column($id, 'content') === $stored);
 $manager->get("administrator/index.php?option=com_sfpagebuilder&task=page.edit&id=$id");
 $html = $manager->get("administrator/index.php?option=com_sfpagebuilder&view=page&layout=edit&id=$id");
-check('the form does not open', !str_contains($html, 'jform[content]') && column($id, 'checked_out') === null);
+check('the form does not open', !str_contains($html, 'jform[title]') && column($id, 'checked_out') === null);
 act($manager, 'unpublish', $id, $token);
 check('changing the status is refused', (int) column($id, 'published') === 1);
 sql('UPDATE ' . TABLE . ' SET published = -2 WHERE id = ?', [$second]);
@@ -504,8 +616,14 @@ check('but not change their permissions', !str_contains((string) value(
     'SELECT rules FROM #__assets WHERE name = ?',
     ["com_sfpagebuilder.page.$own"]
 ), 'edit.state":{"6'));
-save($manager, $id, ['title' => 'Refused', 'content' => ''], $manager->token(LIST_VIEW));
-check('and not edit pages of others', column($id, 'title') === 'First page');
+save($manager, $id, ['title' => 'Refused', 'content' => $other], $manager->token(LIST_VIEW));
+check('and not edit pages of others', column($id, 'title') === 'First page' && column($id, 'content') === $stored);
+openEditor($manager, $own);
+setRules("com_sfpagebuilder.page.$own", ['core.edit.own' => [6 => 0]]);
+$answer = saveContent($manager, $own, $other, $manager->token(LIST_VIEW));
+check('a permission that is withdrawn counts at once', $manager->status === 403 && column($own, 'content') !== $other
+    && $answer['data'] === ['problems' => []], json_encode($answer));
+setRules("com_sfpagebuilder.page.$own", []);
 
 echo "Text filters\n";
 $text = static fn (string $a, string $b): string => page(
@@ -542,16 +660,27 @@ save($admin, $second, ['title' => 'Links', 'alias' => 'links', 'content' => str_
 $after = (string) column($second, 'content');
 $kept  = (string) json_encode($faq, JSON_UNESCAPED_SLASHES);
 check('the page can be edited and keeps the element', has($after, 'Changed', $kept));
-$html = save($admin, $second, ['title' => 'Links', 'alias' => 'links', 'content' => str_replace('One', 'Two', $after)]);
+check('the editor gets it unchanged', has(editorPage(openEditor($admin, $second)), $kept));
+$answer = saveContent($admin, $second, str_replace('One', 'Two', $after));
 check('the missing element itself cannot be changed', column($second, 'content') === $after
-    && has($html, 'An element is not available on this site.'));
+    && has($answer['data']['problems'][0]['message'] ?? '', 'An element is not available on this site.'));
 sql('UPDATE ' . TABLE . " SET content = '{broken' WHERE id = ?", [$second]);
 $html = $visitor->get("index.php/component/sfpagebuilder/page/$second-links");
 check('damaged content gives a neutral error', $visitor->status === 500
     && has($html, 'This page cannot be shown at the moment.') && !str_contains($html, 'Not valid JSON'));
 $html = $admin->get("administrator/index.php?option=com_sfpagebuilder&task=page.edit&id=$second");
-check('the administrator is told and can repair it', has($html, 'content of this page is damaged', '{broken'));
-save($admin, $second, ['title' => 'Links', 'alias' => 'links', 'content' => $links]);
+check('the administrator is told', has($html, 'content of this page is damaged'));
+$html = openEditor($admin, $second);
+check('the editor shows the damaged content instead of opening', has($html, '{broken</textarea>', 'empty=1')
+    && editorPage($html) === '');
+$html = $admin->get(
+    "administrator/index.php?option=com_sfpagebuilder&view=page&layout=builder&tmpl=component&empty=1&id=$second"
+);
+check('it can start again with an empty page', editorPage($html) === '{"schemaVersion":1,"root":[]}'
+    && column($second, 'content') === '{broken');
+preg_match('/"token":"([0-9a-f]{32})"/', $html, $match);
+saveContent($admin, $second, $links, $match[1] ?? 'none');
+closePage($admin, $second);
 check('and repairs it', json_decode((string) column($second, 'content')) !== null);
 
 echo "Bootstrap CSS setting\n";

@@ -11,17 +11,6 @@
             hint="JFIELD_ALIAS_PLACEHOLDER"
             maxlength="400"
         />
-        <!-- The page itself. It is checked in PageModel. Milestone 1.4 replaces this field with the visual editor. -->
-        <field
-            name="content"
-            type="textarea"
-            label="COM_SFPAGEBUILDER_FIELD_CONTENT_LABEL"
-            description="COM_SFPAGEBUILDER_FIELD_CONTENT_DESC"
-            rows="25"
-            class="font-monospace"
-            spellcheck="false"
-            filter="raw"
-        />
         <field
             name="published"
             type="list"

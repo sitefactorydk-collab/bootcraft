@@ -28,7 +28,7 @@ This is the overview. See [PLAN.md](PLAN.md) for the detailed milestones and cur
 ### 1. Proof of concept
 - [x] Installable Joomla component
 - [x] Page list, page settings and permissions
-- [ ] Full-screen editor
+- [x] Full-screen editor
 - [x] Section, row/column, heading, text and button elements
 - [x] Save pages as JSON and show them in Joomla
 - [x] Menu item type for the public page
@@ -100,15 +100,16 @@ A small page looks like this:
 packages/          Code shared by every CMS
   elements/        Element definitions, page format, validation and JSON Schema
   renderer/        PHP renderer with no CMS code
-  editor/          GrapesJS editor in TypeScript (planned)
+  editor/          Visual editor in TypeScript, with GrapesJS as its canvas
 joomla/
   component/       com_sfpagebuilder
+  editor/          Connects the editor to Joomla
   package/         Installable Joomla package
   plugins/         Article and editor integration (planned)
   module/          Builder content in template positions (planned)
 wordpress/         Added in the WordPress phase (planned)
-build/             Scripts for the installable ZIP and the JSON Schema
-tests/             Unit tests, and the install test on a real Joomla site
+build/             Scripts for the editor, the installable ZIP and the JSON Schema
+tests/             Tests for PHP and the editor, and the install test on a real Joomla site
 docs/
   element-definitions.md  How to write an element
   decisions/       Records of major technical decisions
@@ -122,10 +123,11 @@ THIRD_PARTY.md     Dependencies and their licences
 
 There is no release yet. To try the current development version on a test site, build the ZIP as described below and install it in Joomla under **System > Install > Extensions**.
 
-There is no visual editor yet. Until then, a page is written as JSON:
+1. Create a page under **Components > SF Page Builder**, enter a title and choose **Edit page content**.
+2. Drag elements onto the page, or press them. Change the selected element on the right, then save.
+3. Create a menu item of the type **SF Page Builder > Page** and select the page.
 
-1. Create a page under **Components > SF Page Builder**. For the content, paste the example above or one of the pages in `tests/fixtures/pages/`.
-2. Create a menu item of the type **SF Page Builder > Page** and select the page.
+Everything also works with the keyboard: the panel on the right lists what is on the page and moves elements up and down.
 
 Pages need the CSS of Bootstrap 5. By default, it is only loaded if your template does not include it. You can change this under **Options**.
 
@@ -133,22 +135,27 @@ Pages need the CSS of Bootstrap 5. By default, it is only loaded if your templat
 
 ## Development
 
-You need Git, PHP 8.1 or later with the dom and zip extensions, and Composer. Node.js 20 or later is only needed to test the JSON Schema.
+You need Git, PHP 8.1 or later with the dom and zip extensions, Composer, and Node.js 22.13 or later.
 
 ```bash
-composer install   # Install the development tools
-composer build     # Build dist/pkg_sfpagebuilder-<version>.zip
-composer check     # Check code style and run the unit tests
-composer schema    # Export the page format as JSON Schema to dist/page.schema.json
+composer install   # Install the development tools for PHP
+npm ci             # Install GrapesJS and the development tools for the editor
 
-npm ci && npm run test:schema   # Check that schema with a real validator
+composer build     # Compile the editor and build dist/pkg_sfpagebuilder-<version>.zip
+composer check     # Check code style and run the unit tests for PHP (compile the editor first)
+npm run check      # Check types and code style, and run the tests for the editor
+npm run format     # Format the TypeScript code
+
+composer schema && npm run test:schema   # Export the page format as JSON Schema and check it
 ```
 
 To use the renderer or write an element, see [packages/README.md](packages/README.md) and [docs/element-definitions.md](docs/element-definitions.md).
 
-`composer build` also works as `php build/build.php`, without installing anything first. The version and display name are set in `project.json`.
+The editor tests also run PHP, because they compare the preview with the public page.
 
-To test everything on a new Joomla site, from the update to the pages and their permissions, create an empty MySQL or MariaDB database and run this on Linux, macOS or WSL:
+The version and display name are set in `project.json`.
+
+To test everything on a new Joomla site, from the update to the pages and their permissions, compile the editor with `npm run build`, create an empty MySQL or MariaDB database and run this on Linux, macOS or WSL:
 
 ```bash
 DB_USER=root DB_PASS=root DB_NAME=sfpb_test tests/joomla/install-cycle.sh 6.2.2

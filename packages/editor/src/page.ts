@@ -1,0 +1,90 @@
+/**
+ * @package    SFPageBuilder
+ * @copyright  (C) 2026 Sitefactory
+ * @license    GPL-2.0-or-later
+ */
+
+import type { Elements, Props } from './schema';
+
+/** One element as it is stored. */
+export interface PageNode {
+  id: string;
+  type: string;
+  version: number;
+  props: Props;
+  children: PageNode[];
+}
+
+/** The stored page. This is the only format that leaves the editor. */
+export interface Page {
+  schemaVersion: number;
+  root: PageNode[];
+}
+
+const ID_LETTERS = 'abcdefghijklmnopqrstuvwxyz0123456789';
+
+export function newId(): string {
+  // Only 32 of them are used, so that every one is equally likely.
+  return [...crypto.getRandomValues(new Uint8Array(10))].map((byte) => ID_LETTERS[byte % 32]).join('');
+}
+
+/**
+ * Whether the element cannot be used here, because its add-on is missing or older. It must stay exactly as it is.
+ */
+export function isUnavailable(node: PageNode, elements: Elements): boolean {
+  const definition = elements.get(node.type);
+
+  return definition === undefined || node.version > definition.version;
+}
+
+export function createNode(type: string, elements: Elements, props: Props = {}, children: PageNode[] = []): PageNode {
+  const definition = elements.get(type);
+
+  if (definition === undefined) {
+    throw new Error(`There is no element of type ${type}`);
+  }
+
+  const defaults = definition.settings.map((setting) => [setting.name, structuredClone(setting.default)]);
+
+  return {
+    id: newId(),
+    type,
+    version: definition.version,
+    props: { ...Object.fromEntries(defaults), ...props },
+    children,
+  };
+}
+
+/**
+ * A new element as the user gets it. A row without columns would be of no use, so it comes with two.
+ */
+export function createForUser(type: string, elements: Elements): PageNode {
+  if (type !== 'row') {
+    return createNode(type, elements);
+  }
+
+  const column = () => createNode('column', elements, { span: { base: 12, md: 6 } });
+
+  return createNode('row', elements, {}, [column(), column()]);
+}
+
+/**
+ * Compares two values as JSON does: the order of keys does not matter.
+ */
+export function isSame(a: unknown, b: unknown): boolean {
+  return JSON.stringify(sorted(a)) === JSON.stringify(sorted(b));
+}
+
+function sorted(value: unknown): unknown {
+  if (Array.isArray(value)) {
+    return value.map(sorted);
+  }
+
+  if (value !== null && typeof value === 'object') {
+    const entries = Object.entries(value).map(([key, item]) => [key, sorted(item)] as const);
+
+    return Object.fromEntries(entries.sort(([a], [b]) => (a < b ? -1 : 1)));
+  }
+
+  return value;
+}
