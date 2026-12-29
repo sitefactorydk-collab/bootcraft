@@ -24,10 +24,10 @@ export class Administration {
   /** Makes a published page and opens it in the editor. */
   async createPage(title: string): Promise<Editor> {
     await this.page.goto(`${ADMIN}?option=com_sfpagebuilder`);
-    await this.page.locator('.button-new, a[href*="page.add"]').first().click();
+    await this.press(this.page.locator('.button-new, a[href*="page.add"]'));
     await this.page.getByLabel('Title', { exact: false }).first().fill(title);
     await this.page.locator('select[name="jform[published]"]').selectOption('1');
-    await this.page.getByRole('button', { name: 'Edit page content' }).first().click();
+    await this.press(this.page.getByRole('button', { name: 'Edit page content' }));
 
     return this.editor();
   }
@@ -35,7 +35,7 @@ export class Administration {
   async openPage(title: string): Promise<Editor> {
     await this.page.goto(`${ADMIN}?option=com_sfpagebuilder`);
     await this.page.getByRole('link', { name: title, exact: true }).click();
-    await this.page.getByRole('button', { name: 'Edit page content' }).first().click();
+    await this.press(this.page.getByRole('button', { name: 'Edit page content' }));
 
     return this.editor();
   }
@@ -60,8 +60,19 @@ export class Administration {
     const choice = page.locator('joomla-field-fancy-select').filter({ has: page.locator('#jform_request_id') });
     await choice.locator('.choices').click();
     await choice.getByRole('option', { name: pageTitle, exact: true }).click();
-    await page.getByRole('button', { name: 'Save & Close' }).first().click();
+    await this.press(page.getByRole('button', { name: 'Save & Close' }));
     await expect(page.getByText('Menu item saved.')).toBeVisible();
+  }
+
+  /** Joomla ignores its toolbar buttons until their script is loaded. */
+  private async press(button: Locator): Promise<void> {
+    await expect(button.first()).toBeVisible();
+    await this.page.waitForFunction(
+      () =>
+        document.querySelector('joomla-toolbar-button') === null ||
+        customElements.get('joomla-toolbar-button') !== undefined,
+    );
+    await button.first().click();
   }
 
   private async editor(): Promise<Editor> {
