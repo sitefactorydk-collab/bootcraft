@@ -18,7 +18,8 @@ Use: `Not started`, `In progress`, `Blocked` or `Done`.
 | 1.4 Visual editor | Not started | | |
 | 1.5 Proof of concept review | Not started | | |
 | **Phase 2: Usable builder** | | | |
-| 2.0 AI access (MCP server) | Not started | | |
+| 2.0a AI access: pages (MCP server) | Not started | | |
+| 2.0b AI access: new elements | Not started | | |
 | 2.1 Editor interface | Not started | | |
 | 2.2 Styling and responsive design | Not started | | |
 | 2.3 Content elements | Not started | | |
@@ -101,7 +102,8 @@ If the project holds copies of `PLAN.md` or `README.md`, replace them with the n
 - Invalid or unknown content is rejected, and output is escaped, with tests for both.
 - One example migration is tested.
 - The packages contain no Joomla code, and an automatic check enforces it.
-- Every element and setting has a short description, and the definitions can be exported as JSON Schema. The MCP server (2.0) depends on this.
+- Every element and setting has a short description, and the definitions can be exported as JSON Schema. The MCP server (2.0a) depends on this.
+- An element can be defined by data alone (a definition and a template), without its own PHP class. Elements made by AI (2.0b) depend on this.
 
 ### 1.3 Joomla pages and public view
 
@@ -143,7 +145,7 @@ If the project holds copies of `PLAN.md` or `README.md`, replace them with the n
 
 **Purpose:** a builder that a person can use for a real website.
 
-### 2.0 AI access (MCP server)
+### 2.0a AI access: pages (MCP server)
 
 **Needs:** 1.5
 
@@ -157,6 +159,21 @@ If the project holds copies of `PLAN.md` or `README.md`, replace them with the n
 - AI has exactly the permissions of the user it acts for. Its page JSON goes through the same validation as the editor's.
 - AI changes are saved as unpublished drafts unless the user allows publishing. Access is off by default and can be withdrawn.
 - A security review covers sign-in, permissions and harmful instructions hidden in page content.
+
+### 2.0b AI access: new elements
+
+**Needs:** 2.0a
+
+**Why:** AI must also be able to create new elements (add-ons) for the page builder easily.
+
+**Build:** MCP tools to create, check, preview, change and remove custom elements. A custom element is data: a definition with settings and controls, a template in a safe template language, and optional CSS. It is not PHP, because uploading PHP would let anyone who misuses the AI connection run code on the server. The tools give the AI the rules, examples and clear error messages it needs. Custom elements can be exported and imported.
+
+**Done when:**
+- An AI assistant can create a new element from a description, preview it and use it on a page.
+- The new element appears in the visual editor with its settings, and its preview matches the public page.
+- Changing an element's settings raises its version, and saved pages keep working.
+- Creating elements needs its own permission, which is off by default. A new element is a draft until a user approves it.
+- Templates cannot run PHP, read files or output unescaped content. JavaScript needs the custom code permission. Tests and a security review cover this.
 
 ### 2.1 Editor interface
 

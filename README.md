@@ -9,7 +9,7 @@ SF Page Builder (Sitefactory Page Builder) is an open source visual page builder
 - **Fully open source.** No paid version is needed to unlock features.
 - **Standard Bootstrap 5.3.** Pages use markup that developers already know.
 - **Structured content.** Pages are stored as versioned JSON, not as finished HTML, so elements can improve without breaking existing pages.
-- **Made for AI too.** A built-in MCP server is planned, so AI assistants can use the builder and all of its elements.
+- **Made for AI too.** A built-in MCP server is planned, so AI assistants can build pages with every element and create new elements.
 - **Made for more than one CMS.** The editor and renderer do not depend on Joomla.
 
 ## Requirements
