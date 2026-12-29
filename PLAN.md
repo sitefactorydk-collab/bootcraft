@@ -1,0 +1,298 @@
+# SF Page Builder: development plan
+
+The plan has five phases, split into milestones. **Each milestone is worked on in its own chat.** The Git repository and this file carry the work from one chat to the next.
+
+- **Repository:** https://github.com/sitefactorydk-collab/sf-page-builder
+- **Current milestone:** 1.1
+
+## Status
+
+Use: `Not started`, `In progress`, `Blocked` or `Done`.
+
+| Milestone | Status | Version | Finished |
+|---|---|---|---|
+| **Phase 1: Proof of concept** | | | |
+| 1.1 Repository and empty component | Not started | | |
+| 1.2 Page format and renderer | Not started | | |
+| 1.3 Joomla pages and public view | Not started | | |
+| 1.4 Visual editor | Not started | | |
+| 1.5 Proof of concept review | Not started | | |
+| **Phase 2: Usable builder** | | | |
+| 2.1 Editor interface | Not started | | |
+| 2.2 Styling and responsive design | Not started | | |
+| 2.3 Content elements | Not started | | |
+| 2.4 Interactive elements | Not started | | |
+| 2.5 Revisions, saved sections and templates | Not started | | |
+| 2.6 Public beta | Not started | | |
+| **Phase 3: Joomla integration** | | | |
+| 3.1 Articles | Not started | | |
+| 3.2 Module and custom fields | Not started | | |
+| 3.3 Multilingual sites, import and export | Not started | | |
+| 3.4 Stable release 1.0 | Not started | | |
+| **Phase 4: Advanced features** | | | |
+| 4.1 Dynamic content | Not started | | |
+| 4.2 Loops and detail pages | Not started | | |
+| 4.3 Form builder | Not started | | |
+| 4.4 Popups | Not started | | |
+| 4.5 Reusable global components | Not started | | |
+| 4.6 SP Page Builder comparison | Not started | | |
+| **Phase 5: WordPress** | | | |
+| 5.1 WordPress adapter and plugin | Not started | | |
+| 5.2 Same features as Joomla | Not started | | |
+| 5.3 Theme builder | Not started | | |
+| 5.4 WooCommerce and ACF | Not started | | |
+| 5.5 Elementor comparison and release | Not started | | |
+
+## How each milestone chat works
+
+### Start
+
+Open a new chat in the project, name it after the milestone, and send:
+
+```text
+Work on milestone 1.1 from PLAN.md.
+Read the project instructions, PLAN.md, the repository and the latest handover note first.
+Then give me a short task list and start.
+```
+
+### During
+
+- Stay inside the milestone. Put other ideas under "Later ideas" at the end of this file.
+- Commit working code often.
+- If the milestone turns out too big, split it here (for example 2.3a and 2.3b) and continue in a new chat.
+
+### Finish
+
+A milestone is done when:
+
+- [ ] Every "Done when" point for it is met.
+- [ ] Automated tests pass.
+- [ ] The ZIP has been installed and tested on the development site (from milestone 1.1 onwards; for Phase 5, on a WordPress test site).
+- [ ] All code is committed and pushed.
+- [ ] `README.md` and the status table above are up to date.
+- [ ] A handover note is saved as `docs/handovers/<milestone>.md`.
+
+The handover note is one page at most: what was built, what was tested and where, known problems, decisions made, and what the next chat needs to know.
+
+If the project holds copies of `PLAN.md` or `README.md`, replace them with the new versions before starting the next chat.
+
+---
+
+## Phase 1: Proof of concept
+
+**Purpose:** prove that one JSON page format works from the editor all the way to the public page.
+
+### 1.1 Repository and empty component
+
+**Build:** repository structure, licence files, test and build setup, automatic checks on GitHub, and a component with an empty administration screen.
+
+**Done when:**
+- One command builds an installable ZIP.
+- The ZIP installs, updates and uninstalls cleanly on Joomla 5.4 and 6.
+- The Joomla, PHP and database versions of the development site are recorded in the project instructions.
+
+### 1.2 Page format and renderer
+
+**Build:** the JSON format and its validation, element definitions, version migrations, and the PHP renderer for section, row/column, heading, text and button.
+
+**Done when:**
+- Sample pages render to correct Bootstrap 5.3 HTML outside Joomla.
+- Invalid or unknown content is rejected, and output is escaped, with tests for both.
+- One example migration is tested.
+- The packages contain no Joomla code, and an automatic check enforces it.
+
+### 1.3 Joomla pages and public view
+
+**Needs:** 1.1, 1.2
+
+**Build:** database tables, page list, page settings, permissions, saving and loading, menu item type, and readable URLs.
+
+**Done when:**
+- A page can be created, published, unpublished and deleted in the administration.
+- A page with test JSON displays correctly through a menu item.
+- Permissions and request checks are tested.
+- The Bootstrap CSS setting works: automatic, always, never.
+
+### 1.4 Visual editor
+
+**Needs:** 1.2, 1.3
+
+**Build:** full-screen GrapesJS editor, the adapter between GrapesJS and our format, drag and drop, and settings for the five elements.
+
+**Done when:**
+- A page can be built, saved, reopened and edited without losing anything.
+- The editor preview and the public page match for all sample pages.
+- Only our own JSON is stored as the page.
+
+### 1.5 Proof of concept review
+
+**Needs:** 1.1 to 1.4
+
+**Build:** an end-to-end test, a security review, fixes, and a written decision on whether the architecture holds.
+
+**Done when:**
+- Create, edit, save and view works on Joomla 5.4 and 6.
+- The review in `docs/decisions/` answers three questions: Is GrapesJS still the right choice? Does the page format need changes? Is the shared code really free of Joomla?
+- Changes to the page format are made now, before real pages depend on it.
+
+---
+
+## Phase 2: Usable builder
+
+**Purpose:** a builder that a person can use for a real website.
+
+### 2.1 Editor interface
+
+**Build:** our own layout, element panel with search, layer tree, settings panel, undo/redo, copy and paste, keyboard shortcuts, and a warning about unsaved changes.
+
+**Done when:** a new user can build a simple page without help, and all main actions work by keyboard.
+
+### 2.2 Styling and responsive design
+
+**Build:** spacing, colour, typography, background, border and shadow settings, values per screen size, visibility per device, and global colours and fonts.
+
+**Done when:** changing a global colour updates every page that uses it, and styles match in the preview and on the public page at every breakpoint.
+
+### 2.3 Content elements
+
+**Build:** image, gallery, video, icon, list, divider, spacer, quote, card, alert, badge, table, button group and raw HTML, with the Joomla media manager.
+
+**Done when:** every element has settings, sample pages and tests. Raw HTML needs its own permission. Videos load nothing from other companies until the visitor agrees.
+
+### 2.4 Interactive elements
+
+**Build:** accordion, tabs, carousel, modal, progress bar and counter.
+
+**Done when:** all work by keyboard and with a screen reader, respect reduced motion, and load scripts only on pages that use them. The builder now has 25 elements.
+
+### 2.5 Revisions, saved sections and templates
+
+**Build:** page revisions with restore, page locking, a library of saved sections, and a starter set of our own page templates.
+
+**Done when:** an earlier version can be restored, two people cannot overwrite each other unnoticed, and a saved section can be used on another page.
+
+### 2.6 Public beta
+
+**Build:** user guide, German and Danish translations, Joomla update server, and accessibility, speed and security checks.
+
+**Done when:**
+- The final name is chosen and checked for conflicts.
+- A security contact is published.
+- The beta can be installed and updated through Joomla.
+- Several people outside the project have built a page with it.
+
+---
+
+## Phase 3: Joomla integration
+
+**Purpose:** a stable builder that works throughout Joomla.
+
+### 3.1 Articles
+
+**Build:** use the builder in normal Joomla articles.
+
+**Done when:** articles still work in lists, search, feeds and workflows, and their text stays readable if the extension is disabled.
+
+### 3.2 Module and custom fields
+
+**Build:** a module that shows builder content in any template position, and support for Joomla custom fields.
+
+**Done when:** the module works in every Cassiopeia position without breaking its layout.
+
+### 3.3 Multilingual sites, import and export
+
+**Build:** language associations, and export and import of pages, sections and templates including their media.
+
+**Done when:** a page exported from one site displays the same on another, and unsafe import files are rejected.
+
+### 3.4 Stable release 1.0
+
+**Build:** bug fixes, upgrade tests from every beta, complete documentation, and submission to the Joomla extension directory.
+
+**Done when:** no known serious bugs remain, and version 1.0 is published.
+
+---
+
+## Phase 4: Advanced features
+
+**Purpose:** match what people pay for in SP Page Builder Pro.
+
+### 4.1 Dynamic content
+
+**Build:** connect element settings to articles, custom fields, users and site data, plus custom content collections.
+
+**Done when:** visitors only ever see data they are allowed to see.
+
+### 4.2 Loops and detail pages
+
+**Needs:** 4.1
+
+**Build:** repeating lists with filters, sorting and pagination, and detail page templates.
+
+**Done when:** a blog overview and article page can be built without code, and long lists stay fast.
+
+### 4.3 Form builder
+
+**Build:** form elements, validation, email, stored entries, spam protection, and export and deletion of personal data.
+
+**Done when:** a contact form works safely, and entries can be deleted automatically after a chosen time.
+
+### 4.4 Popups
+
+**Build:** popups with triggers, page rules, device rules and display limits.
+
+**Done when:** popups can always be closed by keyboard and never trap the visitor.
+
+### 4.5 Reusable global components
+
+**Build:** components that are edited once and update everywhere, with settings that can differ in each place.
+
+**Done when:** an edit reaches every use, and local settings are kept.
+
+### 4.6 SP Page Builder comparison
+
+**Build:** a feature-by-feature comparison with the current SP Page Builder Pro, and new milestones for important gaps.
+
+**Done when:** every gap is either planned or deliberately left out, with a reason.
+
+---
+
+## Phase 5: WordPress
+
+**Purpose:** the same builder on WordPress. Review the details of this phase before starting it.
+
+### 5.1 WordPress adapter and plugin
+
+**Build:** a plugin with storage, permissions, media, links and translations, using the shared editor and renderer.
+
+**Done when:** the Phase 1 sample pages produce the same HTML on Joomla and WordPress, with no changes to shared code that are specific to WordPress.
+
+### 5.2 Same features as Joomla
+
+**Build:** bring the Phase 2 to 4 features to WordPress, including posts, custom post types and revisions.
+
+**Done when:** a page exported from Joomla can be imported into WordPress, and Bootstrap does not disturb common themes.
+
+### 5.3 Theme builder
+
+**Build:** headers, footers, single and archive templates, with rules for where they apply.
+
+**Done when:** it works with both block themes and classic themes.
+
+### 5.4 WooCommerce and ACF
+
+**Build:** product elements and templates, and ACF fields as dynamic content.
+
+**Done when:** a shop page and a product page can be built, and checkout still works.
+
+### 5.5 Elementor comparison and release
+
+**Build:** a feature comparison with the current Elementor Pro, documentation, a check against the WordPress.org plugin rules, and submission.
+
+**Done when:** every gap is planned or deliberately left out, and the plugin is published.
+
+---
+
+## Later ideas
+
+Add ideas here instead of extending the current milestone.
