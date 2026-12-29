@@ -1,0 +1,40 @@
+{
+    "expected": [
+        "/root/0/children/0/props/x unknown_setting",
+        "/root/0/children/0/props/level invalid_value",
+        "/root/0/children/1/props/text invalid_value"
+    ],
+    "schemaRejects": true,
+    "page": {
+        "schemaVersion": 1,
+        "root": [
+            {
+                "id": "a",
+                "type": "section",
+                "version": 1,
+                "props": {},
+                "children": [
+                    {
+                        "id": "b",
+                        "type": "heading",
+                        "version": 1,
+                        "props": {
+                            "level": 9,
+                            "x": 1
+                        },
+                        "children": []
+                    },
+                    {
+                        "id": "c",
+                        "type": "heading",
+                        "version": 1,
+                        "props": {
+                            "text": false
+                        },
+                        "children": []
+                    }
+                ]
+            }
+        ]
+    }
+}

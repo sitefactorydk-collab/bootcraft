@@ -1,0 +1,12 @@
+{
+    "expected": [
+        "/root invalid_structure"
+    ],
+    "schemaRejects": true,
+    "page": {
+        "schemaVersion": 1,
+        "root": {
+            "a": 1
+        }
+    }
+}

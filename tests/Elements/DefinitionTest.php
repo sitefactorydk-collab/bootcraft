@@ -1,0 +1,151 @@
+<?php
+
+/**
+ * @package    SFPageBuilder
+ * @copyright  (C) 2026 Sitefactory
+ * @license    GPL-2.0-or-later
+ */
+
+declare(strict_types=1);
+
+namespace Sitefactory\SFPageBuilder\Tests\Elements;
+
+use PHPUnit\Framework\TestCase;
+use Sitefactory\SFPageBuilder\Elements\Definition;
+use Sitefactory\SFPageBuilder\Elements\InvalidDefinition;
+use Sitefactory\SFPageBuilder\Elements\Registry;
+
+final class DefinitionTest extends TestCase
+{
+    public function testTheBuiltInElementsAreComplete(): void
+    {
+        $all = Registry::builtIn()->all();
+
+        self::assertEqualsCanonicalizing(
+            ['section', 'row', 'column', 'heading', 'text', 'button'],
+            array_keys($all)
+        );
+
+        foreach ($all as $definition) {
+            self::assertGreaterThan(20, strlen($definition->description), $definition->type);
+
+            foreach ($definition->settings as $name => $setting) {
+                self::assertGreaterThan(20, strlen($setting->description), "$definition->type: $name");
+            }
+
+            foreach ($definition->children as $child) {
+                self::assertTrue($child === '@content' || isset($all[$child]), "$definition->type: $child");
+            }
+        }
+    }
+
+    /**
+     * Each case changes one thing in the valid example definition.
+     *
+     * @dataProvider mistakes
+     *
+     * @param array<int|string> $path
+     */
+    public function testMistakesInADefinitionAreRefused(array $path, mixed $value, string $message): void
+    {
+        $data   = self::example();
+        $target = &$data;
+
+        foreach ($path as $key) {
+            $target = &$target[$key];
+        }
+
+        $target = $value;
+
+        $this->expectException(InvalidDefinition::class);
+        $this->expectExceptionMessage($message);
+        Definition::fromArray($data);
+    }
+
+    /**
+     * @return array<string, array{array<int|string>, mixed, string}>
+     */
+    public static function mistakes(): array
+    {
+        $content = ['template', 'content', 0];
+        $class   = ['template', 'classes', 1];
+
+        return [
+            'unknown key'              => [['php'], 'phpinfo();', 'unknown keys: php'],
+            'type with capitals'       => [['type'], 'Example/Notice', 'type is not valid'],
+            'type is a path'           => [['type'], '../notice', 'type is not valid'],
+            'no description'           => [['description'], ' ', 'description must be a text'],
+            'setting: no description'  => [['settings', 'tone', 'description'], '', '"description" must be a text'],
+            'setting: unknown type'    => [['settings', 'tone', 'type'], 'php', '"type" must be'],
+            'setting: bad name'        => [['settings', 'on-click'], ['type' => 'boolean'], 'camelCase'],
+            'setting: bad default'     => [['settings', 'tone', 'default'], 'green', '"default" must be one of'],
+            'setting: bad control'     => [['settings', 'tone', 'control'], 'slider', '"control" must be one of'],
+            'option with markup'       => [['settings', 'tone', 'options', 0, 'value'], 'a"b', 'option value'],
+            'migration missing'        => [['version'], 4, 'migrations must hold one entry'],
+            'migration: unknown step'  => [['migrations', 0, 'steps', 0, 'op'], 'eval', '"op" must be one of'],
+            'template: script tag'     => [['template', 'tag'], 'script', 'tag must be one of'],
+            'template: iframe tag'     => [[...$content, 'tag'], 'iframe', 'tag must be one of'],
+            'template: event handler'  => [['template', 'attributes', 'onclick'], 'alert(1)', 'the name onclick'],
+            'template: style'          => [['template', 'attributes', 'style'], 'color:red', 'the name style'],
+            'template: href'           => [['template', 'attributes', 'href'], 'javascript:x', 'the name href'],
+            'template: literal text'   => [$content, 'Hello', 'must be an object'],
+            'template: unknown node'   => [$content, ['html' => '<b>'], 'must have one of'],
+            'template: no setting'     => [[...$content, 'content', 0, 'text'], 'nope', 'name of a setting'],
+            'template: wrong type'     => [[...$content, 'content', 0, 'text'], 'divider', 'type that cannot be used'],
+            'template: a without link' => [[...$content, 'tag'], 'a', '"link" is needed'],
+            'template: no slot'        => [['template', 'content', 2, 'content'], [], 'exactly one'],
+            'template: slot in strong' => [['template', 'content', 2, 'tag'], 'strong', 'directly inside one of'],
+            'template: content in hr'  => [
+                ['template', 'content', 1, 'content'], [['text' => 'title']], 'cannot have content',
+            ],
+            'template: text in class'  => [$class, ['setting' => 'title', 'class' => '{value}'], 'type that cannot'],
+            'template: two classes'    => [['template', 'classes', 0], 'a b', 'is not valid'],
+            'template: no infix'       => [['template', 'classes', 2, 'class'], 'p-{value}', 'must use {infix}'],
+            'template: map with a gap' => [
+                ['template', 'attributes', 'role', 'map'], ['danger' => 'alert'], 'must cover every value',
+            ],
+            'template: bad condition'  => [
+                [...$content, 'if'], ['setting' => 'tone', 'is' => 'green'], 'not a possible value',
+            ],
+        ];
+    }
+
+    public function testTheExampleItselfIsValid(): void
+    {
+        self::assertSame('example/notice', Definition::fromArray(self::example())->type);
+    }
+
+    public function testAddOnsCannotReplaceExistingElements(): void
+    {
+        $registry = Registry::builtIn();
+        $registry->addDirectory(dirname(__DIR__) . '/fixtures/addon');
+        self::assertNotNull($registry->get('example/notice'));
+
+        try {
+            $registry->addDirectory(dirname(__DIR__) . '/fixtures/addon');
+            self::fail('The same type was added twice');
+        } catch (InvalidDefinition $e) {
+            self::assertStringContainsString('exists already', $e->getMessage());
+        }
+
+        $this->expectException(InvalidDefinition::class);
+        $this->expectExceptionMessage('needs a vendor name');
+        $registry->add(Definition::fromArray(['type' => 'accordion'] + self::example()));
+    }
+
+    public function testAMissingAddOnFolderIsReported(): void
+    {
+        $this->expectException(InvalidDefinition::class);
+        Registry::builtIn()->addDirectory(__DIR__ . '/missing');
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private static function example(): array
+    {
+        $json = (string) file_get_contents(dirname(__DIR__) . '/fixtures/addon/notice.json');
+
+        return json_decode($json, true, 64, JSON_THROW_ON_ERROR);
+    }
+}

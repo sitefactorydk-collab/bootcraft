@@ -1,0 +1,41 @@
+{
+    "type": "column",
+    "version": 1,
+    "title": "Column",
+    "description": "One column in a row. It holds content elements, or another row for a nested layout.",
+    "group": "layout",
+    "children": ["row", "@content"],
+    "settings": {
+        "span": {
+            "type": "choice",
+            "title": "Width",
+            "description": "Width in units of the 12-unit grid. Equal shares the free space, and automatic fits the content. A value applies from its screen size upwards.",
+            "responsive": true,
+            "options": [
+                { "value": "equal", "title": "Equal" },
+                { "value": "auto", "title": "Automatic" },
+                { "value": 1, "title": "1/12" },
+                { "value": 2, "title": "2/12" },
+                { "value": 3, "title": "3/12" },
+                { "value": 4, "title": "4/12" },
+                { "value": 5, "title": "5/12" },
+                { "value": 6, "title": "6/12" },
+                { "value": 7, "title": "7/12" },
+                { "value": 8, "title": "8/12" },
+                { "value": 9, "title": "9/12" },
+                { "value": 10, "title": "10/12" },
+                { "value": 11, "title": "11/12" },
+                { "value": 12, "title": "12/12" }
+            ],
+            "default": { "base": 12 },
+            "example": { "base": 12, "md": 6 }
+        }
+    },
+    "template": {
+        "tag": "div",
+        "classes": [
+            { "setting": "span", "map": { "equal": "col{infix}", "*": "col{infix}-{value}" } }
+        ],
+        "content": [{ "slot": "children" }]
+    }
+}

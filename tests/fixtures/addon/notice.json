@@ -1,0 +1,76 @@
+{
+    "type": "example/notice",
+    "version": 3,
+    "title": "Notice",
+    "description": "A message that stands out. An example of an add-on that consists of data only.",
+    "group": "content",
+    "children": ["@content"],
+    "settings": {
+        "title": {
+            "type": "text",
+            "title": "Title",
+            "description": "Short title above the message.",
+            "maxLength": 100,
+            "default": ""
+        },
+        "tone": {
+            "type": "choice",
+            "title": "Tone",
+            "description": "What kind of message it is.",
+            "options": [
+                { "value": "info", "title": "Information" },
+                { "value": "danger", "title": "Danger" }
+            ],
+            "default": "info"
+        },
+        "padding": {
+            "type": "integer",
+            "title": "Padding",
+            "description": "Space inside the border, on Bootstrap's scale.",
+            "responsive": true,
+            "min": 0,
+            "max": 5,
+            "default": { "base": 3 }
+        },
+        "divider": {
+            "type": "boolean",
+            "title": "Divider",
+            "description": "Shows a line between the title and the message.",
+            "default": false
+        }
+    },
+    "template": {
+        "tag": "div",
+        "classes": [
+            "alert",
+            { "setting": "tone", "class": "alert-{value}" },
+            { "setting": "padding", "class": "p{infix}-{value}" }
+        ],
+        "attributes": {
+            "role": { "setting": "tone", "map": { "danger": "alert", "*": "" } },
+            "aria-label": { "setting": "title" }
+        },
+        "content": [
+            { "tag": "strong", "if": { "setting": "title" }, "content": [{ "text": "title" }] },
+            { "tag": "hr", "if": { "setting": "divider" } },
+            { "tag": "div", "content": [{ "slot": "children" }] }
+        ]
+    },
+    "migrations": [
+        {
+            "from": 1,
+            "steps": [
+                { "op": "rename", "setting": "colour", "to": "tone" },
+                { "op": "map", "setting": "tone", "values": { "blue": "info", "red": "danger" } },
+                { "op": "remove", "setting": "shadow" }
+            ]
+        },
+        {
+            "from": 2,
+            "steps": [
+                { "op": "responsive", "setting": "padding" },
+                { "op": "set", "setting": "divider", "value": true }
+            ]
+        }
+    ]
+}

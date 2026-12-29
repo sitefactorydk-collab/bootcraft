@@ -1,0 +1,12 @@
+{
+    "expected": [
+        "/root/0 invalid_structure"
+    ],
+    "schemaRejects": true,
+    "page": {
+        "schemaVersion": 1,
+        "root": [
+            "<script>alert(1)</script>"
+        ]
+    }
+}

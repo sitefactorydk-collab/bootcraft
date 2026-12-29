@@ -1,0 +1,28 @@
+{
+    "expected": [
+        "/root/0/children/0/props/content invalid_value"
+    ],
+    "schemaRejects": false,
+    "page": {
+        "schemaVersion": 1,
+        "root": [
+            {
+                "id": "a",
+                "type": "section",
+                "version": 1,
+                "props": {},
+                "children": [
+                    {
+                        "id": "b",
+                        "type": "text",
+                        "version": 1,
+                        "props": {
+                            "content": "<a href=\"java&#115;cript:alert(1)\">a</a>"
+                        },
+                        "children": []
+                    }
+                ]
+            }
+        ]
+    }
+}

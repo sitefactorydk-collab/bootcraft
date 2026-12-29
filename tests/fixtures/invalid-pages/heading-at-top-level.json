@@ -1,0 +1,18 @@
+{
+    "expected": [
+        "/root/0 not_allowed_here"
+    ],
+    "schemaRejects": true,
+    "page": {
+        "schemaVersion": 1,
+        "root": [
+            {
+                "id": "b",
+                "type": "heading",
+                "version": 1,
+                "props": {},
+                "children": []
+            }
+        ]
+    }
+}

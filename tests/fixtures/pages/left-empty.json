@@ -1,0 +1,54 @@
+{
+    "schemaVersion": 1,
+    "root": [
+        {
+            "id": "e5",
+            "type": "section",
+            "version": 1,
+            "props": {},
+            "children": [
+                {
+                    "id": "e1",
+                    "type": "heading",
+                    "version": 1,
+                    "props": {},
+                    "children": []
+                },
+                {
+                    "id": "e2",
+                    "type": "text",
+                    "version": 1,
+                    "props": {
+                        "content": "<p>&nbsp;</p>"
+                    },
+                    "children": []
+                },
+                {
+                    "id": "e3",
+                    "type": "button",
+                    "version": 1,
+                    "props": {
+                        "link": {
+                            "url": "/contact"
+                        }
+                    },
+                    "children": []
+                },
+                {
+                    "id": "e4",
+                    "type": "row",
+                    "version": 1,
+                    "props": {},
+                    "children": []
+                }
+            ]
+        },
+        {
+            "id": "e6",
+            "type": "section",
+            "version": 1,
+            "props": {},
+            "children": []
+        }
+    ]
+}

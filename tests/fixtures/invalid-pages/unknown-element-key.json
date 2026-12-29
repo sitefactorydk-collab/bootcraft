@@ -1,0 +1,19 @@
+{
+    "expected": [
+        "/root/0 unknown_key"
+    ],
+    "schemaRejects": true,
+    "page": {
+        "schemaVersion": 1,
+        "root": [
+            {
+                "id": "a",
+                "type": "section",
+                "version": 1,
+                "props": {},
+                "children": [],
+                "html": "<b>x</b>"
+            }
+        ]
+    }
+}

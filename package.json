@@ -1,0 +1,15 @@
+{
+  "name": "sf-page-builder",
+  "private": true,
+  "license": "GPL-2.0-or-later",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test:schema": "node tests/schema/check.mjs"
+  },
+  "devDependencies": {
+    "ajv": "8.21.0"
+  }
+}

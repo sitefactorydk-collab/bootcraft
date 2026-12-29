@@ -20,6 +20,7 @@ Use: `Not started`, `In progress`, `Blocked` or `Done`.
 | **Phase 2: Usable builder** | | | |
 | 2.0a AI access: pages (MCP server) | Not started | | |
 | 2.0b AI access: new elements | Not started | | |
+| 2.0c Add-ons as Joomla plugins | Not started | | |
 | 2.1 Editor interface | Not started | | |
 | 2.2 Styling and responsive design | Not started | | |
 | 2.3 Content elements | Not started | | |
@@ -174,6 +175,26 @@ If the project holds copies of `PLAN.md` or `README.md`, replace them with the n
 - Changing an element's settings raises its version, and saved pages keep working.
 - Creating elements needs its own permission, which is off by default. A new element is a draft until a user approves it.
 - Templates cannot run PHP, read files or output unescaped content. JavaScript needs the custom code permission. Tests and a security review cover this.
+
+### 2.0c Add-ons as Joomla plugins
+
+**Needs:** 1.5. It can be done before 2.0b.
+
+**Why:** anyone must be able to make an add-on and install it as a normal Joomla plugin, as with SP Page Builder. The project owner's plugin "Example FAQ" is the example. See [decision 0004](docs/decisions/0004-add-ons-are-joomla-plugins.md).
+
+**Build:**
+- The plugin group `sfpagebuilder`: each plugin brings one or more elements.
+- What such elements need: lists inside lists, colour settings, CSS variables, unique ids, groups of settings, and settings that show only if another one is on.
+- CSS and JavaScript files for each element, loaded only on pages that use it.
+- Optional PHP for the output, for what a template cannot do.
+- An example plugin and a guide for add-on developers.
+
+**Done when:**
+- A FAQ with categories, questions, search and FAQPage data works as an add-on plugin, with the same features as the example.
+- Its element appears in the editor and in the MCP server without changes to SF Page Builder.
+- Disabling or uninstalling the plugin does not break pages. The content returns when it is enabled again.
+- A faulty add-on is reported to the administrator and does not break other elements or pages.
+- The guide is tested by making a new add-on from it.
 
 ### 2.1 Editor interface
 

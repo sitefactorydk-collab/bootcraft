@@ -1,0 +1,54 @@
+{
+    "type": "heading",
+    "version": 1,
+    "title": "Heading",
+    "description": "A heading that gives the page its structure. Without text, nothing is shown.",
+    "group": "content",
+    "children": [],
+    "settings": {
+        "text": {
+            "type": "text",
+            "title": "Text",
+            "description": "The heading text, without formatting.",
+            "maxLength": 500,
+            "default": "",
+            "example": "Welcome to our website"
+        },
+        "level": {
+            "type": "choice",
+            "title": "Level",
+            "description": "The place in the page's outline: 1 for the page title, 2 for main parts, 3 for parts within those. Do not skip levels.",
+            "options": [
+                { "value": 1, "title": "Heading 1" },
+                { "value": 2, "title": "Heading 2" },
+                { "value": 3, "title": "Heading 3" },
+                { "value": 4, "title": "Heading 4" },
+                { "value": 5, "title": "Heading 5" },
+                { "value": 6, "title": "Heading 6" }
+            ],
+            "default": 2
+        },
+        "align": {
+            "type": "choice",
+            "title": "Alignment",
+            "description": "Text alignment. A value applies from its screen size upwards.",
+            "responsive": true,
+            "control": "buttons",
+            "options": [
+                { "value": "start", "title": "Start" },
+                { "value": "center", "title": "Centre" },
+                { "value": "end", "title": "End" }
+            ],
+            "default": { "base": "start" }
+        }
+    },
+    "template": {
+        "tag": {
+            "setting": "level",
+            "map": { "1": "h1", "2": "h2", "3": "h3", "4": "h4", "5": "h5", "6": "h6" }
+        },
+        "if": { "setting": "text" },
+        "classes": [{ "setting": "align", "class": "text{infix}-{value}", "omitBase": "start" }],
+        "content": [{ "text": "text" }]
+    }
+}

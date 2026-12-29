@@ -1,0 +1,32 @@
+{
+    "type": "section",
+    "version": 1,
+    "title": "Section",
+    "description": "A full-width band of the page. Every page is a list of sections, and all other elements go inside one.",
+    "group": "layout",
+    "children": ["row", "@content"],
+    "settings": {
+        "container": {
+            "type": "choice",
+            "title": "Content width",
+            "description": "How wide the content inside the section can become.",
+            "options": [
+                { "value": "fixed", "title": "Limited width, centred" },
+                { "value": "fluid", "title": "Full width" }
+            ],
+            "default": "fixed"
+        }
+    },
+    "template": {
+        "tag": "section",
+        "content": [
+            {
+                "tag": "div",
+                "classes": [
+                    { "setting": "container", "map": { "fixed": "container", "fluid": "container-fluid" } }
+                ],
+                "content": [{ "slot": "children" }]
+            }
+        ]
+    }
+}

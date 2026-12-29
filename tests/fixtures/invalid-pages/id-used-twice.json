@@ -1,0 +1,26 @@
+{
+    "expected": [
+        "/root/0/children/0/id duplicate_id"
+    ],
+    "schemaRejects": false,
+    "page": {
+        "schemaVersion": 1,
+        "root": [
+            {
+                "id": "a",
+                "type": "section",
+                "version": 1,
+                "props": {},
+                "children": [
+                    {
+                        "id": "a",
+                        "type": "heading",
+                        "version": 1,
+                        "props": {},
+                        "children": []
+                    }
+                ]
+            }
+        ]
+    }
+}

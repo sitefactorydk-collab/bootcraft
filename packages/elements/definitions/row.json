@@ -1,0 +1,72 @@
+{
+    "type": "row",
+    "version": 1,
+    "title": "Row",
+    "description": "Places columns next to each other. A row contains only columns, and the grid is 12 units wide.",
+    "group": "layout",
+    "children": ["column"],
+    "settings": {
+        "gap": {
+            "type": "choice",
+            "title": "Gap",
+            "description": "Space between the columns, both sideways and when they wrap onto a new line.",
+            "responsive": true,
+            "options": [
+                { "value": "none", "title": "None" },
+                { "value": "extraSmall", "title": "Extra small" },
+                { "value": "small", "title": "Small" },
+                { "value": "medium", "title": "Medium" },
+                { "value": "large", "title": "Large" }
+            ],
+            "default": { "base": "large" }
+        },
+        "verticalAlign": {
+            "type": "choice",
+            "title": "Vertical alignment",
+            "description": "Where columns of different heights sit within the row. Stretch makes them equally tall.",
+            "responsive": true,
+            "control": "buttons",
+            "options": [
+                { "value": "stretch", "title": "Stretch" },
+                { "value": "start", "title": "Top" },
+                { "value": "center", "title": "Middle" },
+                { "value": "end", "title": "Bottom" }
+            ],
+            "default": { "base": "stretch" }
+        },
+        "horizontalAlign": {
+            "type": "choice",
+            "title": "Horizontal alignment",
+            "description": "Where the columns sit when together they use fewer than 12 units.",
+            "responsive": true,
+            "options": [
+                { "value": "start", "title": "Start" },
+                { "value": "center", "title": "Centre" },
+                { "value": "end", "title": "End" },
+                { "value": "between", "title": "Space between" },
+                { "value": "around", "title": "Space around" },
+                { "value": "evenly", "title": "Space evenly" }
+            ],
+            "default": { "base": "start" }
+        }
+    },
+    "template": {
+        "tag": "div",
+        "classes": [
+            "row",
+            {
+                "setting": "gap",
+                "map": {
+                    "none": "g{infix}-0",
+                    "extraSmall": "g{infix}-1",
+                    "small": "g{infix}-2",
+                    "medium": "g{infix}-3",
+                    "large": "g{infix}-4"
+                }
+            },
+            { "setting": "verticalAlign", "class": "align-items{infix}-{value}", "omitBase": "stretch" },
+            { "setting": "horizontalAlign", "class": "justify-content{infix}-{value}", "omitBase": "start" }
+        ],
+        "content": [{ "slot": "children" }]
+    }
+}

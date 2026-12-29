@@ -1,0 +1,10 @@
+{
+    "expected": [
+        "(page) invalid_structure"
+    ],
+    "schemaRejects": true,
+    "page": [
+        1,
+        2
+    ]
+}

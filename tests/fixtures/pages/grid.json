@@ -1,0 +1,172 @@
+{
+    "schemaVersion": 1,
+    "root": [
+        {
+            "id": "e6",
+            "type": "section",
+            "version": 1,
+            "props": {},
+            "children": [
+                {
+                    "id": "e5",
+                    "type": "row",
+                    "version": 1,
+                    "props": {},
+                    "children": [
+                        {
+                            "id": "e2",
+                            "type": "column",
+                            "version": 1,
+                            "props": {
+                                "span": {
+                                    "base": 12,
+                                    "md": 6
+                                }
+                            },
+                            "children": [
+                                {
+                                    "id": "e1",
+                                    "type": "text",
+                                    "version": 1,
+                                    "props": {
+                                        "content": "<p>Left</p>"
+                                    },
+                                    "children": []
+                                }
+                            ]
+                        },
+                        {
+                            "id": "e4",
+                            "type": "column",
+                            "version": 1,
+                            "props": {
+                                "span": {
+                                    "base": 12,
+                                    "md": 6
+                                }
+                            },
+                            "children": [
+                                {
+                                    "id": "e3",
+                                    "type": "text",
+                                    "version": 1,
+                                    "props": {
+                                        "content": "<p>Right</p>"
+                                    },
+                                    "children": []
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "e15",
+            "type": "section",
+            "version": 1,
+            "props": {
+                "container": "fluid"
+            },
+            "children": [
+                {
+                    "id": "e14",
+                    "type": "row",
+                    "version": 1,
+                    "props": {
+                        "gap": {
+                            "base": "none",
+                            "lg": "medium"
+                        },
+                        "verticalAlign": {
+                            "base": "center",
+                            "xl": "stretch"
+                        },
+                        "horizontalAlign": {
+                            "base": "start",
+                            "sm": "between"
+                        }
+                    },
+                    "children": [
+                        {
+                            "id": "e8",
+                            "type": "column",
+                            "version": 1,
+                            "props": {
+                                "span": {
+                                    "base": "auto"
+                                }
+                            },
+                            "children": [
+                                {
+                                    "id": "e7",
+                                    "type": "heading",
+                                    "version": 1,
+                                    "props": {
+                                        "text": "Automatic",
+                                        "level": 2
+                                    },
+                                    "children": []
+                                }
+                            ]
+                        },
+                        {
+                            "id": "e13",
+                            "type": "column",
+                            "version": 1,
+                            "props": {
+                                "span": {
+                                    "base": "equal",
+                                    "xxl": 4
+                                }
+                            },
+                            "children": [
+                                {
+                                    "id": "e12",
+                                    "type": "row",
+                                    "version": 1,
+                                    "props": {},
+                                    "children": [
+                                        {
+                                            "id": "e10",
+                                            "type": "column",
+                                            "version": 1,
+                                            "props": {
+                                                "span": {
+                                                    "base": 6
+                                                }
+                                            },
+                                            "children": [
+                                                {
+                                                    "id": "e9",
+                                                    "type": "heading",
+                                                    "version": 1,
+                                                    "props": {
+                                                        "text": "Nested",
+                                                        "level": 3
+                                                    },
+                                                    "children": []
+                                                }
+                                            ]
+                                        },
+                                        {
+                                            "id": "e11",
+                                            "type": "column",
+                                            "version": 1,
+                                            "props": {
+                                                "span": {
+                                                    "base": 6
+                                                }
+                                            },
+                                            "children": []
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

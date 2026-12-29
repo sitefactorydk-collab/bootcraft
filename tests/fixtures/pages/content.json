@@ -1,0 +1,79 @@
+{
+    "schemaVersion": 1,
+    "root": [
+        {
+            "id": "e6",
+            "type": "section",
+            "version": 1,
+            "props": {},
+            "children": [
+                {
+                    "id": "e1",
+                    "type": "heading",
+                    "version": 1,
+                    "props": {
+                        "text": "Fish & chips <today>",
+                        "level": 2,
+                        "align": {
+                            "base": "center",
+                            "lg": "start"
+                        }
+                    },
+                    "children": []
+                },
+                {
+                    "id": "e2",
+                    "type": "text",
+                    "version": 1,
+                    "props": {
+                        "content": "<h3>Menu</h3>\n<p>Fresh <strong>every</strong> day &amp; <em>never</em> frozen.<br>See <a href=\"/menu?a=1&amp;b=2\" target=\"_blank\">the menu</a>.</p>\n<ul><li>Cod</li><li>Plaice – rødspætte</li></ul>\n<ol start=\"3\"><li>Third</li></ol>",
+                        "align": {
+                            "base": "start",
+                            "md": "end"
+                        }
+                    },
+                    "children": []
+                },
+                {
+                    "id": "e3",
+                    "type": "button",
+                    "version": 1,
+                    "props": {
+                        "label": "Book a table",
+                        "link": {
+                            "url": "https://example.com/book?a=1&b=2",
+                            "newTab": true
+                        },
+                        "color": "success",
+                        "size": "large"
+                    },
+                    "children": []
+                },
+                {
+                    "id": "e4",
+                    "type": "button",
+                    "version": 1,
+                    "props": {
+                        "label": "Call us",
+                        "link": {
+                            "url": "tel:+4512345678"
+                        },
+                        "color": "dark",
+                        "style": "outline",
+                        "size": "small"
+                    },
+                    "children": []
+                },
+                {
+                    "id": "e5",
+                    "type": "button",
+                    "version": 1,
+                    "props": {
+                        "label": "No link yet"
+                    },
+                    "children": []
+                }
+            ]
+        }
+    ]
+}

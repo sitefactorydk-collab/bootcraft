@@ -34,6 +34,28 @@ jobs:
           path: dist/*.zip
           if-no-files-found: error
 
+  schema:
+    name: JSON Schema
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: composer install --no-interaction --no-progress
+      - run: composer schema
+      - run: npm ci
+      - run: npm run test:schema
+      - uses: actions/upload-artifact@v4
+        with:
+          name: page.schema.json
+          path: dist/page.schema.json
+          if-no-files-found: error
+
   joomla:
     name: Joomla ${{ matrix.joomla }}, PHP ${{ matrix.php }}, ${{ matrix.database }}
     runs-on: ubuntu-24.04

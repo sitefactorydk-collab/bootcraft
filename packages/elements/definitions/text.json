@@ -1,0 +1,37 @@
+{
+    "type": "text",
+    "version": 1,
+    "title": "Text",
+    "description": "Formatted text: paragraphs, lists, quotes, links and subheadings. Without text, nothing is shown.",
+    "group": "content",
+    "children": [],
+    "settings": {
+        "content": {
+            "type": "richText",
+            "title": "Text",
+            "description": "The text as simple HTML. Styles, classes, scripts and embedded media are not allowed.",
+            "maxLength": 100000,
+            "default": "",
+            "example": "<p>We are open <strong>every day</strong>.</p>"
+        },
+        "align": {
+            "type": "choice",
+            "title": "Alignment",
+            "description": "Text alignment. A value applies from its screen size upwards.",
+            "responsive": true,
+            "control": "buttons",
+            "options": [
+                { "value": "start", "title": "Start" },
+                { "value": "center", "title": "Centre" },
+                { "value": "end", "title": "End" }
+            ],
+            "default": { "base": "start" }
+        }
+    },
+    "template": {
+        "tag": "div",
+        "if": { "setting": "content" },
+        "classes": [{ "setting": "align", "class": "text{infix}-{value}", "omitBase": "start" }],
+        "content": [{ "richText": "content" }]
+    }
+}

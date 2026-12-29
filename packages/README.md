@@ -1,5 +1,25 @@
 # Shared packages
 
-Code here is used by every CMS. It must not contain Joomla or WordPress classes, functions, constants or globals. It reaches the CMS only through interfaces.
+Code here is used by every CMS. It must not contain Joomla or WordPress classes, functions, constants or globals. It reaches the CMS only through interfaces. `tests/Architecture/SharedCodeTest.php` checks this: it accepts only PHP itself and these packages.
 
-Milestone 1.2 adds `elements/` and `renderer/`, together with an automatic check of this rule. Milestone 1.4 adds `editor/`.
+| Package | Contents | May use |
+|---|---|---|
+| `elements/` | Element definitions, page format, validation, migrations, JSON Schema | PHP only |
+| `renderer/` | Turns a page into Bootstrap 5.3 HTML | `elements/` |
+| `editor/` | Visual editor, from milestone 1.4 | |
+
+```php
+$registry = Registry::builtIn();
+$registry->addDirectory('/path/to/an/add-on/elements');   // optional
+
+$reader = new PageReader($registry);
+$page   = $reader->read($json);          // when saving: throws InvalidPage with all problems
+$json   = $page->toJson();               // this is what must be stored
+
+$page   = $reader->readStored($json);    // when showing: tolerates missing add-ons
+$html   = (new PageRenderer($registry, $links))->render($page);
+```
+
+`$links` is optional and implements `LinkResolver`, so the CMS can turn stored addresses into readable ones.
+
+See [docs/element-definitions.md](../docs/element-definitions.md) for how to write an element.

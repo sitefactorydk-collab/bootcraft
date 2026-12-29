@@ -4,14 +4,22 @@
     "type": "project",
     "license": "GPL-2.0-or-later",
     "require": {
-        "php": ">=8.1"
+        "php": ">=8.1",
+        "ext-dom": "*",
+        "ext-json": "*",
+        "ext-libxml": "*"
     },
     "require-dev": {
-        "ext-dom": "*",
         "ext-simplexml": "*",
         "ext-zip": "*",
         "phpunit/phpunit": "^10.5",
         "squizlabs/php_codesniffer": "^3.13"
+    },
+    "autoload": {
+        "psr-4": {
+            "Sitefactory\\SFPageBuilder\\Elements\\": "packages/elements/src/",
+            "Sitefactory\\SFPageBuilder\\Renderer\\": "packages/renderer/src/"
+        }
     },
     "autoload-dev": {
         "psr-4": {
@@ -20,6 +28,7 @@
     },
     "scripts": {
         "build": "@php build/build.php",
+        "schema": "@php build/export-schema.php",
         "lint": "phpcs",
         "test": "phpunit",
         "check": [
@@ -29,6 +38,7 @@
     },
     "scripts-descriptions": {
         "build": "Build the installable Joomla ZIP in dist/",
+        "schema": "Export the page format as JSON Schema to dist/page.schema.json",
         "lint": "Check PHP code style (PSR-12)",
         "test": "Run the unit tests",
         "check": "Run the code style check and the unit tests"

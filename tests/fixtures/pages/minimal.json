@@ -1,0 +1,25 @@
+{
+    "schemaVersion": 1,
+    "root": [
+        {
+            "id": "e2",
+            "type": "section",
+            "version": 1,
+            "props": {
+                "container": "fixed"
+            },
+            "children": [
+                {
+                    "id": "e1",
+                    "type": "heading",
+                    "version": 1,
+                    "props": {
+                        "text": "Hello Joomla",
+                        "level": 1
+                    },
+                    "children": []
+                }
+            ]
+        }
+    ]
+}

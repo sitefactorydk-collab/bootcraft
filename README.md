@@ -10,6 +10,7 @@ SF Page Builder (Sitefactory Page Builder) is an open source visual page builder
 - **Standard Bootstrap 5.3.** Pages use markup that developers already know.
 - **Structured content.** Pages are stored as versioned JSON, not as finished HTML, so elements can improve without breaking existing pages.
 - **Made for AI too.** A built-in MCP server is planned, so AI assistants can build pages with every element and create new elements.
+- **Open to add-ons.** Add-ons with new elements will be installed as normal Joomla plugins.
 - **Made for more than one CMS.** The editor and renderer do not depend on Joomla.
 
 ## Requirements
@@ -27,12 +28,13 @@ This is the overview. See [PLAN.md](PLAN.md) for the detailed milestones and cur
 ### 1. Proof of concept
 - [x] Installable Joomla component
 - [ ] Page list and full-screen editor
-- [ ] Section, row/column, heading, text and button elements
-- [ ] Save pages as JSON and render them with PHP
+- [x] Section, row/column, heading, text and button elements (page format and PHP renderer; not usable in Joomla yet)
+- [ ] Save pages as JSON and show them in Joomla
 - [ ] Menu item type for the public page
 
 ### 2. Usable builder
 - [ ] Built-in MCP server for AI assistants
+- [ ] Add-ons as Joomla plugins
 - [ ] About 25 elements
 - [ ] Responsive controls
 - [ ] Global colours and fonts
@@ -94,9 +96,9 @@ A small page looks like this:
 ## Repository layout
 
 ```text
-packages/          Code shared by every CMS (from milestone 1.2)
-  elements/        Element definitions shared by editor and renderer (planned)
-  renderer/        PHP renderer with no CMS code (planned)
+packages/          Code shared by every CMS
+  elements/        Element definitions, page format, validation and JSON Schema
+  renderer/        PHP renderer with no CMS code
   editor/          GrapesJS editor in TypeScript (planned)
 joomla/
   component/       com_sfpagebuilder
@@ -104,9 +106,10 @@ joomla/
   plugins/         Article and editor integration (planned)
   module/          Builder content in template positions (planned)
 wordpress/         Added in the WordPress phase (planned)
-build/             Build script for the installable ZIP
+build/             Scripts for the installable ZIP and the JSON Schema
 tests/             Unit tests, and the install test on a real Joomla site
 docs/
+  element-definitions.md  How to write an element
   decisions/       Records of major technical decisions
   handovers/       Summary of each finished milestone
 project.json       Display name and version
@@ -122,13 +125,18 @@ To remove it, uninstall the **SF Page Builder** package under **System > Manage 
 
 ## Development
 
-You need Git, PHP 8.1 or later with the zip extension, and Composer. Node.js will be needed once the editor is added.
+You need Git, PHP 8.1 or later with the dom and zip extensions, and Composer. Node.js 20 or later is only needed to test the JSON Schema.
 
 ```bash
 composer install   # Install the development tools
 composer build     # Build dist/pkg_sfpagebuilder-<version>.zip
 composer check     # Check code style and run the unit tests
+composer schema    # Export the page format as JSON Schema to dist/page.schema.json
+
+npm ci && npm run test:schema   # Check that schema with a real validator
 ```
+
+To use the renderer or write an element, see [packages/README.md](packages/README.md) and [docs/element-definitions.md](docs/element-definitions.md).
 
 `composer build` also works as `php build/build.php`, without installing anything first. The version and display name are set in `project.json`.
 

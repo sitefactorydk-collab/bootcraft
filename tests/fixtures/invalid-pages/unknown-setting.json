@@ -1,0 +1,28 @@
+{
+    "expected": [
+        "/root/0/children/0/props/onclick unknown_setting"
+    ],
+    "schemaRejects": true,
+    "page": {
+        "schemaVersion": 1,
+        "root": [
+            {
+                "id": "a",
+                "type": "section",
+                "version": 1,
+                "props": {},
+                "children": [
+                    {
+                        "id": "b",
+                        "type": "heading",
+                        "version": 1,
+                        "props": {
+                            "onclick": "alert(1)"
+                        },
+                        "children": []
+                    }
+                ]
+            }
+        ]
+    }
+}

@@ -1,0 +1,9 @@
+{
+    "expected": [
+        "(page) missing_key"
+    ],
+    "schemaRejects": true,
+    "page": {
+        "schemaVersion": 1
+    }
+}

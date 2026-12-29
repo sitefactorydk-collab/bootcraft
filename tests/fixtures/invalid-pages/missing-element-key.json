@@ -1,0 +1,15 @@
+{
+    "expected": [
+        "/root/0 missing_key"
+    ],
+    "schemaRejects": true,
+    "page": {
+        "schemaVersion": 1,
+        "root": [
+            {
+                "id": "a",
+                "type": "section"
+            }
+        ]
+    }
+}

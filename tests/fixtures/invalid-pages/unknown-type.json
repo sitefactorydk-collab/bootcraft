@@ -1,0 +1,18 @@
+{
+    "expected": [
+        "/root/0/type unknown_type"
+    ],
+    "schemaRejects": true,
+    "page": {
+        "schemaVersion": 1,
+        "root": [
+            {
+                "id": "a",
+                "type": "marquee",
+                "version": 1,
+                "props": {},
+                "children": []
+            }
+        ]
+    }
+}

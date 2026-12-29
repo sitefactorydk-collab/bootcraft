@@ -16,7 +16,7 @@
     <!-- Every Joomla PHP file starts with a "defined('_JEXEC') or die" check. -->
     <rule ref="PSR1.Files.SideEffects">
         <exclude-pattern>joomla/*</exclude-pattern>
-        <exclude-pattern>build/build.php</exclude-pattern>
+        <exclude-pattern>build/*</exclude-pattern>
     </rule>
 
     <!-- Joomla looks up installer scripts by a fixed class name without a namespace. -->

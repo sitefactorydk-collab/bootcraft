@@ -1,0 +1,76 @@
+{
+    "type": "button",
+    "version": 1,
+    "title": "Button",
+    "description": "A link that looks like a button. Without a label, nothing is shown.",
+    "group": "content",
+    "children": [],
+    "settings": {
+        "label": {
+            "type": "text",
+            "title": "Label",
+            "description": "The text on the button. It should say where the link goes, also when read on its own.",
+            "maxLength": 200,
+            "default": "",
+            "example": "Contact us"
+        },
+        "link": {
+            "type": "link",
+            "title": "Link",
+            "description": "Where the button leads, and whether it opens in a new tab.",
+            "default": { "url": "", "newTab": false },
+            "example": { "url": "https://example.com/contact", "newTab": false }
+        },
+        "color": {
+            "type": "choice",
+            "title": "Colour",
+            "description": "The colour's role on the site. The template decides the actual colour.",
+            "options": [
+                { "value": "primary", "title": "Primary" },
+                { "value": "secondary", "title": "Secondary" },
+                { "value": "success", "title": "Success" },
+                { "value": "danger", "title": "Danger" },
+                { "value": "warning", "title": "Warning" },
+                { "value": "info", "title": "Info" },
+                { "value": "light", "title": "Light" },
+                { "value": "dark", "title": "Dark" }
+            ],
+            "default": "primary"
+        },
+        "style": {
+            "type": "choice",
+            "title": "Style",
+            "description": "Solid fills the button. Outline shows only a border; in the colours warning, info and light it is hard to read on a light background.",
+            "control": "buttons",
+            "options": [
+                { "value": "solid", "title": "Solid" },
+                { "value": "outline", "title": "Outline" }
+            ],
+            "default": "solid"
+        },
+        "size": {
+            "type": "choice",
+            "title": "Size",
+            "description": "The size of the button.",
+            "control": "buttons",
+            "options": [
+                { "value": "small", "title": "Small" },
+                { "value": "medium", "title": "Medium" },
+                { "value": "large", "title": "Large" }
+            ],
+            "default": "medium"
+        }
+    },
+    "template": {
+        "tag": "a",
+        "if": { "setting": "label" },
+        "link": "link",
+        "classes": [
+            "btn",
+            { "setting": "color", "class": "btn-{value}", "if": { "setting": "style", "is": "solid" } },
+            { "setting": "color", "class": "btn-outline-{value}", "if": { "setting": "style", "is": "outline" } },
+            { "setting": "size", "map": { "small": "btn-sm", "medium": "", "large": "btn-lg" } }
+        ],
+        "content": [{ "text": "label" }]
+    }
+}

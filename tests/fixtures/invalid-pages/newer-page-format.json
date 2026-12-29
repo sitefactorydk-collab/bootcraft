@@ -1,0 +1,10 @@
+{
+    "expected": [
+        "/schemaVersion unsupported_schema_version"
+    ],
+    "schemaRejects": true,
+    "page": {
+        "schemaVersion": 2,
+        "root": []
+    }
+}

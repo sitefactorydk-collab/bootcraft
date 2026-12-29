@@ -1,0 +1,18 @@
+{
+    "expected": [
+        "/root/0/id invalid_id"
+    ],
+    "schemaRejects": true,
+    "page": {
+        "schemaVersion": 1,
+        "root": [
+            {
+                "id": "",
+                "type": "section",
+                "version": 1,
+                "props": {},
+                "children": []
+            }
+        ]
+    }
+}
