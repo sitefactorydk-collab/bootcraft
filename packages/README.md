@@ -16,6 +16,10 @@ $reader = new PageReader($registry);
 $page   = $reader->read($json);          // when saving: throws InvalidPage with all problems
 $json   = $page->toJson();               // this is what must be stored
 
+// Optional: the saved version of the page, so that elements of missing add-ons can stay on it,
+// and the site's own filter for formatted text.
+$page   = $reader->read($json, $before, $filter);
+
 $page   = $reader->readStored($json);    // when showing: tolerates missing add-ons
 $html   = (new PageRenderer($registry, $links))->render($page);
 ```

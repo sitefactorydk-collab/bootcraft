@@ -21,5 +21,5 @@ A site router based on `RouterView` must set `$name = 'sfpagebuilder'` for the s
 
 ## Consequences
 
-- `tests/Component/ExplicitOptionTest.php` fails if a controller or model leaves it out. It does not check routers.
+- `tests/Component/ExplicitOptionTest.php` fails if a controller or model leaves it out. It does not check routers, but `tests/joomla/pages.php` tests the addresses.
 - The alternative was `Sitefactory\Component\SFPageBuilder` for the Joomla component only. It would remove this rule, but differs from the agreed name. Changing it is cheap until milestone 1.3 adds more classes.

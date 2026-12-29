@@ -27,10 +27,11 @@ This is the overview. See [PLAN.md](PLAN.md) for the detailed milestones and cur
 
 ### 1. Proof of concept
 - [x] Installable Joomla component
-- [ ] Page list and full-screen editor
-- [x] Section, row/column, heading, text and button elements (page format and PHP renderer; not usable in Joomla yet)
-- [ ] Save pages as JSON and show them in Joomla
-- [ ] Menu item type for the public page
+- [x] Page list, page settings and permissions
+- [ ] Full-screen editor
+- [x] Section, row/column, heading, text and button elements
+- [x] Save pages as JSON and show them in Joomla
+- [x] Menu item type for the public page
 
 ### 2. Usable builder
 - [ ] Built-in MCP server for AI assistants
@@ -119,9 +120,16 @@ THIRD_PARTY.md     Dependencies and their licences
 
 ## Installation
 
-There is no release yet. The current development version installs an empty administration screen only. To try it on a test site, build the ZIP as described below and install it in Joomla under **System > Install > Extensions**. The screen is then under **Components > SF Page Builder**.
+There is no release yet. To try the current development version on a test site, build the ZIP as described below and install it in Joomla under **System > Install > Extensions**.
 
-To remove it, uninstall the **SF Page Builder** package under **System > Manage > Extensions**.
+There is no visual editor yet. Until then, a page is written as JSON:
+
+1. Create a page under **Components > SF Page Builder**. For the content, paste the example above or one of the pages in `tests/fixtures/pages/`.
+2. Create a menu item of the type **SF Page Builder > Page** and select the page.
+
+Pages need the CSS of Bootstrap 5. By default, it is only loaded if your template does not include it. You can change this under **Options**.
+
+**Uninstalling also deletes all pages.** To remove it, uninstall the **SF Page Builder** package under **System > Manage > Extensions**.
 
 ## Development
 
@@ -140,7 +148,7 @@ To use the renderer or write an element, see [packages/README.md](packages/READM
 
 `composer build` also works as `php build/build.php`, without installing anything first. The version and display name are set in `project.json`.
 
-To test installing, updating and uninstalling on a new Joomla site, create an empty MySQL or MariaDB database and run this on Linux, macOS or WSL:
+To test everything on a new Joomla site, from the update to the pages and their permissions, create an empty MySQL or MariaDB database and run this on Linux, macOS or WSL:
 
 ```bash
 DB_USER=root DB_PASS=root DB_NAME=sfpb_test tests/joomla/install-cycle.sh 6.2.2
