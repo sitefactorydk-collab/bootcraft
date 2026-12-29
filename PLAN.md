@@ -3,7 +3,7 @@
 The plan has five phases, split into milestones. **Each milestone is worked on in its own chat.** The Git repository and this file carry the work from one chat to the next.
 
 - **Repository:** https://github.com/sitefactorydk-collab/sf-page-builder
-- **Current milestone:** 1.5
+- **Current milestone:** 2.0a
 
 ## Status
 
@@ -16,7 +16,7 @@ Use: `Not started`, `In progress`, `Blocked` or `Done`.
 | 1.2 Page format and renderer | Done | 0.2.0 | 29 December 2026 |
 | 1.3 Joomla pages and public view | Done | 0.3.0 | 29 December 2026 |
 | 1.4 Visual editor | Done | 0.4.2 | 29 December 2026 |
-| 1.5 Proof of concept review | Not started | | |
+| 1.5 Proof of concept review | Done | 0.5.0 | 29 December 2026 |
 | **Phase 2: Usable builder** | | | |
 | 2.0a AI access: pages (MCP server) | Not started | | |
 | 2.0b AI access: new elements | Not started | | |
@@ -362,4 +362,7 @@ Add ideas here instead of extending the current milestone.
 - An update server, so Joomla can offer new versions itself (needed by the public beta).
 - Separate help texts for people and for AI assistants in element definitions.
 - Import and export of a single page as JSON for developers, now that the settings form has no JSON field.
-- Automatic browser tests for dragging and for the text editor.
+- Browser tests in WebKit (Safari).
+- Keep bold and italic when pasting from Google Docs, which marks them with styles instead of tags.
+- Clean up what Firefox leaves behind in the text editor: spaces that do not break the line, and empty lines after pasting.
+- Links to other pages that do not depend on Joomla's addresses, for import, export and WordPress (3.3, 5.2).
