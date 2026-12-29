@@ -48,8 +48,14 @@ export class Administration {
     await page.getByRole('button', { name: 'Select', exact: true }).first().click();
 
     const types = page.frameLocator('iframe[src*="menutypes"]');
-    await types.getByRole('button', { name: 'SF Page Builder' }).click();
-    await types.getByRole('link', { name: /^Page/ }).click();
+    const type = types.getByRole('link', { name: /^Page/ });
+
+    // Joomla shows the list before it reacts to clicks.
+    await expect(async () => {
+      await types.getByRole('button', { name: 'SF Page Builder' }).click();
+      await expect(type).toBeVisible({ timeout: 1_000 });
+    }).toPass({ timeout: 15_000 });
+    await type.click();
 
     const choice = page.locator('joomla-field-fancy-select').filter({ has: page.locator('#jform_request_id') });
     await choice.locator('.choices').click();
@@ -123,13 +129,17 @@ export class Editor {
     return this.canvas.locator(name).nth(index);
   }
 
-  /** Puts HTML from another program into the text editor. */
+  /** Copies HTML as another program would, and pastes it into the text editor with the keyboard. */
   async paste(html: string): Promise<void> {
-    await this.text.evaluate((area, data) => {
-      const clipboardData = new DataTransfer();
-      clipboardData.setData('text/html', data);
-      area.dispatchEvent(new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true }));
+    await this.page.evaluate((data) => {
+      const copy = (event: ClipboardEvent) => {
+        event.clipboardData?.setData('text/html', data);
+        event.preventDefault();
+      };
+      document.addEventListener('copy', copy, { once: true });
     }, html);
+    await this.page.keyboard.press('ControlOrMeta+c');
+    await this.page.keyboard.press('ControlOrMeta+v');
   }
 
   /** Replaces the whole page, as another program would, and opens it. */
