@@ -277,6 +277,8 @@ class Shell implements PageEditor {
     event.dataTransfer?.setData('text', type);
 
     const content = toComponent(createForUser(type, this.elements), this.elements);
+    // GrapesJS would keep the content of the last drag, with its id.
+    this.editor.Blocks.remove('sfpb-drag');
     const block = this.editor.Blocks.add('sfpb-drag', { label: '', content: content as never, select: true });
     this.editor.Blocks.startDrag(block, event);
   }

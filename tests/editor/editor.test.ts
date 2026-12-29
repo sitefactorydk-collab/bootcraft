@@ -4,10 +4,11 @@
  * @license    GPL-2.0-or-later
  */
 
+import grapesjs from 'grapesjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Host, SaveResult } from '../../packages/editor/src/index';
 import { createEditor } from '../../packages/editor/src/index';
-import type { Page } from '../../packages/editor/src/page';
+import type { Page, PageNode } from '../../packages/editor/src/page';
 import { createNode } from '../../packages/editor/src/page';
 import { elements, php, translate } from './helpers';
 
@@ -77,6 +78,20 @@ describe('the editor', () => {
     expect(row).toMatchObject({ type: 'row', children: [{ type: 'column', children: [{ props: { label: 'Go' } }] }] });
     expect(php('save', [JSON.stringify(page)])).toEqual([JSON.stringify(page)]);
     expect(get('.sfpb-status').textContent).toBe('Saved');
+  });
+
+  it('gives every drag its own new element', async () => {
+    await open();
+    const dragged = ['text', 'button', 'button'].map((name) => {
+      const event = new Event('dragstart', { bubbles: true });
+      get(`[data-type="${name}"]`).dispatchEvent(event);
+      const { content } = grapesjs.editors.at(-1)?.getModel().get('dragSource') as { content: { node: PageNode } };
+
+      return content.node;
+    });
+
+    expect(dragged.map((node) => node.type)).toEqual(['text', 'button', 'button']);
+    expect(new Set(dragged.map((node) => node.id)).size).toBe(3);
   });
 
   it('moves and deletes elements from the panel', async () => {
