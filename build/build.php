@@ -1,0 +1,115 @@
+<?php
+
+/**
+ * Builds the installable Joomla package.
+ *
+ * Usage: php build/build.php [--version=X.Y.Z] [--output=directory]
+ *
+ * The version and display name come from project.json and replace the {{VERSION}} and
+ * {{DISPLAY_NAME}} markers in the XML and INI files. --version is for testing updates.
+ *
+ * @package    SFPageBuilder
+ * @copyright  (C) 2026 Sitefactory
+ * @license    GPL-2.0-or-later
+ */
+
+declare(strict_types=1);
+
+const ROOT = __DIR__ . '/..';
+
+/**
+ * Lists the files below a directory, relative to it and in a fixed order. Hidden files are left out.
+ *
+ * @return string[]
+ */
+function listFiles(string $directory): array
+{
+    $files    = [];
+    $iterator = new RecursiveIteratorIterator(
+        new RecursiveDirectoryIterator($directory, FilesystemIterator::SKIP_DOTS)
+    );
+
+    foreach ($iterator as $file) {
+        $path = str_replace('\\', '/', substr($file->getPathname(), strlen($directory) + 1));
+
+        if (!preg_match('#(^|/)\.#', $path)) {
+            $files[] = $path;
+        }
+    }
+
+    sort($files);
+
+    return $files;
+}
+
+/**
+ * Zips a source directory together with the licence and any extra files.
+ *
+ * @param array<string, string> $markers Marker => value, replaced in XML and INI files.
+ * @param array<string, string> $extra   Path in the ZIP => file to add.
+ */
+function createZip(string $target, string $source, array $markers, array $extra = []): void
+{
+    $zip = new ZipArchive();
+
+    if ($zip->open($target, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
+        throw new RuntimeException("Cannot create $target");
+    }
+
+    foreach (listFiles($source) as $path) {
+        $content = file_get_contents("$source/$path");
+
+        if ($content === false) {
+            throw new RuntimeException("Cannot read $source/$path");
+        }
+
+        if (preg_match('/\.(xml|ini)$/', $path)) {
+            // Values must be safe in both formats, so project.json may not contain markup or quotes.
+            $content = strtr($content, $markers);
+        }
+
+        $zip->addFromString($path, $content);
+    }
+
+    foreach ($extra + ['LICENSE' => ROOT . '/LICENSE'] as $path => $file) {
+        $zip->addFile($file, $path);
+    }
+
+    if (!$zip->close()) {
+        throw new RuntimeException("Cannot write $target");
+    }
+}
+
+try {
+    $options = getopt('', ['version:', 'output:']);
+    $project = json_decode((string) file_get_contents(ROOT . '/project.json'), true, 8, JSON_THROW_ON_ERROR);
+    $version = $options['version'] ?? $project['version'];
+    $output  = $options['output'] ?? ROOT . '/dist';
+
+    if (!preg_match('/^\d+\.\d+\.\d+(-[a-z]+\d*)?$/', $version)) {
+        throw new RuntimeException("Invalid version: $version");
+    }
+
+    if ($project['displayName'] === '' || preg_match('/["<>&\\\\]/', $project['displayName'])) {
+        throw new RuntimeException('displayName is empty or contains a character that is not allowed');
+    }
+
+    if (!is_dir($output) && !mkdir($output, 0777, true)) {
+        throw new RuntimeException("Cannot create $output");
+    }
+
+    $markers   = ['{{VERSION}}' => $version, '{{DISPLAY_NAME}}' => $project['displayName']];
+    $component = "$output/com_sfpagebuilder.zip";
+    $package   = "$output/pkg_sfpagebuilder-$version.zip";
+
+    createZip($component, ROOT . '/joomla/component', $markers);
+    createZip($package, ROOT . '/joomla/package', $markers, ['packages/com_sfpagebuilder.zip' => $component]);
+
+    // Only the package is meant to be installed.
+    unlink($component);
+
+    echo 'Built ', basename($package), ' in ', realpath($output), PHP_EOL;
+} catch (Throwable $e) {
+    fwrite(STDERR, 'Build failed: ' . $e->getMessage() . PHP_EOL);
+    exit(1);
+}

@@ -69,7 +69,7 @@ Follow these. If you think one is wrong, say so and explain why before writing c
 
 - Addresses: kept only in the Claude project's instructions, because this repository may become public.
 - Template: Cassiopeia (Joomla's default)
-- Joomla, PHP and database versions: not confirmed yet. Read them from **System > System Information** and record them here.
+- Versions, read from **System > System Information** on 29 December 2026: Joomla 6.2.2, PHP 8.4.29, MariaDB 11.4.14, LiteSpeed web server. The Joomla backward compatibility plugin is disabled.
 
 This site is for installing and testing SF Page Builder only.
 

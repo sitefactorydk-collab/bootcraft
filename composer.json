@@ -1,0 +1,42 @@
+{
+    "name": "sitefactory/sf-page-builder",
+    "description": "Open source visual page builder for Joomla, with WordPress to follow",
+    "type": "project",
+    "license": "GPL-2.0-or-later",
+    "require": {
+        "php": ">=8.1"
+    },
+    "require-dev": {
+        "ext-dom": "*",
+        "ext-simplexml": "*",
+        "ext-zip": "*",
+        "phpunit/phpunit": "^10.5",
+        "squizlabs/php_codesniffer": "^3.13"
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Sitefactory\\SFPageBuilder\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "build": "@php build/build.php",
+        "lint": "phpcs",
+        "test": "phpunit",
+        "check": [
+            "@lint",
+            "@test"
+        ]
+    },
+    "scripts-descriptions": {
+        "build": "Build the installable Joomla ZIP in dist/",
+        "lint": "Check PHP code style (PSR-12)",
+        "test": "Run the unit tests",
+        "check": "Run the code style check and the unit tests"
+    },
+    "config": {
+        "platform": {
+            "php": "8.1.0"
+        },
+        "sort-packages": true
+    }
+}

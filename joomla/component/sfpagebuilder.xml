@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<extension type="component" method="upgrade">
+    <name>com_sfpagebuilder</name>
+    <author>Sitefactory</author>
+    <creationDate>2026-12</creationDate>
+    <copyright>(C) 2026 Sitefactory</copyright>
+    <license>GNU General Public License version 2 or later; see LICENSE</license>
+    <authorUrl>https://github.com/sitefactorydk-collab/sf-page-builder</authorUrl>
+    <version>{{VERSION}}</version>
+    <description>COM_SFPAGEBUILDER_XML_DESCRIPTION</description>
+    <namespace path="src">Sitefactory\SFPageBuilder</namespace>
+    <!-- Recorded from the first version, so later database changes run in the right order. -->
+    <update>
+        <schemas>
+            <schemapath type="mysql">sql/updates/mysql</schemapath>
+        </schemas>
+    </update>
+    <administration>
+        <menu img="class:file-alt">COM_SFPAGEBUILDER</menu>
+        <files folder="administrator">
+            <filename>access.xml</filename>
+            <filename>config.xml</filename>
+            <folder>language</folder>
+            <folder>services</folder>
+            <folder>sql</folder>
+            <folder>src</folder>
+            <folder>tmpl</folder>
+        </files>
+    </administration>
+</extension>

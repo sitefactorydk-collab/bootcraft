@@ -1,0 +1,151 @@
+#!/usr/bin/env bash
+#
+# Installs, updates and uninstalls the package on a new, real Joomla site and checks every step.
+#
+# Usage:   tests/joomla/install-cycle.sh <joomla-version>
+# Example: tests/joomla/install-cycle.sh 6.2.2
+#
+# Needs: PHP with mysqli, curl, unzip, the mysql client, and an EMPTY database.
+# Database settings: DB_HOST (127.0.0.1), DB_USER (root), DB_PASS (root), DB_NAME (sfpb_test).
+# Set JOOMLA_ZIP to use a package that is already downloaded, and PORT to change the web port.
+
+set -euo pipefail
+
+JOOMLA_VERSION="${1:?Usage: $0 <joomla-version>}"
+DB_HOST="${DB_HOST:-127.0.0.1}"
+DB_USER="${DB_USER:-root}"
+DB_PASS="${DB_PASS:-root}"
+DB_NAME="${DB_NAME:-sfpb_test}"
+PORT="${PORT:-8090}"
+
+REPO="$(cd "$(dirname "$0")/../.." && pwd)"
+WORK="$(mktemp -d)"
+SITE="$WORK/site"
+ADMIN="http://127.0.0.1:$PORT/administrator/index.php"
+ADMIN_PASSWORD='Local-test-12345'
+SERVER_PID=''
+
+cleanup() {
+    if [ -n "$SERVER_PID" ]; then kill "$SERVER_PID" 2>/dev/null || true; fi
+    rm -rf "$WORK"
+}
+trap cleanup EXIT
+
+pass() { echo "  ok    $1"; }
+fail() { echo "  FAIL  $1" >&2; exit 1; }
+sql() { MYSQL_PWD="$DB_PASS" mysql -h "$DB_HOST" -u "$DB_USER" -N -B "$DB_NAME" -e "$1"; }
+joomla() { php "$SITE/cli/joomla.php" "$@" --no-interaction; }
+
+expect() { # description, expected, actual
+    if [ "$2" = "$3" ]; then pass "$1"; else fail "$1 (expected '$2', got '$3')"; fi
+}
+
+# Counts our records in every table where Joomla registers an extension.
+count_records() {
+    sql "SELECT (SELECT COUNT(*) FROM t_extensions WHERE element LIKE '%sfpagebuilder%')
+              + (SELECT COUNT(*) FROM t_assets WHERE name LIKE '%sfpagebuilder%')
+              + (SELECT COUNT(*) FROM t_menu WHERE link LIKE '%sfpagebuilder%')
+              + (SELECT COUNT(*) FROM t_schemas s LEFT JOIN t_extensions e USING (extension_id)
+                 WHERE e.extension_id IS NULL)"
+}
+
+installed_version() {
+    sql "SELECT JSON_UNQUOTE(JSON_EXTRACT(manifest_cache, '\$.version')) FROM t_extensions WHERE element = '$1'"
+}
+
+# Opens an administration address as the logged-in administrator. Fails on any HTTP error.
+fetch() { curl -fsS -L -b "$WORK/cookies" -c "$WORK/cookies" "$@"; }
+
+log_in() {
+    local form token field
+    rm -f "$WORK/cookies"
+    form="$(fetch "$ADMIN")"
+    token="$(grep -oE 'name="[0-9a-f]{32}" value="1"' <<<"$form" | head -1 | cut -d'"' -f2)"
+    field="$(grep -oE 'name="return" value="[^"]*"' <<<"$form" | head -1 | cut -d'"' -f4)"
+    fetch -o /dev/null --data-urlencode 'username=admin' --data-urlencode "passwd=$ADMIN_PASSWORD" \
+        --data-urlencode "return=$field" -d "option=com_login&task=login&$token=1" "$ADMIN"
+}
+
+check_screen() {
+    local page
+    page="$(fetch "$ADMIN?option=com_sfpagebuilder")"
+    grep -q 'No pages yet' <<<"$page" || fail 'administration screen shows the empty page list'
+    grep -q 'SF Page Builder: Pages' <<<"$page" || fail 'administration screen shows its title'
+    if grep -qE 'COM_SFPAGEBUILDER|<b>(Warning|Notice|Deprecated|Fatal error)' <<<"$page"; then
+        fail 'administration screen has no untranslated text or PHP messages'
+    fi
+    pass 'administration screen works'
+
+    page="$(fetch "$ADMIN?option=com_config&view=component&component=com_sfpagebuilder")"
+    grep -q 'SF Page Builder: Options' <<<"$page" || fail 'options screen works'
+    pass 'options screen works'
+}
+
+echo "Joomla $JOOMLA_VERSION on PHP $(php -r 'echo PHP_VERSION;')"
+
+[ -z "$(sql 'SHOW TABLES')" ] || fail "database $DB_NAME must be empty"
+
+php "$REPO/build/build.php" --version=0.0.1 --output="$WORK/zips" >/dev/null
+php "$REPO/build/build.php" --output="$WORK/zips" >/dev/null
+NEW_VERSION="$(php -r 'echo json_decode(file_get_contents($argv[1]))->version;' "$REPO/project.json")"
+OLD_ZIP="$WORK/zips/pkg_sfpagebuilder-0.0.1.zip"
+NEW_ZIP="$WORK/zips/pkg_sfpagebuilder-$NEW_VERSION.zip"
+
+if [ -z "${JOOMLA_ZIP:-}" ]; then
+    JOOMLA_ZIP="$WORK/joomla.zip"
+    curl -fsSL --retry 3 -o "$JOOMLA_ZIP" "https://github.com/joomla/joomla-cms/releases/download/$JOOMLA_VERSION/Joomla_$JOOMLA_VERSION-Stable-Full_Package.zip"
+fi
+
+unzip -q "$JOOMLA_ZIP" -d "$SITE"
+(cd "$SITE" && php installation/joomla.php install --no-interaction --site-name='SFPB test' \
+    --admin-user=Admin --admin-username=admin --admin-password="$ADMIN_PASSWORD" \
+    --admin-email=admin@example.test --db-type=mysqli --db-host="$DB_HOST" --db-user="$DB_USER" \
+    --db-pass="$DB_PASS" --db-name="$DB_NAME" --db-prefix=t_ --db-encryption=0) >"$WORK/install.log" 2>&1 \
+    || { cat "$WORK/install.log" >&2; fail 'Joomla installation'; }
+joomla config:set error_reporting=maximum >/dev/null
+joomla --version | grep -q "$JOOMLA_VERSION" || fail "site runs Joomla $JOOMLA_VERSION"
+
+php -S "127.0.0.1:$PORT" -t "$SITE" >"$WORK/server.log" 2>&1 &
+SERVER_PID=$!
+for _ in $(seq 20); do curl -s -o /dev/null "http://127.0.0.1:$PORT/" && break; sleep 0.5; done
+
+echo 'Install'
+joomla extension:install --path="$OLD_ZIP" >"$WORK/out" || { cat "$WORK/out" >&2; fail 'installs'; }
+expect 'package is registered' 0.0.1 "$(installed_version pkg_sfpagebuilder)"
+expect 'component is registered' 0.0.1 "$(installed_version com_sfpagebuilder)"
+expect 'database version is recorded' 0.1.0 "$(sql "SELECT version_id FROM t_schemas JOIN t_extensions USING (extension_id) WHERE element = 'com_sfpagebuilder'")"
+expect 'administration menu item exists' 1 "$(sql "SELECT COUNT(*) FROM t_menu WHERE client_id = 1 AND link LIKE '%option=com_sfpagebuilder%'")"
+log_in
+check_screen
+
+echo 'Permissions'
+expect 'a visitor who is not logged in does not see the screen' 0 \
+    "$(curl -s -L "$ADMIN?option=com_sfpagebuilder" | grep -c 'No pages yet' || true)"
+
+echo 'Update'
+ID_BEFORE="$(sql "SELECT extension_id FROM t_extensions WHERE element = 'com_sfpagebuilder'")"
+joomla extension:install --path="$NEW_ZIP" >"$WORK/out" || { cat "$WORK/out" >&2; fail 'updates'; }
+expect 'package has the new version' "$NEW_VERSION" "$(installed_version pkg_sfpagebuilder)"
+expect 'component has the new version' "$NEW_VERSION" "$(installed_version com_sfpagebuilder)"
+expect 'component keeps its record' "$ID_BEFORE" "$(sql "SELECT extension_id FROM t_extensions WHERE element = 'com_sfpagebuilder'")"
+expect 'there is still one menu item' 1 "$(sql "SELECT COUNT(*) FROM t_menu WHERE client_id = 1 AND link LIKE '%option=com_sfpagebuilder%'")"
+check_screen
+
+joomla extension:install --path="$OLD_ZIP" >"$WORK/out" 2>&1 || true
+expect 'an older version is refused' "$NEW_VERSION" "$(installed_version pkg_sfpagebuilder)"
+
+echo 'Uninstall'
+joomla extension:remove "$(sql "SELECT extension_id FROM t_extensions WHERE element = 'pkg_sfpagebuilder'")" >"$WORK/out" \
+    || { cat "$WORK/out" >&2; fail 'uninstalls'; }
+expect 'no database records are left' 0 "$(count_records)"
+expect 'no tables are left' '' "$(sql "SHOW TABLES LIKE '%sfpagebuilder%'")"
+# Joomla 6 keeps compiled language files of every extension in its own cache, so that is left out.
+expect 'no files are left' '' "$(find "$SITE" -iname '*sfpagebuilder*' -not -path "$SITE/administrator/cache/*")"
+
+if grep -qE 'PHP (Warning|Notice|Deprecated|Fatal)' "$WORK/server.log"; then
+    grep -E 'PHP (Warning|Notice|Deprecated|Fatal)' "$WORK/server.log" >&2
+    fail 'no PHP messages in the server log'
+fi
+pass 'no PHP messages in the server log'
+
+echo "Passed on Joomla $JOOMLA_VERSION"

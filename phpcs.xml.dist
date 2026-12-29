@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ruleset name="SF Page Builder">
+    <description>PSR-12, with the exceptions that Joomla's file structure needs.</description>
+
+    <file>build</file>
+    <file>joomla</file>
+    <file>packages</file>
+    <file>tests</file>
+
+    <arg name="extensions" value="php"/>
+    <arg name="colors"/>
+    <arg value="sp"/>
+
+    <rule ref="PSR12"/>
+
+    <!-- Every Joomla PHP file starts with a "defined('_JEXEC') or die" check. -->
+    <rule ref="PSR1.Files.SideEffects">
+        <exclude-pattern>joomla/*</exclude-pattern>
+        <exclude-pattern>build/build.php</exclude-pattern>
+    </rule>
+
+    <!-- Joomla looks up installer scripts by a fixed class name without a namespace. -->
+    <rule ref="PSR1.Classes.ClassDeclaration.MissingNamespace">
+        <exclude-pattern>joomla/package/script.php</exclude-pattern>
+    </rule>
+    <rule ref="Squiz.Classes.ValidClassName.NotCamelCaps">
+        <exclude-pattern>joomla/package/script.php</exclude-pattern>
+    </rule>
+</ruleset>
