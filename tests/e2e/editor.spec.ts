@@ -158,7 +158,10 @@ test('write and format text', async ({ administration, page: tab }) => {
 
     const text = String(await content());
     expect(text).not.toMatch(/style|class|script|onerror|img|<b>|span|div/);
-    expect(text.replace(/\s*\n\s*|<p><\/p>/g, '')).toBe('<p>One</p><p><strong>Two</strong></p><p>Three</p><p>Four</p>');
+    // Firefox leaves the empty lines behind the text that is pasted into them.
+    expect(text.replace(/\s*\n\s*|<p>(<br>)?<\/p>/g, '')).toBe(
+      '<p>One</p><p><strong>Two</strong></p><p>Three</p><p>Four</p>',
+    );
   });
 });
 
