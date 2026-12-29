@@ -141,7 +141,10 @@ function sql(string $query, array $values = []): array
         $db->set_charset('utf8mb4');
     }
 
-    $result = $db->execute_query(str_replace('#__', $prefix, $query), $values);
+    // execute_query() would be shorter, but needs PHP 8.2.
+    $statement = $db->prepare(str_replace('#__', $prefix, $query));
+    $statement->execute($values);
+    $result = $statement->get_result();
 
     return $result instanceof mysqli_result ? $result->fetch_all(MYSQLI_ASSOC) : [];
 }
