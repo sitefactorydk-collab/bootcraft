@@ -9,6 +9,7 @@ SF Page Builder (Sitefactory Page Builder) is an open source visual page builder
 - **Fully open source.** No paid version is needed to unlock features.
 - **Standard Bootstrap 5.3.** Pages use markup that developers already know.
 - **Structured content.** Pages are stored as versioned JSON, not as finished HTML, so elements can improve without breaking existing pages.
+- **Made for AI too.** A built-in MCP server is planned, so AI assistants can use the builder and all of its elements.
 - **Made for more than one CMS.** The editor and renderer do not depend on Joomla.
 
 ## Requirements
@@ -24,13 +25,14 @@ SF Page Builder (Sitefactory Page Builder) is an open source visual page builder
 This is the overview. See [PLAN.md](PLAN.md) for the detailed milestones and current status.
 
 ### 1. Proof of concept
-- [ ] Installable Joomla component
+- [x] Installable Joomla component
 - [ ] Page list and full-screen editor
 - [ ] Section, row/column, heading, text and button elements
 - [ ] Save pages as JSON and render them with PHP
 - [ ] Menu item type for the public page
 
 ### 2. Usable builder
+- [ ] Built-in MCP server for AI assistants
 - [ ] About 25 elements
 - [ ] Responsive controls
 - [ ] Global colours and fonts
@@ -89,34 +91,54 @@ A small page looks like this:
 }
 ```
 
-## Planned repository layout
+## Repository layout
 
 ```text
-packages/
-  editor/          GrapesJS editor (TypeScript)
-  elements/        Element definitions shared by editor and renderer
-  renderer/        PHP renderer with no CMS code
+packages/          Code shared by every CMS (from milestone 1.2)
+  elements/        Element definitions shared by editor and renderer (planned)
+  renderer/        PHP renderer with no CMS code (planned)
+  editor/          GrapesJS editor in TypeScript (planned)
 joomla/
   component/       com_sfpagebuilder
-  plugins/         Article and editor integration
-  module/          Builder content in template positions
   package/         Installable Joomla package
-wordpress/         Added in the WordPress phase
-tests/
-  fixtures/        Sample pages used to compare preview and output
+  plugins/         Article and editor integration (planned)
+  module/          Builder content in template positions (planned)
+wordpress/         Added in the WordPress phase (planned)
+build/             Build script for the installable ZIP
+tests/             Unit tests, and the install test on a real Joomla site
 docs/
   decisions/       Records of major technical decisions
   handovers/       Summary of each finished milestone
+project.json       Display name and version
 PLAN.md            Milestones and current status
+THIRD_PARTY.md     Dependencies and their licences
 ```
 
 ## Installation
 
-There is nothing to install yet. Once the first release is available, you will install its ZIP file in Joomla under **System > Install > Extensions**.
+There is no release yet. The current development version installs an empty administration screen only. To try it on a test site, build the ZIP as described below and install it in Joomla under **System > Install > Extensions**. The screen is then under **Components > SF Page Builder**.
+
+To remove it, uninstall the **SF Page Builder** package under **System > Manage > Extensions**.
 
 ## Development
 
-You will need Git, Node.js, Composer, and a local Joomla 5.4 or 6 site. Setup, build and test commands will be added here with the first working code.
+You need Git, PHP 8.1 or later with the zip extension, and Composer. Node.js will be needed once the editor is added.
+
+```bash
+composer install   # Install the development tools
+composer build     # Build dist/pkg_sfpagebuilder-<version>.zip
+composer check     # Check code style and run the unit tests
+```
+
+`composer build` also works as `php build/build.php`, without installing anything first. The version and display name are set in `project.json`.
+
+To test installing, updating and uninstalling on a new Joomla site, create an empty MySQL or MariaDB database and run this on Linux, macOS or WSL:
+
+```bash
+DB_USER=root DB_PASS=root DB_NAME=sfpb_test tests/joomla/install-cycle.sh 6.2.2
+```
+
+GitHub runs all of these checks on every push, on Joomla 5.4 and 6 with several PHP and database versions.
 
 The workflow for each change:
 

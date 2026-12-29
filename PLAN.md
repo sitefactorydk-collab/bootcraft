@@ -3,7 +3,7 @@
 The plan has five phases, split into milestones. **Each milestone is worked on in its own chat.** The Git repository and this file carry the work from one chat to the next.
 
 - **Repository:** https://github.com/sitefactorydk-collab/sf-page-builder
-- **Current milestone:** 1.1
+- **Current milestone:** 1.2
 
 ## Status
 
@@ -12,12 +12,13 @@ Use: `Not started`, `In progress`, `Blocked` or `Done`.
 | Milestone | Status | Version | Finished |
 |---|---|---|---|
 | **Phase 1: Proof of concept** | | | |
-| 1.1 Repository and empty component | Not started | | |
+| 1.1 Repository and empty component | Done | 0.1.0 | 29 December 2026 |
 | 1.2 Page format and renderer | Not started | | |
 | 1.3 Joomla pages and public view | Not started | | |
 | 1.4 Visual editor | Not started | | |
 | 1.5 Proof of concept review | Not started | | |
 | **Phase 2: Usable builder** | | | |
+| 2.0 AI access (MCP server) | Not started | | |
 | 2.1 Editor interface | Not started | | |
 | 2.2 Styling and responsive design | Not started | | |
 | 2.3 Content elements | Not started | | |
@@ -100,6 +101,7 @@ If the project holds copies of `PLAN.md` or `README.md`, replace them with the n
 - Invalid or unknown content is rejected, and output is escaped, with tests for both.
 - One example migration is tested.
 - The packages contain no Joomla code, and an automatic check enforces it.
+- Every element and setting has a short description, and the definitions can be exported as JSON Schema. The MCP server (2.0) depends on this.
 
 ### 1.3 Joomla pages and public view
 
@@ -140,6 +142,21 @@ If the project holds copies of `PLAN.md` or `README.md`, replace them with the n
 ## Phase 2: Usable builder
 
 **Purpose:** a builder that a person can use for a real website.
+
+### 2.0 AI access (MCP server)
+
+**Needs:** 1.5
+
+**Why:** AI assistants must be able to use the page builder and all of its elements and add-ons easily, without extra software. This is a core requirement, not an add-on.
+
+**Build:** an MCP server inside the component, so an AI assistant can connect to the site and work with pages. It can list the elements and their settings, and list, read, create, change and preview pages. The tools are generated from the element definitions, so new elements and add-ons work with AI automatically. The shared part contains no Joomla code, so WordPress can use it in Phase 5.
+
+**Done when:**
+- An AI assistant can connect to the site and build, change and save a page that then opens correctly in the visual editor.
+- A newly added element is available to AI without extra code, and a test proves it.
+- AI has exactly the permissions of the user it acts for. Its page JSON goes through the same validation as the editor's.
+- AI changes are saved as unpublished drafts unless the user allows publishing. Access is off by default and can be withdrawn.
+- A security review covers sign-in, permissions and harmful instructions hidden in page content.
 
 ### 2.1 Editor interface
 
@@ -296,3 +313,7 @@ If the project holds copies of `PLAN.md` or `README.md`, replace them with the n
 ## Later ideas
 
 Add ideas here instead of extending the current milestone.
+
+- German and Danish language files. Only English exists so far.
+- A `composer.lock` file, so everyone tests with identical tool versions.
+- An update server, so Joomla can offer new versions itself (needed by the public beta).
