@@ -32,7 +32,7 @@ $registry->addDirectory(__DIR__ . '/../../examples/joomla/plg_sfpagebuilder_exam
 // The example that AI assistants learn from.
 preg_match('/```json\n(.*?)```/s', ElementTools::guide(), $match);
 $example = json_decode($match[1], false, 64, JSON_THROW_ON_ERROR);
-$registry->add(CustomElement::make($example->name, $example, $example->css, '')->definition);
+$registry->add(CustomElement::make($example->name, ElementTools::fromLists($example), $example->css, '')->definition);
 
 $task   = $argv[1] ?? '';
 $reader = new PageReader($registry);

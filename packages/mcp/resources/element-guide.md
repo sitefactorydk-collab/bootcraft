@@ -16,9 +16,12 @@ These are the arguments for `create_custom_element`. The type becomes `custom/pr
   "name": "price-list",
   "title": "Price list",
   "description": "Names with prices, for menus or services. One entry can be highlighted.",
-  "groups": { "design": { "title": "Design" } },
-  "settings": {
-    "heading": {
+  "groups": [
+    { "name": "design", "title": "Design" }
+  ],
+  "settings": [
+    {
+      "name": "heading",
       "type": "text",
       "title": "Heading",
       "description": "Shown above the list. Leave it empty for none.",
@@ -26,42 +29,47 @@ These are the arguments for `create_custom_element`. The type becomes `custom/pr
       "default": "",
       "example": "Our prices"
     },
-    "items": {
+    {
+      "name": "items",
       "type": "list",
       "title": "Entries",
       "description": "What is offered, from top to bottom.",
       "maxItems": 50,
       "item": {
         "title": "Entry",
-        "settings": {
-          "name": {
+        "settings": [
+          {
+            "name": "name",
             "type": "text",
             "title": "Name",
             "description": "What is offered.",
             "maxLength": 200,
             "default": ""
           },
-          "price": {
+          {
+            "name": "price",
             "type": "text",
             "title": "Price",
             "description": "With the currency, for example € 12.",
             "maxLength": 40,
             "default": ""
           },
-          "details": {
+          {
+            "name": "details",
             "type": "richText",
             "title": "Details",
             "description": "More about it. Can be empty.",
             "maxLength": 2000,
             "default": ""
           },
-          "highlight": {
+          {
+            "name": "highlight",
             "type": "boolean",
             "title": "Highlight",
             "description": "Shows this entry in the accent colour.",
             "default": false
           }
-        }
+        ]
       },
       "default": [],
       "example": [
@@ -69,7 +77,8 @@ These are the arguments for `create_custom_element`. The type becomes `custom/pr
         { "name": "Beard", "price": "€ 20" }
       ]
     },
-    "accent": {
+    {
+      "name": "accent",
       "type": "color",
       "title": "Accent colour",
       "description": "For highlighted entries. Leave it empty for the colour of the text.",
@@ -77,7 +86,8 @@ These are the arguments for `create_custom_element`. The type becomes `custom/pr
       "default": "",
       "example": "#0b6b61"
     },
-    "columns": {
+    {
+      "name": "columns",
       "type": "integer",
       "title": "Columns",
       "description": "How many entries are next to each other.",
@@ -88,7 +98,7 @@ These are the arguments for `create_custom_element`. The type becomes `custom/pr
       "default": { "base": 1 },
       "example": { "base": 1, "md": 2 }
     }
-  },
+  ],
   "template": {
     "tag": "div",
     "if": { "setting": "items" },
@@ -98,7 +108,14 @@ These are the arguments for `create_custom_element`. The type becomes `custom/pr
       "--custom-price-list-columns": { "setting": "columns" }
     },
     "content": [
-      { "tag": "h2", "if": { "setting": "heading" }, "classes": ["h3"], "content": [{ "text": "heading" }] },
+      {
+        "tag": "h2",
+        "if": { "setting": "heading" },
+        "classes": ["h3"],
+        "content": [
+          { "text": "heading" }
+        ]
+      },
       {
         "tag": "ul",
         "classes": ["custom-price-list-items", "list-unstyled"],
@@ -113,9 +130,15 @@ These are the arguments for `create_custom_element`. The type becomes `custom/pr
                   { "setting": "highlight", "map": { "true": "is-highlighted", "false": "" } }
                 ],
                 "content": [
-                  { "tag": "strong", "content": [{ "text": "name" }] },
-                  { "tag": "span", "if": { "setting": "price" }, "content": [{ "text": "price" }] },
-                  { "tag": "div", "if": { "setting": "details" }, "content": [{ "richText": "details" }] }
+                  { "tag": "strong", "content": [
+  { "text": "name" }
+] },
+                  { "tag": "span", "if": { "setting": "price" }, "content": [
+  { "text": "price" }
+] },
+                  { "tag": "div", "if": { "setting": "details" }, "content": [
+  { "richText": "details" }
+] }
                 ]
               }
             ]
@@ -130,7 +153,9 @@ These are the arguments for `create_custom_element`. The type becomes `custom/pr
 
 ## Settings
 
-The name is camelCase. Every setting needs `type`, `title`, `description` and `default`. The user reads `title` and `description` in the editor, so write them in plain language.
+`settings` and `groups` are lists, and the user sees them in this order. Put what matters most first.
+
+The `name` is camelCase. Every setting needs `name`, `type`, `title`, `description` and `default`. The user reads `title` and `description` in the editor, so write them in plain language.
 
 | `type` | Also needed | Value |
 |---|---|---|
@@ -141,7 +166,7 @@ The name is camelCase. Every setting needs `type`, `title`, `description` and `d
 | `choice` | `options`: a list of `{"value": "left", "title": "Left"}` | One of the values. Letters, digits, `-` and `_` |
 | `link` | | `{"url": "/contact", "newTab": false}` |
 | `color` | | `"#0b6b61"`, or `""` for the colour of the website |
-| `list` | `item` with `title` and `settings`, and `maxItems` | A list of objects. Up to three lists inside each other |
+| `list` | `item` with `title` and `settings` (a list again), and `maxItems` | A list of objects. Up to three lists inside each other |
 
 Optional for every setting:
 

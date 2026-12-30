@@ -11,6 +11,8 @@
 - **The website takes care of versions.** The maker sends the whole element. If the settings have changed, the version is raised. The website then tries out the change with every kind of value that pages can hold, and refuses it if something would be lost. The maker has to add migration steps.
 - **Making elements is not a level of AI access, but an addition to it** (`elements:draft`). As a fourth level, it would have included publishing.
 
+- **Assistants send settings as a list**, not as an object as in definition files. Claude's connector sorts the keys of objects, so the user saw the settings in alphabetical order. This only came up with a real AI app.
+
 ## What custom elements may not have
 
 | Part | Rule | Why |

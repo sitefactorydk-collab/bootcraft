@@ -92,9 +92,14 @@ final class ElementToolsTest extends TestCase
         self::assertSame(['approved', []], [$now['status'], $now['migration']]);
         $send     = ['name' => 'price-list', 'revision' => $now['revision']];
         $settings = $now['settings'];
-        $settings['accent']['type'] = 'text';
-        $settings['accent']        += ['maxLength' => 20];
-        unset($settings['columns']);
+        self::assertSame(['heading', 'items', 'accent', 'columns'], array_column($settings, 'name'));
+        self::assertSame(
+            ['name', 'price', 'details', 'highlight'],
+            array_column($settings[1]['item']['settings'], 'name')
+        );
+        $settings[2]['type'] = 'text';
+        $settings[2]        += ['maxLength' => 20];
+        unset($settings[3]);
         $template = $now['template'];
         $template['variables'] = new stdClass();
 
@@ -142,16 +147,16 @@ final class ElementToolsTest extends TestCase
 
     public function testElementsInsideEachOther(): void
     {
-        $text = ['type' => 'text', 'title' => 'Title', 'description' => 'The title.', 'maxLength' => 50,
+        $text = ['name' => 'title', 'type' => 'text', 'title' => 'Title', 'description' => 'The title.', 'maxLength' => 50,
             'default' => 'Tab'];
         $this->call('create_custom_element', [
             'name' => 'tab', 'title' => 'Tab', 'description' => 'One tab.', 'group' => 'layout',
-            'children' => ['@content'], 'settings' => ['title' => $text], 'template' => ['tag' => 'details',
+            'children' => ['@content'], 'settings' => [$text], 'template' => ['tag' => 'details',
                 'content' => [['tag' => 'summary', 'content' => [['text' => 'title']]], ['slot' => 'children']]],
         ]);
         $tabs = [
             'name' => 'tabs', 'title' => 'Tabs', 'description' => 'Several tabs.', 'children' => ['custom/tab'],
-            'settings' => new stdClass(), 'template' => ['tag' => 'div', 'content' => [['slot' => 'children']]],
+            'settings' => [], 'template' => ['tag' => 'div', 'content' => [['slot' => 'children']]],
         ];
         $html = $this->call('preview_custom_element', $tabs + ['inside' => [
             ['type' => 'custom/tab', 'children' => [['type' => 'heading', 'props' => ['text' => 'Hi']]]],
@@ -170,7 +175,15 @@ final class ElementToolsTest extends TestCase
     {
         $example = self::example();
         $this->refused('/needs "template"/', 'create_custom_element', ['name' => 'a', 'title' => 'A',
-            'description' => 'A.', 'settings' => new stdClass()]);
+            'description' => 'A.', 'settings' => []]);
+        $this->refused('/settings must be a list of objects.*entry 1/', 'preview_custom_element', [
+            'settings' => [$example['settings'][0], $example['settings'][0]],
+        ] + $example);
+        $this->refused('~settings/a/item/settings must be a list~', 'preview_custom_element', [
+            'settings' => [
+                ['name' => 'a', 'type' => 'list', 'item' => ['title' => 'A', 'settings' => new stdClass()]],
+            ],
+        ] + $example);
         $this->refused('~template/content/0 must have one of~', 'preview_custom_element', [
             'template' => ['tag' => 'div', 'content' => [['html' => '<b>']]],
         ] + $example);

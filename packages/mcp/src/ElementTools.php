@@ -59,8 +59,16 @@ final class ElementTools
                 'maxLength'   => 500,
                 'description' => 'What it is for. Users and assistants choose elements by this.',
             ],
-            'settings'    => ['type' => 'object', 'description' => 'What the user can fill in. See the guide.'],
-            'groups'      => ['type' => 'object', 'description' => 'Groups of settings. Optional.'],
+            'settings'    => [
+                'type'        => 'array',
+                'description' => 'What the user can fill in, in this order. Each has a "name". See the guide.',
+                'items'       => ['type' => 'object'],
+            ],
+            'groups'      => [
+                'type'        => 'array',
+                'description' => 'Groups of settings, in this order: {"name": "design", "title": "Design"}. Optional.',
+                'items'       => ['type' => 'object'],
+            ],
             'template'    => ['type' => 'object', 'description' => 'The HTML, as described in the guide.'],
             'children'    => [
                 'type'        => 'array',
@@ -277,13 +285,74 @@ final class ElementTools
             $arguments->name,
             (object) array_merge(
                 $newest === null ? [] : array_intersect_key(get_object_vars($newest->data), $keys),
-                array_intersect_key(get_object_vars($arguments), $keys)
+                array_intersect_key(get_object_vars(self::fromLists($arguments)), $keys)
             ),
             $arguments->css ?? $newest->style ?? '',
             $arguments->script ?? $newest->script ?? '',
             $record?->approved,
             $arguments->migration ?? self::steps($record?->draft, $record?->approved)
         );
+    }
+
+    /**
+     * Definitions name settings and groups with the keys of an object. The apps of some assistants sort such keys, and
+     * the user would see the settings in a strange order. So assistants get and send lists, where each has a "name".
+     *
+     * @param stdClass $data A definition, or the "item" of a list.
+     */
+    public static function fromLists(stdClass $data, string $where = ''): stdClass
+    {
+        $data = clone $data;
+
+        foreach (array_intersect(['groups', 'settings'], array_keys(get_object_vars($data))) as $key) {
+            $named = new stdClass();
+
+            foreach (is_array($data->$key) ? $data->$key : [null] as $i => $entry) {
+                $name = $entry->name ?? null;
+
+                if (!is_string($name) || $name === '' || isset($named->$name)) {
+                    throw new Refused(
+                        "$where$key must be a list of objects, each with its own \"name\". See entry $i."
+                    );
+                }
+
+                $entry = clone $entry;
+                unset($entry->name);
+
+                if (($entry->item ?? null) instanceof stdClass) {
+                    $entry->item = self::fromLists($entry->item, "$where$key/$name/item/");
+                }
+
+                $named->$name = $entry;
+            }
+
+            $data->$key = $named;
+        }
+
+        return $data;
+    }
+
+    private static function toLists(stdClass $data): stdClass
+    {
+        $data = clone $data;
+
+        foreach (array_intersect(['groups', 'settings'], array_keys(get_object_vars($data))) as $key) {
+            $list = [];
+
+            foreach ((array) $data->$key as $name => $entry) {
+                $entry = clone $entry;
+
+                if (isset($entry->item)) {
+                    $entry->item = self::toLists($entry->item);
+                }
+
+                $list[] = (object) (['name' => $name] + get_object_vars($entry));
+            }
+
+            $data->$key = $list;
+        }
+
+        return $data;
     }
 
     /**
@@ -338,7 +407,7 @@ final class ElementTools
         $newest = $record->newest();
 
         return ['notice' => self::NOTICE] + self::summary($record) + array_intersect_key(
-            get_object_vars($newest->data),
+            get_object_vars(self::toLists($newest->data)),
             array_flip(CustomElement::DESIGN)
         ) + [
             'css'       => $newest->style,
