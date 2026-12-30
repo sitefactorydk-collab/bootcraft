@@ -624,3 +624,12 @@ describe('the editor', () => {
     });
   });
 });
+
+it('the layers show the text of an element, but no default', async () => {
+  const video = (props: object) => createNode('video', elements, { ...props });
+  await open(section(video({}), video({ title: 'A talk' }), createNode('gallery', elements), heading('Hello')));
+
+  expect(
+    ['Video', 'Video: A talk', 'Gallery', 'Heading: Hello'].filter((name) => treeItem(name) === undefined),
+  ).toEqual([]);
+});

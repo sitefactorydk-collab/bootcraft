@@ -23,7 +23,7 @@ Use: `Not started`, `In progress`, `Blocked` or `Done`.
 | 2.0c Add-ons as Joomla plugins | Done | 0.7.1 | 30 December 2026 |
 | 2.1 Editor interface | Done | 0.9.6 | 30 December 2026 |
 | 2.2 Styling and responsive design | Done | 0.10.0 | 30 December 2026 |
-| 2.3a Images, videos and media manager | In progress | 0.11.0 | |
+| 2.3a Images, videos and media manager | In progress | 0.11.1 | |
 | 2.3b Other content elements | Not started | | |
 | 2.4 Interactive elements | Not started | | |
 | 2.5 Revisions, saved sections and templates | Not started | | |

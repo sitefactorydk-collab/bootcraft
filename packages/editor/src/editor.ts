@@ -1241,8 +1241,16 @@ class Shell implements PageEditor {
   /** The title of an element, with the beginning of its text to tell it from others. */
   private labelOf(component: Component): string {
     const { type, props, styles } = contentOf(component);
-    const setting = this.elements.get(type)?.settings.find((item) => item.type === 'text' || item.type === 'richText');
-    const text = setting === undefined || setting.responsive ? '' : String(props[setting.name] ?? '');
+    // A text that is still the default, such as that of a button, does not tell one element from another.
+    const setting = this.elements
+      .get(type)
+      ?.settings.find(
+        (item) =>
+          (item.type === 'text' || item.type === 'richText') &&
+          !item.responsive &&
+          ![item.default, '', undefined].includes(props[item.name]),
+      );
+    const text = setting === undefined ? '' : String(props[setting.name]);
     const plain = setting?.type === 'richText' ? (parse(text).textContent ?? '') : text;
     const short = [...plain.trim()].slice(0, 40).join('');
 
