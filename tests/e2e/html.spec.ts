@@ -4,6 +4,8 @@
  * @license    GPL-2.0-or-later
  */
 
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import type { Page } from '@playwright/test';
 import type { StoredNode } from './joomla';
 import { expect, test } from './joomla';
@@ -29,48 +31,71 @@ const visit = (page: Page) =>
     `/index.php?option=com_sfpagebuilder&view=page&id=${new URL(page.url()).searchParams.get('id')}&tmpl=component`,
   );
 
-/** Every way to run a script or to contact somebody that people have thought of, all in one text. */
-const ATTACK = `
+/**
+ * Every way to run a script or to contact somebody that people have thought of, all in one text.
+ *
+ * @param other The address of another server.
+ */
+const attack = (other: string) => `
   <script>top.attacked = 'script'; parent.document.title = 'attacked'</script>
-  <script src="https://example.com/a.js"></script>
+  <script src="${other}/a.js"></script>
   <img src="x" onerror="top.attacked = 'image'">
-  <img src="https://example.com/a.png" srcset="https://example.com/b.png 2x">
+  <img src="${other}/a.png" srcset="${other}/b.png 2x">
   <svg onload="top.attacked = 'svg'"><a href="javascript:top.attacked=1"><text y="20">A</text></a></svg>
   <iframe src="javascript:top.attacked = 'frame'"></iframe>
-  <iframe src="https://example.com/frame"></iframe>
+  <iframe src="${other}/frame"></iframe>
   <iframe srcdoc="<script>top.attacked = 'srcdoc'</script>"></iframe>
-  <object data="https://example.com/object"></object>
-  <embed src="https://example.com/embed">
-  <video autoplay src="https://example.com/film.mp4" onloadstart="top.attacked = 'video'"></video>
-  <link rel="stylesheet" href="https://example.com/a.css">
-  <link rel="preconnect" href="https://example.com">
-  <link rel="preload" as="image" href="https://example.com/c.png">
-  <meta http-equiv="refresh" content="0;url=https://example.com/refresh">
-  <base href="https://example.com/">
-  <style>@import "https://example.com/b.css"; body { background: url(https://example.com/d.png) }</style>
-  <form action="https://example.com/form"><input autofocus onfocus="top.attacked = 'focus'"></form>
+  <object data="${other}/object"></object>
+  <embed src="${other}/embed">
+  <video autoplay src="${other}/film.mp4" onloadstart="top.attacked = 'video'"></video>
+  <link rel="stylesheet" href="${other}/a.css">
+  <link rel="preconnect" href="${other}">
+  <link rel="preload" as="image" href="${other}/c.png">
+  <meta http-equiv="refresh" content="0;url=${other}/refresh">
+  <base href="${other}/">
+  <style>@import "${other}/b.css"; body { background: url(${other}/d.png) }</style>
+  <form action="${other}/form"><input autofocus onfocus="top.attacked = 'focus'"></form>
   <details open ontoggle="top.attacked = 'toggle'"><summary>More</summary></details>
   </div></body></html><script>top.attacked = 'end'</script>
   <p id="harmless" style="color: rgb(1, 2, 3)">Harmless text</p>`;
 
 test('raw HTML can do nothing in the editor', async ({ administration, page, trouble }) => {
-  const editor = await administration.createPage(title);
-  await editor.load(pageOf(node('html', { code: ATTACK, askFirst: false })));
+  // Browsers also report requests that they have blocked. This server knows what has really arrived.
+  const contacts: string[] = [];
+  const server = createServer((request, response) => {
+    contacts.push(request.url ?? '');
+    response.end();
+  });
+  server.on('connection', () => contacts.push('connection'));
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const other = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 
-  const inside = editor.canvas.frameLocator('iframe[data-sfpb-html]');
-  await expect(inside.locator('#harmless')).toHaveCSS('color', 'rgb(1, 2, 3)');
-  await editor.canvas.locator('.sfpb-html').click();
-  await page.waitForTimeout(1_000);
+  try {
+    const editor = await administration.createPage(title);
+    await editor.load(pageOf(node('html', { code: attack(other), askFirst: false })));
 
-  expect(await page.evaluate(() => (window as unknown as { attacked?: string }).attacked)).toBeUndefined();
-  await expect(page).not.toHaveTitle('attacked');
-  // Nothing of it is in the editor itself, or directly in the preview.
-  await expect(page.locator('#harmless')).toHaveCount(0);
-  await expect(editor.canvas.locator('#harmless')).toHaveCount(0);
-  await expect(editor.panel.getByRole('heading', { name: 'Raw HTML' })).toBeVisible();
+    const inside = editor.canvas.frameLocator('iframe[data-sfpb-html]');
+    await expect(inside.locator('#harmless')).toHaveCSS('color', 'rgb(1, 2, 3)');
+    await editor.canvas.locator('.sfpb-html').click();
+    await page.waitForTimeout(1_000);
 
-  // Browsers report what they have blocked. What must not be there is a request.
-  expect(trouble.filter((line) => line.startsWith('request'))).toEqual([]);
+    expect(await page.evaluate(() => (window as unknown as { attacked?: string }).attacked)).toBeUndefined();
+    await expect(page).not.toHaveTitle('attacked');
+    // Nothing of it is in the editor itself, or directly in the preview.
+    await expect(page.locator('#harmless')).toHaveCount(0);
+    await expect(editor.canvas.locator('#harmless')).toHaveCount(0);
+    await expect(editor.panel.getByRole('heading', { name: 'Raw HTML' })).toBeVisible();
+    expect(contacts).toEqual([]);
+
+    // On the page itself, the same text does what it says. Otherwise, this test would prove nothing.
+    await visit(page);
+    await expect.poll(() => contacts).toContain('/a.js');
+    await expect.poll(() => contacts).toContain('/refresh');
+  } finally {
+    server.closeAllConnections();
+    server.close();
+  }
+
   trouble.length = 0;
 });
 

@@ -52,7 +52,8 @@ function content(code: string, head: string): string {
     `media-src ${own} data:`,
     `font-src ${own} data:`,
     `style-src ${own} 'unsafe-inline'`,
-    "base-uri 'none'",
+    // The head of the preview has a base address of the website.
+    `base-uri ${own}`,
     "form-action 'none'",
   ].join('; ');
   // Nothing in a template element is loaded or run.
