@@ -172,11 +172,11 @@ test('the preview looks like the public page', async ({ administration, page: ta
   const site = await tab.context().newPage();
 
   for (const [device, width] of [
-    ['Desktop', 1280],
-    ['Tablet', 768],
-    ['Phone', 375],
+    ['desktop', 1280],
+    ['tablet', 768],
+    ['phone', 375],
   ] as const) {
-    await tab.getByRole('button', { name: device, exact: true }).click();
+    await editor.preview(device);
     await site.setViewportSize({ width, height: 900 });
     await site.goto(`${baseURL}/index.php?option=com_sfpagebuilder&view=page&tmpl=component&id=${id}`);
 
@@ -225,5 +225,5 @@ function heading(id: string, text: string): StoredNode {
 }
 
 function page(...children: StoredNode[]): string {
-  return JSON.stringify({ schemaVersion: 1, root: [element('s1', 'section', {}, children)] });
+  return JSON.stringify({ schemaVersion: 2, root: [element('s1', 'section', {}, children)] });
 }

@@ -21,6 +21,7 @@ use Joomla\CMS\Uri\Uri;
 use Sitefactory\SFPageBuilder\Administrator\AddOn\AddOns;
 use Sitefactory\SFPageBuilder\Administrator\Controller\PageController;
 use Sitefactory\SFPageBuilder\Administrator\Extension\SFPageBuilderComponent;
+use Sitefactory\SFPageBuilder\Administrator\Model\DesignModel;
 use Sitefactory\SFPageBuilder\Administrator\Model\PageModel;
 use Sitefactory\SFPageBuilder\Elements\EditorSchema;
 use Sitefactory\SFPageBuilder\Elements\InvalidPage;
@@ -104,12 +105,15 @@ class HtmlView extends BaseHtmlView
         /** @var SFPageBuilderComponent $component */
         $component = Factory::getApplication()->bootComponent('com_sfpagebuilder');
         $site      = Uri::root();
+        /** @var DesignModel $design */
+        $design = $component->getMVCFactory()->createModel('Design', 'Administrator', ['ignore_request' => true]);
         $component->getAddOns()->loadLanguages();
 
         $document->addScriptOptions('com_sfpagebuilder.editor', [
             'id'           => $id,
             'token'        => Session::getFormToken(),
             'schema'       => (new EditorSchema($component->getElements(), self::translate(...)))->toArray(),
+            'design'       => $design->describe() + ['mayChange' => $design->mayChange()],
             'unavailable'  => $unavailable ?? [],
             'editUrl'      => Route::_(PageController::getEditorUrl($id), false),
             'settingsUrl'  => Route::_("index.php?option=com_sfpagebuilder&task=page.edit&id=$id", false),

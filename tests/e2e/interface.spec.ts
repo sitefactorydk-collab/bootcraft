@@ -23,7 +23,7 @@ const node = (id: string, type: string, props: object = {}, children: StoredNode
   children,
 });
 const heading = (id: string, text: string) => node(id, 'heading', { text });
-const content = (...root: StoredNode[]): string => JSON.stringify({ schemaVersion: 1, root });
+const content = (...root: StoredNode[]): string => JSON.stringify({ schemaVersion: 2, root });
 /** The place in an element where nothing is yet. */
 const empty = (editor: Editor, name: string): Locator =>
   editor.canvas.locator(`[data-sfpb-slot="${name}: empty"]:empty`);
@@ -174,7 +174,7 @@ test('write on the page and format the text there', async ({ administration, pag
   await keyboard.press('ControlOrMeta+a');
   await keyboard.type('Go to the shop');
   await keyboard.press('Escape');
-  await page.getByRole('button', { name: 'Desktop' }).press('Space');
+  await page.getByRole('tab', { name: 'Elements' }).press('Space');
   await expect(editor.canvas.locator('.btn')).toHaveText('Go to the shop');
   expect(await editor.wrapper.boundingBox()).toEqual(place);
   await page.getByRole('button', { name: 'Undo' }).focus();

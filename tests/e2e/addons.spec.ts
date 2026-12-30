@@ -30,7 +30,7 @@ const FAQ = {
 
 const content = (props: object): string =>
   JSON.stringify({
-    schemaVersion: 1,
+    schemaVersion: 2,
     root: [
       {
         id: 's1',
@@ -79,7 +79,7 @@ test('fill in the FAQ with the keyboard', async ({ administration, page: tab }) 
 
   // The colour, and settings that depend on others.
   await panel.locator('summary', { hasText: 'Layout and design' }).press('Enter');
-  await panel.getByLabel('Accent colour', { exact: true }).fill('#a00');
+  await panel.getByRole('textbox', { name: /^Accent colour(: Own colour)?$/ }).fill('#a00');
   await panel.locator('summary', { hasText: 'Heading and search' }).press('Enter');
   await expect(panel.getByLabel('Text in the search field')).toBeVisible();
   await panel.getByLabel('Show search').press('Space');
@@ -131,10 +131,10 @@ test('the preview of the FAQ looks like the public page', async ({ administratio
   const site = await visitor.newPage();
 
   for (const [device, width] of [
-    ['Desktop', 1280],
-    ['Phone', 375],
+    ['desktop', 1280],
+    ['phone', 375],
   ] as const) {
-    await tab.getByRole('button', { name: device, exact: true }).click();
+    await editor.preview(device);
     await site.setViewportSize({ width, height: 900 });
     await site.goto(`${baseURL}/index.php?option=com_sfpagebuilder&view=page&tmpl=component&id=${id}`);
     const visible = await looks(site.locator('.com-sfpagebuilder-page'));

@@ -17,7 +17,7 @@ use Sitefactory\SFPageBuilder\Elements\Setting\Setting;
 
 /**
  * The global colours and fonts of a website. Pages store only their ids, so a change here reaches every page at once.
- * packages/elements/design.json describes what one entry holds.
+ * packages/elements/resources/design.json describes what one entry holds.
  */
 final class Design
 {
@@ -57,7 +57,7 @@ final class Design
      */
     public static function settings(): array
     {
-        $json = (string) file_get_contents(dirname(__DIR__) . '/design.json');
+        $json = (string) file_get_contents(dirname(__DIR__) . '/resources/design.json');
 
         return Setting::allFromArray(json_decode($json, true, 64, JSON_THROW_ON_ERROR), 'design');
     }

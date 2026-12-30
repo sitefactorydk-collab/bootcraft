@@ -228,7 +228,7 @@ function element(string $id, string $type, array $props = [], array $children = 
 function page(array ...$content): string
 {
     return json_encode(
-        ['schemaVersion' => 1, 'root' => [element('s1', 'section', [], $content)]],
+        ['schemaVersion' => 2, 'root' => [element('s1', 'section', [], $content)]],
         JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES
     );
 }

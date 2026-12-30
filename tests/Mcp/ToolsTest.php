@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace Sitefactory\SFPageBuilder\Tests\Mcp;
 
 use PHPUnit\Framework\TestCase;
+use Sitefactory\SFPageBuilder\Elements\Design;
 use Sitefactory\SFPageBuilder\Elements\Registry;
 use Sitefactory\SFPageBuilder\Mcp\Access;
 use Sitefactory\SFPageBuilder\Mcp\Refused;
@@ -99,6 +100,51 @@ final class ToolsTest extends TestCase
         );
         $page = $this->call('create_page', ['title' => 'With add-on', 'elements' => $elements]);
         self::assertSame(3, $page['elements'][0]['children'][0]['version']);
+    }
+
+    public function testAnAssistantCanStyleElements(): void
+    {
+        $design = Design::fromJson((string) json_encode([
+            'colors' => [['id' => 'brand', 'title' => 'Brand', 'value' => '#0b6b61']],
+            'fonts'  => [['id' => 'headings', 'title' => 'Headings', 'stack' => 'serif', 'family' => '']],
+        ]));
+        $tools  = new Tools($this->registry, $this->pages, Access::DRAFT, design: $design);
+        $list   = $tools->call('list_elements', (object) ['types' => ['row']]);
+
+        self::assertSame(['marginBottom', 'visibility'], $list['elements'][0]['styles']);
+        self::assertSame(400, $list['styles']['values']['paddingTop']['maximum']);
+        self::assertSame(
+            [['value' => 'global:brand', 'title' => 'Brand', 'color' => '#0b6b61']],
+            $list['styles']['globalColors']
+        );
+        self::assertSame([['value' => 'global:headings', 'title' => 'Headings']], $list['styles']['globalFonts']);
+        self::assertArrayNotHasKey('styles', $this->call('list_elements'));
+
+        $page = $this->call('create_page', ['title' => 'Styled', 'elements' => [[
+            'id'     => 'band', 'type' => 'section',
+            'styles' => ['paddingTop' => ['base' => 40, 'md' => 80], 'textColor' => ['base' => 'global:brand']],
+        ]]]);
+        self::assertStringContainsString('{padding-top:80px;}', $this->call('preview_page', ['id' => 1])['css']);
+
+        $page = $this->call('edit_elements', ['id' => 1, 'revision' => $page['revision'], 'operations' => [
+            ['op' => 'set', 'id' => 'band', 'styles' => ['paddingTop' => null, 'shadow' => ['base' => 'small']]],
+        ]]);
+        self::assertSame(
+            ['textColor' => ['base' => 'global:brand'], 'shadow' => ['base' => 'small']],
+            $page['elements'][0]['styles']
+        );
+        self::assertSame('fixed', $page['elements'][0]['props']['container']);
+
+        $page = $this->call('edit_elements', ['id' => 1, 'revision' => $page['revision'], 'operations' => [
+            ['op' => 'set', 'id' => 'band', 'styles' => ['textColor' => null, 'shadow' => null]],
+        ]]);
+        self::assertArrayNotHasKey('styles', $page['elements'][0]);
+
+        $this->expectException(Refused::class);
+        $this->expectExceptionMessage('Inner spacing: Top must be a whole number');
+        $this->call('edit_elements', ['id' => 1, 'revision' => $page['revision'], 'operations' => [
+            ['op' => 'set', 'id' => 'band', 'styles' => ['paddingTop' => ['base' => '2rem']]],
+        ]]);
     }
 
     public function testListsAndConditionsAreExplained(): void

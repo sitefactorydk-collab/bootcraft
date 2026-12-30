@@ -104,8 +104,23 @@ final class PageContent
             throw new Refused('The "props" of an element must be an object.');
         }
 
-        foreach (get_object_vars($this->need($operation, 'props')) as $name => $value) {
+        if (!isset($operation->styles)) {
+            $this->need($operation, 'props');
+        }
+
+        foreach (get_object_vars($operation->props ?? new stdClass()) as $name => $value) {
             $element->props->$name = $value;
+        }
+
+        // PageReader refuses anything that is not an object, and leaves out what is empty.
+        $styles = is_object($element->styles ?? null) ? get_object_vars($element->styles) : [];
+        $styles = array_merge($styles, get_object_vars($operation->styles ?? new stdClass()));
+        $styles = array_filter($styles, static fn (mixed $value): bool => $value !== null);
+
+        if ($styles === []) {
+            unset($element->styles);
+        } else {
+            $element->styles = (object) $styles;
         }
     }
 

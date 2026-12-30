@@ -97,7 +97,7 @@ $html  = $admin->post('administrator/index.php?option=com_sfpagebuilder&layout=e
     'task'  => 'page.build', $token => 1,
 ]);
 check('a new page is saved and opens in the editor', countPages() === $count + 1
-    && editorPage($html) === '{"schemaVersion":1,"root":[]}', messages($html));
+    && editorPage($html) === '{"schemaVersion":2,"root":[]}', messages($html));
 closePage($admin, newest());
 sql('DELETE FROM ' . TABLE . ' WHERE id = ?', [newest()]);
 $html = $visitor->get('index.php?option=com_sfpagebuilder&view=canvas&tmpl=component');
@@ -153,7 +153,7 @@ check('a page needs a title', column($id, 'title') === 'First page');
 save($admin, 0, ['title' => 'First page', 'content' => '']);
 $second = newest();
 check('the same title gives another alias', column($second, 'alias') === 'first-page-2');
-check('a page may be empty', column($second, 'content') === '{"schemaVersion":1,"root":[]}');
+check('a page may be empty', column($second, 'content') === '{"schemaVersion":2,"root":[]}');
 $count = countPages();
 $html  = save($admin, 0, ['title' => 'Other', 'alias' => 'first-page', 'content' => '']);
 check('an alias that is in use is refused', countPages() === $count && has($html, 'already uses this alias'));
@@ -410,7 +410,7 @@ check('the editor shows the damaged content instead of opening', has($html, '{br
 $html = $admin->get(
     "administrator/index.php?option=com_sfpagebuilder&view=page&layout=builder&tmpl=component&empty=1&id=$second"
 );
-check('it can start again with an empty page', editorPage($html) === '{"schemaVersion":1,"root":[]}'
+check('it can start again with an empty page', editorPage($html) === '{"schemaVersion":2,"root":[]}'
     && column($second, 'content') === '{broken');
 preg_match('/"token":"([0-9a-f]{32})"/', $html, $match);
 saveContent($admin, $second, $links, $match[1] ?? 'none');

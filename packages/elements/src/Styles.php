@@ -35,7 +35,7 @@ final class Styles
     public static function builtIn(): self
     {
         if (self::$builtIn === null) {
-            $json = (string) file_get_contents(dirname(__DIR__) . '/styles.json');
+            $json = (string) file_get_contents(dirname(__DIR__) . '/resources/styles.json');
             $data = json_decode($json, true, 64, JSON_THROW_ON_ERROR);
             $all  = [];
 

@@ -80,7 +80,14 @@ class AiController extends BaseController
             $elements  = $user->authorise(ElementRepository::CREATE, 'com_sfpagebuilder')
                 ? new ElementRepository(Factory::getContainer()->get(DatabaseInterface::class), $user)
                 : null;
-            $tools     = new Tools($component->getElements(), $pages, $connection->access, $renderer, $elements);
+            $tools     = new Tools(
+                $component->getElements(),
+                $pages,
+                $connection->access,
+                $renderer,
+                $elements,
+                $component->getDesign()
+            );
 
             return (new Server($tools, Text::_('COM_SFPAGEBUILDER'), self::version()))->handle($request);
         });

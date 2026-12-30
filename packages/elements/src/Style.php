@@ -18,7 +18,7 @@ use Sitefactory\SFPageBuilder\Elements\Setting\SettingType;
 
 /**
  * One thing about the look of an element, such as the space above it. Every element can have it, and every screen
- * size can have a value of its own. packages/elements/styles.json describes all of them.
+ * size can have a value of its own. packages/elements/resources/styles.json describes all of them.
  */
 final class Style
 {
@@ -132,6 +132,19 @@ final class Style
             $this->type instanceof FontType  => FontType::css((string) $value),
             default                          => (string) $value,
         }, $this->css);
+    }
+
+    /**
+     * The same for all screen sizes, for assistants. It is much shorter than jsonSchema().
+     *
+     * @return array<string, mixed>
+     */
+    public function valueSchema(): array
+    {
+        $value = $this->type->jsonSchema();
+        $hint  = isset($value['description']) ? ' ' . $value['description'] : '';
+
+        return ['description' => $this->description . $hint] + $value;
     }
 
     /**

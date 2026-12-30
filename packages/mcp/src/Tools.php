@@ -12,6 +12,7 @@ namespace Sitefactory\SFPageBuilder\Mcp;
 
 use Sitefactory\SFPageBuilder\Elements\CustomElement;
 use Sitefactory\SFPageBuilder\Elements\Definition;
+use Sitefactory\SFPageBuilder\Elements\Design;
 use Sitefactory\SFPageBuilder\Elements\InvalidDefinition;
 use Sitefactory\SFPageBuilder\Elements\InvalidPage;
 use Sitefactory\SFPageBuilder\Elements\JsonSchema;
@@ -19,6 +20,9 @@ use Sitefactory\SFPageBuilder\Elements\Page;
 use Sitefactory\SFPageBuilder\Elements\PageReader;
 use Sitefactory\SFPageBuilder\Elements\Problem;
 use Sitefactory\SFPageBuilder\Elements\Registry;
+use Sitefactory\SFPageBuilder\Elements\Setting\ColorType;
+use Sitefactory\SFPageBuilder\Elements\Style;
+use Sitefactory\SFPageBuilder\Elements\Styles;
 use Sitefactory\SFPageBuilder\Renderer\PageRenderer;
 use stdClass;
 
@@ -44,13 +48,15 @@ final class Tools
     /**
      * @param PageRenderer|null $renderer The one for visitors, with the addresses of the site and the PHP of add-ons.
      * @param ElementStore|null $elements Null if the user may not make elements.
+     * @param Design|null       $design   The global colours and fonts of the website.
      */
     public function __construct(
         private readonly Registry $registry,
         private readonly PageStore $pages,
         private readonly string $access,
         ?PageRenderer $renderer = null,
-        ?ElementStore $elements = null
+        ?ElementStore $elements = null,
+        private readonly ?Design $design = null
     ) {
         $this->renderer = $renderer ?? new PageRenderer($registry);
         $this->elements = $elements === null ? null : new ElementTools($registry, $elements, $this->renderer);
@@ -66,7 +72,8 @@ final class Tools
         return 'Builds the pages of a website from elements such as sections, rows, columns, headings and buttons.'
             . ' Start with list_elements to see which elements exist, then ask it for the settings of those you need.'
             . ' A page is a list of sections, and everything else goes inside a section. For columns next to each'
-            . ' other, put columns in a row. The website adds its own header, footer, fonts and colours.'
+            . ' other, put columns in a row. The website adds its own header, footer, fonts and colours. Use'
+            . ' "styles" for spacing and for a look that differs from it, and prefer the global colours and fonts.'
             . ' To change a page, read it with get_page first and send its "revision" back.'
             . ' New pages are not visible to visitors until somebody publishes them. '
             . ($canMakeElements
@@ -177,7 +184,9 @@ final class Tools
             'type'        => 'array',
             'description' => 'The sections of the page, from top to bottom. An element is an object: {"type":'
                 . ' "section", "props": {…}, "children": […]}. "props" holds its settings, and those you leave out get'
-                . ' their default. "children" holds the elements inside it. list_elements tells you what exists and'
+                . ' their default. "styles" is optional and holds spacing, colours and the like, with values for screen'
+                . ' sizes: {"paddingTop": {"base": 40, "md": 80}}. "children" holds the elements inside it.'
+                . ' list_elements tells you what exists and'
                 . ' what goes where. Leave out "id" and "version" for new elements, and keep them for existing ones.',
             'items'       => ['type' => 'object'],
         ];
@@ -201,7 +210,8 @@ final class Tools
                 'access'      => Access::READ,
                 'title'       => 'List elements',
                 'description' => 'Lists every element that pages can be made of, and which elements can go inside'
-                    . ' which. With "types", it returns all settings of those elements and an example.',
+                    . ' which. With "types", it returns all settings of those elements and an example, the styles that'
+                    . ' elements can have, and the global colours and fonts of the website.',
                 'properties'  => [
                     'types' => [
                         'type'        => 'array',
@@ -235,9 +245,9 @@ final class Tools
             'preview_page'    => [
                 'access'      => Access::READ,
                 'title'       => 'Preview a page',
-                'description' => 'Returns the HTML that visitors would get, with the classes of Bootstrap 5.3. Give'
-                    . ' either the id of a page, or elements that are not saved yet, to check them first. It saves'
-                    . ' nothing.',
+                'description' => 'Returns the HTML that visitors would get, with the classes of Bootstrap 5.3, and the'
+                    . ' CSS for "styles". Give either the id of a page, or elements that are not saved yet, to check'
+                    . ' them first. It saves nothing.',
                 'properties'  => ['id' => $id, 'elements' => $elements],
             ],
             'create_page'     => [
@@ -310,12 +320,17 @@ final class Tools
             'op'      => [
                 'type'        => 'string',
                 'enum'        => ['set', 'add', 'move', 'remove'],
-                'description' => '"set" changes the settings in "props" of the element "id" and keeps the others.'
+                'description' => '"set" changes the settings in "props" and the styles in "styles" of the element'
+                    . ' "id", and keeps the others.'
                     . ' "add" puts "element" into "parent" at "index". "move" moves the element "id" there.'
                     . ' "remove" removes the element "id" and everything inside it.',
             ],
             'id'      => ['type' => 'string', 'description' => 'The id of the element.'],
             'props'   => ['type' => 'object', 'description' => 'New values for settings.'],
+            'styles'  => [
+                'type'        => 'object',
+                'description' => 'New values for styles, each with all its screen sizes. null removes a style.',
+            ],
             'element' => ['type' => 'object', 'description' => 'A new element, as in create_page.'],
             'parent'  => [
                 'type'        => 'string',
@@ -365,7 +380,31 @@ final class Tools
             => str_starts_with($element['type'], CustomElement::VENDOR . '/');
         $notice   = array_filter($elements, $isCustom) === [] ? [] : ['notice' => ElementTools::NOTICE];
 
-        return $notice + ['topLevel' => Page::ROOT, 'elements' => $elements];
+        return $notice + ['topLevel' => Page::ROOT, 'elements' => $elements]
+            + ($types === [] ? [] : ['styles' => $this->styles()]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function styles(): array
+    {
+        $names = static fn (array $entries): array => array_map(static fn (array $entry): array => [
+            'value' => ColorType::REFERENCE . $entry['id'],
+            'title' => $entry['title'],
+        ] + (isset($entry['value']) ? ['color' => $entry['value']] : []), $entries);
+
+        return [
+            'explanation'  => 'Every style is an object with a value for each screen size that needs one: "base" for'
+                . ' all, and "sm" (from 576 px), "md" (768), "lg" (992), "xl" (1200) and "xxl" (1400) for that size and'
+                . ' larger ones. An element can only have the styles that are listed with it.',
+            'values'       => array_map(
+                static fn (Style $style): array => $style->valueSchema(),
+                Styles::builtIn()->all
+            ),
+            'globalColors' => $names($this->design?->colors ?? []),
+            'globalFonts'  => $names($this->design?->fonts ?? []),
+        ];
     }
 
     /**
@@ -394,6 +433,7 @@ final class Tools
 
         return [
             'settings' => (new JsonSchema($this->registry))->settings($definition)['properties'],
+            'styles'   => $definition->looks,
             'example'  => ['type' => $definition->type, 'props' => $props, 'children' => []],
         ];
     }
@@ -428,6 +468,7 @@ final class Tools
         return [
             'notice'      => self::NOTICE,
             'html'        => $this->renderer->render($page),
+            'css'         => $this->renderer->css($page),
             'unavailable' => $page->unavailableTypes(),
         ];
     }

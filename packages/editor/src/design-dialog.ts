@@ -27,6 +27,8 @@ export async function changeDesign(
   const { translate, schema } = tools;
   const values: Props = structuredClone({ ...design });
   const alert = h('div', { role: 'alert', class: 'sfpb-error' });
+  // Screen readers do not read what is behind the dialog.
+  const status = h('p', { role: 'status', class: 'sfpb-help' });
   let saved: { design: Design; css: string } | null = null;
 
   const store = async (): Promise<boolean> => {
@@ -55,7 +57,9 @@ export async function changeDesign(
         ...tools,
         design: undefined,
         texts: undefined,
+        announce: (message) => (status.textContent = message),
       }),
+      status,
       alert,
     ],
     [

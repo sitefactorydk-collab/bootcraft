@@ -11,8 +11,8 @@ namespace Sitefactory\SFPageBuilder\Administrator\Controller;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\FormController;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
-use Joomla\CMS\Response\JsonResponse;
 use Joomla\CMS\Router\Route;
+use Sitefactory\SFPageBuilder\Administrator\Helper\JsonAnswer;
 use Sitefactory\SFPageBuilder\Administrator\Model\PageModel;
 
 defined('_JEXEC') or die;
@@ -22,6 +22,8 @@ defined('_JEXEC') or die;
  */
 class PageController extends FormController
 {
+    use JsonAnswer;
+
     /**
      * @var string
      */
@@ -109,20 +111,5 @@ class PageController extends FormController
     protected function postSaveHook(BaseDatabaseModel $model, $validData = []): void
     {
         $this->savedId = (int) $model->getState('page.id');
-    }
-
-    /**
-     * @param   array<string, mixed>|null  $data
-     */
-    private function answer(int $status, ?array $data, string $message = ''): void
-    {
-        $this->app->setHeader('status', (string) $status, true);
-        $this->app->setHeader('Content-Type', 'application/json; charset=utf-8', true);
-        $this->app->allowCache(false);
-        $this->app->sendHeaders();
-
-        echo new JsonResponse($data, $message, $status !== 200, true);
-
-        $this->app->close();
     }
 }

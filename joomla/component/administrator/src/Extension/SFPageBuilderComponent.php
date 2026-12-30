@@ -15,10 +15,14 @@ use Joomla\CMS\Factory;
 use Joomla\CMS\Log\Log;
 use Joomla\Database\DatabaseInterface;
 use Sitefactory\SFPageBuilder\Administrator\AddOn\AddOns;
+use Sitefactory\SFPageBuilder\Administrator\Model\DesignModel;
+use Sitefactory\SFPageBuilder\Elements\Design;
+use Sitefactory\SFPageBuilder\Elements\Page;
 use Sitefactory\SFPageBuilder\Elements\PageReader;
 use Sitefactory\SFPageBuilder\Elements\Registry;
 use Sitefactory\SFPageBuilder\Renderer\LinkResolver;
 use Sitefactory\SFPageBuilder\Renderer\PageRenderer;
+use Sitefactory\SFPageBuilder\Renderer\PlainLinks;
 use Throwable;
 
 defined('_JEXEC') or die;
@@ -43,6 +47,22 @@ class SFPageBuilderComponent extends MVCComponent implements RouterServiceInterf
     public function getElements(): Registry
     {
         return $this->getAddOns()->getRegistry();
+    }
+
+    public function getDesign(): Design
+    {
+        return DesignModel::read(Factory::getContainer()->get(DatabaseInterface::class));
+    }
+
+    /**
+     * Everything that a page needs in a style tag: the styles of its elements, and the global colours and fonts if it
+     * uses any. It is empty if the page needs nothing.
+     */
+    public function getCss(Page $page, string $html): string
+    {
+        $css = $this->getRenderer(new PlainLinks())->css($page);
+
+        return (str_contains($css . $html, 'var(--sfpb-') ? $this->getDesign()->css() : '') . $css;
     }
 
     public function getPageReader(): PageReader

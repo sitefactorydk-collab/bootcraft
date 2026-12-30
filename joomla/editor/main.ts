@@ -4,7 +4,16 @@
  * @license    GPL-2.0-or-later
  */
 
-import type { Host, Page, Problem, SaveResult, Schema, TextKey } from '../../packages/editor/src/index';
+import type {
+  Design,
+  DesignResult,
+  Host,
+  Page,
+  Problem,
+  SaveResult,
+  Schema,
+  TextKey,
+} from '../../packages/editor/src/index';
 import { createEditor, TEXTS } from '../../packages/editor/src/index';
 import { readStyles } from './styles';
 
@@ -13,6 +22,8 @@ interface Options {
   id: number;
   token: string;
   schema: Schema;
+  /** The global colours and fonts. The revision belongs to what this window has seen last. */
+  design: { design: Design; css: string; revision: string; mayChange: boolean };
   /** The ids of elements that cannot be used as they were saved. */
   unavailable: string[];
   /** Opens this page in the editor again. */
@@ -25,10 +36,10 @@ interface Options {
   viewUrl: string | null;
 }
 
-interface Answer {
+interface Answer<T> {
   success: boolean;
   message: string | null;
-  data: { page?: Page; problems?: Problem[] } | null;
+  data: (Partial<T> & { problems?: Problem[] }) | null;
 }
 
 declare const Joomla: {
@@ -55,15 +66,15 @@ function post(options: Options, task: string, fields: Record<string, string>): F
 }
 
 /**
- * The answer of the save task. It is null if the task was not reached or needs a new form token, for example because
+ * The answer of a task. It is null if the task was not reached or needs a new form token, for example because
  * the user has been logged out.
  */
-async function send(options: Options, page: Page): Promise<Answer | null> {
-  const body = post(options, 'page.saveContent', { content: JSON.stringify(page) });
+async function sendOnce<T>(options: Options, task: string, fields: Record<string, string>): Promise<Answer<T> | null> {
+  const body = post(options, task, fields);
 
   try {
     const response = await fetch(`${options.formUrl}&format=json`, { method: 'POST', body });
-    const answer: Answer | null = await response.json();
+    const answer: Answer<T> | null = await response.json();
 
     return typeof answer?.success === 'boolean' && answer.data ? answer : null;
   } catch {
@@ -95,24 +106,41 @@ async function reconnect(options: Options): Promise<boolean> {
   return false;
 }
 
-async function save(options: Options, page: Page): Promise<SaveResult> {
-  let answer = await send(options, page);
+async function send<T>(options: Options, task: string, fields: Record<string, string>): Promise<Answer<T>> {
+  let answer = await sendOnce<T>(options, task, fields);
 
   if (answer === null && (await reconnect(options))) {
-    answer = await send(options, page);
+    answer = await sendOnce<T>(options, task, fields);
   }
 
-  if (answer === null) {
-    const text = 'Check your connection. If you were logged out, log in again in another tab, then save here.';
+  const text = 'Check your connection. If you were logged out, log in again in another tab, then save here.';
 
-    return { ok: false, message: Joomla.Text._('COM_SFPAGEBUILDER_EDITOR_NO_ANSWER', text), problems: [] };
+  return answer ?? { success: false, message: Joomla.Text._('COM_SFPAGEBUILDER_EDITOR_NO_ANSWER', text), data: null };
+}
+
+async function save(options: Options, page: Page): Promise<SaveResult> {
+  const { success, message, data } = await send<{ page: Page }>(options, 'page.saveContent', {
+    content: JSON.stringify(page),
+  });
+
+  return success && data?.page !== undefined
+    ? { ok: true, page: data.page }
+    : { ok: false, message: message ?? '', problems: data?.problems ?? [] };
+}
+
+async function saveDesign(options: Options, design: Design): Promise<DesignResult> {
+  const { success, message, data } = await send<Options['design']>(options, 'design.save', {
+    design: JSON.stringify(design),
+    revision: options.design.revision,
+  });
+
+  if (!success || data?.design === undefined || data.css === undefined || data.revision === undefined) {
+    return { ok: false, message: message ?? '', problems: data?.problems ?? [] };
   }
 
-  if (!answer.success || answer.data?.page === undefined) {
-    return { ok: false, message: answer.message ?? '', problems: answer.data?.problems ?? [] };
-  }
+  options.design.revision = data.revision;
 
-  return { ok: true, page: answer.data.page };
+  return { ok: true, design: data.design, css: data.css };
 }
 
 function close(options: Options): void {
@@ -137,6 +165,7 @@ async function start(container: HTMLElement): Promise<void> {
   const host: Host = {
     translate,
     save: (page) => save(options, page),
+    ...(options.design.mayChange ? { saveDesign: (design: Design) => saveDesign(options, design) } : {}),
     canvasStyles: () => readStyles(options.canvasUrl, options.bootstrapUrl),
     close: () => close(options),
     openSettings: () => location.assign(options.settingsUrl),
@@ -145,7 +174,8 @@ async function start(container: HTMLElement): Promise<void> {
 
   try {
     const page = JSON.parse(container.dataset.page ?? '') as Page;
-    await createEditor(container, { page, schema: options.schema, host, unavailable: options.unavailable });
+    const { schema, unavailable, design } = options;
+    await createEditor(container, { page, schema, host, unavailable, design });
   } catch (error) {
     container.textContent = translate('loadFailed');
     throw error;

@@ -51,7 +51,7 @@ export interface StyleSet {
   description: string;
 }
 
-/** One thing about the look of an element. See packages/elements/styles.json. */
+/** One thing about the look of an element. See packages/elements/resources/styles.json. */
 export interface Style {
   name: string;
   type: 'integer' | 'choice' | 'color' | 'font';

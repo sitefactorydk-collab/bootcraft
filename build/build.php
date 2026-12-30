@@ -55,7 +55,11 @@ function sharedFiles(): array
 {
     $files = [];
 
-    foreach (['elements/definitions', 'elements/src', 'mcp/resources', 'mcp/src', 'renderer/src'] as $folder) {
+    $folders = [
+        'elements/definitions', 'elements/resources', 'elements/src', 'mcp/resources', 'mcp/src', 'renderer/src',
+    ];
+
+    foreach ($folders as $folder) {
         foreach (listFiles(ROOT . "/packages/$folder") as $path) {
             $files["administrator/packages/$folder/$path"] = ROOT . "/packages/$folder/$path";
         }

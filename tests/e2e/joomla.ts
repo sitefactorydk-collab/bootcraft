@@ -135,6 +135,11 @@ export class Editor {
     await expect(this.wrapper).toBeVisible();
   }
 
+  /** Shows the preview in the size of a device, such as "tablet". */
+  async preview(device: string): Promise<void> {
+    await this.page.getByLabel('Preview size').selectOption(device);
+  }
+
   item(name: string): Locator {
     return this.page.getByRole('button', { name: `Add ${name}`, exact: true });
   }
@@ -220,6 +225,7 @@ export interface StoredNode {
   id: string;
   type: string;
   props: Record<string, unknown>;
+  styles?: Record<string, Record<string, string | number>>;
   children: StoredNode[];
 }
 
@@ -305,7 +311,8 @@ export async function looks(container: Locator): Promise<{ look: object; box: nu
     const view = root.ownerDocument.defaultView as Window;
     const styles = [
       'display', 'color', 'background-color', 'font-family', 'font-size', 'font-weight', 'font-style', 'line-height',
-      'text-align', 'text-decoration-line', 'margin', 'padding', 'border',
+      'text-align', 'text-decoration-line', 'margin', 'padding', 'border', 'border-radius', 'box-shadow',
+      'letter-spacing', 'text-transform',
     ]; // prettier-ignore
 
     return [...root.querySelectorAll('*:not(script)')].map((item) => {

@@ -79,7 +79,14 @@ class HtmlView extends BaseHtmlView
 
         $component->getAddOns()->useFiles($this->getDocument()->getWebAssetManager(), $page->types());
 
-        return $component->getRenderer(new SiteLinks())->render($page);
+        $html = $component->getRenderer(new SiteLinks())->render($page);
+        $css  = $component->getCss($page, $html);
+
+        if ($css !== '') {
+            $this->getDocument()->getWebAssetManager()->addInlineStyle($css, ['name' => 'com_sfpagebuilder.page']);
+        }
+
+        return $html;
     }
 
     private function prepareDocument(SiteApplication $app): void
