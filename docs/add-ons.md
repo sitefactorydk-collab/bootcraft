@@ -34,7 +34,7 @@ The manifest tells Joomla what to install. Joomla takes the name of the plugin f
 </extension>
 ```
 
-The element. Each JSON file in the folder `elements` is one. The part of `type` before the slash is your vendor name. It keeps your elements apart from those of others, so use the same one in all your add-ons.
+The element. Each JSON file in the folder `elements` is one. The part of `type` before the slash is your vendor name. It keeps your elements apart from those of others, so use the same one in all your add-ons. `custom` is not possible, because elements that are made on the website use it.
 
 **`elements/hours.json`**
 

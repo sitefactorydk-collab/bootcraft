@@ -5,13 +5,15 @@ An element is one JSON file. It needs no PHP. To bring your own elements to a Jo
 - Our own elements: `packages/elements/definitions/`
 - Elements from outside: `tests/fixtures/addon/notice.json` with migrations, `tests/fixtures/addon/steps.json` with lists, and the FAQ in `examples/joomla/plg_sfpagebuilder_examplefaq/elements/faq.json`
 
+- Elements that are made on the website, for example by an AI app: they follow stricter rules, see [decision 0011](decisions/0011-custom-elements.md). What AI apps read about them is in `packages/mcp/resources/element-guide.md`. A change to this page often needs one there, too.
+
 A mistake in a definition is refused with a message that says where it is.
 
 ## The file
 
 | Key | Meaning |
 |---|---|
-| `type` | `heading` for our own elements. Everyone else uses a vendor name: `vendor/faq`. |
+| `type` | `heading` for our own elements. Everyone else uses a vendor name: `vendor/faq`. The name `custom` is reserved for elements that are made on the website. |
 | `version` | Starts at 1. Raise it when the settings or their defaults change, and add a migration. |
 | `title`, `description` | English text for people and AI assistants. Both are required. |
 | `group` | `content` for elements that go in a section or column. `layout` for sections, rows and columns. |

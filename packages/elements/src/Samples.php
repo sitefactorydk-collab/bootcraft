@@ -18,8 +18,10 @@ use Sitefactory\SFPageBuilder\Elements\Setting\Setting;
  */
 final class Samples
 {
-    /** Numbers are all tried, unless there are more than this. */
-    private const NUMBERS = 200;
+    /** Numbers are all tried, unless there are more than this. Then only some between the limits are. */
+    private const ALL_NUMBERS = 200;
+
+    private const SOME_NUMBERS = 40;
 
     private const LONGEST_TEXT = 100_000;
 
@@ -136,8 +138,8 @@ final class Samples
      */
     private static function numbers(int $min, int $max): array
     {
-        return $max - $min <= self::NUMBERS
+        return $max - $min <= self::ALL_NUMBERS
             ? range($min, $max)
-            : [...range($min, $max, intdiv($max - $min, self::NUMBERS)), $max];
+            : [...range($min, $max, intdiv($max - $min, self::SOME_NUMBERS)), $max];
     }
 }

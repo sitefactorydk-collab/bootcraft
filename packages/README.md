@@ -6,7 +6,7 @@ Code here is used by every CMS. It must not contain Joomla or WordPress classes,
 |---|---|---|
 | `elements/` | Element definitions, page format, validation, migrations, JSON Schema | PHP only |
 | `renderer/` | Turns a page into Bootstrap 5.3 HTML | `elements/` |
-| `mcp/` | Lets AI apps work with pages: protocol, tools and sign-in | `elements/`, `renderer/` |
+| `mcp/` | Lets AI apps work with pages: protocol, tools, sign-in and the guide for making elements | `elements/`, `renderer/` |
 | `editor/` | Visual editor in TypeScript | GrapesJS, and `EditorSchema` from `elements/` as JSON |
 
 ```php
@@ -46,6 +46,8 @@ $connection = $sign->authenticate($request);             // null: answer with $s
 $tools    = new Tools($registry, $pages, $connection->access, $renderer);
 $response = (new Server($tools, $name, $version))->handle($request);
 ```
+
+To let assistants make elements, give an `ElementStore` for the user as the last argument of `Tools`. It keeps an approved version and a draft of each `CustomElement`. The CMS adds the approved ones to the registry, loads their `style` and `script` on pages that use them, and offers people a way to approve drafts.
 
 `PageStore` must check the permissions of the user, and save through `$reader->read()`. The CMS also has to check on every request that AI access is on, that the address uses https, and that the user may still use it. For Joomla, see `joomla/component/administrator/src/Ai/` and [decision 0009](../docs/decisions/0009-ai-access.md).
 

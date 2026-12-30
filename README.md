@@ -9,7 +9,7 @@ SF Page Builder (Sitefactory Page Builder) is an open source visual page builder
 - **Fully open source.** No paid version is needed to unlock features.
 - **Standard Bootstrap 5.3.** Pages use markup that developers already know.
 - **Structured content.** Pages are stored as versioned JSON, not as finished HTML, so elements can improve without breaking existing pages.
-- **Made for AI too.** AI apps such as Claude can connect to your site and build pages with every element. Creating new elements with AI is planned.
+- **Made for AI too.** AI apps such as Claude can connect to your site and build pages with every element. They can also make new elements, which you approve before pages use them.
 - **Open to add-ons.** Add-ons with new elements are normal Joomla plugins. A simple one needs no PHP.
 - **Made for more than one CMS.** The editor and renderer do not depend on Joomla.
 
@@ -36,6 +36,7 @@ This is the overview. See [PLAN.md](PLAN.md) for the detailed milestones and cur
 
 ### 2. Usable builder
 - [x] Built-in MCP server for AI assistants
+- [x] New elements made by AI, with approval, import and export
 - [x] Add-ons as Joomla plugins
 - [ ] About 25 elements
 - [ ] Responsive controls
@@ -102,7 +103,7 @@ packages/          Code shared by every CMS
   elements/        Element definitions, page format, validation and JSON Schema
   renderer/        PHP renderer with no CMS code
   editor/          Visual editor in TypeScript, with GrapesJS as its canvas
-  mcp/             MCP server for AI apps: protocol, tools and sign-in
+  mcp/             MCP server for AI apps: protocol, tools, sign-in, and the guide for making elements
 joomla/
   component/       com_sfpagebuilder
   editor/          Connects the editor to Joomla
@@ -144,9 +145,23 @@ AI access is off by default. It needs https.
 3. In your AI app, add a connector (also called MCP server) with this address. In Claude, this is a custom connector.
 4. The app opens your site. Log in if asked, check who is asking, and choose what the app may do: only read, create and change unpublished pages, or also publish.
 
-The app has your permissions and never more. It cannot delete pages. You can withdraw its access on the same screen at any time. How it works, and what the risks are: [decision 0009](docs/decisions/0009-ai-access.md).
+The app has your permissions and never more. It cannot delete pages. If you tick **Also make new elements**, it can make elements as well, see below. You can withdraw its access on the same screen at any time. How it works, and what the risks are: [decision 0009](docs/decisions/0009-ai-access.md).
 
 If an app cannot connect, check that the plugin **Web Services - SF Page Builder** is enabled, and that nothing in front of the site blocks `/api/index.php/v1/sfpagebuilder/`.
+
+### Custom elements
+
+If no element does what you need, an AI app can make one. Tell it what you want, for example "a price list with highlighted entries".
+
+1. Connect the app with **Also make new elements** ticked. An app that is connected already must be connected again.
+2. The app makes a draft and gives you its address. You also find it under **Components > SF Page Builder > Custom elements**.
+3. Look at the preview, and choose **Approve**. The element is now in the editor, and the app can use it on pages.
+
+If the app changes the element later, pages keep the approved version until you approve the change.
+
+On the same screen, you can export an element as a file, and import it on another website. If you delete an element, pages keep its content but do not show it.
+
+Three permissions belong to this: **Create Elements**, **Approve Elements**, and **Use Custom Code** for elements with JavaScript. At first, only Super Users have them. What elements can contain, and what the risks are: [decision 0011](docs/decisions/0011-custom-elements.md).
 
 ### Add-ons
 
@@ -156,7 +171,7 @@ If you disable or uninstall an add-on, pages keep its content. Visitors see it a
 
 The [FAQ](examples/joomla/plg_sfpagebuilder_examplefaq) is an example. `composer build` makes its ZIP, too. To make your own, see [docs/add-ons.md](docs/add-ons.md).
 
-**Uninstalling SF Page Builder also deletes all pages.** To remove it, uninstall the **SF Page Builder** package under **System > Manage > Extensions**.
+**Uninstalling SF Page Builder also deletes all pages and custom elements.** To remove it, uninstall the **SF Page Builder** package under **System > Manage > Extensions**.
 
 ## Development
 
@@ -180,7 +195,7 @@ The editor tests also run PHP, because they compare the preview with the public 
 
 The version and display name are set in `project.json`.
 
-To test everything on a new Joomla site, from the update to the pages, their permissions, AI access and add-ons, compile the editor with `npm run build`, create an empty MySQL or MariaDB database and run this on Linux, macOS or WSL:
+To test everything on a new Joomla site, from the update to the pages, their permissions, AI access, add-ons and custom elements, compile the editor with `npm run build`, create an empty MySQL or MariaDB database and run this on Linux, macOS or WSL:
 
 ```bash
 DB_USER=root DB_PASS=root DB_NAME=sfpb_test tests/joomla/install-cycle.sh 6.2.2

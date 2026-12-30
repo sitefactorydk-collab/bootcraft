@@ -19,7 +19,7 @@ Use: `Not started`, `In progress`, `Blocked` or `Done`.
 | 1.5 Proof of concept review | Done | 0.5.0 | 29 December 2026 |
 | **Phase 2: Usable builder** | | | |
 | 2.0a AI access: pages (MCP server) | Done | 0.6.0 | 30 December 2026 |
-| 2.0b AI access: new elements | Not started | | |
+| 2.0b AI access: new elements | In progress | 0.8.0 | |
 | 2.0c Add-ons as Joomla plugins | Done | 0.7.1 | 30 December 2026 |
 | 2.1 Editor interface | Not started | | |
 | 2.2 Styling and responsive design | Not started | | |
@@ -369,5 +369,7 @@ Add ideas here instead of extending the current milestone.
 - Clean up what Firefox leaves behind in the text editor: spaces that do not break the line, and empty lines after pasting.
 - AI access: register apps with Client ID Metadata Documents, the successor of today's way. Decide before 2.6, see decision 0009.
 - AI access: end the connections of a user whose password changes.
+- Custom elements: an editor for them in the administration, and earlier versions.
+- Custom elements: show line by line what a change changes.
 - AI access: let an AI choose images from the media manager (needs 2.3), and let it see a picture of a page.
 - Links to other pages that do not depend on Joomla's addresses, for import, export and WordPress (3.3, 5.2).
