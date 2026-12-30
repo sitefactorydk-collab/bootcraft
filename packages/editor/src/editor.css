@@ -84,12 +84,16 @@
 }
 
 /* The administration makes a box out of these. */
-.sfpb :is(details, summary, details[open] > summary) {
+.sfpb :is(details, summary) {
   margin: 0;
   padding: 0;
   border: 0;
   border-radius: 0;
   background: none;
+}
+
+.sfpb details[open] > summary {
+  margin: 0;
 }
 
 /* Buttons. GrapesJS has its own, which start with "gjs-". */

@@ -59,7 +59,10 @@ test('fill in the FAQ with the keyboard', async ({ administration, page: tab }) 
   await expect(canvas.getByRole('heading', { name: 'Frequently asked questions' })).toBeVisible();
 
   const category = panel.locator('.sfpb-item').first();
+  await expect(category).toHaveCSS('border-top-width', '1px');
+  await expect(panel.locator('.sfpb-group').last()).toHaveCSS('border-top-width', '1px');
   await category.locator('summary').first().press('Enter');
+  await expect(category.locator('summary').first()).toHaveCSS('margin-bottom', '0px');
   await category.getByLabel('Title').first().fill('Camping');
   await expect(canvas.getByRole('heading', { name: 'Camping' })).toBeVisible();
 
