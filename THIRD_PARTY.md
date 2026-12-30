@@ -4,11 +4,12 @@ Every dependency must be compatible with GPL-2.0-or-later. Check the licence and
 
 ## Included in the installable ZIP
 
-The editor is compiled into one JavaScript file. The full licence texts are in `media/com_sfpagebuilder/licenses.txt`.
+The editor is compiled into one JavaScript file. Logos among the icons are trademarks of their owners. The full licence texts are in `media/com_sfpagebuilder/licenses.txt`.
 
 | Software | Version | Licence | Used for |
 |---|---|---|---|
 | [GrapesJS](https://github.com/GrapesJS/grapesjs) | 0.23.9 | BSD-3-Clause | Canvas of the editor |
+| [Bootstrap Icons](https://github.com/twbs/icons) | 1.13.2 | MIT | Icons on pages. A part of them is in `packages/elements/resources/icons.json` |
 
 GrapesJS brings copies of these: Backbone 1.4.1, Underscore 1.13.8, CodeMirror 5.63.0, codemirror-formatting 1.0.0, Cash, Spectrum 1.8.0, TinyColor 1.1.2, Backbone.Undo.js 0.2.6 and keymaster. All use the MIT licence. After an update of GrapesJS, check this list and `build/licenses-other.txt`.
 

@@ -384,6 +384,10 @@ Add ideas here instead of extending the current milestone.
 - Definitions: say which setting names an entry of a list. Now it is always the first text, such as the year in a timeline.
 - Custom elements: show line by line what a change changes.
 - AI access: let an AI choose images from the media manager, and let it see a picture of a page.
+- Raw HTML: a warning before a page with new raw HTML from an AI app is published.
+- Raw HTML: colours for the code, and a check for tags that are not closed.
+- Icons: all of Bootstrap Icons, own SVG files, and icons in buttons.
+- Table: links and formatted text in cells, and alignment for each column.
 - Gallery: choose several images at once in the media manager.
 - Styles: a colour over a background image, so that texts stay readable, and no background image from a screen size on.
 - Images: smaller files for small screens (`srcset`).

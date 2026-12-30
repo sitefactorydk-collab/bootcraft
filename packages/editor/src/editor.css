@@ -660,7 +660,7 @@ fieldset.sfpb-setting .sfpb-label {
   font-weight: 400;
 }
 
-.sfpb-field .sfpb-code {
+.sfpb .sfpb-field .sfpb-code {
   font:
     13px/1.5 ui-monospace,
     monospace;

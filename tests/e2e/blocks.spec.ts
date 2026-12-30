@@ -72,6 +72,14 @@ test('the same look in the preview and on the public page at every screen size',
     }, `at ${width} px`).toPass({ timeout: 20_000 });
   }
 
+  // The comparison does not notice if both are wrong in the same way.
+  const beside = visitor.locator('.sfpb-card-beside');
+  const image = await beside.locator('img').boundingBox();
+  const body = await beside.locator('.card-body').boundingBox();
+  expect(body?.x).toBeGreaterThanOrEqual((image?.x ?? 0) + (image?.width ?? 0) - 1);
+  expect(Math.abs((body?.y ?? 0) - (image?.y ?? 0))).toBeLessThan(2);
+  await expect(beside).toHaveCSS('margin-bottom', '16px');
+
   // Nothing is wider than the screen.
   await visitor.setViewportSize({ width: 320, height: 800 });
   expect(await visitor.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);

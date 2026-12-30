@@ -43,6 +43,8 @@ Names are camelCase. Every setting has `type`, `title`, `description` and `defau
 | `image` | `sameSite` (optional) | `{"src": "images/photo.jpg", "width": 1200, "height": 800}`. A size of `0` is not known. With `"sameSite": true`, images of other websites are refused. |
 | `file` | `accept`: `video` or `captions` | `{"src": "images/film.mp4"}`, always a file of the website itself |
 | `embed` | | A video on YouTube or Vimeo, such as `"youtube:M7lc1UVf-VE"` |
+| `icon` | | The name of an icon, such as `"telephone"`, or `""`. The names are in `build/icons.txt`. |
+| `html` | `maxLength` | Raw HTML. Only our own elements can have it, and users need a permission, see [decision 0015](decisions/0015-raw-html-and-other-content-elements.md). |
 | `list` | `item`, `maxItems` | A list of objects, see below |
 
 With `"responsive": true` the value is an object: `{"base": 12, "md": 6}`. `base` is required. The other sizes are `sm`, `md`, `lg`, `xl` and `xxl`, and a value applies from its size upwards.
@@ -71,6 +73,8 @@ With `"responsive": true` the value is an object: `{"base": 12, "md": 6}`. `base
 
 `item.title` is what one entry is called: the button says "Add Question". The editor shows the first text setting as the name of each entry. An entry can hold lists, too, up to three inside each other. `maxItems` is 500 at most.
 
+With `"control": "table"`, the editor shows a grid to type in. The entries are then rows with exactly one setting, a list of cells, and each cell has exactly one setting, a text.
+
 ## Template
 
 A template is one tag that contains everything else.
@@ -84,9 +88,11 @@ A template is one tag that contains everything else.
 | `{"tag": "video", "source": "film", "poster": "photo"}` | A video from a `file` setting. `"controls": true` is required, and nothing can play by itself. Inside, only `{"tag": "track", "source": "captions"}` is possible. |
 | `{"text": "title"}` | A text or integer setting, escaped. An `embed` setting gives the name of the provider. |
 | `{"richText": "content"}` | A rich text setting, cleaned |
+| `{"icon": "symbol"}` | An icon, in the size and colour of the text around it. Screen readers skip it, so add a text if it says something. |
+| `{"html": "code"}` | An `html` setting, not escaped |
 | `{"slot": "children"}` | The elements inside this one |
 | `{"each": "questions", "content": []}` | Repeats the content for every entry of a list. Inside, the settings of the entry can be used, and those around it. If both have the same name, the entry comes first. |
-| `"if": {"setting": "title"}` | Only if the setting is not empty or is on. Also `"is": value` and `"isNot": value`. In a list of conditions, all must apply. In `{"any": [a, b]}`, one of them is enough. |
+| `"if": {"setting": "title"}` | Only if the setting is not empty or is on. Also `"is": value` and `"isNot": value`. In a list of conditions, all must apply. In `{"any": [a, b]}`, one of them is enough. In a loop, `{"position": "first"}` is true for the first entry, and `{"position": "later"}` for all others. |
 
 One tag can have `"styles": true`, see [Styles](#styles).
 
@@ -112,7 +118,7 @@ Classes:
 | `for`, `aria-controls`, `aria-labelledby`, `aria-describedby` and others that point to an id | `{"id": "answer"}`, with the name of an id in the same loop. Also possible for `data-*`. |
 | On `input`: `type`, `placeholder`, `autocomplete`, `inputmode`, `min`, `max`, `step`, `value` | `type` is required: `search`, `text`, `number`, `range` or `checkbox`. `autocomplete` can only be `off`. |
 
-On `img`, `loading` is possible, on `video` `preload`, and on `track` `kind`, `srclang` and `label`.
+On `img`, `loading` is possible, on `video` `preload`, on `th` `scope` with `col` or `row`, and on `track` `kind`, `srclang` and `label`.
 
 Images, videos and captions without an address are left out, together with their tag.
 
@@ -183,3 +189,4 @@ The editor preview (`packages/editor/src/template.ts`) must give the same HTML a
 - `src`, `width`, `height` and `poster` come last.
 - The address of a file goes through `MediaResolver` in PHP and `MediaLibrary.url()` in the editor.
 - A class is not repeated.
+- Raw HTML is the exception: the preview shows it in a frame that runs no scripts.

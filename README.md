@@ -38,6 +38,7 @@ This is the overview. See [PLAN.md](PLAN.md) for the detailed milestones and cur
 - [x] Built-in MCP server for AI assistants
 - [x] New elements made by AI, with approval, import and export
 - [x] Add-ons as Joomla plugins
+- [x] Icon, list, divider, spacer, quote, card, alert, badge, table, button group and raw HTML
 - [ ] About 25 elements
 - [x] Spacing, text, background, border, shadow and visibility for every element, with values per screen size
 - [x] Global colours and fonts
@@ -156,6 +157,12 @@ Videos can be files of the website, or on YouTube or Vimeo. Paste the address of
 
 Joomla does not accept captions (`.vtt`) by itself. To upload them, open **Content > Media > Options**, and add `vtt` to **Allowed Extensions** and **Legal Document Extensions**, and `text/vtt` to **Legal MIME Types**. If your website sends a Content Security Policy, it must allow frames from `www.youtube-nocookie.com` and `player.vimeo.com`.
 
+### Raw HTML
+
+**Raw HTML** puts your own code on a page, for example a map or a form of another provider. It can hold scripts, which can do everything that the person looking at the page can do. So it needs the permission **Use Raw HTML**, and at first only Super Users have it. Users without it can edit the rest of such a page, and move or delete the raw HTML, but not change or copy it.
+
+**Ask visitors first** is on by default: visitors see a notice, and nothing of the code is used until they agree. Switch it off if the code loads nothing from other websites. In the editor, scripts never run, and nothing is loaded from other websites, so look at the page itself to see the result. More: [decision 0015](docs/decisions/0015-raw-html-and-other-content-elements.md).
+
 ### Copying, closing and the keyboard
 
 Copied elements can also be pasted into other pages of the same website. If you close the editor with changes that are not saved, it asks what to do with them.
@@ -185,7 +192,7 @@ AI access is off by default. It needs https.
 3. In your AI app, add a connector (also called MCP server) with this address. In Claude, this is a custom connector.
 4. The app opens your site. Log in if asked, check who is asking, and choose what the app may do: only read, create and change unpublished pages, or also publish.
 
-The app has your permissions and never more. It cannot delete pages. If you tick **Also make new elements**, it can make elements as well, see below. You can withdraw its access on the same screen at any time. How it works, and what the risks are: [decision 0009](docs/decisions/0009-ai-access.md).
+The app has your permissions and never more. It cannot delete pages. If you tick **Also make new elements**, it can make elements as well, see below. **Also use raw HTML** lets it put scripts on pages, so leave it off unless you need it. You can withdraw its access on the same screen at any time. How it works, and what the risks are: [decision 0009](docs/decisions/0009-ai-access.md).
 
 If an app cannot connect, check that the plugin **Web Services - SF Page Builder** is enabled, and that nothing in front of the site blocks `/api/index.php/v1/sfpagebuilder/`.
 
@@ -225,6 +232,7 @@ composer build     # Compile the editor and build dist/pkg_sfpagebuilder-<versio
 composer check     # Check code style and run the unit tests for PHP (compile the editor first)
 npm run check      # Check types and code style, and run the tests for the editor
 npm run format     # Format the TypeScript code
+npm run icons      # Make the icons again after a change of build/icons.txt
 
 composer schema && npm run test:schema   # Export the page format as JSON Schema and check it
 ```
@@ -235,7 +243,7 @@ The editor tests also run PHP, because they compare the preview with the public 
 
 The version and display name are set in `project.json`.
 
-To test everything on a new Joomla site, from the update to the pages, their permissions, AI access, add-ons and custom elements, compile the editor with `npm run build`, create an empty MySQL or MariaDB database and run this on Linux, macOS or WSL:
+To test everything on a new Joomla site, from the update to the pages, their permissions, raw HTML, AI access, add-ons and custom elements, compile the editor with `npm run build`, create an empty MySQL or MariaDB database and run this on Linux, macOS or WSL:
 
 ```bash
 DB_USER=root DB_PASS=root DB_NAME=sfpb_test tests/joomla/install-cycle.sh 6.2.2
@@ -280,6 +288,6 @@ Please do not report security problems in a public issue. A private contact addr
 
 SF Page Builder is licensed under the GNU General Public License, version 2 or later.
 
-It builds on GrapesJS (BSD-3-Clause) and Bootstrap (MIT).
+It builds on GrapesJS (BSD-3-Clause), Bootstrap (MIT) and Bootstrap Icons (MIT).
 
 SF Page Builder is an independent project. It is not affiliated with or endorsed by the Joomla! Project, Open Source Matters, WordPress, JoomShaper or Elementor.

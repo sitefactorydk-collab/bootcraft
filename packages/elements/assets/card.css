@@ -2,6 +2,11 @@
   overflow: hidden;
 }
 
+/* A card that is as high as its column has the gap of the row below it. */
+.sfpb-card:not(.h-100) {
+  margin-bottom: 1rem;
+}
+
 .sfpb-card > img {
   display: block;
   width: 100%;
@@ -26,7 +31,8 @@
 }
 
 @media (min-width: 768px) {
-  .sfpb-card-beside {
+  /* Twice, so that it counts more than .card of a template that comes later. */
+  .sfpb-card.sfpb-card-beside {
     flex-direction: row;
   }
 

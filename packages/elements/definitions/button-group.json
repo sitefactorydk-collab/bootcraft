@@ -109,7 +109,7 @@
     "template": {
         "tag": "div",
         "if": { "setting": "buttons" },
-        "classes": [{ "setting": "align", "class": "text{infix}-{value}", "omitBase": "start" }],
+        "classes": ["mb-3", { "setting": "align", "class": "text{infix}-{value}", "omitBase": "start" }],
         "content": [
             {
                 "tag": "div",
