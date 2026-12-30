@@ -15,6 +15,7 @@ use Sitefactory\SFPageBuilder\Elements\Condition;
 use Sitefactory\SFPageBuilder\Elements\Definition;
 use Sitefactory\SFPageBuilder\Elements\RichText;
 use Sitefactory\SFPageBuilder\Elements\SafeUrl;
+use Sitefactory\SFPageBuilder\Elements\Setting\ColorType;
 use Sitefactory\SFPageBuilder\Elements\Setting\ListType;
 use Sitefactory\SFPageBuilder\Elements\Setting\RichTextType;
 use Sitefactory\SFPageBuilder\Elements\TemplateChecker;
@@ -34,16 +35,24 @@ final class TemplateRenderer
      * @param array<string, mixed> $props    All settings of the element.
      * @param string               $children The rendered children.
      * @param string               $id       The id of the element.
+     * @param StyleClasses|null    $styles   Null if the element has no styles.
      */
-    public function render(Definition $definition, array $props, string $children, string $id): string
-    {
-        return $this->node($definition->template, new Scope($definition->settings, $props, $id), $children);
+    public function render(
+        Definition $definition,
+        array $props,
+        string $children,
+        string $id,
+        ?StyleClasses $styles = null
+    ): string {
+        $scope = new Scope($definition->settings, $props, $id, styles: $styles);
+
+        return $this->node($definition->template, $scope, $children, true);
     }
 
     /**
      * @param array<string, mixed> $node
      */
-    private function node(array $node, Scope $scope, string $children): string
+    private function node(array $node, Scope $scope, string $children, bool $isOutermost = false): string
     {
         if (isset($node['if']) && !self::applies($node['if'], $scope)) {
             return '';
@@ -71,7 +80,7 @@ final class TemplateRenderer
             $tag = self::mapped($tag['map'], $scope->props[$tag['setting']]);
         }
 
-        $html = "<$tag" . $this->attributes($node, $scope) . '>';
+        $html = "<$tag" . $this->attributes($node, $scope, $isOutermost) . '>';
 
         if (in_array($tag, TemplateChecker::VOID_TAGS, true)) {
             return $html;
@@ -113,13 +122,15 @@ final class TemplateRenderer
     /**
      * @param array<string, mixed> $node
      */
-    private function attributes(array $node, Scope $scope): string
+    private function attributes(array $node, Scope $scope, bool $isOutermost): string
     {
         $classes = [];
 
         foreach ($node['classes'] ?? [] as $entry) {
             array_push($classes, ...$this->classes($entry, $scope));
         }
+
+        array_push($classes, ...$scope->styles?->for(isset($node['styles']), $isOutermost) ?? []);
 
         $attributes = ['class' => implode(' ', array_unique($classes))];
 
@@ -171,7 +182,13 @@ final class TemplateRenderer
             return preg_match('/' . TemplateChecker::ID_VALUE . '/D', $setting) ? $setting : '';
         }
 
-        return isset($value['map']) ? self::mapped($value['map'], $setting) : (string) $setting;
+        if (isset($value['map'])) {
+            return self::mapped($value['map'], $setting);
+        }
+
+        return $scope->settings[$value['setting']]->type instanceof ColorType
+            ? ColorType::css($setting)
+            : (string) $setting;
     }
 
     /**
@@ -198,9 +215,9 @@ final class TemplateRenderer
 
             foreach ($values as $breakpoint => $single) {
                 // Whatever came past the checks must not be able to end this value and start something else.
-                if (preg_match('/^#?[A-Za-z0-9_-]+$/D', (string) $single)) {
+                if (preg_match('/^(#|global:)?[A-Za-z0-9_-]+$/D', (string) $single)) {
                     $css .= $name . ($breakpoint === Breakpoint::BASE ? '' : "-$breakpoint")
-                        . ":$single" . ($entry['unit'] ?? '') . ';';
+                        . ':' . ColorType::css((string) $single) . ($entry['unit'] ?? '') . ';';
                 }
             }
         }

@@ -97,6 +97,9 @@ final class TemplateChecker
     /** @var list<array{string, string, string}> Name, place and loop of everything that points to an id. */
     private array $references = [];
 
+    /** Where "styles" is. With a choice of tags, the same place is checked more than once. */
+    private ?string $styled = null;
+
     /**
      * @param array<string, Setting> $settings The settings that can be used at the current place.
      */
@@ -224,7 +227,8 @@ final class TemplateChecker
      */
     private function tag(array $node, string $where, bool $isInteractive): void
     {
-        Shape::object($node, $where, ['tag'], ['classes', 'attributes', 'variables', 'link', 'content', 'if']);
+        $optional = ['classes', 'attributes', 'variables', 'link', 'content', 'if', 'styles'];
+        Shape::object($node, $where, ['tag'], $optional);
 
         $tags = is_array($node['tag']) ? $this->tagMap($node['tag'], "$where/tag") : [$node['tag']];
 
@@ -241,6 +245,10 @@ final class TemplateChecker
 
         if ($isInteractive && in_array($tags[0], self::INTERACTIVE, true)) {
             throw new InvalidDefinition("$where: {$tags[0]} must not be inside a link or a button");
+        }
+
+        if (array_key_exists('styles', $node)) {
+            $this->styles($node['styles'], $where);
         }
 
         $isLink = $tags === ['a'];
@@ -298,6 +306,22 @@ final class TemplateChecker
                 $this->node($child, "$where/content/$i", $tag, $isInteractive || $isLink || $tag === 'button');
             }
         }
+    }
+
+    /**
+     * The tag that gets the spacing, colours and so on of the element, instead of the outermost one.
+     */
+    private function styles(mixed $value, string $where): void
+    {
+        if ($value !== true) {
+            throw new InvalidDefinition("$where/styles can only be true");
+        }
+
+        if ($this->loop !== '' || ($this->styled ?? $where) !== $where) {
+            throw new InvalidDefinition("$where/styles: only one tag can have it, and not in a loop");
+        }
+
+        $this->styled = $where;
     }
 
     /**

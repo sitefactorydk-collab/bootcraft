@@ -25,6 +25,9 @@ final class PageReader
 
     private const NODE_KEYS = ['id', 'type', 'version', 'props', 'children'];
 
+    /** The oldest page format that can still be read. */
+    private const OLDEST = 1;
+
     private const MAX_BYTES = 5_000_000;
 
     private const MAX_ELEMENTS = 5000;
@@ -42,6 +45,9 @@ final class PageReader
     private int $elements = 0;
 
     private bool $stored = false;
+
+    /** The version of the page format that is being read. */
+    private int $format = Page::SCHEMA_VERSION;
 
     private string $json = '';
 
@@ -154,13 +160,18 @@ final class PageReader
             throw new InvalidPage($this->problems);
         }
 
-        if ($data['schemaVersion'] !== Page::SCHEMA_VERSION) {
+        $format = $data['schemaVersion'];
+
+        if (!is_int($format) || $format < self::OLDEST || $format > Page::SCHEMA_VERSION) {
             throw new InvalidPage([new Problem(
                 '/schemaVersion',
                 'unsupported_schema_version',
-                'Only version ' . Page::SCHEMA_VERSION . ' of the page format is supported'
+                'Only versions ' . self::OLDEST . ' to ' . Page::SCHEMA_VERSION . ' of the page format are supported'
             )]);
         }
+
+        // Version 1 has no styles. Apart from that, it is the same, so nothing has to be changed in it.
+        $this->format = $format;
 
         return $data['root'];
     }
@@ -202,7 +213,7 @@ final class PageReader
 
     private function node(mixed $data, string $path, ?Definition $parent, int $depth): ?Node
     {
-        if (!$this->keys($data, self::NODE_KEYS, $path)) {
+        if (!$this->keys($data, self::NODE_KEYS, $path, $this->format === 1 ? [] : ['styles'])) {
             return null;
         }
 
@@ -280,7 +291,8 @@ final class PageReader
             $type,
             $definition->version,
             $checked,
-            $this->nodes($children, "$path/children", $definition, $depth + 1)
+            $this->nodes($children, "$path/children", $definition, $depth + 1),
+            styles: $this->styles($data['styles'] ?? [], $definition, "$path/styles")
         );
     }
 
@@ -529,9 +541,57 @@ final class PageReader
     }
 
     /**
-     * @param string[] $expected
+     * @return array<string, array<string, mixed>>
      */
-    private function keys(mixed $data, array $expected, string $path): bool
+    private function styles(mixed $data, Definition $definition, string $path): array
+    {
+        if (!Shape::isObject($data)) {
+            $this->problem($path, 'invalid_structure', 'Must be an object with styles');
+
+            return [];
+        }
+
+        $styles = Styles::builtIn();
+        $valid  = [];
+
+        foreach ($data as $name => $values) {
+            $style = $styles->all[$name] ?? null;
+            $below = $path . '/' . strtr((string) $name, ['~' => '~0', '/' => '~1']);
+
+            if ($style !== null && !in_array($name, $definition->looks, true) && $this->stored) {
+                // An add-on may allow less than before. The page must not become unusable because of that.
+                continue;
+            }
+
+            if ($style === null || !in_array($name, $definition->looks, true)) {
+                $this->problem(
+                    $below,
+                    'unknown_setting',
+                    "$definition->type has no such style; it has: " . implode(', ', $definition->looks)
+                );
+
+                continue;
+            }
+
+            $problems = $style->problems($values);
+
+            foreach ($problems as [$end, $message]) {
+                $this->problem("$below$end", 'invalid_value', "$style->title $message");
+            }
+
+            if ($problems === []) {
+                $valid[$name] = $values;
+            }
+        }
+
+        return $styles->normalise($valid);
+    }
+
+    /**
+     * @param string[] $expected
+     * @param string[] $optional
+     */
+    private function keys(mixed $data, array $expected, string $path, array $optional = []): bool
     {
         if (!Shape::isObject($data)) {
             $this->problem($path, 'invalid_structure', 'Must be an object');
@@ -541,14 +601,15 @@ final class PageReader
 
         $keys    = array_map('strval', array_keys($data));
         $missing = array_diff($expected, $keys);
-        $unknown = array_diff($keys, $expected);
+        $unknown = array_diff($keys, $expected, $optional);
 
         if ($missing !== []) {
             $this->problem($path, 'missing_key', 'Missing: ' . implode(', ', $missing));
         }
 
         if ($unknown !== []) {
-            $this->problem($path, 'unknown_key', 'Only these keys are allowed: ' . implode(', ', $expected));
+            $this->problem($path, 'unknown_key', 'Only these keys are allowed: '
+                . implode(', ', [...$expected, ...$optional]));
         }
 
         return $missing === [] && $unknown === [];

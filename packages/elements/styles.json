@@ -1,0 +1,337 @@
+{
+    "groups": {
+        "spacing": { "title": "Spacing" },
+        "typography": { "title": "Text" },
+        "background": { "title": "Background" },
+        "border": { "title": "Border" },
+        "shadow": { "title": "Shadow" },
+        "visibility": { "title": "Visibility" }
+    },
+    "sets": {
+        "margin": {
+            "title": "Outer spacing",
+            "description": "Space around the element, in pixels. Negative values move it closer to its neighbours."
+        },
+        "padding": {
+            "title": "Inner spacing",
+            "description": "Space between the edge of the element and its content, in pixels."
+        },
+        "border": {
+            "title": "Border width",
+            "description": "In pixels. A side without a value has no border."
+        }
+    },
+    "styles": {
+        "marginTop": {
+            "type": "integer",
+            "title": "Top",
+            "description": "Outer space above, in pixels.",
+            "group": "spacing",
+            "set": "margin",
+            "min": -200,
+            "max": 400,
+            "css": "margin-top:{value}px"
+        },
+        "marginEnd": {
+            "type": "integer",
+            "title": "End",
+            "description": "Outer space at the end of the line (right in English), in pixels.",
+            "group": "spacing",
+            "set": "margin",
+            "min": -200,
+            "max": 400,
+            "css": "margin-inline-end:{value}px"
+        },
+        "marginBottom": {
+            "type": "integer",
+            "title": "Bottom",
+            "description": "Outer space below, in pixels.",
+            "group": "spacing",
+            "set": "margin",
+            "min": -200,
+            "max": 400,
+            "css": "margin-bottom:{value}px"
+        },
+        "marginStart": {
+            "type": "integer",
+            "title": "Start",
+            "description": "Outer space at the start of the line (left in English), in pixels.",
+            "group": "spacing",
+            "set": "margin",
+            "min": -200,
+            "max": 400,
+            "css": "margin-inline-start:{value}px"
+        },
+        "paddingTop": {
+            "type": "integer",
+            "title": "Top",
+            "description": "Inner space above, in pixels.",
+            "group": "spacing",
+            "set": "padding",
+            "min": 0,
+            "max": 400,
+            "css": "padding-top:{value}px"
+        },
+        "paddingEnd": {
+            "type": "integer",
+            "title": "End",
+            "description": "Inner space at the end of the line (right in English), in pixels.",
+            "group": "spacing",
+            "set": "padding",
+            "min": 0,
+            "max": 400,
+            "css": "padding-inline-end:{value}px"
+        },
+        "paddingBottom": {
+            "type": "integer",
+            "title": "Bottom",
+            "description": "Inner space below, in pixels.",
+            "group": "spacing",
+            "set": "padding",
+            "min": 0,
+            "max": 400,
+            "css": "padding-bottom:{value}px"
+        },
+        "paddingStart": {
+            "type": "integer",
+            "title": "Start",
+            "description": "Inner space at the start of the line (left in English), in pixels.",
+            "group": "spacing",
+            "set": "padding",
+            "min": 0,
+            "max": 400,
+            "css": "padding-inline-start:{value}px"
+        },
+        "textColor": {
+            "type": "color",
+            "title": "Text colour",
+            "description": "The colour of the text. Links and buttons inside keep theirs. The contrast to the background should be at least 4.5 to 1.",
+            "group": "typography",
+            "css": "color:{value}"
+        },
+        "fontFamily": {
+            "type": "font",
+            "title": "Font",
+            "description": "One of the global fonts of the website.",
+            "group": "typography",
+            "css": "font-family:{value}"
+        },
+        "fontSize": {
+            "type": "integer",
+            "title": "Size",
+            "description": "In pixels. Visitors who have set a larger text in their browser get a larger one here, too.",
+            "group": "typography",
+            "min": 10,
+            "max": 200,
+            "css": "font-size:calc({value}rem/16)"
+        },
+        "fontWeight": {
+            "type": "choice",
+            "title": "Weight",
+            "description": "How bold the text is. Not every font has every weight.",
+            "group": "typography",
+            "options": [
+                { "value": 300, "title": "Light" },
+                { "value": 400, "title": "Normal" },
+                { "value": 500, "title": "Medium" },
+                { "value": 600, "title": "Semibold" },
+                { "value": 700, "title": "Bold" },
+                { "value": 800, "title": "Extra bold" }
+            ],
+            "css": {
+                "300": "font-weight:300",
+                "400": "font-weight:400",
+                "500": "font-weight:500",
+                "600": "font-weight:600",
+                "700": "font-weight:700",
+                "800": "font-weight:800"
+            }
+        },
+        "lineHeight": {
+            "type": "integer",
+            "title": "Line height",
+            "description": "In percent of the text size. Longer texts need about 150.",
+            "group": "typography",
+            "min": 80,
+            "max": 300,
+            "css": "line-height:calc({value}/100)"
+        },
+        "letterSpacing": {
+            "type": "integer",
+            "title": "Letter spacing",
+            "description": "Extra space between letters, in hundredths of the text size.",
+            "group": "typography",
+            "min": -10,
+            "max": 50,
+            "css": "letter-spacing:calc({value}em/100)"
+        },
+        "fontStyle": {
+            "type": "choice",
+            "title": "Slope",
+            "description": "Upright or italic text.",
+            "group": "typography",
+            "options": [
+                { "value": "normal", "title": "Upright" },
+                { "value": "italic", "title": "Italic" }
+            ],
+            "css": { "normal": "font-style:normal", "italic": "font-style:italic" }
+        },
+        "textTransform": {
+            "type": "choice",
+            "title": "Capitals",
+            "description": "Shows the text in other letters than it was written in.",
+            "group": "typography",
+            "options": [
+                { "value": "none", "title": "As written" },
+                { "value": "uppercase", "title": "All capitals" },
+                { "value": "lowercase", "title": "All small" },
+                { "value": "capitalize", "title": "First letters" }
+            ],
+            "css": {
+                "none": "text-transform:none",
+                "uppercase": "text-transform:uppercase",
+                "lowercase": "text-transform:lowercase",
+                "capitalize": "text-transform:capitalize"
+            }
+        },
+        "backgroundColor": {
+            "type": "color",
+            "title": "Background colour",
+            "description": "The colour behind the element. Texts inside must stay readable on it.",
+            "group": "background",
+            "css": "background-color:{value}"
+        },
+        "borderTop": {
+            "type": "integer",
+            "title": "Top",
+            "description": "Width of the border above, in pixels.",
+            "group": "border",
+            "set": "border",
+            "min": 0,
+            "max": 50,
+            "css": "border-top-width:{value}px",
+            "needs": {
+                "borderStyle": "solid",
+                "borderTop": 0,
+                "borderEnd": 0,
+                "borderBottom": 0,
+                "borderStart": 0
+            }
+        },
+        "borderEnd": {
+            "type": "integer",
+            "title": "End",
+            "description": "Width of the border at the end of the line (right in English), in pixels.",
+            "group": "border",
+            "set": "border",
+            "min": 0,
+            "max": 50,
+            "css": "border-inline-end-width:{value}px",
+            "needs": {
+                "borderStyle": "solid",
+                "borderTop": 0,
+                "borderEnd": 0,
+                "borderBottom": 0,
+                "borderStart": 0
+            }
+        },
+        "borderBottom": {
+            "type": "integer",
+            "title": "Bottom",
+            "description": "Width of the border below, in pixels.",
+            "group": "border",
+            "set": "border",
+            "min": 0,
+            "max": 50,
+            "css": "border-bottom-width:{value}px",
+            "needs": {
+                "borderStyle": "solid",
+                "borderTop": 0,
+                "borderEnd": 0,
+                "borderBottom": 0,
+                "borderStart": 0
+            }
+        },
+        "borderStart": {
+            "type": "integer",
+            "title": "Start",
+            "description": "Width of the border at the start of the line (left in English), in pixels.",
+            "group": "border",
+            "set": "border",
+            "min": 0,
+            "max": 50,
+            "css": "border-inline-start-width:{value}px",
+            "needs": {
+                "borderStyle": "solid",
+                "borderTop": 0,
+                "borderEnd": 0,
+                "borderBottom": 0,
+                "borderStart": 0
+            }
+        },
+        "borderStyle": {
+            "type": "choice",
+            "title": "Line",
+            "description": "What the border looks like. By default, it is solid.",
+            "group": "border",
+            "options": [
+                { "value": "solid", "title": "Solid" },
+                { "value": "dashed", "title": "Dashed" },
+                { "value": "dotted", "title": "Dotted" },
+                { "value": "double", "title": "Double" }
+            ],
+            "css": {
+                "solid": "border-style:solid",
+                "dashed": "border-style:dashed",
+                "dotted": "border-style:dotted",
+                "double": "border-style:double"
+            }
+        },
+        "borderColor": {
+            "type": "color",
+            "title": "Border colour",
+            "description": "The colour of the border. By default, it is that of the text.",
+            "group": "border",
+            "css": "border-color:{value}"
+        },
+        "borderRadius": {
+            "type": "integer",
+            "title": "Rounded corners",
+            "description": "The radius of the corners, in pixels.",
+            "group": "border",
+            "min": 0,
+            "max": 200,
+            "css": "border-radius:{value}px"
+        },
+        "shadow": {
+            "type": "choice",
+            "title": "Shadow",
+            "description": "A shadow behind the element.",
+            "group": "shadow",
+            "options": [
+                { "value": "none", "title": "None" },
+                { "value": "small", "title": "Small" },
+                { "value": "medium", "title": "Medium" },
+                { "value": "large", "title": "Large" }
+            ],
+            "css": {
+                "none": "box-shadow:none",
+                "small": "box-shadow:0 .125rem .25rem rgba(0,0,0,.075)",
+                "medium": "box-shadow:0 .5rem 1rem rgba(0,0,0,.15)",
+                "large": "box-shadow:0 1rem 3rem rgba(0,0,0,.175)"
+            }
+        },
+        "visibility": {
+            "type": "choice",
+            "title": "Show this element",
+            "description": "Hides the element on some screens. Its content is still part of the page, so this is not for secrets. In the editor, hidden elements can be selected in the layers.",
+            "group": "visibility",
+            "options": [
+                { "value": "visible", "title": "Shown" },
+                { "value": "hidden", "title": "Hidden" }
+            ],
+            "css": { "visible": "", "hidden": "display:none!important" },
+            "outer": true
+        }
+    }
+}

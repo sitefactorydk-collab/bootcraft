@@ -22,12 +22,14 @@ final class Scope
      * @param array<string, mixed>   $props
      * @param string                 $elementId The id of the element.
      * @param string                 $loop      The positions in the loops around, such as "-0-2".
+     * @param StyleClasses|null      $styles    Null if the element has no styles.
      */
     public function __construct(
         public readonly array $settings,
         public readonly array $props,
         private readonly string $elementId,
-        private readonly string $loop = ''
+        private readonly string $loop = '',
+        public readonly ?StyleClasses $styles = null
     ) {
     }
 

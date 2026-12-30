@@ -41,6 +41,7 @@ final class EditorSchema
             'schemaVersion' => Page::SCHEMA_VERSION,
             'root'          => Page::ROOT,
             'breakpoints'   => Breakpoint::ALL,
+            'widths'        => Breakpoint::WIDTHS,
             'voidTags'      => TemplateChecker::VOID_TAGS,
             'booleans'      => array_keys(TemplateChecker::BOOLEAN_ATTRIBUTES),
             'idPattern'     => TemplateChecker::ID_VALUE,
@@ -57,6 +58,8 @@ final class EditorSchema
                 'blocks'     => RichText::BLOCKS,
                 'paragraphs' => RichText::PARAGRAPHS,
             ],
+            'styles'        => $this->styles(),
+            'design'        => $this->settings(Design::settings(), 'design'),
             'elements'      => array_map($this->element(...), array_values($this->registry->all())),
         ];
     }
@@ -82,8 +85,63 @@ final class EditorSchema
                 $definition->groups
             ),
             'settings'    => $this->settings($definition->settings, "$definition->type.settings"),
+            'styles'      => $definition->looks,
             'template'    => $definition->template,
         ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function styles(): array
+    {
+        $styles = Styles::builtIn();
+        $named  = [];
+
+        foreach ($styles->groups as $name => $title) {
+            $groups[] = ['name' => $name, 'title' => ($this->translate)("styles.groups.$name.title", $title)];
+        }
+
+        foreach ($styles->sets as $name => $set) {
+            $sets[] = [
+                'name'        => $name,
+                'title'       => ($this->translate)("styles.sets.$name.title", $set['title']),
+                'description' => ($this->translate)("styles.sets.$name.description", $set['description']),
+            ];
+        }
+
+        foreach ($styles->all as $name => $style) {
+            $named[] = [
+                'name'        => $name,
+                'type'        => $style->kind,
+                'title'       => ($this->translate)("styles.$name.title", $style->title),
+                'description' => ($this->translate)("styles.$name.description", $style->description),
+                'group'       => $style->group,
+                'css'         => $style->css,
+            ] + $this->limits($style->limits, "styles.$name")
+                + ($style->set === null ? [] : ['set' => $style->set])
+                + ($style->needs === [] ? [] : ['needs' => $style->needs])
+                + ($style->outer ? ['outer' => true] : []);
+        }
+
+        return ['groups' => $groups ?? [], 'sets' => $sets ?? [], 'all' => $named];
+    }
+
+    /**
+     * @param array<string, mixed> $limits
+     *
+     * @return array<string, mixed>
+     */
+    private function limits(array $limits, string $key): array
+    {
+        foreach ($limits['options'] ?? [] as $i => $option) {
+            $limits['options'][$i]['title'] = ($this->translate)(
+                "$key.options.{$option['value']}",
+                $option['title']
+            );
+        }
+
+        return $limits;
     }
 
     /**
@@ -104,14 +162,7 @@ final class EditorSchema
      */
     private function setting(Setting $setting, string $key): array
     {
-        $limits = $setting->limits;
-
-        foreach ($limits['options'] ?? [] as $i => $option) {
-            $limits['options'][$i]['title'] = ($this->translate)(
-                "$key.options.{$option['value']}",
-                $option['title']
-            );
-        }
+        $limits = $this->limits($setting->limits, $key);
 
         if ($setting->type instanceof ListType) {
             $limits['item'] = [

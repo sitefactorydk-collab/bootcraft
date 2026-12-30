@@ -5,6 +5,17 @@
     "description": "One column in a row. It holds content elements, or another row for a nested layout.",
     "group": "layout",
     "children": ["row", "@content"],
+    "styles": [
+        "paddingTop",
+        "paddingEnd",
+        "paddingBottom",
+        "paddingStart",
+        "@typography",
+        "@background",
+        "@border",
+        "@shadow",
+        "@visibility"
+    ],
     "settings": {
         "span": {
             "type": "choice",
@@ -36,6 +47,13 @@
         "classes": [
             { "setting": "span", "map": { "equal": "col{infix}", "*": "col{infix}-{value}" } }
         ],
-        "content": [{ "slot": "children" }]
+        "content": [
+            {
+                "tag": "div",
+                "styles": true,
+                "classes": ["h-100"],
+                "content": [{ "slot": "children" }]
+            }
+        ]
     }
 }

@@ -4,7 +4,7 @@
     ],
     "schemaRejects": true,
     "page": {
-        "schemaVersion": 1,
+        "schemaVersion": 2,
         "root": {
             "a": 1
         }

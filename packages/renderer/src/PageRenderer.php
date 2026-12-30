@@ -54,6 +54,15 @@ final class PageRenderer
     }
 
     /**
+     * The CSS for the styles of the elements on this page. It is empty if there are none. It holds only checked
+     * values, so it can stand in a style tag.
+     */
+    public function css(Page $page): string
+    {
+        return (new StyleRenderer($this->registry))->render($page);
+    }
+
+    /**
      * Elements are separated by a line break. Browsers show it as a space, which keeps two buttons apart.
      *
      * @param Node[] $nodes
@@ -78,13 +87,15 @@ final class PageRenderer
      */
     private function element(Definition $definition, Node $node, string $children, PageIds $ids): string
     {
+        $styles = StyleClasses::of($definition, $node);
+
         try {
             $output = $this->outputs?->getOutput($node->type);
 
             if ($output !== null) {
                 $context = new ElementContext($node->id, $this->links, $ids);
                 $props   = $output->prepare($node->props, $context) + $node->props;
-                $html    = $this->templates->render($definition, $props, $children, $node->id);
+                $html    = $this->templates->render($definition, $props, $children, $node->id, $styles);
 
                 return $output->finish($html, $props, $context);
             }
@@ -94,6 +105,6 @@ final class PageRenderer
             }
         }
 
-        return $this->templates->render($definition, $node->props, $children, $node->id);
+        return $this->templates->render($definition, $node->props, $children, $node->id, $styles);
     }
 }

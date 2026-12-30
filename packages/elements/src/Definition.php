@@ -43,6 +43,7 @@ final class Definition
      * @param array<string, mixed>    $template
      * @param string[]                $styles     Names of CSS files that the element needs.
      * @param string[]                $scripts    Names of JavaScript files that the element needs.
+     * @param string[]                $looks      Names of the styles that it can have.
      * @param array<int, Migration>   $migrations
      */
     private function __construct(
@@ -57,6 +58,7 @@ final class Definition
         public readonly array $template,
         public readonly array $styles,
         public readonly array $scripts,
+        public readonly array $looks,
         private readonly array $migrations
     ) {
     }
@@ -82,7 +84,7 @@ final class Definition
             $data,
             'the definition',
             ['type', 'version', 'title', 'description', 'group', 'children', 'settings', 'template'],
-            ['groups', 'assets', 'migrations']
+            ['groups', 'assets', 'migrations', 'styles']
         );
 
         Shape::matching($data['type'], self::TYPE, 'type');
@@ -125,6 +127,9 @@ final class Definition
             $data['template'],
             self::files($assets['styles'] ?? [], 'css', 'assets/styles'),
             self::files($assets['scripts'] ?? [], 'js', 'assets/scripts'),
+            isset($data['styles'])
+                ? Styles::builtIn()->named($data['styles'], 'styles')
+                : array_keys(Styles::builtIn()->all),
             Migration::listFromArray($data['migrations'] ?? [], $data['version'])
         );
     }

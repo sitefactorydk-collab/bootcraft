@@ -5,6 +5,7 @@
     "description": "Places columns next to each other. A row contains only columns, and the grid is 12 units wide.",
     "group": "layout",
     "children": ["column"],
+    "styles": ["marginBottom", "@visibility"],
     "settings": {
         "gap": {
             "type": "choice",

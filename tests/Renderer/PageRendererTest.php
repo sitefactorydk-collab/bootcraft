@@ -33,6 +33,13 @@ final class PageRendererTest extends TestCase
         $expected = rtrim((string) file_get_contents(substr($file, 0, -5) . '.html'), "\n");
 
         self::assertSame($expected, (new PageRenderer($registry))->render($page));
+
+        $css = substr($file, 0, -5) . '.css';
+
+        self::assertSame(
+            is_file($css) ? rtrim((string) file_get_contents($css), "\n") : '',
+            (new PageRenderer($registry))->css($page)
+        );
     }
 
     /**

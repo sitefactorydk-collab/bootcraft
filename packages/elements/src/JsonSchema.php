@@ -22,6 +22,9 @@ final class JsonSchema
 {
     private const DIALECT = 'https://json-schema.org/draft/2020-12/schema';
 
+    /** A colon cannot occur in a type. */
+    private const STYLE = 'style:';
+
     public function __construct(private readonly Registry $registry)
     {
     }
@@ -37,6 +40,10 @@ final class JsonSchema
 
         foreach ($this->registry->all() as $definition) {
             $elements[self::key($definition->type)] = $this->element($definition);
+        }
+
+        foreach (Styles::builtIn()->all as $name => $style) {
+            $elements[self::STYLE . $name] = $style->jsonSchema();
         }
 
         return [
@@ -107,6 +114,15 @@ final class JsonSchema
                     'const'       => $definition->version,
                 ],
                 'props'    => $this->settings($definition),
+                'styles'   => [
+                    'description'          => 'The look of the element, apart from its settings. It can be left out.',
+                    'type'                 => 'object',
+                    'properties'           => array_combine($definition->looks, array_map(
+                        static fn (string $name): array => ['$ref' => '#/$defs/' . self::STYLE . $name],
+                        $definition->looks
+                    )) ?: new stdClass(),
+                    'additionalProperties' => false,
+                ],
                 'children' => ['description' => 'The elements inside this one, in order.', 'type' => 'array']
                     + ($children === false ? ['maxItems' => 0] : ['items' => $children]),
             ],

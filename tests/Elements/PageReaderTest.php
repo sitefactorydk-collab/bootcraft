@@ -94,7 +94,7 @@ final class PageReaderTest extends TestCase
         ]));
 
         self::assertSame(
-            '{"schemaVersion":1,"root":[{"id":"s","type":"section","version":1,"props":{"container":"fixed"},'
+            '{"schemaVersion":2,"root":[{"id":"s","type":"section","version":1,"props":{"container":"fixed"},'
             . '"children":[{"id":"b","type":"button","version":1,"props":{"label":"","link":{"url":"","newTab":false},'
             . '"color":"primary","style":"solid","size":"medium"},"children":[]}]}]}',
             $page->toJson()
@@ -149,7 +149,7 @@ final class PageReaderTest extends TestCase
     {
         $element = '{"id":"x","type":"vendor/faq","version":1,'
             . '"props":{"a":{},"b":[],"c":{"0":"d","e":[{}]},"f":1.0},"children":[]}';
-        $json    = '{"schemaVersion":1,"root":[{"id":"s","type":"section","version":1,"props":{"container":"fixed"},'
+        $json    = '{"schemaVersion":2,"root":[{"id":"s","type":"section","version":1,"props":{"container":"fixed"},'
             . '"children":[' . $element . ']}]}';
         $reader  = new PageReader(Registry::builtIn());
         $stored  = $reader->readStored($json);

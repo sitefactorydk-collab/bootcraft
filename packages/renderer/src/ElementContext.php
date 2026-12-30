@@ -12,6 +12,7 @@ namespace Sitefactory\SFPageBuilder\Renderer;
 
 use Sitefactory\SFPageBuilder\Elements\RichText;
 use Sitefactory\SFPageBuilder\Elements\SafeUrl;
+use Sitefactory\SFPageBuilder\Elements\Setting\ColorType;
 
 /**
  * What the PHP of an add-on may need to know about the element and the page around it.
@@ -52,5 +53,13 @@ final class ElementContext
         $url = $url !== '' && SafeUrl::isSafe($url) ? $this->links->resolve($url) : '';
 
         return SafeUrl::isSafe($url) ? $url : '';
+    }
+
+    /**
+     * A colour setting as CSS: it can also refer to a global colour of the website. Empty stays empty.
+     */
+    public function color(string $value): string
+    {
+        return ColorType::css($value);
     }
 }

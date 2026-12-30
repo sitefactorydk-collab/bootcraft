@@ -18,4 +18,7 @@ final class Breakpoint
     public const BASE = 'base';
 
     public const ALL = [self::BASE, 'sm', 'md', 'lg', 'xl', 'xxl'];
+
+    /** Where each size begins, in px. They are those of Bootstrap 5.3. */
+    public const WIDTHS = [self::BASE => 0, 'sm' => 576, 'md' => 768, 'lg' => 992, 'xl' => 1200, 'xxl' => 1400];
 }

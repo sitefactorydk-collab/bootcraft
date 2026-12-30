@@ -17,8 +17,10 @@ final class Page
 {
     /**
      * Version of the page format itself. The settings of each element have their own version.
+     *
+     * 1: up to 0.9. 2: elements can have "styles".
      */
-    public const SCHEMA_VERSION = 1;
+    public const SCHEMA_VERSION = 2;
 
     /**
      * Elements that may stand at the top level of a page.

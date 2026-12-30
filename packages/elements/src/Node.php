@@ -22,6 +22,7 @@ final class Node
      * @param Node[]                    $children
      * @param stdClass|null             $unavailable The saved element exactly as it was, if it cannot be used now.
      * @param Problem|null              $reason      Why not, if its add-on is there but does not fit what was saved.
+     * @param array<string, array<string, mixed>> $styles Only those that have a value.
      */
     public function __construct(
         public readonly string $id,
@@ -30,7 +31,8 @@ final class Node
         public readonly array $props,
         public readonly array $children,
         public readonly ?stdClass $unavailable = null,
-        public readonly ?Problem $reason = null
+        public readonly ?Problem $reason = null,
+        public readonly array $styles = []
     ) {
     }
 
@@ -48,6 +50,7 @@ final class Node
             'type'     => $this->type,
             'version'  => $this->version,
             'props'    => $this->props === [] ? new stdClass() : $this->props,
+        ] + ($this->styles === [] ? [] : ['styles' => $this->styles]) + [
             'children' => array_map(static fn (self $child): array => $child->toArray(), $this->children),
         ];
     }

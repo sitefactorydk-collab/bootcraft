@@ -11,8 +11,10 @@ declare(strict_types=1);
 namespace Sitefactory\SFPageBuilder\Tests\Elements;
 
 use PHPUnit\Framework\TestCase;
+use Sitefactory\SFPageBuilder\Elements\Breakpoint;
 use Sitefactory\SFPageBuilder\Elements\JsonSchema;
 use Sitefactory\SFPageBuilder\Elements\Registry;
+use Sitefactory\SFPageBuilder\Elements\Styles;
 
 /**
  * tests/schema/check.mjs runs the exported schema against all sample pages with a real JSON Schema validator.
@@ -24,10 +26,15 @@ final class JsonSchemaTest extends TestCase
         $registry = Registry::builtIn();
         $schema   = (new JsonSchema($registry))->page();
 
-        self::assertCount(count($registry->all()), $schema['$defs']);
+        self::assertCount(count($registry->all()) + count(Styles::builtIn()->all), $schema['$defs']);
 
         foreach ($schema['$defs'] as $type => $element) {
             self::assertNotSame('', $element['description']);
+
+            if (str_starts_with($type, 'style:')) {
+                self::assertSame(Breakpoint::ALL, array_keys($element['properties']));
+                continue;
+            }
 
             foreach ($element['properties'] + $element['properties']['props']['properties'] as $name => $property) {
                 self::assertNotSame('', $property['description'] ?? '', "$type: $name");

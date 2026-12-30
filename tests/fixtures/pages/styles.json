@@ -1,0 +1,72 @@
+{
+    "schemaVersion": 2,
+    "root": [
+        {
+            "id": "band",
+            "type": "section",
+            "version": 1,
+            "props": {},
+            "styles": {
+                "paddingTop": { "base": 40, "md": 80 },
+                "paddingBottom": { "base": 40, "md": 80 },
+                "backgroundColor": { "base": "global:light", "lg": "#112233" },
+                "textColor": { "lg": "#FFFFFF" }
+            },
+            "children": [
+                {
+                    "id": "row",
+                    "type": "row",
+                    "version": 1,
+                    "props": {},
+                    "styles": { "marginBottom": { "base": 24 }, "visibility": { "base": "hidden", "sm": "visible", "xl": "hidden" } },
+                    "children": [
+                        {
+                            "id": "card",
+                            "type": "column",
+                            "version": 1,
+                            "props": { "span": { "base": 12, "md": 6 } },
+                            "styles": {
+                                "paddingTop": { "base": 16 },
+                                "paddingStart": { "base": 16, "xxl": 48 },
+                                "borderBottom": { "md": 4 },
+                                "borderColor": { "base": "global:brand" },
+                                "borderRadius": { "base": 8 },
+                                "shadow": { "base": "small", "xl": "none" },
+                                "visibility": { "xxl": "hidden" }
+                            },
+                            "children": [
+                                {
+                                    "id": "title",
+                                    "type": "heading",
+                                    "version": 1,
+                                    "props": { "text": "Styled" },
+                                    "styles": {
+                                        "marginTop": { "base": -10 },
+                                        "textColor": { "base": "global:brand" },
+                                        "fontFamily": { "base": "global:headings" },
+                                        "fontSize": { "base": 24, "sm": 28, "md": 32, "lg": 36, "xl": 40, "xxl": 48 },
+                                        "fontWeight": { "base": 700 },
+                                        "lineHeight": { "base": 120 },
+                                        "letterSpacing": { "base": 2 },
+                                        "fontStyle": { "base": "italic" },
+                                        "textTransform": { "base": "uppercase" }
+                                    },
+                                    "children": []
+                                },
+                                {
+                                    "id": "go",
+                                    "type": "button",
+                                    "version": 1,
+                                    "props": { "label": "Go", "link": { "url": "/go", "newTab": false } },
+                                    "styles": { "backgroundColor": { "base": "#aa0000" }, "borderStyle": { "base": "dashed" } },
+                                    "children": []
+                                },
+                                { "id": "plain", "type": "heading", "version": 1, "props": { "text": "Plain" }, "children": [] }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

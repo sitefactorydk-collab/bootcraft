@@ -1,0 +1,71 @@
+{
+    "colors": {
+        "type": "list",
+        "title": "Colours",
+        "description": "Change a colour here, and it changes on every page that uses it.",
+        "maxItems": 50,
+        "item": {
+            "title": "Colour",
+            "settings": {
+                "title": {
+                    "type": "text",
+                    "title": "Name",
+                    "description": "What the colour is for, such as Brand or Light background.",
+                    "maxLength": 60,
+                    "default": ""
+                },
+                "value": {
+                    "type": "color",
+                    "title": "Colour",
+                    "description": "The colour itself.",
+                    "default": "#0b6b61"
+                }
+            }
+        },
+        "default": [
+
+        ]
+    },
+    "fonts": {
+        "type": "list",
+        "title": "Fonts",
+        "description": "Change a font here, and it changes on every page that uses it.",
+        "maxItems": 20,
+        "item": {
+            "title": "Font",
+            "settings": {
+                "title": {
+                    "type": "text",
+                    "title": "Name",
+                    "description": "What the font is for, such as Headings.",
+                    "maxLength": 60,
+                    "default": ""
+                },
+                "stack": {
+                    "type": "choice",
+                    "title": "Kind",
+                    "description": "Fonts that visitors already have on their devices. Nothing has to be loaded.",
+                    "options": [
+                        { "value": "sans", "title": "Sans serif" },
+                        { "value": "serif", "title": "Serif" },
+                        { "value": "oldStyle", "title": "Old style serif" },
+                        { "value": "geometric", "title": "Geometric sans serif" },
+                        { "value": "slab", "title": "Slab serif" },
+                        { "value": "mono", "title": "Monospaced" }
+                    ],
+                    "default": "sans"
+                },
+                "family": {
+                    "type": "text",
+                    "title": "Font of the template",
+                    "description": "Optional: the exact name of a font that the template of the website loads, such as Fira Sans. Visitors who do not get it see the kind above.",
+                    "maxLength": 60,
+                    "default": ""
+                }
+            }
+        },
+        "default": [
+
+        ]
+    }
+}
