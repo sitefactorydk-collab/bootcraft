@@ -23,6 +23,7 @@ export interface TreeHost {
 interface Item {
   component: Component;
   element: HTMLElement;
+  name: HTMLElement;
   parent: Item | null;
   children: Item[];
 }
@@ -42,6 +43,7 @@ export class LayerTree {
   readonly element: HTMLElement;
 
   private items: Item[] = [];
+  private shape: unknown[] = [];
   private readonly closed = new Set<string>();
   private dragged: Component | null = null;
   private typed = '';
@@ -73,13 +75,27 @@ export class LayerTree {
       this.closed.delete(contentOf(parent).id);
     }
 
-    this.items = [];
-    this.element.replaceChildren(...childrenOf(this.host.root()).map((child) => this.item(child, null, selected)));
+    // Replacing an element takes it away from screen readers and from the Tab key, so that only happens if it must.
+    const shape = this.shapeOf(this.host.root());
+    const isSame = shape.length === this.shape.length && shape.every((part, i) => part === this.shape[i]);
+
+    if (!isSame) {
+      this.shape = shape;
+      this.items = [];
+      this.element.replaceChildren(...childrenOf(this.host.root()).map((child) => this.item(child, null)));
+    }
 
     const current = this.items.find(({ component }) => component === selected) ?? this.items[0];
 
-    if (current !== undefined) {
-      current.element.tabIndex = 0;
+    for (const { component, element, name } of this.items) {
+      const label = this.host.label(component);
+
+      if (name.textContent !== label) {
+        name.textContent = label;
+      }
+
+      element.setAttribute('aria-selected', String(component === selected));
+      element.tabIndex = element === current?.element ? 0 : -1;
     }
 
     if (hadFocus) {
@@ -91,12 +107,23 @@ export class LayerTree {
     }
   }
 
-  private item(component: Component, parent: Item | null, selected: Component | undefined): HTMLElement {
+  /** What the tree consists of. If it is the same, only names and the selection can be different. */
+  private shapeOf(parent: Component): unknown[] {
+    return childrenOf(parent).flatMap((child) => [
+      child,
+      this.closed.has(contentOf(child).id),
+      ...this.shapeOf(child),
+      null,
+    ]);
+  }
+
+  private item(component: Component, parent: Item | null): HTMLElement {
     const { id } = contentOf(component);
     const children = childrenOf(component);
     const isOpen = !this.closed.has(id);
     const label = uniqueId();
-    const item: Item = { component, parent, children: [], element: h('li') };
+    const name = h('span', { id: label, class: 'sfpb-layer-name' });
+    const item: Item = { component, parent, children: [], element: h('li'), name };
     this.items.push(item);
     parent?.children.push(item);
 
@@ -152,22 +179,20 @@ export class LayerTree {
               this.toggle(component, !isOpen);
             },
           }),
-      h('span', { id: label, class: 'sfpb-layer-name' }, this.host.label(component)),
+      name,
     );
 
     item.element = h(
       'li',
       {
         role: 'treeitem',
-        tabindex: -1,
         'aria-labelledby': label,
-        'aria-selected': String(component === selected),
         'aria-expanded': children.length === 0 ? undefined : String(isOpen),
       },
       row,
       children.length === 0
         ? null
-        : h('ul', { role: 'group', hidden: !isOpen }, ...children.map((child) => this.item(child, item, selected))),
+        : h('ul', { role: 'group', hidden: !isOpen }, ...children.map((child) => this.item(child, item))),
     );
 
     return item.element;

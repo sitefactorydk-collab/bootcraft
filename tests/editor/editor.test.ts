@@ -523,8 +523,14 @@ describe('the editor', () => {
       expect(focused()).toBe('Section');
       expect(outline(editor.getPage().root)[0]).toEqual({ section: ['A'] });
       press('End');
+      const item = document.activeElement;
       press('Enter');
       expect(document.activeElement).toBe(control('Text'));
+
+      // Typing changes the name, but must not replace the element.
+      type(control('Text'), 'D');
+      await editor.save();
+      expect(treeItem('Heading: D')).toBe(item);
     });
   });
 
