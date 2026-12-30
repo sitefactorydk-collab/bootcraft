@@ -55,9 +55,29 @@ export class Administration {
       await types.getByRole('button', { name: 'SF Page Builder' }).click();
       await expect(type).toBeVisible({ timeout: 1_000 });
     }).toPass({ timeout: 15_000 });
-    await type.click();
+    await expect(async () => {
+      if (await type.isVisible()) {
+        await type.click();
+      }
+
+      await expect(page.locator('#jform_request_id')).toBeAttached({ timeout: 5_000 });
+    }).toPass({ timeout: 20_000 });
 
     const choice = page.locator('joomla-field-fancy-select').filter({ has: page.locator('#jform_request_id') });
+
+    // Joomla's list never starts if its library loads too late. A person would load the page again, too.
+    await expect(async () => {
+      if (!(await choice.locator('.choices').isVisible())) {
+        await page.waitForLoadState('load');
+        await page.waitForTimeout(1_000);
+      }
+
+      if (!(await choice.locator('.choices').isVisible())) {
+        await page.reload();
+      }
+
+      await expect(choice.locator('.choices')).toBeVisible({ timeout: 3_000 });
+    }).toPass({ timeout: 30_000 });
     await choice.locator('.choices').click();
     await choice.getByRole('option', { name: pageTitle, exact: true }).click();
     await this.press(page.getByRole('button', { name: 'Save & Close' }));
