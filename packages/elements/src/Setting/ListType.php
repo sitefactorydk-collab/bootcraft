@@ -35,7 +35,8 @@ final class ListType implements SettingType
 
     public function controls(): array
     {
-        return ['list'];
+        // "table" needs a list of rows with one list of cells with one text. Setting checks that.
+        return ['list', 'table'];
     }
 
     public function problems(mixed $value): array

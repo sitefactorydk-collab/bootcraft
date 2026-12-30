@@ -140,6 +140,7 @@ final class Samples
                     : [['src' => 'https://example.com/a.jpg', 'width' => 0, 'height' => 0]]),
             ],
             'file'     => [['src' => ''], ['src' => 'images/a']],
+            'icon'     => ['', 'star'],
             'embed'    => ['', 'youtube:M7lc1UVf-VE', 'vimeo:76979871:abcdef1234'],
         };
     }

@@ -23,13 +23,15 @@ final class Scope
      * @param string                 $elementId The id of the element.
      * @param string                 $loop      The positions in the loops around, such as "-0-2".
      * @param StyleClasses|null      $styles    Null if the element has no styles.
+     * @param int                    $position  The position in the innermost loop, from 0.
      */
     public function __construct(
         public readonly array $settings,
         public readonly array $props,
         private readonly string $elementId,
         private readonly string $loop = '',
-        public readonly ?StyleClasses $styles = null
+        public readonly ?StyleClasses $styles = null,
+        public readonly int $position = 0
     ) {
     }
 
@@ -43,7 +45,8 @@ final class Scope
             $settings + $this->settings,
             $props + $this->props,
             $this->elementId,
-            "$this->loop-$position"
+            "$this->loop-$position",
+            position: $position
         );
     }
 

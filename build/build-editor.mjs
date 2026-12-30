@@ -50,8 +50,8 @@ await build({
     loader: { '.woff': 'dataurl', '.woff2': 'dataurl', '.ttf': 'dataurl', '.eot': 'dataurl', '.svg': 'dataurl' },
 });
 
-// Everything that is compiled into the editor. GrapesJS brings copies of the others.
-const packages = ['grapesjs', 'backbone', 'underscore', 'codemirror'];
+// Everything that is compiled into the editor, and the icons. GrapesJS brings copies of the others.
+const packages = ['grapesjs', 'backbone', 'underscore', 'codemirror', 'bootstrap-icons'];
 const licences = packages.map((name) => {
     const folder = `${root}node_modules/${name}`;
     const { version } = JSON.parse(readFileSync(`${folder}/package.json`, 'utf8'));

@@ -16,6 +16,7 @@ use Sitefactory\SFPageBuilder\Elements\Setting\ColorType;
 use Sitefactory\SFPageBuilder\Elements\Setting\EmbedType;
 use Sitefactory\SFPageBuilder\Elements\Setting\FileType;
 use Sitefactory\SFPageBuilder\Elements\Setting\HtmlType;
+use Sitefactory\SFPageBuilder\Elements\Setting\IconType;
 use Sitefactory\SFPageBuilder\Elements\Setting\ImageType;
 use Sitefactory\SFPageBuilder\Elements\Setting\IntegerType;
 use Sitefactory\SFPageBuilder\Elements\Setting\LinkType;
@@ -36,7 +37,17 @@ final class TemplateChecker
     /** Tags that may contain blocks such as paragraphs, and so formatted text and other elements. */
     private const CONTAINERS = [
         'div', 'section', 'article', 'aside', 'header', 'footer', 'nav', 'blockquote', 'figure', 'figcaption',
-        'li', 'dd', 'details',
+        'li', 'dd', 'details', 'td',
+    ];
+
+    /** The tags of tables, and what they must be directly inside of. Browsers throw away what is somewhere else. */
+    private const TABLE = [
+        'caption' => ['table'],
+        'thead'   => ['table'],
+        'tbody'   => ['table'],
+        'tr'      => ['thead', 'tbody'],
+        'th'      => ['tr'],
+        'td'      => ['tr'],
     ];
 
     private const TAGS = [
@@ -44,6 +55,7 @@ final class TemplateChecker
         'p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'span', 'strong', 'em', 'small', 'cite', 'ul', 'ol', 'dl', 'dt',
         'a', 'button', 'label', 'input', 'summary', 'hr', 'br',
         'img', 'video', 'track',
+        'table', 'caption', 'thead', 'tbody', 'tr', 'th',
     ];
 
     public const VOID_TAGS = ['hr', 'br', 'input', 'img', 'track'];
@@ -52,7 +64,10 @@ final class TemplateChecker
     public const SOURCE_TAGS = ['img', 'video', 'track'];
 
     /** Tags with rules of their own, so a template cannot choose between them and other tags. */
-    private const SPECIAL = ['a', 'button', 'label', 'details', 'video', ...self::VOID_TAGS];
+    private const SPECIAL = [
+        'a', 'button', 'label', 'details', 'video', 'table', 'caption', 'thead', 'tbody', 'tr', 'th', 'td',
+        ...self::VOID_TAGS,
+    ];
 
     /** Tags that people operate. None of them can be inside a link or a button. */
     private const INTERACTIVE = ['a', 'button', 'label', 'input', 'details', 'video'];
@@ -64,6 +79,7 @@ final class TemplateChecker
     private const TAG_ATTRIBUTES = [
         'input' => ['type', 'placeholder', 'autocomplete', 'inputmode', 'min', 'max', 'step', 'value'],
         'label' => ['for'],
+        'th'    => ['scope'],
         'img'   => ['alt', 'loading'],
         'video' => ['preload'],
         'track' => ['kind', 'srclang', 'label'],
@@ -175,8 +191,10 @@ final class TemplateChecker
         }
 
         if (array_key_exists('if', $node)) {
-            Condition::check($node['if'], $this->settings, "$where/if");
+            Condition::check($node['if'], $this->settings, "$where/if", $this->loop !== '');
         }
+
+        $this->tablePart($node, $where, $parentTag);
 
         if (($parentTag === 'video') !== (($node['tag'] ?? null) === 'track') && !array_key_exists('each', $node)) {
             throw new InvalidDefinition("$where: a video can only contain the tag track, and nothing else can");
@@ -201,6 +219,13 @@ final class TemplateChecker
             return;
         }
 
+        if (array_key_exists('icon', $node)) {
+            Shape::object($node, $where, ['icon'], ['if']);
+            $this->setting($node['icon'], "$where/icon", [IconType::class]);
+
+            return;
+        }
+
         // Others learn from the message below what is possible, and that must not be raw HTML.
         if (array_key_exists('html', $node) && self::hasHtml($this->settings)) {
             Shape::object($node, $where, ['html'], ['if']);
@@ -218,7 +243,7 @@ final class TemplateChecker
             }
         } else {
             throw new InvalidDefinition(
-                "$where must have one of: tag, text, richText, each, or slot with \"children\""
+                "$where must have one of: tag, text, richText, icon, each, or slot with \"children\""
             );
         }
 
@@ -227,6 +252,32 @@ final class TemplateChecker
                 "$where must be directly inside one of these tags, and not inside a link or button: "
                 . implode(', ', self::CONTAINERS)
             );
+        }
+    }
+
+    /**
+     * @param array<string, mixed> $node
+     */
+    private function tablePart(array $node, string $where, ?string $parentTag): void
+    {
+        if (array_key_exists('each', $node)) {
+            // What is repeated is checked on its own.
+            return;
+        }
+
+        $tag     = is_string($node['tag'] ?? null) ? $node['tag'] : '';
+        $parents = self::TABLE[$tag] ?? null;
+
+        if ($parents !== null && !in_array($parentTag, $parents, true)) {
+            throw new InvalidDefinition("$where: $tag must be directly inside " . implode(' or ', $parents));
+        }
+
+        if ($parents === null && in_array($parentTag, ['table', 'thead', 'tbody', 'tr'], true)) {
+            throw new InvalidDefinition("$where: $parentTag can only contain "
+                . implode(', ', array_keys(array_filter(
+                    self::TABLE,
+                    static fn (array $parents): bool => in_array($parentTag, $parents, true)
+                ))));
         }
     }
 
@@ -430,7 +481,7 @@ final class TemplateChecker
         $entry = Shape::object($entry, $where, [], ['setting', 'class', 'map', 'if', 'omitBase']);
 
         if (array_key_exists('if', $entry)) {
-            Condition::check($entry['if'], $this->settings, "$where/if");
+            Condition::check($entry['if'], $this->settings, "$where/if", $this->loop !== '');
         }
 
         if (array_key_exists('class', $entry) === array_key_exists('map', $entry)) {
@@ -531,6 +582,10 @@ final class TemplateChecker
 
         if ($takesId) {
             throw new InvalidDefinition("$where must be {\"id\": …} with a name that a tag has");
+        }
+
+        if ($name === 'scope' && !in_array($value, ['col', 'row'], true)) {
+            throw new InvalidDefinition("$where must be \"col\" or \"row\"");
         }
 
         if ($name === 'autocomplete' && $value !== 'off') {

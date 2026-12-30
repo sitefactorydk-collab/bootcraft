@@ -1,0 +1,26 @@
+.sfpb-quote {
+  margin: 0 0 1rem;
+}
+
+.sfpb-quote-line {
+  padding-inline-start: 1.25rem;
+  border-inline-start: 4px solid var(--bs-border-color, currentcolor);
+}
+
+.sfpb-quote blockquote {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.sfpb-quote blockquote > :last-child {
+  margin-bottom: 0;
+}
+
+.sfpb-quote-source {
+  margin-top: 0.75rem;
+}
+
+.sfpb-quote cite {
+  font-style: normal;
+}

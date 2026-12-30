@@ -93,10 +93,10 @@ final class Setting
             'choice'           => ['options'],
             'list'             => ['item', 'maxItems'],
             'file'             => ['accept'],
-            'boolean', 'link', 'color', 'image', 'embed' => [],
+            'boolean', 'link', 'color', 'image', 'embed', 'icon' => [],
             default            => throw new InvalidDefinition(
-                "$where: \"type\" must be text, richText, integer, boolean, choice, link, color, image, file, embed"
-                . ' or list'
+                "$where: \"type\" must be text, richText, integer, boolean, choice, link, color, image, file, embed,"
+                . ' icon or list'
             ),
         };
 
@@ -137,6 +137,7 @@ final class Setting
             'image'    => new ImageType($data['sameSite'] ?? false),
             'file'     => new FileType($data['accept']),
             'embed'    => new EmbedType(),
+            'icon'     => new IconType(),
             'list'     => self::listType($data, $where, $depth),
         };
 
@@ -157,6 +158,11 @@ final class Setting
 
         if (!in_array($control, $type->controls(), true)) {
             throw new InvalidDefinition("$where: \"control\" must be one of " . implode(', ', $type->controls()));
+        }
+
+        if ($control === 'table' && !self::isTable($type)) {
+            throw new InvalidDefinition("$where: the control \"table\" needs a list of rows with exactly one setting,"
+                . ' which is a list of cells with exactly one setting, which is a text');
         }
 
         $setting = new self(
@@ -286,6 +292,17 @@ final class Setting
         }
 
         return new ListType(Shape::text($item['title'], "$where/item/title"), $settings, $data['maxItems']);
+    }
+
+    private static function isTable(SettingType $type): bool
+    {
+        $only = static fn (SettingType $list): ?self => $list instanceof ListType && count($list->settings) === 1
+            ? array_values($list->settings)[0]
+            : null;
+        $cells = $only($type);
+        $text  = $cells === null ? null : $only($cells->type);
+
+        return $text !== null && $text->type instanceof TextType && !$text->responsive;
     }
 
     /**

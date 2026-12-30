@@ -1,0 +1,33 @@
+.sfpb-spacer {
+  height: var(--sfpb-spacer-height);
+}
+
+@media (min-width: 576px) {
+  .sfpb-spacer {
+    height: var(--sfpb-spacer-height-sm);
+  }
+}
+
+@media (min-width: 768px) {
+  .sfpb-spacer {
+    height: var(--sfpb-spacer-height-md);
+  }
+}
+
+@media (min-width: 992px) {
+  .sfpb-spacer {
+    height: var(--sfpb-spacer-height-lg);
+  }
+}
+
+@media (min-width: 1200px) {
+  .sfpb-spacer {
+    height: var(--sfpb-spacer-height-xl);
+  }
+}
+
+@media (min-width: 1400px) {
+  .sfpb-spacer {
+    height: var(--sfpb-spacer-height-xxl);
+  }
+}

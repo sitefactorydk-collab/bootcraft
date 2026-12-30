@@ -16,6 +16,7 @@ use Sitefactory\SFPageBuilder\Elements\Setting\ColorType;
 use Sitefactory\SFPageBuilder\Elements\Setting\EmbedType;
 use Sitefactory\SFPageBuilder\Elements\Setting\FileType;
 use Sitefactory\SFPageBuilder\Elements\Setting\HtmlType;
+use Sitefactory\SFPageBuilder\Elements\Setting\IconType;
 use Sitefactory\SFPageBuilder\Elements\Setting\ImageType;
 use Sitefactory\SFPageBuilder\Elements\Setting\IntegerType;
 use Sitefactory\SFPageBuilder\Elements\Setting\LinkType;
@@ -26,38 +27,42 @@ use Sitefactory\SFPageBuilder\Elements\Setting\TextType;
 
 /**
  * The "if" of templates and settings: {"setting": "title"}, or with "is" or "isNot" and a value. In a list
- * of conditions, all must apply. In {"any": [...]}, one of them is enough.
+ * of conditions, all must apply. In {"any": [...]}, one of them is enough. In a loop, {"position": "first"} is true for
+ * the first entry, and {"position": "later"} for all others.
  */
 final class Condition
 {
     /** Kinds of settings that can be empty or off. */
     private const CAN_BE_EMPTY = [
         TextType::class, RichTextType::class, BooleanType::class, LinkType::class, ColorType::class, ListType::class,
-        ImageType::class, FileType::class, EmbedType::class, HtmlType::class,
+        ImageType::class, FileType::class, EmbedType::class, HtmlType::class, IconType::class,
     ];
+
+    private const POSITIONS = ['first', 'later'];
 
     private const CAN_BE_COMPARED = [ChoiceType::class, BooleanType::class, IntegerType::class];
 
     /**
      * @param array<string, Setting> $settings The settings that it may ask for.
+     * @param bool                   $isInLoop Whether it may ask for the position in a loop.
      */
-    public static function check(mixed $condition, array $settings, string $where): void
+    public static function check(mixed $condition, array $settings, string $where, bool $isInLoop = false): void
     {
         if (is_array($condition) && $condition !== [] && array_is_list($condition)) {
             foreach ($condition as $i => $single) {
-                self::checkSingle($single, $settings, "$where/$i");
+                self::checkSingle($single, $settings, "$where/$i", $isInLoop);
             }
 
             return;
         }
 
-        self::checkSingle($condition, $settings, $where);
+        self::checkSingle($condition, $settings, $where, $isInLoop);
     }
 
     /**
      * @param array<string, Setting> $settings
      */
-    private static function checkSingle(mixed $condition, array $settings, string $where): void
+    private static function checkSingle(mixed $condition, array $settings, string $where, bool $isInLoop): void
     {
         if (is_array($condition) && array_key_exists('any', $condition)) {
             $any = Shape::list(Shape::object($condition, $where, ['any'])['any'], "$where/any");
@@ -67,7 +72,18 @@ final class Condition
             }
 
             foreach ($any as $i => $single) {
-                self::check($single, $settings, "$where/any/$i");
+                self::check($single, $settings, "$where/any/$i", $isInLoop);
+            }
+
+            return;
+        }
+
+        if (is_array($condition) && array_key_exists('position', $condition)) {
+            $position = Shape::object($condition, $where, ['position'])['position'];
+
+            if (!$isInLoop || !in_array($position, self::POSITIONS, true)) {
+                throw new InvalidDefinition("$where/position is only possible in a loop of a template, and must be"
+                    . ' one of: ' . implode(', ', self::POSITIONS));
             }
 
             return;

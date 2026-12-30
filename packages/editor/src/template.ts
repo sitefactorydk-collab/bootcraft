@@ -52,6 +52,8 @@ interface Scope {
   props: Props;
   /** The positions in the loops around, such as "-0-2". */
   loop: string;
+  /** The position in the innermost loop, from 0. */
+  position: number;
 }
 
 /**
@@ -80,6 +82,7 @@ export class TemplateRenderer {
       settings: byName(definition.settings),
       props,
       loop: '',
+      position: 0,
     });
 
     return element === undefined ? null : { element: element as Element, slot: run.slot, spots: run.spots };
@@ -101,7 +104,7 @@ class Run {
   ) {}
 
   node(node: TemplateNode, scope: Scope, parent?: Element): Node[] {
-    if (node.if !== undefined && !applies(node.if, scope.settings, scope.props, this.richText)) {
+    if (node.if !== undefined && !applies(node.if, scope.settings, scope.props, this.richText, scope.position)) {
       return [];
     }
 
@@ -127,6 +130,12 @@ class Run {
       );
     }
 
+    if (node.icon !== undefined) {
+      const icon = iconSvg(this.document, String(scope.props[node.icon]), this.schema);
+
+      return icon === null ? [] : [icon];
+    }
+
     if (node.html !== undefined) {
       return [rawFrame(this.document, String(scope.props[node.html]), this.id, this.raw)];
     }
@@ -142,7 +151,7 @@ class Run {
       const settings = new Map([...scope.settings, ...byName(scope.settings.get(node.each)?.item?.settings ?? [])]);
 
       return (scope.props[node.each] as Props[]).flatMap((item, i) => {
-        const inside = { settings, props: { ...scope.props, ...item }, loop: `${scope.loop}-${i}` };
+        const inside = { settings, props: { ...scope.props, ...item }, loop: `${scope.loop}-${i}`, position: i };
 
         return (node.content ?? []).flatMap((child) => this.node(child, inside, parent));
       });
@@ -288,7 +297,7 @@ class Run {
       return [entry];
     }
 
-    if (entry.if !== undefined && !applies(entry.if, scope.settings, scope.props, this.richText)) {
+    if (entry.if !== undefined && !applies(entry.if, scope.settings, scope.props, this.richText, scope.position)) {
       return [];
     }
 
@@ -326,8 +335,9 @@ export function applies(
   settings: Map<string, Setting>,
   props: Props,
   richText: RichText,
+  position = 0,
 ): boolean {
-  return [condition].flat().every((single) => singleApplies(single, settings, props, richText));
+  return [condition].flat().every((single) => singleApplies(single, settings, props, richText, position));
 }
 
 function singleApplies(
@@ -335,9 +345,14 @@ function singleApplies(
   settings: Map<string, Setting>,
   props: Props,
   richText: RichText,
+  position: number,
 ): boolean {
   if ('any' in condition) {
-    return condition.any.some((single) => applies(single, settings, props, richText));
+    return condition.any.some((single) => applies(single, settings, props, richText, position));
+  }
+
+  if ('position' in condition) {
+    return (position === 0) === (condition.position === 'first');
   }
 
   const value = props[condition.setting];
@@ -370,6 +385,35 @@ function singleApplies(
     default:
       return /[^ \t\n\r\0\v]/.test(String(value));
   }
+}
+
+const SVG = 'http://www.w3.org/2000/svg';
+
+/** An icon in the colour and size of the text around it, or null if there is none with this name. */
+export function iconSvg(document: Document, name: string, { icons }: Schema): SVGElement | null {
+  const icon = icons.all.find((one) => one.name === name);
+
+  if (icon === undefined) {
+    return null;
+  }
+
+  const make = (tag: string, attributes: Record<string, string>) => {
+    const element = document.createElementNS(SVG, tag) as SVGElement;
+    Object.entries(attributes).forEach(([key, value]) => element.setAttribute(key, value));
+
+    return element;
+  };
+  const svg = make('svg', {
+    class: 'sfpb-icon',
+    width: '1em',
+    height: '1em',
+    viewBox: `0 0 ${icons.size} ${icons.size}`,
+    fill: 'currentColor',
+    'aria-hidden': 'true',
+  });
+  svg.append(...icon.paths.map(({ d, evenodd }) => make('path', evenodd ? { d, 'fill-rule': 'evenodd' } : { d })));
+
+  return svg;
 }
 
 function mapped(map: Record<string, string>, value: unknown): string {

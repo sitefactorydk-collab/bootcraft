@@ -32,6 +32,16 @@ describe('the preview has the same HTML as the public page', () => {
             {},
             {
               text: 'Text',
+              icon: 'star',
+              author: 'Author',
+              buttonLabel: 'Go',
+              buttons: ['solid', 'outline'].map((style) => ({
+                label: 'One',
+                link: { url: '/a', newTab: false },
+                color: 'dark',
+                style,
+              })),
+              rows: ['a', 'b', 'c'].map((name) => ({ cells: [1, 2].map((n) => ({ text: name + n })) })),
               code: '<i>Code</i>',
               content: '<p>Text</p>',
               label: 'Label',
@@ -43,10 +53,17 @@ describe('the preview has the same HTML as the public page', () => {
               file: { src: 'images/a.mp4' },
               embed: 'youtube:M7lc1UVf-VE',
             },
-            { askFirst: false, code: '<i>Code</i>', source: 'external', embed: 'vimeo:76979871', file: { src: 'images/a.mp4' } },
+            {
+              askFirst: false,
+              code: '<i>Code</i>',
+              source: 'external',
+              embed: 'vimeo:76979871',
+              file: { src: 'images/a.mp4' },
+            },
           ].map((others) => {
             const known = definition.settings.map(({ name }) => name);
-            const props = Object.fromEntries(Object.entries(others).filter(([name]) => known.includes(name)));
+            const all = { ...others, ...OTHERS[definition.type] };
+            const props = Object.fromEntries(Object.entries(all).filter(([name]) => known.includes(name)));
             return createNode(definition.type, elements, { ...props, [setting.name]: value });
           }),
         );
@@ -66,6 +83,14 @@ describe('the preview has the same HTML as the public page', () => {
     expect(previewHtml(editor)).toBe(normalised(expected.join('\n')));
   });
 });
+
+/** Names that mean something else in these elements. */
+const OTHERS: Record<string, Record<string, unknown>> = {
+  quote: { text: '<p>Text</p>' },
+  alert: { text: '<p>Text</p>' },
+  card: { text: '<p>Text</p>' },
+  list: { items: [{ text: 'One', link: { url: '', newTab: false } }] },
+};
 
 /** Values that show every way in which a setting can change the page. */
 function valuesOf(setting: Setting): unknown[] {
@@ -101,6 +126,8 @@ function valuesOf(setting: Setting): unknown[] {
       ];
     case 'file':
       return [{ src: '' }, { src: 'images/a' }];
+    case 'icon':
+      return ['', 'star', 'telephone-fill'];
     case 'embed':
       return ['', 'youtube:M7lc1UVf-VE', 'vimeo:76979871:abcdef1234'];
     case 'list': {

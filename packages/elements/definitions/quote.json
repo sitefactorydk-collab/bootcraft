@@ -1,0 +1,97 @@
+{
+    "type": "quote",
+    "version": 1,
+    "title": "Quote",
+    "description": "What somebody has said or written, for example a customer, with the name and the source. Without a text, nothing is shown.",
+    "group": "content",
+    "children": [],
+    "assets": { "styles": ["quote.css"] },
+    "settings": {
+        "text": {
+            "type": "richText",
+            "title": "Text",
+            "description": "The words of the other person.",
+            "maxLength": 10000,
+            "default": "",
+            "example": "<p>The best café in town.</p>"
+        },
+        "author": {
+            "type": "text",
+            "title": "Name",
+            "description": "Who has said or written it. Leave it empty for none.",
+            "maxLength": 200,
+            "default": "",
+            "example": "Anna Jensen"
+        },
+        "source": {
+            "type": "text",
+            "title": "Source",
+            "description": "Where it comes from, for example a newspaper, or the position of the person.",
+            "maxLength": 300,
+            "default": "",
+            "example": "City Magazine"
+        },
+        "link": {
+            "type": "link",
+            "title": "Link of the source",
+            "description": "The address of the source. Leave it empty for no link.",
+            "if": { "setting": "source" },
+            "default": { "url": "", "newTab": false }
+        },
+        "look": {
+            "type": "choice",
+            "title": "Look",
+            "description": "With a line at the side, or without.",
+            "control": "buttons",
+            "options": [
+                { "value": "line", "title": "Line" },
+                { "value": "plain", "title": "Plain" }
+            ],
+            "default": "line"
+        },
+        "align": {
+            "type": "choice",
+            "title": "Alignment",
+            "description": "Text alignment. A value applies from its screen size upwards.",
+            "responsive": true,
+            "control": "buttons",
+            "options": [
+                { "value": "start", "title": "Start" },
+                { "value": "center", "title": "Centre" },
+                { "value": "end", "title": "End" }
+            ],
+            "default": { "base": "start" }
+        }
+    },
+    "template": {
+        "tag": "figure",
+        "if": { "setting": "text" },
+        "classes": [
+            "sfpb-quote",
+            { "setting": "look", "map": { "line": "sfpb-quote-line", "plain": "" } },
+            { "setting": "align", "class": "text{infix}-{value}", "omitBase": "start" }
+        ],
+        "content": [
+            { "tag": "blockquote", "classes": ["blockquote"], "content": [{ "richText": "text" }] },
+            {
+                "tag": "figcaption",
+                "if": { "any": [{ "setting": "author" }, { "setting": "source" }] },
+                "classes": ["sfpb-quote-source"],
+                "content": [
+                    {
+                        "tag": "span",
+                        "if": { "setting": "author" },
+                        "classes": ["d-block", "fw-bold"],
+                        "content": [{ "text": "author" }]
+                    },
+                    {
+                        "tag": "cite",
+                        "if": { "setting": "source" },
+                        "classes": ["d-block"],
+                        "content": [{ "tag": "a", "link": "link", "content": [{ "text": "source" }] }]
+                    }
+                ]
+            }
+        ]
+    }
+}

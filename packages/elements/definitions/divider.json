@@ -1,0 +1,80 @@
+{
+    "type": "divider",
+    "version": 1,
+    "title": "Divider",
+    "description": "A line between two parts of the page. For space without a line, use a spacer or the spacing under Style.",
+    "group": "content",
+    "children": [],
+    "assets": { "styles": ["divider.css"] },
+    "styles": ["@spacing", "@shadow", "@visibility"],
+    "settings": {
+        "line": {
+            "type": "choice",
+            "title": "Line",
+            "description": "What the line looks like.",
+            "control": "buttons",
+            "options": [
+                { "value": "solid", "title": "Solid" },
+                { "value": "dashed", "title": "Dashed" },
+                { "value": "dotted", "title": "Dotted" },
+                { "value": "double", "title": "Double" }
+            ],
+            "default": "solid"
+        },
+        "thickness": {
+            "type": "integer",
+            "title": "Thickness",
+            "description": "In pixels. A double line needs at least 3.",
+            "control": "slider",
+            "min": 1,
+            "max": 20,
+            "default": 1
+        },
+        "color": {
+            "type": "color",
+            "title": "Colour",
+            "description": "Leave it empty for the colour that the template uses for lines.",
+            "default": ""
+        },
+        "width": {
+            "type": "integer",
+            "title": "Width",
+            "description": "In percent of the space around the line. A value applies from its screen size upwards.",
+            "responsive": true,
+            "control": "slider",
+            "min": 5,
+            "max": 100,
+            "default": { "base": 100 }
+        },
+        "align": {
+            "type": "choice",
+            "title": "Alignment",
+            "description": "Where a line that is narrower than the space around it stands.",
+            "control": "buttons",
+            "options": [
+                { "value": "start", "title": "Start" },
+                { "value": "center", "title": "Centre" },
+                { "value": "end", "title": "End" }
+            ],
+            "default": "center"
+        }
+    },
+    "template": {
+        "tag": "div",
+        "classes": ["sfpb-divider"],
+        "content": [
+            {
+                "tag": "hr",
+                "classes": [
+                    { "setting": "line", "map": { "solid": "", "*": "sfpb-divider-{value}" } },
+                    { "setting": "align", "class": "sfpb-divider-{value}" }
+                ],
+                "variables": {
+                    "--sfpb-divider-size": { "setting": "thickness", "unit": "px" },
+                    "--sfpb-divider-color": { "setting": "color" },
+                    "--sfpb-divider-width": { "setting": "width", "unit": "%" }
+                }
+            }
+        ]
+    }
+}

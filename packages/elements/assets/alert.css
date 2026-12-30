@@ -1,0 +1,25 @@
+.sfpb-alert {
+  display: flex;
+  gap: 0.75rem;
+}
+
+/* As high as the first line of the text. */
+.sfpb-alert > .sfpb-icon {
+  flex: none;
+  width: 1.25em;
+  height: 1.5em;
+  height: 1lh;
+}
+
+.sfpb-alert > div {
+  min-width: 0;
+}
+
+.sfpb-alert p {
+  margin-bottom: 0.25rem;
+}
+
+.sfpb-alert > div > :last-child,
+.sfpb-alert > div > :last-child > :last-child {
+  margin-bottom: 0;
+}

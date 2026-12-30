@@ -1,0 +1,543 @@
+{
+    "schemaVersion": 2,
+    "root": [
+        {
+            "id": "s1",
+            "type": "section",
+            "version": 1,
+            "props": {},
+            "children": [
+                {
+                    "id": "i1",
+                    "type": "icon",
+                    "version": 1,
+                    "props": {
+                        "icon": "telephone",
+                        "label": "Call <us>",
+                        "link": {
+                            "url": "tel:+4512345678",
+                            "newTab": false
+                        },
+                        "size": {
+                            "base": 32,
+                            "lg": 64
+                        },
+                        "align": {
+                            "base": "center",
+                            "md": "end"
+                        }
+                    },
+                    "styles": {
+                        "textColor": {
+                            "base": "#0b6b61"
+                        },
+                        "backgroundColor": {
+                            "base": "#eeeeee"
+                        },
+                        "paddingTop": {
+                            "base": 12
+                        },
+                        "borderRadius": {
+                            "base": 50
+                        }
+                    },
+                    "children": []
+                },
+                {
+                    "id": "i2",
+                    "type": "icon",
+                    "version": 1,
+                    "props": {},
+                    "children": []
+                },
+                {
+                    "id": "i3",
+                    "type": "icon",
+                    "version": 1,
+                    "props": {
+                        "icon": ""
+                    },
+                    "children": []
+                },
+                {
+                    "id": "l1",
+                    "type": "list",
+                    "version": 1,
+                    "props": {
+                        "items": [
+                            {
+                                "text": "Free delivery from € 50"
+                            },
+                            {
+                                "text": "Returns & exchange",
+                                "link": {
+                                    "url": "/returns?a=1&b=2",
+                                    "newTab": true
+                                }
+                            },
+                            {
+                                "text": ""
+                            }
+                        ],
+                        "iconColor": "#0b6b61"
+                    },
+                    "children": []
+                },
+                {
+                    "id": "l2",
+                    "type": "list",
+                    "version": 1,
+                    "props": {
+                        "items": [
+                            {
+                                "text": "First"
+                            },
+                            {
+                                "text": "Second"
+                            }
+                        ],
+                        "marker": "number",
+                        "gap": "large"
+                    },
+                    "children": []
+                },
+                {
+                    "id": "l3",
+                    "type": "list",
+                    "version": 1,
+                    "props": {
+                        "items": [
+                            {
+                                "text": "Point"
+                            }
+                        ],
+                        "marker": "bullet",
+                        "gap": "none"
+                    },
+                    "children": []
+                },
+                {
+                    "id": "l4",
+                    "type": "list",
+                    "version": 1,
+                    "props": {},
+                    "children": []
+                },
+                {
+                    "id": "d1",
+                    "type": "divider",
+                    "version": 1,
+                    "props": {},
+                    "children": []
+                },
+                {
+                    "id": "d2",
+                    "type": "divider",
+                    "version": 1,
+                    "props": {
+                        "line": "dashed",
+                        "thickness": 4,
+                        "color": "#aa3300",
+                        "width": {
+                            "base": 100,
+                            "md": 40
+                        },
+                        "align": "start"
+                    },
+                    "styles": {
+                        "marginTop": {
+                            "base": 30
+                        }
+                    },
+                    "children": []
+                },
+                {
+                    "id": "p1",
+                    "type": "spacer",
+                    "version": 1,
+                    "props": {
+                        "height": {
+                            "base": 24,
+                            "md": 80
+                        }
+                    },
+                    "children": []
+                }
+            ]
+        },
+        {
+            "id": "s2",
+            "type": "section",
+            "version": 1,
+            "props": {},
+            "children": [
+                {
+                    "id": "q1",
+                    "type": "quote",
+                    "version": 1,
+                    "props": {
+                        "text": "<p>The <em>best</em> café in town.</p>",
+                        "author": "Anna Jensen",
+                        "source": "City Magazine",
+                        "link": {
+                            "url": "https://example.com/review",
+                            "newTab": true
+                        }
+                    },
+                    "children": []
+                },
+                {
+                    "id": "q2",
+                    "type": "quote",
+                    "version": 1,
+                    "props": {
+                        "text": "<p>Lovely</p>",
+                        "look": "plain",
+                        "align": {
+                            "base": "center"
+                        }
+                    },
+                    "children": []
+                },
+                {
+                    "id": "q3",
+                    "type": "quote",
+                    "version": 1,
+                    "props": {
+                        "author": "Nobody"
+                    },
+                    "children": []
+                },
+                {
+                    "id": "a1",
+                    "type": "alert",
+                    "version": 1,
+                    "props": {
+                        "title": "Closed on Monday",
+                        "text": "<p>We are back on <strong>Tuesday</strong>.</p>",
+                        "color": "warning",
+                        "icon": "exclamation-triangle-fill"
+                    },
+                    "children": []
+                },
+                {
+                    "id": "a2",
+                    "type": "alert",
+                    "version": 1,
+                    "props": {
+                        "text": "<p>Without a title and an icon</p>",
+                        "icon": ""
+                    },
+                    "children": []
+                },
+                {
+                    "id": "a3",
+                    "type": "alert",
+                    "version": 1,
+                    "props": {},
+                    "children": []
+                },
+                {
+                    "id": "b1",
+                    "type": "badge",
+                    "version": 1,
+                    "props": {
+                        "text": "New"
+                    },
+                    "children": []
+                },
+                {
+                    "id": "b2",
+                    "type": "badge",
+                    "version": 1,
+                    "props": {
+                        "text": "Sold & gone",
+                        "icon": "tag",
+                        "color": "dark",
+                        "shape": "pill"
+                    },
+                    "children": []
+                },
+                {
+                    "id": "g1",
+                    "type": "button-group",
+                    "version": 1,
+                    "props": {
+                        "buttons": [
+                            {
+                                "label": "Book a table",
+                                "link": {
+                                    "url": "/book",
+                                    "newTab": false
+                                }
+                            },
+                            {
+                                "label": "See the menu",
+                                "link": {
+                                    "url": "/menu",
+                                    "newTab": false
+                                },
+                                "color": "secondary",
+                                "style": "outline"
+                            },
+                            {
+                                "label": ""
+                            }
+                        ],
+                        "align": {
+                            "base": "center",
+                            "lg": "end"
+                        }
+                    },
+                    "children": []
+                },
+                {
+                    "id": "g2",
+                    "type": "button-group",
+                    "version": 1,
+                    "props": {
+                        "buttons": [
+                            {
+                                "label": "DK",
+                                "link": {
+                                    "url": "/da",
+                                    "newTab": false
+                                }
+                            },
+                            {
+                                "label": "EN",
+                                "link": {
+                                    "url": "/en",
+                                    "newTab": false
+                                }
+                            }
+                        ],
+                        "layout": "joined",
+                        "size": "small",
+                        "label": "Languages"
+                    },
+                    "children": []
+                },
+                {
+                    "id": "g3",
+                    "type": "button-group",
+                    "version": 1,
+                    "props": {
+                        "buttons": [
+                            {
+                                "label": "One"
+                            },
+                            {
+                                "label": "Two"
+                            }
+                        ],
+                        "layout": "stacked",
+                        "size": "large"
+                    },
+                    "children": []
+                }
+            ]
+        },
+        {
+            "id": "s3",
+            "type": "section",
+            "version": 1,
+            "props": {},
+            "children": [
+                {
+                    "id": "r1",
+                    "type": "row",
+                    "version": 1,
+                    "props": {},
+                    "children": [
+                        {
+                            "id": "c1",
+                            "type": "column",
+                            "version": 1,
+                            "props": {
+                                "span": {
+                                    "base": 12,
+                                    "md": 6
+                                }
+                            },
+                            "children": [
+                                {
+                                    "id": "k1",
+                                    "type": "card",
+                                    "version": 1,
+                                    "props": {
+                                        "image": {
+                                            "src": "images/cake.jpg",
+                                            "width": 1200,
+                                            "height": 800
+                                        },
+                                        "alt": "A slice of cake",
+                                        "title": "Apple cake",
+                                        "text": "<p>Baked every morning.</p>",
+                                        "buttonLabel": "Order",
+                                        "link": {
+                                            "url": "/order",
+                                            "newTab": false
+                                        },
+                                        "buttonColor": "success",
+                                        "fill": true
+                                    },
+                                    "children": []
+                                }
+                            ]
+                        },
+                        {
+                            "id": "c2",
+                            "type": "column",
+                            "version": 1,
+                            "props": {
+                                "span": {
+                                    "base": 12,
+                                    "md": 6
+                                }
+                            },
+                            "children": [
+                                {
+                                    "id": "k2",
+                                    "type": "card",
+                                    "version": 1,
+                                    "props": {
+                                        "title": "Only a <title>",
+                                        "level": 2,
+                                        "align": "center",
+                                        "fill": true
+                                    },
+                                    "children": []
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "id": "k3",
+                    "type": "card",
+                    "version": 1,
+                    "props": {
+                        "image": {
+                            "src": "images/shop.jpg",
+                            "width": 1200,
+                            "height": 800
+                        },
+                        "imagePlace": "start",
+                        "title": "Beside",
+                        "text": "<ul><li>One</li></ul>"
+                    },
+                    "styles": {
+                        "borderRadius": {
+                            "base": 20
+                        }
+                    },
+                    "children": []
+                },
+                {
+                    "id": "k4",
+                    "type": "card",
+                    "version": 1,
+                    "props": {
+                        "image": {
+                            "src": "images/alone.jpg",
+                            "width": 1200,
+                            "height": 800
+                        },
+                        "ratio": "original"
+                    },
+                    "children": []
+                },
+                {
+                    "id": "k5",
+                    "type": "card",
+                    "version": 1,
+                    "props": {},
+                    "children": []
+                },
+                {
+                    "id": "t1",
+                    "type": "table",
+                    "version": 1,
+                    "props": {
+                        "rows": [
+                            {
+                                "cells": [
+                                    {
+                                        "text": "Day"
+                                    },
+                                    {
+                                        "text": "Open"
+                                    }
+                                ]
+                            },
+                            {
+                                "cells": [
+                                    {
+                                        "text": "Monday"
+                                    },
+                                    {
+                                        "text": "9 – 17"
+                                    }
+                                ]
+                            },
+                            {
+                                "cells": [
+                                    {
+                                        "text": "Sunday"
+                                    },
+                                    {
+                                        "text": "<closed>"
+                                    }
+                                ]
+                            }
+                        ],
+                        "caption": "Opening hours",
+                        "headerColumn": true,
+                        "striped": true
+                    },
+                    "children": []
+                },
+                {
+                    "id": "t2",
+                    "type": "table",
+                    "version": 1,
+                    "props": {
+                        "rows": [
+                            {
+                                "cells": [
+                                    {
+                                        "text": "A"
+                                    },
+                                    {
+                                        "text": "B"
+                                    }
+                                ]
+                            },
+                            {
+                                "cells": [
+                                    {
+                                        "text": "C"
+                                    }
+                                ]
+                            }
+                        ],
+                        "headerRow": false,
+                        "borders": "all",
+                        "small": true
+                    },
+                    "children": []
+                },
+                {
+                    "id": "t3",
+                    "type": "table",
+                    "version": 1,
+                    "props": {
+                        "rows": []
+                    },
+                    "children": []
+                }
+            ]
+        }
+    ]
+}

@@ -26,6 +26,8 @@ export interface Schema {
   /** Videos such as "youtube:…", and the names of the providers. */
   embed: { pattern: string; providers: Record<string, string> };
   richText: { allowed: [string, string[]][]; dropped: string[]; blocks: string[]; paragraphs: string[] };
+  /** The icons to choose from, all drawn on a square with sides of the length "size". */
+  icons: { size: number; all: Icon[] };
   styles: { groups: Group[]; sets: StyleSet[]; all: Style[] };
   /** The settings of the global colours and fonts. */
   design: Setting[];
@@ -46,6 +48,14 @@ export interface Definition {
   /** The names of the styles that it can have. */
   styles: string[];
   template: TemplateNode;
+}
+
+export interface Icon {
+  name: string;
+  title: string;
+  /** More words for the search. */
+  words: string;
+  paths: { d: string; evenodd?: true }[];
 }
 
 /** Styles that are shown together, such as the four sides. */
@@ -115,6 +125,7 @@ export interface Setting {
     | 'image'
     | 'file'
     | 'embed'
+    | 'icon'
     | 'list';
   title: string;
   description: string;
@@ -137,7 +148,10 @@ export interface Setting {
   group?: string;
 }
 
-export type Condition = { setting: string; is?: unknown; isNot?: unknown } | { any: (Condition | Condition[])[] };
+export type Condition =
+  | { setting: string; is?: unknown; isNot?: unknown }
+  | { position: 'first' | 'later' }
+  | { any: (Condition | Condition[])[] };
 
 export type ClassEntry =
   | string
@@ -156,6 +170,8 @@ export interface TemplateNode {
   if?: Condition | Condition[];
   text?: string;
   richText?: string;
+  /** The setting with the name of an icon. */
+  icon?: string;
   /** The setting with raw HTML. */
   html?: string;
   slot?: string;

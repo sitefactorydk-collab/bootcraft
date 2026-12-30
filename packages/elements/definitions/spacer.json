@@ -1,0 +1,28 @@
+{
+    "type": "spacer",
+    "version": 1,
+    "title": "Spacer",
+    "description": "Empty space between two elements. The spacing under Style does the same without an element of its own.",
+    "group": "content",
+    "children": [],
+    "assets": { "styles": ["spacer.css"] },
+    "styles": ["@visibility"],
+    "settings": {
+        "height": {
+            "type": "integer",
+            "title": "Height",
+            "description": "In pixels. A value applies from its screen size upwards.",
+            "responsive": true,
+            "min": 1,
+            "max": 1000,
+            "default": { "base": 40 },
+            "example": { "base": 32, "md": 80 }
+        }
+    },
+    "template": {
+        "tag": "div",
+        "classes": ["sfpb-spacer"],
+        "attributes": { "aria-hidden": "true" },
+        "variables": { "--sfpb-spacer-height": { "setting": "height", "unit": "px" } }
+    }
+}

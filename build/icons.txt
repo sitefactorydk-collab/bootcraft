@@ -1,0 +1,245 @@
+# The icons that pages can use, from Bootstrap Icons (MIT): name | title | more words for the search.
+# "npm run icons" makes packages/elements/resources/icons.json from it. Never remove a name, because pages may use it.
+star | Star | favourite rating
+star-fill | Star, filled | favourite rating
+star-half | Star, half | rating
+heart | Heart | love like
+heart-fill | Heart, filled | love like
+check | Tick | yes done ok
+check-lg | Tick, large | yes done ok
+check-circle | Tick in a circle | yes done success
+check-circle-fill | Tick in a circle, filled | yes done success
+check2-square | Tick in a square | checkbox todo
+x-lg | Cross | no close wrong
+x-circle | Cross in a circle | no close wrong
+x-circle-fill | Cross in a circle, filled | no close wrong error
+plus-lg | Plus | add more
+plus-circle | Plus in a circle | add more
+dash-lg | Minus | less remove
+dash-circle | Minus in a circle | less remove
+info-circle | Information | help note
+info-circle-fill | Information, filled | help note
+question-circle | Question mark | help faq
+question-circle-fill | Question mark, filled | help faq
+exclamation-circle | Exclamation mark | attention important
+exclamation-circle-fill | Exclamation mark, filled | attention important
+exclamation-triangle | Warning | attention danger
+exclamation-triangle-fill | Warning, filled | attention danger
+bell | Bell | notification alarm
+bell-fill | Bell, filled | notification alarm
+lightbulb | Light bulb | idea tip
+lightbulb-fill | Light bulb, filled | idea tip
+lightning-charge | Lightning | fast energy power
+lightning-charge-fill | Lightning, filled | fast energy power
+fire | Fire | hot popular
+award | Award | medal quality winner
+award-fill | Award, filled | medal quality winner
+trophy | Trophy | winner prize
+patch-check | Seal with a tick | verified certified quality
+patch-check-fill | Seal with a tick, filled | verified certified quality
+shield-check | Shield with a tick | safe security protection
+shield-lock | Shield with a lock | safe security privacy
+lock | Lock | closed security private
+lock-fill | Lock, filled | closed security private
+unlock | Open lock | access
+key | Key | access password
+flag | Flag | goal country report
+flag-fill | Flag, filled | goal country report
+bullseye | Target | goal aim
+rocket-takeoff | Rocket | start launch fast
+gem | Diamond | value premium
+gift | Gift | present bonus
+balloon | Balloon | party birthday
+emoji-smile | Smiling face | happy friendly
+emoji-frown | Sad face | unhappy
+hand-thumbs-up | Thumbs up | like good
+hand-thumbs-up-fill | Thumbs up, filled | like good
+hand-thumbs-down | Thumbs down | dislike bad
+quote | Quotation mark | citation testimonial
+arrow-right | Arrow right | next forward
+arrow-left | Arrow left | back previous
+arrow-up | Arrow up | top
+arrow-down | Arrow down | bottom
+arrow-right-circle | Arrow right in a circle | next forward
+arrow-down-circle | Arrow down in a circle | bottom
+arrow-up-right | Arrow up and right | growth external
+arrow-repeat | Arrows in a circle | repeat update again
+arrow-left-right | Arrows left and right | exchange swap
+chevron-right | Angle right | next forward
+chevron-left | Angle left | back previous
+chevron-down | Angle down | open more
+chevron-up | Angle up | close less
+box-arrow-up-right | Out of a box | external link new window
+link-45deg | Link | chain address
+download | Download | save file
+upload | Upload | send file
+share | Share | network send
+search | Magnifying glass | find look
+zoom-in | Enlarge | magnifying glass
+funnel | Filter | funnel sort
+sliders | Sliders | settings options
+gear | Gear | settings options
+gear-fill | Gear, filled | settings options
+tools | Tools | repair service craft
+wrench-adjustable | Wrench | repair service craft
+hammer | Hammer | build craft tool
+screwdriver | Screwdriver | repair craft tool
+paint-bucket | Paint bucket | colour painter
+brush | Brush | paint design
+palette | Palette | colour design art
+pencil | Pencil | write edit
+pen | Pen | write sign
+scissors | Scissors | cut hair tailor
+trash | Bin | delete waste
+telephone | Telephone | call phone contact
+telephone-fill | Telephone, filled | call phone contact
+phone | Mobile phone | smartphone call
+envelope | Envelope | mail email contact
+envelope-fill | Envelope, filled | mail email contact
+envelope-open | Open envelope | mail email newsletter
+at | At sign | email address
+chat | Speech bubble | message talk comment
+chat-dots | Speech bubble with dots | message talk comment
+chat-text | Speech bubble with text | message talk comment
+headset | Headset | support help call
+send | Paper plane | message send
+geo-alt | Map pin | place location address
+geo-alt-fill | Map pin, filled | place location address
+map | Map | place route directions
+compass | Compass | direction travel
+signpost-split | Signpost | direction way
+globe | Globe | world language internet website
+house | House | home building
+house-fill | House, filled | home building
+building | Building | office company
+buildings | Buildings | city company
+shop | Shop | store business
+bank | Bank | museum government
+hospital | Hospital | health clinic
+door-open | Open door | entrance opening
+calendar | Calendar | date appointment
+calendar-event | Calendar with a day | date appointment event
+calendar-check | Calendar with a tick | date appointment booking
+calendar3 | Calendar with a month | date appointment
+clock | Clock | time hours opening
+clock-fill | Clock, filled | time hours opening
+clock-history | Clock with an arrow | history past
+stopwatch | Stopwatch | time fast
+hourglass-split | Hourglass | time wait
+alarm | Alarm clock | time wake
+person | Person | user profile man woman
+person-fill | Person, filled | user profile man woman
+person-circle | Person in a circle | user profile account
+person-check | Person with a tick | user member
+person-plus | Person with a plus | user join
+people | People | group team customers
+people-fill | People, filled | group team customers
+person-wheelchair | Wheelchair user | accessible disability
+universal-access | Accessibility | disability barrier-free
+briefcase | Briefcase | business work job
+mortarboard | Graduation cap | education school study
+book | Book | read learn library
+journal-text | Notebook | read write
+newspaper | Newspaper | news press blog
+file-earmark | File | document
+file-earmark-text | File with text | document
+file-earmark-pdf | PDF file | document download
+folder | Folder | files
+clipboard-check | Clipboard with a tick | list done
+list-check | List with ticks | todo tasks
+list-ul | List | menu
+card-checklist | Card with a list | tasks form
+bar-chart | Bar chart | statistics numbers growth
+graph-up | Rising line | statistics growth
+graph-up-arrow | Rising arrow | statistics growth success
+pie-chart | Pie chart | statistics share
+calculator | Calculator | price count
+cart | Shopping cart | shop buy
+cart-fill | Shopping cart, filled | shop buy
+bag | Shopping bag | shop buy
+basket | Basket | shop buy
+credit-card | Credit card | payment money
+cash-coin | Coins and notes | money price payment
+piggy-bank | Piggy bank | save money
+wallet2 | Wallet | money payment
+currency-euro | Euro | money price
+currency-dollar | Dollar | money price
+currency-pound | Pound | money price
+percent | Percent | discount sale
+tag | Price tag | label sale
+receipt | Receipt | bill invoice
+box-seam | Parcel | package delivery product
+truck | Lorry | delivery transport shipping
+car-front | Car | drive transport garage
+bus-front | Bus | transport travel
+train-front | Train | transport travel railway
+bicycle | Bicycle | bike transport sport
+airplane | Aeroplane | flight travel
+fuel-pump | Fuel pump | petrol station
+ev-station | Charging station | electric car
+p-square | Parking | car park
+suitcase | Suitcase | travel luggage
+cup-hot | Hot drink | coffee tea café
+cup-straw | Cold drink | bar
+fork-knife | Fork and knife | restaurant food eat
+cake2 | Cake | bakery birthday
+egg-fried | Fried egg | breakfast food
+tree | Tree | nature garden forest
+flower1 | Flower | nature garden florist
+leaf | Leaf | nature eco green
+sun | Sun | weather summer day
+moon | Moon | night dark
+cloud | Cloud | weather internet
+cloud-rain | Rain | weather
+umbrella | Umbrella | rain protection insurance
+snow | Snowflake | winter cold
+thermometer-half | Thermometer | temperature heating
+droplet | Drop | water plumber
+recycle | Recycling | waste environment
+heart-pulse | Heart with a pulse | health doctor
+capsule | Pill | medicine pharmacy
+bandaid | Plaster | health first aid
+eyeglasses | Glasses | optician see
+ear | Ear | hear
+music-note-beamed | Musical notes | sound song concert
+mic | Microphone | record podcast
+volume-up | Loudspeaker | sound
+camera | Camera | photo
+camera-video | Video camera | film
+image | Picture | photo gallery
+film | Film | video cinema
+play-circle | Play | video start
+play-circle-fill | Play, filled | video start
+ticket-perforated | Ticket | entrance event
+controller | Game controller | play games
+puzzle | Puzzle piece | solution part
+dribbble | Dribbble | social
+laptop | Laptop | computer
+display | Screen | computer monitor
+printer | Printer | print
+wifi | Wi-Fi | internet wireless
+code-slash | Code | developer programming
+database | Database | data server
+cpu | Chip | computer technology
+robot | Robot | ai automatic
+layers | Layers | stack
+grid | Grid | squares overview
+eye | Eye | see view
+eye-slash | Eye with a line | hidden
+bookmark | Bookmark | save read
+pin-angle | Drawing pin | fix important
+rss | RSS | feed news
+facebook | Facebook | social
+instagram | Instagram | social photo
+linkedin | LinkedIn | social business
+youtube | YouTube | social video
+tiktok | TikTok | social video
+twitter-x | X | social twitter
+bluesky | Bluesky | social
+mastodon | Mastodon | social
+threads | Threads | social
+pinterest | Pinterest | social
+whatsapp | WhatsApp | message chat
+telegram | Telegram | message chat
+signal | Signal | message chat
+github | GitHub | code developer

@@ -168,6 +168,7 @@ The `name` is camelCase. Every setting needs `name`, `type`, `title`, `descripti
 | `color` | | `"#0b6b61"`, a global colour such as `"global:brand"`, or `""` for the colour of the website |
 | `image` | | `{"src": "images/photo.jpg", "width": 1200, "height": 800}`. Without the size if you do not know it, and `{"src": ""}` for none |
 | `file` | `accept`: `video` or `captions` | `{"src": "images/film.mp4"}`, only from the website itself |
+| `icon` | | The name of an icon, such as `"telephone"`, or `""` for none. `list_elements` for `icon` tells you all names |
 | `list` | `item` with `title` and `settings` (a list again), and `maxItems` | A list of objects. Up to three lists inside each other |
 
 Optional for every setting:
@@ -195,18 +196,19 @@ One tag holds everything else. Each part of `content` is one of these:
 | `{"tag": "video", "source": "film", "poster": "photo", "attributes": {"controls": true}}` | A video. `source` is the name of a `file` setting, and `controls` is required. It can only contain `track`, which has the captions as its `source`. |
 | `{"text": "title"}` | A text or number, escaped |
 | `{"richText": "content"}` | Formatted text. Only directly inside a tag for blocks, such as `div`, `li` or `blockquote` |
+| `{"icon": "symbol"}` | An icon from an `icon` setting, in the size and colour of the text around it. Screen readers skip it, so add a text if it says something. |
 | `{"slot": "children"}` | The elements inside this one, exactly once, if `children` is not empty |
 | `{"each": "items", "content": []}` | Repeats the content for every entry of a list. Inside, use the settings of the entry. |
 
-`"if": {"setting": "title"}` on any part leaves it out if the setting is empty or off. `"is": "left"` and `"isNot": "left"` compare. In a list of conditions, all must apply. `{"any": [{"setting": "a"}, {"setting": "b"}]}` applies if one of them does.
+`"if": {"setting": "title"}` on any part leaves it out if the setting is empty or off. `"is": "left"` and `"isNot": "left"` compare. In a list of conditions, all must apply. `{"any": [{"setting": "a"}, {"setting": "b"}]}` applies if one of them does. Inside `each`, `{"position": "first"}` applies to the first entry, and `{"position": "later"}` to all others.
 
 Fixed text is not possible, because nobody could change or translate it. Use a setting with a default.
 
-**Tags:** div, section, article, aside, header, footer, nav, blockquote, figure, figcaption, li, dd, details, p, h1, h2, h3, h4, h5, h6, span, strong, em, small, cite, ul, ol, dl, dt, a, button, label, input, summary, hr, br, img, video, track.
+**Tags:** div, section, article, aside, header, footer, nav, blockquote, figure, figcaption, li, dd, details, p, h1, h2, h3, h4, h5, h6, span, strong, em, small, cite, ul, ol, dl, dt, a, button, label, input, summary, hr, br, img, video, track, table, caption, thead, tbody, tr, th, td.
 
 **Classes:** a text, or `{"setting": "size", "map": {"small": "btn-sm", "*": ""}}`, or `{"setting": "color", "class": "text-{value}"}`. For a responsive setting, write `{infix}` where the screen size belongs: `"col{infix}-{value}"`. The classes of Bootstrap 5.3 are available, but not its JavaScript. Your own classes start with `custom-` and the name of the element.
 
-**Attributes:** `title`, `lang`, `dir`, `role`, `aria-…`, and `data-…` if the name starts with `data-custom-` and the name of the element. The value is a fixed text, `{"setting": "tone"}`, or a setting with a `map`. `hidden`, `disabled`, `checked`, `open`, `loop` and `muted` take `true` or a boolean setting. An `img` can have `"loading": "lazy"`. `"id": {"id": "panel"}` makes an id that is unique on the page, and `"aria-controls": {"id": "panel"}` points to it.
+**Attributes:** `title`, `lang`, `dir`, `role`, `aria-…`, and `data-…` if the name starts with `data-custom-` and the name of the element. The value is a fixed text, `{"setting": "tone"}`, or a setting with a `map`. `hidden`, `disabled`, `checked`, `open`, `loop` and `muted` take `true` or a boolean setting. An `img` can have `"loading": "lazy"`, and a `th` `"scope": "col"` or `"row"`. `"id": {"id": "panel"}` makes an id that is unique on the page, and `"aria-controls": {"id": "panel"}` points to it.
 
 **Variables** hand colours, numbers and choices to the CSS: `"--custom-price-list-gap": {"setting": "gap", "unit": "px"}`. A responsive setting gives one more variable for each larger size: `…-sm`, `-md`, `-lg`, `-xl` and `-xxl`. An empty colour gives none, so write `var(--name, currentcolor)`. A global colour arrives as another variable, which works the same.
 

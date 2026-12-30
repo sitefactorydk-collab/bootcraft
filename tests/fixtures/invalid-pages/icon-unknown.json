@@ -1,0 +1,28 @@
+{
+    "expected": [
+        "/root/0/children/0/props/icon invalid_value"
+    ],
+    "schemaRejects": true,
+    "page": {
+        "schemaVersion": 2,
+        "root": [
+            {
+                "id": "a",
+                "type": "section",
+                "version": 1,
+                "props": {},
+                "children": [
+                    {
+                        "id": "b",
+                        "type": "icon",
+                        "version": 1,
+                        "props": {
+                            "icon": "../star"
+                        },
+                        "children": []
+                    }
+                ]
+            }
+        ]
+    }
+}

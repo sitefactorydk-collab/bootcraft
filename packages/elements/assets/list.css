@@ -1,0 +1,28 @@
+.sfpb-list {
+  margin-bottom: 1rem;
+}
+
+.sfpb-list-small > li + li {
+  margin-top: 0.25rem;
+}
+
+.sfpb-list-medium > li + li {
+  margin-top: 0.5rem;
+}
+
+.sfpb-list-large > li + li {
+  margin-top: 1rem;
+}
+
+.sfpb-list-with-icon {
+  display: flex;
+  gap: 0.6em;
+}
+
+/* As high as the first line of the text. */
+.sfpb-list-with-icon > .sfpb-icon {
+  flex: none;
+  height: 1.5em;
+  height: 1lh;
+  color: var(--sfpb-list-color, currentcolor);
+}

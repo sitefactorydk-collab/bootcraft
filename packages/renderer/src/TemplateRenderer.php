@@ -13,6 +13,7 @@ namespace Sitefactory\SFPageBuilder\Renderer;
 use Sitefactory\SFPageBuilder\Elements\Breakpoint;
 use Sitefactory\SFPageBuilder\Elements\Condition;
 use Sitefactory\SFPageBuilder\Elements\Definition;
+use Sitefactory\SFPageBuilder\Elements\Icons;
 use Sitefactory\SFPageBuilder\Elements\MediaUrl;
 use Sitefactory\SFPageBuilder\Elements\RichText;
 use Sitefactory\SFPageBuilder\Elements\SafeUrl;
@@ -73,6 +74,10 @@ final class TemplateRenderer
 
         if (isset($node['richText'])) {
             return RichText::clean($scope->props[$node['richText']], $this->links->resolve(...));
+        }
+
+        if (isset($node['icon'])) {
+            return self::icon($scope->props[$node['icon']]);
         }
 
         if (isset($node['html'])) {
@@ -378,6 +383,10 @@ final class TemplateRenderer
             return false;
         }
 
+        if (isset($condition['position'])) {
+            return ($scope->position === 0) === ($condition['position'] === 'first');
+        }
+
         $value = $scope->props[$condition['setting']];
 
         if (array_key_exists('is', $condition) && $value !== $condition['is']) {
@@ -402,6 +411,23 @@ final class TemplateRenderer
             $type instanceof RichTextType => !RichText::isEmpty($value),
             default                       => trim($value) !== '',
         };
+    }
+
+    /**
+     * An icon in the colour and size of the text around it. Screen readers skip it, so the element needs a text for
+     * what the icon says.
+     */
+    private static function icon(string $name): string
+    {
+        $paths = '';
+
+        foreach (Icons::all()[$name]['paths'] ?? [] as $path) {
+            $paths .= '<path d="' . self::escape($path['d']) . '"'
+                . (isset($path['evenodd']) ? ' fill-rule="evenodd"' : '') . '></path>';
+        }
+
+        return $paths === '' ? '' : '<svg class="sfpb-icon" width="1em" height="1em" viewBox="0 0 ' . Icons::SIZE . ' '
+            . Icons::SIZE . "\" fill=\"currentColor\" aria-hidden=\"true\">$paths</svg>";
     }
 
     /**

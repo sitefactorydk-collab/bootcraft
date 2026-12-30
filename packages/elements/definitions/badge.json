@@ -1,0 +1,70 @@
+{
+    "type": "badge",
+    "version": 1,
+    "title": "Badge",
+    "description": "A word or two on a coloured background, such as New or Sold out. Without a text, nothing is shown.",
+    "group": "content",
+    "children": [],
+    "assets": { "styles": ["icon.css"] },
+    "settings": {
+        "text": {
+            "type": "text",
+            "title": "Text",
+            "description": "One or two words, such as New.",
+            "maxLength": 100,
+            "default": "",
+            "example": "New"
+        },
+        "icon": {
+            "type": "icon",
+            "title": "Icon",
+            "description": "Stands in front of the text. It can be empty.",
+            "default": ""
+        },
+        "color": {
+            "type": "choice",
+            "title": "Colour",
+            "description": "The colour's role on the site. The template decides the actual colour.",
+            "options": [
+                { "value": "primary", "title": "Primary" },
+                { "value": "secondary", "title": "Secondary" },
+                { "value": "success", "title": "Success" },
+                { "value": "danger", "title": "Danger" },
+                { "value": "warning", "title": "Warning" },
+                { "value": "info", "title": "Info" },
+                { "value": "light", "title": "Light" },
+                { "value": "dark", "title": "Dark" }
+            ],
+            "default": "primary"
+        },
+        "shape": {
+            "type": "choice",
+            "title": "Shape",
+            "description": "The corners of the badge.",
+            "control": "buttons",
+            "options": [
+                { "value": "rounded", "title": "Rounded" },
+                { "value": "pill", "title": "Round" },
+                { "value": "square", "title": "Square" }
+            ],
+            "default": "rounded"
+        }
+    },
+    "template": {
+        "tag": "span",
+        "if": { "setting": "text" },
+        "classes": [
+            "badge",
+            { "setting": "color", "class": "text-bg-{value}" },
+            { "setting": "shape", "map": { "rounded": "", "pill": "rounded-pill", "square": "rounded-0" } }
+        ],
+        "content": [
+            { "icon": "icon" },
+            {
+                "tag": "span",
+                "classes": [{ "class": "ms-1", "if": { "setting": "icon" } }],
+                "content": [{ "text": "text" }]
+            }
+        ]
+    }
+}

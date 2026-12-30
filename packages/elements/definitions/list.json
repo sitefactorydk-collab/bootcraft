@@ -1,0 +1,105 @@
+{
+    "type": "list",
+    "version": 1,
+    "title": "List",
+    "description": "Short points below each other, with an icon, a bullet or a number in front of each. For a list inside a longer text, use the text element. Without entries, nothing is shown.",
+    "group": "content",
+    "children": [],
+    "assets": { "styles": ["icon.css", "list.css"] },
+    "settings": {
+        "items": {
+            "type": "list",
+            "title": "Entries",
+            "description": "The points, from top to bottom.",
+            "maxItems": 100,
+            "item": {
+                "title": "Entry",
+                "settings": {
+                    "text": {
+                        "type": "text",
+                        "title": "Text",
+                        "description": "What this point says. Without a text, it is not shown.",
+                        "maxLength": 500,
+                        "default": ""
+                    },
+                    "link": {
+                        "type": "link",
+                        "title": "Link",
+                        "description": "Where the text leads. Leave the address empty for no link.",
+                        "default": { "url": "", "newTab": false }
+                    }
+                }
+            },
+            "default": [],
+            "example": [
+                { "text": "Free delivery from € 50" },
+                { "text": "Returns within 30 days", "link": { "url": "/returns", "newTab": false } }
+            ]
+        },
+        "marker": {
+            "type": "choice",
+            "title": "In front of each entry",
+            "description": "Numbers are for steps or an order. The others are for points without an order.",
+            "options": [
+                { "value": "icon", "title": "Icon" },
+                { "value": "bullet", "title": "Bullet" },
+                { "value": "number", "title": "Number" },
+                { "value": "none", "title": "Nothing" }
+            ],
+            "default": "icon"
+        },
+        "icon": {
+            "type": "icon",
+            "title": "Icon",
+            "description": "The same for all entries.",
+            "if": { "setting": "marker", "is": "icon" },
+            "default": "check-lg"
+        },
+        "iconColor": {
+            "type": "color",
+            "title": "Colour of the icon",
+            "description": "Leave it empty for the colour of the text.",
+            "if": { "setting": "marker", "is": "icon" },
+            "default": ""
+        },
+        "gap": {
+            "type": "choice",
+            "title": "Gap",
+            "description": "Space between the entries.",
+            "options": [
+                { "value": "none", "title": "None" },
+                { "value": "small", "title": "Small" },
+                { "value": "medium", "title": "Medium" },
+                { "value": "large", "title": "Large" }
+            ],
+            "default": "small"
+        }
+    },
+    "template": {
+        "tag": { "setting": "marker", "map": { "number": "ol", "*": "ul" } },
+        "if": { "setting": "items" },
+        "classes": [
+            "sfpb-list",
+            { "setting": "marker", "map": { "icon": "list-unstyled", "none": "list-unstyled", "*": "" } },
+            { "setting": "gap", "map": { "none": "", "*": "sfpb-list-{value}" } }
+        ],
+        "attributes": { "role": "list" },
+        "variables": { "--sfpb-list-color": { "setting": "iconColor" } },
+        "content": [
+            {
+                "each": "items",
+                "content": [
+                    {
+                        "tag": "li",
+                        "if": { "setting": "text" },
+                        "classes": [{ "setting": "marker", "map": { "icon": "sfpb-list-with-icon", "*": "" } }],
+                        "content": [
+                            { "icon": "icon", "if": { "setting": "marker", "is": "icon" } },
+                            { "tag": "a", "link": "link", "content": [{ "text": "text" }] }
+                        ]
+                    }
+                ]
+            }
+        ]
+    }
+}

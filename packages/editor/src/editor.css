@@ -73,7 +73,8 @@
   font-weight: 600;
 }
 
-.sfpb :is(button, a, input, select, summary, [role='button'], [role='textbox'], [role='treeitem']):focus-visible,
+.sfpb
+  :is(button, a, input, select, textarea, summary, [role='button'], [role='textbox'], [role='treeitem']):focus-visible,
 .sfpb .sfpb-buttons input:focus-visible + span {
   outline: 2px solid var(--sfpb-accent);
   outline-offset: 2px;
@@ -666,6 +667,117 @@ fieldset.sfpb-setting .sfpb-label {
   resize: vertical;
   tab-size: 2;
   white-space: pre;
+}
+
+.sfpb .sfpb-icons > summary {
+  display: flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 5px 8px;
+  border: 1px solid #7d8896;
+  border-radius: 4px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.sfpb-icon-chosen {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sfpb-icon-chosen svg {
+  width: 20px;
+  height: 20px;
+}
+
+.sfpb-icon-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+  gap: 4px;
+  max-height: 264px;
+  padding: 4px;
+  overflow: auto;
+  border: 1px solid var(--sfpb-line);
+}
+
+.sfpb-icon-list label {
+  display: grid;
+  position: relative;
+  place-items: center;
+  min-height: 40px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.sfpb-icon-list label[hidden] {
+  display: none;
+}
+
+.sfpb-icon-list .sfpb-icon-none {
+  grid-column: 1 / -1;
+}
+
+.sfpb-icon-list svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* The picture around it is what people see and press. */
+.sfpb-icon-list input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.sfpb-icon-list label:hover {
+  background: var(--sfpb-soft);
+}
+
+.sfpb-icon-list label:has(:checked) {
+  border-color: var(--sfpb-accent);
+  background: var(--sfpb-soft);
+  box-shadow: inset 0 0 0 1px var(--sfpb-accent);
+}
+
+.sfpb-icon-list label:has(:focus-visible) {
+  outline: 2px solid var(--sfpb-accent);
+  outline-offset: 1px;
+}
+
+.sfpb-table {
+  overflow-x: auto;
+  border: 1px solid var(--sfpb-line);
+}
+
+.sfpb-table table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.sfpb-table td {
+  min-width: 110px;
+  padding: 0;
+  border: 1px solid var(--sfpb-line);
+}
+
+.sfpb-table input {
+  width: 100%;
+  min-height: 34px;
+  padding: 5px 8px;
+  border: 0;
+  background: #fff;
+  color: var(--sfpb-ink);
+  font: inherit;
+}
+
+.sfpb .sfpb-table input:focus-visible {
+  outline-offset: -2px;
 }
 
 .sfpb .sfpb-locked {

@@ -23,7 +23,8 @@ final class DefinitionTest extends TestCase
 
         self::assertEqualsCanonicalizing(
             [
-                'section', 'row', 'column', 'heading', 'text', 'button', 'image', 'gallery', 'video', 'html',
+                'section', 'row', 'column', 'heading', 'text', 'button', 'image', 'gallery', 'video', 'html', 'icon',
+                'list', 'divider', 'spacer', 'quote', 'card', 'alert', 'badge', 'table', 'button-group',
             ],
             array_keys($all)
         );
@@ -105,6 +106,38 @@ final class DefinitionTest extends TestCase
             'template: no infix'       => [['template', 'classes', 2, 'class'], 'p-{value}', 'must use {infix}'],
             'template: map with a gap' => [
                 ['template', 'attributes', 'role', 'map'], ['danger' => 'alert'], 'must cover every value',
+            ],
+            'template: row in a div'   => [$content, ['tag' => 'tr'], 'tr must be directly inside thead or tbody'],
+            'template: div in a table' => [
+                $content, ['tag' => 'table', 'content' => [['tag' => 'div']]], 'table can only contain',
+            ],
+            'template: text in a row'  => [
+                $content,
+                ['tag' => 'table', 'content' => [['tag' => 'tbody', 'content' => [
+                    ['tag' => 'tr', 'content' => [['text' => 'title']]],
+                ]]]],
+                'tr can only contain',
+            ],
+            'template: bad scope'      => [
+                $content,
+                ['tag' => 'table', 'content' => [['tag' => 'tbody', 'content' => [
+                    ['tag' => 'tr', 'content' => [['tag' => 'th', 'attributes' => ['scope' => 'all']]]],
+                ]]]],
+                'must be "col" or "row"',
+            ],
+            'template: position alone' => [[...$content, 'if'], ['position' => 'first'], 'only possible in a loop'],
+            'template: no icon'        => [$content, ['icon' => 'title'], 'type that cannot be used'],
+            'setting: no table'        => [
+                ['settings', 'tone'],
+                [
+                    'type' => 'list', 'control' => 'table', 'title' => 'A', 'description' => 'B', 'maxItems' => 3,
+                    'default' => [], 'item' => ['title' => 'C', 'settings' => [
+                        'a' => [
+                            'type' => 'text', 'title' => 'A', 'description' => 'B', 'maxLength' => 9, 'default' => '',
+                        ],
+                    ]],
+                ],
+                'needs a list of rows',
             ],
             'template: bad condition'  => [
                 [...$content, 'if'], ['setting' => 'tone', 'is' => 'green'], 'not a possible value',

@@ -1,0 +1,201 @@
+{
+    "type": "card",
+    "version": 1,
+    "title": "Card",
+    "description": "A box with an image, a title, a text and a button, for example for a product or a person. Several of them look best in the columns of a row. Without any of these, nothing is shown.",
+    "group": "content",
+    "children": [],
+    "assets": { "styles": ["card.css"] },
+    "settings": {
+        "image": {
+            "type": "image",
+            "title": "Image",
+            "description": "Shown above or beside the text. Leave it empty for none.",
+            "default": { "src": "", "width": 0, "height": 0 },
+            "example": { "src": "images/example-1.jpg", "width": 1200, "height": 800 }
+        },
+        "alt": {
+            "type": "text",
+            "title": "Alternative text",
+            "description": "What the image shows, for people who cannot see it. Leave it empty if the texts of the card say the same.",
+            "if": { "setting": "image" },
+            "maxLength": 300,
+            "default": "",
+            "example": "A slice of apple cake on a white plate"
+        },
+        "imagePlace": {
+            "type": "choice",
+            "title": "Place of the image",
+            "description": "Beside the text needs space, so on small screens the image is above.",
+            "if": { "setting": "image" },
+            "control": "buttons",
+            "options": [
+                { "value": "top", "title": "Above" },
+                { "value": "start", "title": "Beside" }
+            ],
+            "default": "top"
+        },
+        "ratio": {
+            "type": "choice",
+            "title": "Shape of the image",
+            "description": "Cuts off the edges of the image. With the same shape, the texts of several cards begin at the same height.",
+            "if": [{ "setting": "image" }, { "setting": "imagePlace", "is": "top" }],
+            "options": [
+                { "value": "original", "title": "As it is" },
+                { "value": "1x1", "title": "Square" },
+                { "value": "4x3", "title": "4:3" },
+                { "value": "3x2", "title": "3:2" },
+                { "value": "16x9", "title": "16:9" }
+            ],
+            "default": "3x2"
+        },
+        "title": {
+            "type": "text",
+            "title": "Title",
+            "description": "What the card is about.",
+            "maxLength": 300,
+            "default": "",
+            "example": "Apple cake"
+        },
+        "level": {
+            "type": "choice",
+            "title": "Level of the title",
+            "description": "The place in the page's outline. Below a heading 2, it is 3. It does not change the size.",
+            "if": { "setting": "title" },
+            "options": [
+                { "value": 2, "title": "Heading 2" },
+                { "value": 3, "title": "Heading 3" },
+                { "value": 4, "title": "Heading 4" },
+                { "value": 5, "title": "Heading 5" },
+                { "value": 6, "title": "Heading 6" }
+            ],
+            "default": 3
+        },
+        "text": {
+            "type": "richText",
+            "title": "Text",
+            "description": "A few sentences about it.",
+            "maxLength": 10000,
+            "default": "",
+            "example": "<p>Baked every morning with apples from the region.</p>"
+        },
+        "buttonLabel": {
+            "type": "text",
+            "title": "Button",
+            "description": "The text on the button. It should say where the link goes, also when read on its own. Leave it empty for no button.",
+            "maxLength": 200,
+            "default": "",
+            "example": "Order apple cake"
+        },
+        "link": {
+            "type": "link",
+            "title": "Link of the button",
+            "description": "Where the button leads.",
+            "if": { "setting": "buttonLabel" },
+            "default": { "url": "", "newTab": false },
+            "example": { "url": "/order", "newTab": false }
+        },
+        "buttonColor": {
+            "type": "choice",
+            "title": "Colour of the button",
+            "description": "The colour's role on the site. The template decides the actual colour.",
+            "if": { "setting": "buttonLabel" },
+            "options": [
+                { "value": "primary", "title": "Primary" },
+                { "value": "secondary", "title": "Secondary" },
+                { "value": "success", "title": "Success" },
+                { "value": "danger", "title": "Danger" },
+                { "value": "warning", "title": "Warning" },
+                { "value": "info", "title": "Info" },
+                { "value": "light", "title": "Light" },
+                { "value": "dark", "title": "Dark" }
+            ],
+            "default": "primary"
+        },
+        "align": {
+            "type": "choice",
+            "title": "Alignment",
+            "description": "Of the texts and the button.",
+            "control": "buttons",
+            "options": [
+                { "value": "start", "title": "Start" },
+                { "value": "center", "title": "Centre" },
+                { "value": "end", "title": "End" }
+            ],
+            "default": "start"
+        },
+        "fill": {
+            "type": "boolean",
+            "title": "Same height as its neighbours",
+            "description": "Makes the card as high as the column it is in. The buttons of several cards then stand on one line. Only for a card that is alone in its column.",
+            "default": false
+        }
+    },
+    "template": {
+        "tag": "div",
+        "if": {
+            "any": [
+                { "setting": "image" },
+                { "setting": "title" },
+                { "setting": "text" },
+                { "setting": "buttonLabel" }
+            ]
+        },
+        "classes": [
+            "card",
+            "sfpb-card",
+            { "class": "sfpb-card-beside", "if": [{ "setting": "image" }, { "setting": "imagePlace", "is": "start" }] },
+            { "setting": "fill", "map": { "true": "h-100", "false": "" } },
+            { "setting": "align", "map": { "start": "", "*": "text-{value}" } }
+        ],
+        "content": [
+            {
+                "tag": "img",
+                "source": "image",
+                "classes": [
+                    {
+                        "setting": "ratio",
+                        "map": { "original": "", "*": "sfpb-card-{value}" },
+                        "if": { "setting": "imagePlace", "is": "top" }
+                    }
+                ],
+                "attributes": { "alt": { "setting": "alt" }, "loading": "lazy" }
+            },
+            {
+                "tag": "div",
+                "if": { "any": [{ "setting": "title" }, { "setting": "text" }, { "setting": "buttonLabel" }] },
+                "classes": ["card-body", "d-flex", "flex-column"],
+                "content": [
+                    {
+                        "tag": {
+                            "setting": "level",
+                            "map": { "2": "h2", "3": "h3", "4": "h4", "5": "h5", "6": "h6" }
+                        },
+                        "if": { "setting": "title" },
+                        "classes": ["card-title", "h5"],
+                        "content": [{ "text": "title" }]
+                    },
+                    {
+                        "tag": "div",
+                        "if": { "setting": "text" },
+                        "classes": ["card-text"],
+                        "content": [{ "richText": "text" }]
+                    },
+                    {
+                        "tag": "div",
+                        "if": { "setting": "buttonLabel" },
+                        "classes": ["mt-auto"],
+                        "content": [
+                            {
+                                "tag": "a",
+                                "link": "link",
+                                "classes": ["btn", { "setting": "buttonColor", "class": "btn-{value}" }],
+                                "content": [{ "text": "buttonLabel" }]
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    }
+}

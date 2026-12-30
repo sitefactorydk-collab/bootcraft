@@ -1,0 +1,30 @@
+{
+    "expected": [
+        "/root/0/children/0/props/height/base invalid_value"
+    ],
+    "schemaRejects": true,
+    "page": {
+        "schemaVersion": 2,
+        "root": [
+            {
+                "id": "a",
+                "type": "section",
+                "version": 1,
+                "props": {},
+                "children": [
+                    {
+                        "id": "b",
+                        "type": "spacer",
+                        "version": 1,
+                        "props": {
+                            "height": {
+                                "base": 5000
+                            }
+                        },
+                        "children": []
+                    }
+                ]
+            }
+        ]
+    }
+}

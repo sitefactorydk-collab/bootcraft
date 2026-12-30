@@ -1,0 +1,84 @@
+{
+    "type": "icon",
+    "version": 1,
+    "title": "Icon",
+    "description": "A small picture such as a telephone or a star. Its colour is the text colour under Style. Without an icon, nothing is shown.",
+    "group": "content",
+    "children": [],
+    "assets": { "styles": ["icon.css"] },
+    "styles": ["@spacing", "textColor", "@background", "@border", "@shadow", "@visibility"],
+    "settings": {
+        "icon": {
+            "type": "icon",
+            "title": "Icon",
+            "description": "The picture. Open the list to search for one.",
+            "default": "star",
+            "example": "telephone"
+        },
+        "label": {
+            "type": "text",
+            "title": "Meaning",
+            "description": "What the icon says, for people who cannot see it, such as: Telephone. Leave it empty if the icon is only decoration. An icon with a link needs it.",
+            "maxLength": 200,
+            "default": "",
+            "example": "Call us"
+        },
+        "link": {
+            "type": "link",
+            "title": "Link",
+            "description": "Where a click on the icon leads. Leave the address empty for no link.",
+            "default": { "url": "", "newTab": false },
+            "example": { "url": "tel:+4512345678", "newTab": false }
+        },
+        "size": {
+            "type": "integer",
+            "title": "Size",
+            "description": "Width and height in pixels. A value applies from its screen size upwards.",
+            "responsive": true,
+            "min": 8,
+            "max": 400,
+            "default": { "base": 48 }
+        },
+        "align": {
+            "type": "choice",
+            "title": "Alignment",
+            "description": "Where the icon stands in the space around it. A value applies from its screen size upwards.",
+            "responsive": true,
+            "control": "buttons",
+            "options": [
+                { "value": "start", "title": "Start" },
+                { "value": "center", "title": "Centre" },
+                { "value": "end", "title": "End" }
+            ],
+            "default": { "base": "start" }
+        }
+    },
+    "template": {
+        "tag": "div",
+        "if": { "setting": "icon" },
+        "classes": [{ "setting": "align", "class": "text{infix}-{value}", "omitBase": "start" }],
+        "content": [
+            {
+                "tag": "span",
+                "styles": true,
+                "classes": ["sfpb-icon-box"],
+                "variables": { "--sfpb-icon-size": { "setting": "size", "unit": "px" } },
+                "content": [
+                    {
+                        "tag": "a",
+                        "link": "link",
+                        "content": [
+                            { "icon": "icon" },
+                            {
+                                "tag": "span",
+                                "if": { "setting": "label" },
+                                "classes": ["visually-hidden"],
+                                "content": [{ "text": "label" }]
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    }
+}

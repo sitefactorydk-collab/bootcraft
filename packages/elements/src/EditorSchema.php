@@ -61,10 +61,30 @@ final class EditorSchema
                 'blocks'     => RichText::BLOCKS,
                 'paragraphs' => RichText::PARAGRAPHS,
             ],
+            'icons'         => $this->icons(),
             'styles'        => $this->styles(),
             'design'        => $this->settings(Design::settings(), 'design'),
             'elements'      => array_map($this->element(...), array_values($this->registry->all())),
         ];
+    }
+
+    /**
+     * @return array{size: int, all: list<array<string, mixed>>}
+     */
+    private function icons(): array
+    {
+        $icons = [];
+
+        foreach (Icons::all() as $name => $icon) {
+            $icons[] = [
+                'name'  => $name,
+                'title' => ($this->translate)("icons.$name.title", $icon['title']),
+                'words' => ($this->translate)("icons.$name.words", $icon['words']),
+                'paths' => $icon['paths'],
+            ];
+        }
+
+        return ['size' => Icons::SIZE, 'all' => $icons];
     }
 
     /**

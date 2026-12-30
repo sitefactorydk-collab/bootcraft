@@ -1,0 +1,69 @@
+{
+    "type": "alert",
+    "version": 1,
+    "title": "Alert",
+    "description": "A coloured box for something that visitors should notice, for example other opening hours. Without a title and a text, nothing is shown.",
+    "group": "content",
+    "children": [],
+    "assets": { "styles": ["icon.css", "alert.css"] },
+    "settings": {
+        "title": {
+            "type": "text",
+            "title": "Title",
+            "description": "A few words that say what it is about. Leave it empty for none. Do not rely on the colour alone.",
+            "maxLength": 200,
+            "default": "",
+            "example": "Closed on Monday"
+        },
+        "text": {
+            "type": "richText",
+            "title": "Text",
+            "description": "What visitors should know.",
+            "maxLength": 10000,
+            "default": "",
+            "example": "<p>We are back on Tuesday at 9.</p>"
+        },
+        "color": {
+            "type": "choice",
+            "title": "Colour",
+            "description": "The colour's role on the site. The template decides the actual colour.",
+            "options": [
+                { "value": "primary", "title": "Primary" },
+                { "value": "secondary", "title": "Secondary" },
+                { "value": "success", "title": "Success" },
+                { "value": "danger", "title": "Danger" },
+                { "value": "warning", "title": "Warning" },
+                { "value": "info", "title": "Info" },
+                { "value": "light", "title": "Light" },
+                { "value": "dark", "title": "Dark" }
+            ],
+            "default": "info"
+        },
+        "icon": {
+            "type": "icon",
+            "title": "Icon",
+            "description": "Stands in front of the text. It can be empty.",
+            "default": "info-circle-fill"
+        }
+    },
+    "template": {
+        "tag": "div",
+        "if": { "any": [{ "setting": "title" }, { "setting": "text" }] },
+        "classes": ["alert", "sfpb-alert", { "setting": "color", "class": "alert-{value}" }],
+        "content": [
+            { "icon": "icon" },
+            {
+                "tag": "div",
+                "content": [
+                    {
+                        "tag": "p",
+                        "if": { "setting": "title" },
+                        "classes": ["alert-heading", "fw-bold"],
+                        "content": [{ "text": "title" }]
+                    },
+                    { "tag": "div", "if": { "setting": "text" }, "content": [{ "richText": "text" }] }
+                ]
+            }
+        ]
+    }
+}

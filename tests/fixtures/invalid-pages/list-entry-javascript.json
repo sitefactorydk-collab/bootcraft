@@ -1,0 +1,36 @@
+{
+    "expected": [
+        "/root/0/children/0/props/items/0/link invalid_value"
+    ],
+    "schemaRejects": true,
+    "page": {
+        "schemaVersion": 2,
+        "root": [
+            {
+                "id": "a",
+                "type": "section",
+                "version": 1,
+                "props": {},
+                "children": [
+                    {
+                        "id": "b",
+                        "type": "list",
+                        "version": 1,
+                        "props": {
+                            "items": [
+                                {
+                                    "text": "A",
+                                    "link": {
+                                        "url": "javascript:alert(1)",
+                                        "newTab": false
+                                    }
+                                }
+                            ]
+                        },
+                        "children": []
+                    }
+                ]
+            }
+        ]
+    }
+}

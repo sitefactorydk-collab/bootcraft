@@ -5,6 +5,8 @@
  */
 
 import { h, uniqueId } from './dom';
+import { iconControl } from './icon-control';
+import { tableControl } from './table-control';
 import type { MediaLibrary, Translate } from './host';
 import { embedControl, mediaControl } from './media-control';
 import { defaults } from './page';
@@ -101,6 +103,10 @@ export function settingsForm(
 export function settingControl(setting: Setting, value: unknown, onChange: Change, tools: Tools): HTMLElement {
   const help = h('p', { class: 'sfpb-help', id: uniqueId() }, setting.description);
 
+  if (setting.control === 'table') {
+    return tableControl(setting, value as Props[], onChange, tools, help);
+  }
+
   if (setting.type === 'list') {
     return list(setting, value as Props[], onChange, tools, help);
   }
@@ -166,6 +172,8 @@ function field(
 
       return mediaControl(kind, label, value as MediaFile, onChange, tools, sameSite, describedBy);
     }
+    case 'icon':
+      return iconControl(label, String(value), onChange, tools, describedBy);
     case 'embed':
       return embedControl(label, String(value), onChange, tools, describedBy);
     case 'html':

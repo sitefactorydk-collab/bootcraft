@@ -1,0 +1,188 @@
+{
+    "type": "table",
+    "version": 1,
+    "title": "Table",
+    "description": "Rows and columns, for example prices or opening hours. Do not use it to put things next to each other: that is what rows and columns of the page are for. Without rows, nothing is shown.",
+    "group": "content",
+    "children": [],
+    "assets": { "styles": ["table.css"] },
+    "settings": {
+        "rows": {
+            "type": "list",
+            "control": "table",
+            "title": "Cells",
+            "description": "Type into the cells, or paste them from a spreadsheet. Every row needs the same number of cells.",
+            "maxItems": 200,
+            "item": {
+                "title": "Row",
+                "settings": {
+                    "cells": {
+                        "type": "list",
+                        "title": "Cells",
+                        "description": "The cells of this row, one for each column.",
+                        "maxItems": 20,
+                        "item": {
+                            "title": "Cell",
+                            "settings": {
+                                "text": {
+                                    "type": "text",
+                                    "title": "Text",
+                                    "description": "What the cell says. It can be empty.",
+                                    "maxLength": 1000,
+                                    "default": ""
+                                }
+                            }
+                        },
+                        "default": []
+                    }
+                }
+            },
+            "default": [
+                { "cells": [{ "text": "" }, { "text": "" }, { "text": "" }] },
+                { "cells": [{ "text": "" }, { "text": "" }, { "text": "" }] },
+                { "cells": [{ "text": "" }, { "text": "" }, { "text": "" }] }
+            ],
+            "example": [
+                { "cells": [{ "text": "Day" }, { "text": "Open" }] },
+                { "cells": [{ "text": "Monday" }, { "text": "9 to 17" }] },
+                { "cells": [{ "text": "Sunday" }, { "text": "Closed" }] }
+            ]
+        },
+        "caption": {
+            "type": "text",
+            "title": "Caption",
+            "description": "What the table shows. Screen readers say it first, so that people know whether the table helps them.",
+            "maxLength": 300,
+            "default": "",
+            "example": "Opening hours"
+        },
+        "headerRow": {
+            "type": "boolean",
+            "title": "First row is a header",
+            "description": "It says what the columns hold.",
+            "default": true
+        },
+        "headerColumn": {
+            "type": "boolean",
+            "title": "First column is a header",
+            "description": "It says what the rows are about.",
+            "default": false
+        },
+        "striped": {
+            "type": "boolean",
+            "title": "Striped",
+            "description": "Every second row gets another background, which makes long rows easier to read.",
+            "default": false
+        },
+        "borders": {
+            "type": "choice",
+            "title": "Lines",
+            "description": "The lines between the cells.",
+            "options": [
+                { "value": "rows", "title": "Between rows" },
+                { "value": "all", "title": "Around every cell" },
+                { "value": "none", "title": "None" }
+            ],
+            "default": "rows"
+        },
+        "small": {
+            "type": "boolean",
+            "title": "Compact",
+            "description": "Less space inside the cells.",
+            "default": false
+        }
+    },
+    "template": {
+        "tag": "div",
+        "if": { "setting": "rows" },
+        "classes": ["table-responsive", "sfpb-table"],
+        "content": [
+            {
+                "tag": "table",
+                "classes": [
+                    "table",
+                    { "setting": "striped", "map": { "true": "table-striped", "false": "" } },
+                    {
+                        "setting": "borders",
+                        "map": { "rows": "", "all": "table-bordered", "none": "table-borderless" }
+                    },
+                    { "setting": "small", "map": { "true": "table-sm", "false": "" } }
+                ],
+                "content": [
+                    {
+                        "tag": "caption",
+                        "if": { "setting": "caption" },
+                        "classes": ["caption-top"],
+                        "content": [{ "text": "caption" }]
+                    },
+                    {
+                        "tag": "thead",
+                        "if": { "setting": "headerRow" },
+                        "content": [
+                            {
+                                "each": "rows",
+                                "content": [
+                                    {
+                                        "tag": "tr",
+                                        "if": { "position": "first" },
+                                        "content": [
+                                            {
+                                                "each": "cells",
+                                                "content": [
+                                                    {
+                                                        "tag": "th",
+                                                        "attributes": { "scope": "col" },
+                                                        "content": [{ "text": "text" }]
+                                                    }
+                                                ]
+                                            }
+                                        ]
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        "tag": "tbody",
+                        "content": [
+                            {
+                                "each": "rows",
+                                "content": [
+                                    {
+                                        "tag": "tr",
+                                        "if": {
+                                            "any": [{ "setting": "headerRow", "is": false }, { "position": "later" }]
+                                        },
+                                        "content": [
+                                            {
+                                                "each": "cells",
+                                                "content": [
+                                                    {
+                                                        "tag": "th",
+                                                        "if": [{ "setting": "headerColumn" }, { "position": "first" }],
+                                                        "attributes": { "scope": "row" },
+                                                        "content": [{ "text": "text" }]
+                                                    },
+                                                    {
+                                                        "tag": "td",
+                                                        "if": {
+                                                            "any": [
+                                                                { "setting": "headerColumn", "is": false },
+                                                                { "position": "later" }
+                                                            ]
+                                                        },
+                                                        "content": [{ "text": "text" }]
+                                                    }
+                                                ]
+                                            }
+                                        ]
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    }
+}

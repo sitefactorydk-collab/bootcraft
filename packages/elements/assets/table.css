@@ -1,0 +1,7 @@
+.sfpb-table {
+  margin-bottom: 1rem;
+}
+
+.sfpb-table > table {
+  margin-bottom: 0;
+}

@@ -1,0 +1,164 @@
+{
+    "type": "button-group",
+    "version": 1,
+    "title": "Button group",
+    "description": "Several buttons that belong together, next to or below each other. For a single one, use the button element. Without buttons, nothing is shown.",
+    "group": "content",
+    "children": [],
+    "settings": {
+        "buttons": {
+            "type": "list",
+            "title": "Buttons",
+            "description": "The buttons in their order. The most important one comes first.",
+            "maxItems": 12,
+            "item": {
+                "title": "Button",
+                "settings": {
+                    "label": {
+                        "type": "text",
+                        "title": "Label",
+                        "description": "The text on the button. Without one, the button is not shown.",
+                        "maxLength": 200,
+                        "default": ""
+                    },
+                    "link": {
+                        "type": "link",
+                        "title": "Link",
+                        "description": "Where the button leads.",
+                        "default": { "url": "", "newTab": false }
+                    },
+                    "color": {
+                        "type": "choice",
+                        "title": "Colour",
+                        "description": "The colour's role on the site. The template decides the actual colour.",
+                        "options": [
+                            { "value": "primary", "title": "Primary" },
+                            { "value": "secondary", "title": "Secondary" },
+                            { "value": "success", "title": "Success" },
+                            { "value": "danger", "title": "Danger" },
+                            { "value": "warning", "title": "Warning" },
+                            { "value": "info", "title": "Info" },
+                            { "value": "light", "title": "Light" },
+                            { "value": "dark", "title": "Dark" }
+                        ],
+                        "default": "primary"
+                    },
+                    "style": {
+                        "type": "choice",
+                        "title": "Style",
+                        "description": "Solid stands out more. Use outline for what is less important.",
+                        "control": "buttons",
+                        "options": [
+                            { "value": "solid", "title": "Solid" },
+                            { "value": "outline", "title": "Outline" }
+                        ],
+                        "default": "solid"
+                    }
+                }
+            },
+            "default": [],
+            "example": [
+                { "label": "Book a table", "link": { "url": "/book", "newTab": false } },
+                { "label": "See the menu", "link": { "url": "/menu", "newTab": false }, "style": "outline" }
+            ]
+        },
+        "layout": {
+            "type": "choice",
+            "title": "Arrangement",
+            "description": "With gaps, the buttons use a second line if there is not enough space. Joined ones do not, so they need short labels.",
+            "options": [
+                { "value": "gaps", "title": "Next to each other, with gaps" },
+                { "value": "joined", "title": "Next to each other, joined" },
+                { "value": "stacked", "title": "Below each other, joined" }
+            ],
+            "default": "gaps"
+        },
+        "size": {
+            "type": "choice",
+            "title": "Size",
+            "description": "The size of all buttons in the group.",
+            "control": "buttons",
+            "options": [
+                { "value": "small", "title": "Small" },
+                { "value": "medium", "title": "Medium" },
+                { "value": "large", "title": "Large" }
+            ],
+            "default": "medium"
+        },
+        "align": {
+            "type": "choice",
+            "title": "Alignment",
+            "description": "Where the buttons stand in the space around them. A value applies from its screen size upwards.",
+            "responsive": true,
+            "control": "buttons",
+            "options": [
+                { "value": "start", "title": "Start" },
+                { "value": "center", "title": "Centre" },
+                { "value": "end", "title": "End" }
+            ],
+            "default": { "base": "start" }
+        },
+        "label": {
+            "type": "text",
+            "title": "Name of the group",
+            "description": "Screen readers say it before the buttons, for example: Languages. Leave it empty if the buttons speak for themselves.",
+            "maxLength": 200,
+            "default": ""
+        }
+    },
+    "template": {
+        "tag": "div",
+        "if": { "setting": "buttons" },
+        "classes": [{ "setting": "align", "class": "text{infix}-{value}", "omitBase": "start" }],
+        "content": [
+            {
+                "tag": "div",
+                "classes": [
+                    {
+                        "setting": "layout",
+                        "map": { "gaps": "d-inline-flex", "joined": "btn-group", "stacked": "btn-group-vertical" }
+                    },
+                    { "class": "flex-wrap", "if": { "setting": "layout", "is": "gaps" } },
+                    { "class": "gap-2", "if": { "setting": "layout", "is": "gaps" } },
+                    {
+                        "setting": "align",
+                        "class": "justify-content{infix}-{value}",
+                        "omitBase": "start",
+                        "if": { "setting": "layout", "is": "gaps" }
+                    }
+                ],
+                "attributes": { "role": "group", "aria-label": { "setting": "label" } },
+                "content": [
+                    {
+                        "each": "buttons",
+                        "content": [
+                            {
+                                "tag": "a",
+                                "if": { "setting": "label" },
+                                "link": "link",
+                                "classes": [
+                                    "btn",
+                                    {
+                                        "setting": "color",
+                                        "class": "btn-{value}",
+                                        "if": { "setting": "style", "is": "solid" }
+                                    },
+                                    {
+                                        "setting": "color",
+                                        "class": "btn-outline-{value}",
+                                        "if": { "setting": "style", "is": "outline" }
+                                    },
+                                    {
+                                        "setting": "size",
+                                        "map": { "small": "btn-sm", "medium": "", "large": "btn-lg" }
+                                    }
+                                ],
+                                "content": [{ "text": "label" }]
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    }
+}
