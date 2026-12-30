@@ -257,10 +257,11 @@ async function box(locator: Locator): Promise<Box> {
 
 /**
  * Firefox reports the first if the page transitions of Joomla 6's administration start while no window is visible.
- * Chromium reports the second when Playwright looks into the preview of a draft, which does not run scripts.
+ * It also reports fonts of the administration that were still on their way when the page was left (NS_BINDING_ABORTED).
+ * Chromium reports the last one when Playwright looks into the preview of a draft, which does not run scripts.
  */
 const HARMLESS =
-  /Skipped ViewTransition due to document being hidden|Blocked script execution in 'about:srcdoc' because the document's frame is sandboxed/;
+  /Skipped ViewTransition due to document being hidden|downloadable font: download failed .*status=2152398850|Blocked script execution in 'about:srcdoc' because the document's frame is sandboxed/;
 
 /**
  * Every test starts logged in, and fails if the browser reports an error or loads something from another server.
