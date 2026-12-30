@@ -90,7 +90,8 @@ final class PageReader
     /**
      * Reads a page that was saved before. The difference from read(): an element whose type is unknown or newer
      * than ours does not make the whole page unusable. It is kept as it is, but not shown. This happens when an
-     * add-on is switched off, removed or replaced by an older version.
+     * add-on is switched off, removed or replaced by an older version. The same is true if an add-on has changed
+     * its element so that it does not fit what was saved, for example without a migration.
      *
      * @throws InvalidPage
      */
@@ -234,7 +235,7 @@ final class PageReader
             return new Node($id, $type, $version, [], [], $this->original($path));
         }
 
-        if (is_string($id) && ($definition === null || $isNewer) && $this->isUnchanged($id, $data, $parent)) {
+        if (is_string($id) && $this->isUnchanged($id, $data, $parent)) {
             $this->claim($children, "$path/children", $depth + 1);
 
             return $this->before[$id][0];
@@ -254,13 +255,21 @@ final class PageReader
             );
         }
 
+        if ($this->stored && $versionIsValid && is_string($id) && self::isFromAddOn($definition)) {
+            $checked = $this->propsOrProblem($data, $definition, $parent, $path);
+
+            if ($checked instanceof Problem) {
+                return new Node($id, $type, $version, [], [], $this->original($path), $checked);
+            }
+        }
+
         if ($parent === null ? !in_array($type, Page::ROOT, true) : !$parent->accepts($definition)) {
             $this->problem($path, 'not_allowed_here', $parent === null
                 ? "$type cannot stand at the top level of a page; only " . implode(', ', Page::ROOT) . ' can'
                 : "$parent->type cannot contain $type");
         }
 
-        $checked = $versionIsValid && !$isNewer ? $this->props($props, $definition, $version, "$path/props") : [];
+        $checked ??= $versionIsValid && !$isNewer ? $this->props($props, $definition, $version, "$path/props") : [];
 
         if ($checked !== [] && $this->filter !== null && is_string($id)) {
             $checked = $this->filtered($checked, $definition, $this->before[$id][0] ?? null, "$path/props");
@@ -273,6 +282,53 @@ final class PageReader
             $checked,
             $this->nodes($children, "$path/children", $definition, $depth + 1)
         );
+    }
+
+    /**
+     * Whether a saved element still fits what its add-on expects now.
+     *
+     * @param array<string, mixed> $data
+     *
+     * @return array<string, mixed>|Problem The checked settings, or the first thing that does not fit.
+     */
+    private function propsOrProblem(
+        array $data,
+        Definition $definition,
+        ?Definition $parent,
+        string $path
+    ): array|Problem {
+        if ($parent !== null && !$parent->accepts($definition)) {
+            return new Problem($path, 'not_allowed_here', "$parent->type cannot contain $definition->type");
+        }
+
+        foreach (is_array($data['children']) ? $data['children'] : [] as $i => $child) {
+            $type  = is_array($child) ? $child['type'] ?? null : null;
+            $inner = is_string($type) ? $this->registry->get($type) : null;
+
+            if ($inner !== null && !$definition->accepts($inner)) {
+                $message = "$definition->type cannot contain $type";
+
+                return new Problem("$path/children/$i", 'not_allowed_here', $message);
+            }
+        }
+
+        [$others, $this->problems] = [$this->problems, []];
+
+        try {
+            $props = $this->props($data['props'], $definition, $data['version'], "$path/props");
+        } catch (InvalidPage) {
+            // There are too many to list. The first one is enough.
+            $props = [];
+        }
+
+        [$found, $this->problems] = [$this->problems, $others];
+
+        return $found[0] ?? $props;
+    }
+
+    private static function isFromAddOn(Definition $definition): bool
+    {
+        return str_contains($definition->type, '/');
     }
 
     /**

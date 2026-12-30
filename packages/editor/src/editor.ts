@@ -25,12 +25,15 @@ export interface PageEditor {
 
 /**
  * The full-screen editor: elements on the left, the page in the middle, settings on the right.
+ *
+ * The option "unavailable" holds the ids of elements that the server cannot use as they were saved.
  */
 export async function createEditor(
   container: HTMLElement,
-  options: { page: Page; schema: Schema; host: Host },
+  options: { page: Page; schema: Schema; host: Host; unavailable?: string[] },
 ): Promise<PageEditor> {
-  const shell = new Shell(container, new Elements(options.schema), options.host, options.page);
+  const elements = new Elements(options.schema, new Set(options.unavailable));
+  const shell = new Shell(container, elements, options.host, options.page);
   await shell.start();
 
   return shell;

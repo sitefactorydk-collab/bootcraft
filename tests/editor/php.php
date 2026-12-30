@@ -25,6 +25,7 @@ require __DIR__ . '/../../vendor/autoload.php';
 
 $registry = Registry::builtIn();
 $registry->addDirectory(__DIR__ . '/../fixtures/addon');
+$registry->addDirectory(__DIR__ . '/../../examples/joomla/plg_sfpagebuilder_examplefaq/elements');
 
 $task   = $argv[1] ?? '';
 $reader = new PageReader($registry);

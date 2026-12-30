@@ -3,6 +3,7 @@
     <description>PSR-12, with the exceptions that Joomla's file structure needs.</description>
 
     <file>build</file>
+    <file>examples</file>
     <file>joomla</file>
     <file>packages</file>
     <file>tests</file>
@@ -16,6 +17,7 @@
     <!-- Every Joomla PHP file starts with a "defined('_JEXEC') or die" check. -->
     <rule ref="PSR1.Files.SideEffects">
         <exclude-pattern>joomla/*</exclude-pattern>
+        <exclude-pattern>examples/*</exclude-pattern>
         <exclude-pattern>build/*</exclude-pattern>
         <exclude-pattern>tests/joomla/*</exclude-pattern>
     </rule>
@@ -32,10 +34,12 @@
     <rule ref="PSR1.Classes.ClassDeclaration.MissingNamespace">
         <exclude-pattern>joomla/package/script.php</exclude-pattern>
         <exclude-pattern>joomla/plugins/*/script.php</exclude-pattern>
+        <exclude-pattern>examples/*/script.php</exclude-pattern>
         <exclude-pattern>tests/joomla/*</exclude-pattern>
     </rule>
     <rule ref="Squiz.Classes.ValidClassName.NotCamelCaps">
         <exclude-pattern>joomla/package/script.php</exclude-pattern>
         <exclude-pattern>joomla/plugins/*/script.php</exclude-pattern>
+        <exclude-pattern>examples/*/script.php</exclude-pattern>
     </rule>
 </ruleset>

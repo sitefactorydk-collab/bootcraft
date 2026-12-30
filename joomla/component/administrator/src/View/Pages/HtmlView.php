@@ -8,6 +8,7 @@
 
 namespace Sitefactory\SFPageBuilder\Administrator\View\Pages;
 
+use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Form;
 use Joomla\CMS\Helper\ContentHelper;
 use Joomla\CMS\Language\Multilanguage;
@@ -17,6 +18,7 @@ use Joomla\CMS\Pagination\Pagination;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 use Joomla\Registry\Registry;
+use Sitefactory\SFPageBuilder\Administrator\Extension\SFPageBuilderComponent;
 use Sitefactory\SFPageBuilder\Administrator\Model\PagesModel;
 
 defined('_JEXEC') or die;
@@ -70,8 +72,27 @@ class HtmlView extends BaseHtmlView
         }
 
         $this->addToolbar();
+        $this->addWarnings();
 
         parent::display($tpl);
+    }
+
+    /**
+     * Tells those who can do something about it which add-ons have mistakes.
+     */
+    private function addWarnings(): void
+    {
+        if (!$this->getCurrentUser()->authorise('core.manage', 'com_plugins')) {
+            return;
+        }
+
+        $app = Factory::getApplication();
+        /** @var SFPageBuilderComponent $component */
+        $component = $app->bootComponent('com_sfpagebuilder');
+
+        foreach ($component->getAddOns()->getProblems() as $problem) {
+            $app->enqueueMessage($this->escape($problem), 'warning');
+        }
     }
 
     private function addToolbar(): void

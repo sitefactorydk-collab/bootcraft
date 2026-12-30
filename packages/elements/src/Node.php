@@ -21,6 +21,7 @@ final class Node
      * @param array<string, mixed>      $props
      * @param Node[]                    $children
      * @param stdClass|null             $unavailable The saved element exactly as it was, if it cannot be used now.
+     * @param Problem|null              $reason      Why not, if its add-on is there but does not fit what was saved.
      */
     public function __construct(
         public readonly string $id,
@@ -28,7 +29,8 @@ final class Node
         public readonly int $version,
         public readonly array $props,
         public readonly array $children,
-        public readonly ?stdClass $unavailable = null
+        public readonly ?stdClass $unavailable = null,
+        public readonly ?Problem $reason = null
     ) {
     }
 

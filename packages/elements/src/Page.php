@@ -39,7 +39,17 @@ final class Page
      */
     public function unavailableTypes(): array
     {
-        return $this->typesOf(static fn (Node $node): bool => $node->unavailable !== null);
+        return self::typesOf($this->unavailable());
+    }
+
+    /**
+     * The elements that are not available. They are kept, but not shown.
+     *
+     * @return Node[]
+     */
+    public function unavailable(): array
+    {
+        return $this->find(static fn (Node $node): bool => $node->unavailable !== null);
     }
 
     /**
@@ -49,32 +59,43 @@ final class Page
      */
     public function types(): array
     {
-        return $this->typesOf(static fn (Node $node): bool => $node->unavailable === null);
+        return self::typesOf($this->find(static fn (Node $node): bool => $node->unavailable === null));
     }
 
     /**
      * @param callable(Node): bool $isWanted
      *
-     * @return string[]
+     * @return Node[]
      */
-    private function typesOf(callable $isWanted): array
+    private function find(callable $isWanted): array
     {
-        $types = [];
+        $found = [];
         $queue = $this->root;
 
         while ($queue !== []) {
             $node = array_pop($queue);
 
             if ($isWanted($node)) {
-                $types[$node->type] = true;
+                $found[] = $node;
             }
 
             array_push($queue, ...$node->children);
         }
 
-        ksort($types);
+        return $found;
+    }
 
-        return array_keys($types);
+    /**
+     * @param Node[] $nodes
+     *
+     * @return string[]
+     */
+    private static function typesOf(array $nodes): array
+    {
+        $types = array_unique(array_map(static fn (Node $node): string => $node->type, $nodes));
+        sort($types);
+
+        return $types;
     }
 
     /**

@@ -13,6 +13,8 @@ interface Options {
   id: number;
   token: string;
   schema: Schema;
+  /** The ids of elements that cannot be used as they were saved. */
+  unavailable: string[];
   /** Opens this page in the editor again. */
   editUrl: string;
   settingsUrl: string;
@@ -143,7 +145,7 @@ async function start(container: HTMLElement): Promise<void> {
 
   try {
     const page = JSON.parse(container.dataset.page ?? '') as Page;
-    await createEditor(container, { page, schema: options.schema, host });
+    await createEditor(container, { page, schema: options.schema, host, unavailable: options.unavailable });
   } catch (error) {
     container.textContent = translate('loadFailed');
     throw error;

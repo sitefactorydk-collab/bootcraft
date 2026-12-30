@@ -169,7 +169,7 @@
                                             },
                                             {
                                                 "tag": "div",
-                                                "if": { "setting": "hasHelp" },
+                                                "if": [{ "setting": "hasHelp" }, { "setting": "help" }],
                                                 "attributes": { "id": { "id": "help" }, "hidden": true },
                                                 "content": [{ "richText": "help" }]
                                             }

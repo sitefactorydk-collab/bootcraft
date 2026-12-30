@@ -1,9 +1,9 @@
 # Element definitions
 
-An element is one JSON file. It needs no PHP. The page reader, the renderer, the JSON Schema, the editor and the MCP server for AI apps all read this file.
+An element is one JSON file. It needs no PHP. To bring your own elements to a Joomla site, start with [add-ons.md](add-ons.md). The page reader, the renderer, the JSON Schema, the editor and the MCP server for AI apps all read this file.
 
 - Our own elements: `packages/elements/definitions/`
-- A complete example of an element from outside, with migrations: `tests/fixtures/addon/notice.json`
+- Elements from outside: `tests/fixtures/addon/notice.json` with migrations, `tests/fixtures/addon/steps.json` with lists, and the FAQ in `examples/joomla/plg_sfpagebuilder_examplefaq/elements/faq.json`
 
 A mistake in a definition is refused with a message that says where it is.
 
@@ -19,12 +19,14 @@ A mistake in a definition is refused with a message that says where it is.
 | `settings` | See below. |
 | `template` | See below. |
 | `migrations` | Needed from version 2. |
+| `groups` | Optional: groups in the settings panel, in order: `{"design": {"title": "Design"}}`. |
+| `assets` | Optional: CSS and JavaScript files that the element needs: `{"styles": ["faq.css"], "scripts": ["faq.js"]}`. Only names. In Joomla, they are in the folders `css` and `js` of the add-on's media folder, and are loaded only on pages with the element. |
 
 AI apps choose elements and settings by their `description` and learn from `example`. Say what something is for, not only what it is.
 
 ## Settings
 
-Names are camelCase. Every setting has `type`, `title`, `description` and `default`. It may have `responsive`, `control` and `example`.
+Names are camelCase. Every setting has `type`, `title`, `description` and `default`. It may have `responsive`, `control`, `example`, `group` and `if`.
 
 | `type` | Extra keys | Value |
 |---|---|---|
@@ -34,8 +36,34 @@ Names are camelCase. Every setting has `type`, `title`, `description` and `defau
 | `boolean` | | `true` or `false` |
 | `choice` | `options` with `value` and `title` | One of the values |
 | `link` | | `{"url": "/contact", "newTab": false}` |
+| `color` | | `"#0b6b61"`, or `""` for the colour of the site |
+| `list` | `item`, `maxItems` | A list of objects, see below |
 
 With `"responsive": true` the value is an object: `{"base": 12, "md": 6}`. `base` is required. The other sizes are `sm`, `md`, `lg`, `xl` and `xxl`, and a value applies from its size upwards.
+
+`group` puts the setting into one of the `groups` of the element. Settings without a group come first.
+
+`if` hides a setting in the editor while it has no effect: `"if": {"setting": "showSearch"}`. It works like the `if` of templates. The value is kept, and visitors get the same with or without it. It can only ask for settings of the same list.
+
+### Lists
+
+```json
+"questions": {
+    "type": "list",
+    "title": "Questions",
+    "description": "The questions, from top to bottom.",
+    "maxItems": 100,
+    "item": {
+        "title": "Question",
+        "settings": {
+            "question": { "type": "text", "title": "Question", "description": "…", "maxLength": 200, "default": "" }
+        }
+    },
+    "default": []
+}
+```
+
+`item.title` is what one entry is called: the button says "Add Question". The editor shows the first text setting as the name of each entry. An entry can hold lists, too, up to three inside each other. `maxItems` is 500 at most.
 
 ## Template
 
@@ -49,7 +77,10 @@ A template is one tag that contains everything else.
 | `{"text": "title"}` | A text or integer setting, escaped |
 | `{"richText": "content"}` | A rich text setting, cleaned |
 | `{"slot": "children"}` | The elements inside this one |
-| `"if": {"setting": "title"}` | Only if the setting is not empty or is on. Also `"is": value` and `"isNot": value`. |
+| `{"each": "questions", "content": []}` | Repeats the content for every entry of a list. Inside, the settings of the entry can be used, and those around it. If both have the same name, the entry comes first. |
+| `"if": {"setting": "title"}` | Only if the setting is not empty or is on. Also `"is": value` and `"isNot": value`. In a list of conditions, all must apply. |
+
+A template cannot hold fixed text, because nobody could translate or change it. Use a setting with a default.
 
 Classes:
 
@@ -61,7 +92,38 @@ Classes:
 | `{"setting": "size", "map": {"small": "btn-sm", "*": ""}}` | One class for each value. `*` is every other value, and an empty text is no class. |
 | `"omitBase": "start"` | Leaves out the class if the value for `base` is this one, because Bootstrap already does that |
 
-Attributes may be `title`, `lang`, `dir`, `role` and `aria-*`. An empty attribute is left out.
+### Attributes
+
+| Attribute | Value |
+|---|---|
+| `title`, `lang`, `dir`, `role`, `aria-*`, `data-*` | A fixed text, `{"setting": "tone"}`, or a setting with a `map` like that of classes |
+| `hidden`, `disabled`, `checked`, `open` | `true`, or `{"setting": "isOpen"}` with a setting that is on or off |
+| `id` | `{"id": "answer"}` makes an id that is unique on the page, also in a loop. `{"setting": "anchor"}` takes it from a text, if the text is a valid id. |
+| `for`, `aria-controls`, `aria-labelledby`, `aria-describedby` and others that point to an id | `{"id": "answer"}`, with the name of an id in the same loop. Also possible for `data-*`. |
+| On `input`: `type`, `placeholder`, `autocomplete`, `inputmode`, `min`, `max`, `step`, `value` | `type` is required: `search`, `text`, `number`, `range` or `checkbox`. `autocomplete` can only be `off`. |
+
+An empty attribute is left out. `button` always gets `type="button"`. Names starting with `data-gjs-` and `data-sfpb-` belong to the editor.
+
+### Settings in CSS
+
+`variables` hands settings to the style sheet as CSS variables:
+
+```json
+"variables": {
+    "--faq-accent": { "setting": "accent" },
+    "--faq-gap": { "setting": "gap", "unit": "px" },
+    "--faq-columns": { "setting": "columns" }
+}
+```
+
+It works with colours, numbers and choices. An empty colour gives no variable, so write `var(--faq-accent, currentcolor)`.
+
+A responsive setting gives one variable for every screen size: `--faq-columns` for the smallest, then `--faq-columns-sm`, `-md`, `-lg`, `-xl` and `-xxl`. Sizes without a value get the one of the next smaller size, so all of them can be used:
+
+```css
+.faq { --count: var(--faq-columns); }
+@media (min-width: 768px) { .faq { --count: var(--faq-columns-md); } }
+```
 
 ## Migrations
 
@@ -74,15 +136,18 @@ One entry for each older version. Steps run in order:
 | `{"op": "map", "setting": "a", "values": {"red": "danger"}}` | Replaces values |
 | `{"op": "responsive", "setting": "a"}` | `5` becomes `{"base": 5}` |
 | `{"op": "set", "setting": "a", "value": 1}` | Fills it in if it is missing. Use this when a default changes. |
+| `{"op": "each", "setting": "questions", "steps": []}` | Runs steps on every entry of a list |
 
 ## Translations
 
-The texts in a definition are English. In Joomla, a language file can translate them. The key consists of the type, the place and the name: `COM_SFPAGEBUILDER_ELEMENT_HEADING_TITLE`, `COM_SFPAGEBUILDER_ELEMENT_HEADING_SETTINGS_LEVEL_DESCRIPTION`, `COM_SFPAGEBUILDER_ELEMENT_HEADING_SETTINGS_LEVEL_OPTIONS_1`. For `vendor/faq`, it starts with `COM_SFPAGEBUILDER_ELEMENT_VENDOR_FAQ_`.
+The texts in a definition are English. In Joomla, a language file can translate them. The key consists of the type, the place and the name: `COM_SFPAGEBUILDER_ELEMENT_HEADING_TITLE`, `COM_SFPAGEBUILDER_ELEMENT_HEADING_SETTINGS_LEVEL_DESCRIPTION`, `COM_SFPAGEBUILDER_ELEMENT_HEADING_SETTINGS_LEVEL_OPTIONS_1`. For `vendor/faq`, it starts with `COM_SFPAGEBUILDER_ELEMENT_VENDOR_FAQ_`. Groups and lists follow the same pattern: `…_GROUPS_DESIGN_TITLE`, `…_SETTINGS_QUESTIONS_ITEM_TITLE`, `…_SETTINGS_QUESTIONS_ITEM_SETTINGS_ANSWER_TITLE`.
 
 ## Rules for anything that reads templates
 
 The editor preview (`packages/editor/src/template.ts`) must give the same HTML as `TemplateRenderer.php`:
 
 - Elements next to each other are separated by one line break. An element that renders nothing is left out completely.
-- `class` comes first, then `attributes` in their order, then `href`, `target` and `rel`.
+- `class` comes first, then `type="button"`, then `attributes` in their order, then `style`, `href`, `target` and `rel`.
+- Nothing separates what a loop repeats.
+- Ids are `sfpb-<id of the element>-<name>`, followed by the position in every loop around it: `sfpb-a1b2c3-answer-0-2`.
 - A class is not repeated.

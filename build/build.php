@@ -7,6 +7,8 @@
  *
  * Usage: php build/build.php [--version=X.Y.Z] [--output=directory]
  *
+ * It also builds the example add-ons in examples/joomla, each as a ZIP of its own with the version in its manifest.
+ *
  * The version and display name come from project.json and replace the {{VERSION}} and
  * {{DISPLAY_NAME}} markers in the XML, INI and JSON files. --version is for testing updates.
  *
@@ -157,6 +159,15 @@ try {
     unlink($plugin);
 
     echo 'Built ', basename($package), ' in ', realpath($output), PHP_EOL;
+
+    foreach (glob(ROOT . '/examples/joomla/plg_*', GLOB_ONLYDIR) ?: [] as $source) {
+        $name     = basename($source);
+        $manifest = simplexml_load_file($source . '/' . substr((string) strrchr($name, '_'), 1) . '.xml');
+        $example  = "$name-$manifest->version.zip";
+        createZip("$output/$example", $source, []);
+
+        echo "Built $example", PHP_EOL;
+    }
 } catch (Throwable $e) {
     fwrite(STDERR, 'Build failed: ' . $e->getMessage() . PHP_EOL);
     exit(1);

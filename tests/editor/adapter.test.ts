@@ -6,10 +6,11 @@
 
 import type { Component } from 'grapesjs';
 import { describe, expect, it } from 'vitest';
-import { childrenOf, contentOf, toPage } from '../../packages/editor/src/adapter';
+import { childrenOf, contentOf, toComponent, toPage } from '../../packages/editor/src/adapter';
 import { isAllowed } from '../../packages/editor/src/canvas-element';
 import type { Page, PageNode } from '../../packages/editor/src/page';
 import { createForUser, createNode } from '../../packages/editor/src/page';
+import { Elements } from '../../packages/editor/src/schema';
 import { elements, openCanvas, php, previewHtml, samplePages } from './helpers';
 
 const missing: PageNode = {
@@ -62,6 +63,14 @@ describe('between GrapesJS and our page format', () => {
 
     expect(read().root[0]?.children.map(({ id }) => id)).toEqual([newer.id, expect.any(String), 'q1']);
     expect(read().root[0]?.children[2]).toEqual(missing);
+  });
+
+  it('so do elements that the server cannot use as they were saved', () => {
+    const steps = { ...createNode('example/steps', elements), props: { old: true } };
+    const known = new Elements(elements.schema, new Set([steps.id]));
+
+    expect(toComponent(steps, known)).toMatchObject({ node: { unavailable: steps }, components: [] });
+    expect(toComponent(steps, elements)).toMatchObject({ node: { unavailable: null } });
   });
 
   it('moving and removing elements keeps the preview in order', async () => {

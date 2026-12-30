@@ -239,6 +239,15 @@ export function byName(settings: Setting[]): Map<string, Setting> {
 
 /** Whether the "if" of a template or a setting is true. */
 export function applies(
+  condition: Condition | Condition[],
+  settings: Map<string, Setting>,
+  props: Props,
+  richText: RichText,
+): boolean {
+  return [condition].flat().every((single) => singleApplies(single, settings, props, richText));
+}
+
+function singleApplies(
   condition: Condition,
   settings: Map<string, Setting>,
   props: Props,

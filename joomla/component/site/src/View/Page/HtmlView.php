@@ -18,7 +18,6 @@ use Joomla\Registry\Registry;
 use RuntimeException;
 use Sitefactory\SFPageBuilder\Administrator\Extension\SFPageBuilderComponent;
 use Sitefactory\SFPageBuilder\Elements\InvalidPage;
-use Sitefactory\SFPageBuilder\Renderer\PageRenderer;
 use Sitefactory\SFPageBuilder\Site\Service\BootstrapCss;
 use Sitefactory\SFPageBuilder\Site\Service\SiteLinks;
 
@@ -78,7 +77,9 @@ class HtmlView extends BaseHtmlView
             throw new RuntimeException(Text::_('COM_SFPAGEBUILDER_ERROR_PAGE_DAMAGED'), 500);
         }
 
-        return (new PageRenderer($component->getElements(), new SiteLinks()))->render($page);
+        $component->getAddOns()->useFiles($this->getDocument()->getWebAssetManager(), $page->types());
+
+        return $component->getRenderer(new SiteLinks())->render($page);
     }
 
     private function prepareDocument(SiteApplication $app): void

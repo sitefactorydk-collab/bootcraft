@@ -67,7 +67,7 @@ export const TEXTS = {
   siteColor: 'Colour of the site',
   tablet: 'Tablet',
   unavailableElement:
-    '%s is not available, because its add-on is missing or disabled. It is kept, but visitors do not see it.',
+    '%s is not available, because its add-on is missing, disabled, or does not fit what was saved. It is kept, but visitors do not see it.',
   unavailableHelp: 'You can move or delete this element, but not change it.',
   unsafeUrl:
     'Use an address on this site, or one that starts with https, http, mailto or tel. It must not contain spaces.',

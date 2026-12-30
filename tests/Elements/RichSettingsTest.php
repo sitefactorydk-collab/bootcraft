@@ -95,6 +95,9 @@ final class RichSettingsTest extends TestCase
             'if: impossible value'      => [
                 [...$accent, 'if'], ['setting' => 'gap', 'is' => 99], 'not a possible value',
             ],
+            'if: one of several'        => [
+                [...$accent, 'if'], [['setting' => 'title'], ['setting' => 'nope']], 'accent/if/1/setting must be',
+            ],
             'file: path'                => [['assets', 'scripts', 0], '../steps.js', 'every file name is not valid'],
             'file: address'             => [['assets', 'scripts', 0], 'https://x.y/a.js', 'every file name'],
             'file: wrong kind'          => [['assets', 'styles', 0], 'steps.js', 'every file name is not valid'],
@@ -286,6 +289,75 @@ final class RichSettingsTest extends TestCase
         self::assertCount(2, $messages);
         self::assertStringStartsWith('a.json: the definition needs: version', $messages[0]);
         self::assertStringStartsWith('c.json: Syntax error', $messages[1]);
+    }
+
+    /**
+     * @dataProvider incompatibleChanges
+     */
+    public function testAnAddOnThatHasChangedDoesNotBreakThePage(callable $change, string $reason): void
+    {
+        $inside = ['id' => 'h', 'type' => 'heading', 'version' => 1, 'props' => ['text' => 'Hi'], 'children' => []];
+        $before = ['children' => ['heading'], 'template' => ['tag' => 'div', 'content' => [['slot' => 'children']]]];
+        $reader = static function (array $definition): PageReader {
+            $registry = Registry::builtIn();
+            $registry->add(Definition::fromArray($definition));
+
+            return new PageReader($registry);
+        };
+        $data = json_decode(self::page(['title' => 'Old', 'phases' => [['title' => 'A']]]), true);
+        $data['root'][0]['children'][0]['children'] = [$inside];
+        $data['root'][0]['children'][]              = ['id' => 'h2'] + $inside;
+        $saved = $reader($before + self::example())->read((string) json_encode($data))->toJson();
+
+        $now  = $reader($change($before + self::example()));
+        $page = $now->readStored($saved);
+
+        self::assertSame(['example/steps'], $page->unavailableTypes());
+        self::assertStringContainsString($reason, (string) $page->unavailable()[0]->reason);
+        self::assertSame(['heading', 'section'], $page->types());
+        self::assertSame($saved, $page->toJson());
+
+        // Everything else can still be changed, and the element comes back with a correct add-on.
+        $other = str_replace('"text":"Hi","level":2,"align":{"base":"start"}},"children":[]}]}]', '"text":"Bye"}'
+            . ',"children":[]}]}]', $saved);
+        $after = $now->read($other, $page)->toJson();
+        self::assertStringContainsString('Bye', $after);
+        self::assertSame([], $reader($before + self::example())->readStored($after)->unavailableTypes());
+
+        // Nobody can bring in such an element from outside.
+        $this->expectException(InvalidPage::class);
+        $now->read($saved);
+    }
+
+    /**
+     * @return array<string, array{callable, string}>
+     */
+    public static function incompatibleChanges(): array
+    {
+        $without = static function (string $name): callable {
+            return static function (array $data) use ($name): array {
+                unset($data['settings'][$name]);
+
+                return $data;
+            };
+        };
+
+        return [
+            'a setting is gone'     => [$without('title'), '/props/title: example/steps has no such setting'],
+            'a limit is lower'      => [static function (array $data): array {
+                $data['settings']['title']['maxLength'] = 2;
+
+                return $data;
+            }, '/props/title: Title must not be longer'],
+            'children are gone'     => [
+                static fn (array $data): array => ['children' => [], 'template' => ['tag' => 'div']] + $data,
+                'example/steps cannot contain heading',
+            ],
+            'it belongs elsewhere'  => [
+                static fn (array $data): array => ['group' => 'layout'] + $data,
+                'section cannot contain example/steps',
+            ],
+        ];
     }
 
     private function reader(): PageReader

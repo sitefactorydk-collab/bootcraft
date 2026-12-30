@@ -63,7 +63,7 @@ export interface Setting {
   item?: { title: string; settings: Setting[] };
   maxItems?: number;
   /** The setting is only shown if this applies. */
-  if?: Condition;
+  if?: Condition | Condition[];
   group?: string;
 }
 
@@ -79,7 +79,7 @@ export type ClassEntry =
       setting?: string;
       class?: string;
       map?: Record<string, string>;
-      if?: Condition;
+      if?: Condition | Condition[];
       omitBase?: unknown;
     };
 
@@ -87,7 +87,7 @@ export type AttributeValue = string | true | { id: string } | { setting: string;
 
 /** See docs/element-definitions.md. PHP has checked every template before it gets here. */
 export interface TemplateNode {
-  if?: Condition;
+  if?: Condition | Condition[];
   text?: string;
   richText?: string;
   slot?: string;
@@ -111,7 +111,13 @@ export type Props = Record<string, unknown>;
 export class Elements {
   private readonly byType: Map<string, Definition>;
 
-  constructor(readonly schema: Schema) {
+  /**
+   * @param unavailable The ids of the elements that the server cannot use as they were saved.
+   */
+  constructor(
+    readonly schema: Schema,
+    readonly unavailable: ReadonlySet<string> = new Set(),
+  ) {
     const all = new Map(schema.elements.map((definition) => [definition.type, definition]));
     const layout = [...schema.root];
 

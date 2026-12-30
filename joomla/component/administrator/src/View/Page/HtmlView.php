@@ -18,13 +18,17 @@ use Joomla\CMS\Router\Route;
 use Joomla\CMS\Session\Session;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 use Joomla\CMS\Uri\Uri;
+use Sitefactory\SFPageBuilder\Administrator\AddOn\AddOns;
 use Sitefactory\SFPageBuilder\Administrator\Controller\PageController;
 use Sitefactory\SFPageBuilder\Administrator\Extension\SFPageBuilderComponent;
 use Sitefactory\SFPageBuilder\Administrator\Model\PageModel;
 use Sitefactory\SFPageBuilder\Elements\EditorSchema;
 use Sitefactory\SFPageBuilder\Elements\InvalidPage;
+use Sitefactory\SFPageBuilder\Elements\Node;
 use Sitefactory\SFPageBuilder\Elements\Page;
 use Sitefactory\SFPageBuilder\Site\Helper\RouteHelper;
+use Sitefactory\SFPageBuilder\Site\Service\SiteLinks;
+use Throwable;
 
 defined('_JEXEC') or die;
 
@@ -83,7 +87,9 @@ class HtmlView extends BaseHtmlView
             $this->content = (new Page([]))->toJson();
         } else {
             try {
-                $this->content = $model->readContent($this->item->content)->toJson();
+                $page          = $model->readContent($this->item->content);
+                $this->content = $page->toJson();
+                $unavailable   = array_map(static fn (Node $node): string => $node->id, $page->unavailable());
             } catch (InvalidPage) {
                 // The layout explains it and offers to start again.
                 return;
@@ -98,11 +104,13 @@ class HtmlView extends BaseHtmlView
         /** @var SFPageBuilderComponent $component */
         $component = Factory::getApplication()->bootComponent('com_sfpagebuilder');
         $site      = Uri::root();
+        $component->getAddOns()->loadLanguages();
 
         $document->addScriptOptions('com_sfpagebuilder.editor', [
             'id'           => $id,
             'token'        => Session::getFormToken(),
             'schema'       => (new EditorSchema($component->getElements(), self::translate(...)))->toArray(),
+            'unavailable'  => $unavailable ?? [],
             'editUrl'      => Route::_(PageController::getEditorUrl($id), false),
             'settingsUrl'  => Route::_("index.php?option=com_sfpagebuilder&task=page.edit&id=$id", false),
             'formUrl'      => Route::_('index.php?option=com_sfpagebuilder', false),
@@ -160,18 +168,43 @@ class HtmlView extends BaseHtmlView
         $app = Factory::getApplication();
 
         try {
-            $missing = $model->readContent($this->item->content)->unavailableTypes();
+            $page = $model->readContent($this->item->content);
         } catch (InvalidPage) {
             $app->enqueueMessage(Text::_('COM_SFPAGEBUILDER_WARNING_CONTENT_DAMAGED'), 'error');
 
             return;
         }
 
+        $missing = $page->unavailableTypes();
+
         if ($missing !== []) {
             $app->enqueueMessage(
                 Text::sprintf('COM_SFPAGEBUILDER_WARNING_MISSING_ELEMENTS', $this->escape(implode(', ', $missing))),
                 'warning'
             );
+        }
+
+        if (!$this->getCurrentUser()->authorise('core.manage', 'com_plugins')) {
+            return;
+        }
+
+        // Some mistakes in the PHP of an add-on only show up with the content of this page.
+        $problems = [];
+
+        foreach ($page->unavailable() as $node) {
+            if ($node->reason !== null) {
+                $problems[] = Text::sprintf('COM_SFPAGEBUILDER_ADDON_DOES_NOT_FIT', $node->type, $node->reason);
+            }
+        }
+
+        /** @var SFPageBuilderComponent $component */
+        $component = $app->bootComponent('com_sfpagebuilder');
+        $component->getRenderer(new SiteLinks(), static function (string $type, Throwable $e) use (&$problems): void {
+            $problems[] = AddOns::describe($type, $e);
+        })->render($page);
+
+        foreach (array_unique($problems) as $problem) {
+            $app->enqueueMessage($this->escape($problem), 'warning');
         }
     }
 

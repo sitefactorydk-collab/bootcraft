@@ -29,12 +29,13 @@ export function newId(): string {
 }
 
 /**
- * Whether the element cannot be used here, because its add-on is missing or older. It must stay exactly as it is.
+ * Whether the element cannot be used here, because its add-on is missing, older, or does not fit what was saved. It
+ * must stay exactly as it is.
  */
 export function isUnavailable(node: PageNode, elements: Elements): boolean {
   const definition = elements.get(node.type);
 
-  return definition === undefined || node.version > definition.version;
+  return definition === undefined || node.version > definition.version || elements.unavailable.has(node.id);
 }
 
 export function defaults(settings: Setting[]): Props {

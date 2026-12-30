@@ -21,7 +21,8 @@ use Sitefactory\SFPageBuilder\Elements\Setting\Setting;
 use Sitefactory\SFPageBuilder\Elements\Setting\TextType;
 
 /**
- * The "if" of templates and settings: {"setting": "title"}, or with "is" or "isNot" and a value.
+ * The "if" of templates and settings: {"setting": "title"}, or with "is" or "isNot" and a value. In a list
+ * of conditions, all must apply.
  */
 final class Condition
 {
@@ -36,6 +37,22 @@ final class Condition
      * @param array<string, Setting> $settings The settings that it may ask for.
      */
     public static function check(mixed $condition, array $settings, string $where): void
+    {
+        if (is_array($condition) && $condition !== [] && array_is_list($condition)) {
+            foreach ($condition as $i => $single) {
+                self::checkSingle($single, $settings, "$where/$i");
+            }
+
+            return;
+        }
+
+        self::checkSingle($condition, $settings, $where);
+    }
+
+    /**
+     * @param array<string, Setting> $settings
+     */
+    private static function checkSingle(mixed $condition, array $settings, string $where): void
     {
         $condition = Shape::object($condition, $where, ['setting'], ['is', 'isNot']);
         $setting   = self::setting(
@@ -87,9 +104,27 @@ final class Condition
     /**
      * Explains it to AI assistants.
      *
-     * @param array<string, mixed> $condition
+     * @param array<mixed> $condition
      */
     public static function describe(array $condition): string
+    {
+        return 'Only used if ' . implode(' and ', array_map(self::describeSingle(...), self::all($condition))) . '.';
+    }
+
+    /**
+     * @param array<mixed> $condition
+     *
+     * @return list<array<string, mixed>>
+     */
+    public static function all(array $condition): array
+    {
+        return array_is_list($condition) ? $condition : [$condition];
+    }
+
+    /**
+     * @param array<string, mixed> $condition
+     */
+    private static function describeSingle(array $condition): string
     {
         $parts = [];
 
@@ -99,7 +134,6 @@ final class Condition
             }
         }
 
-        return "Only used if \"{$condition['setting']}\" "
-            . ($parts === [] ? 'is on or not empty' : implode(' and ', $parts)) . '.';
+        return "\"{$condition['setting']}\" " . ($parts === [] ? 'is on or not empty' : implode(' and ', $parts));
     }
 }

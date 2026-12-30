@@ -1,0 +1,425 @@
+{
+    "type": "example/faq",
+    "version": 1,
+    "title": "Example FAQ",
+    "description": "Questions and answers in cards, one for each category. Visitors open an answer by pressing its question, and can search. Use it for frequently asked questions; it also tells search engines about them.",
+    "group": "content",
+    "children": [],
+    "groups": {
+        "content": { "title": "Questions" },
+        "intro": { "title": "Heading and search" },
+        "layout": { "title": "Layout and design" },
+        "features": { "title": "Features" }
+    },
+    "assets": { "styles": ["faq.css"], "scripts": ["faq.js"] },
+    "settings": {
+        "categories": {
+            "type": "list",
+            "title": "Categories",
+            "description": "Every category is a card with its questions. A category without questions is not shown.",
+            "group": "content",
+            "maxItems": 50,
+            "item": {
+                "title": "Category",
+                "settings": {
+                    "title": {
+                        "type": "text",
+                        "title": "Title",
+                        "description": "The heading of the card. Leave it empty for a card without a heading.",
+                        "maxLength": 200,
+                        "default": ""
+                    },
+                    "questions": {
+                        "type": "list",
+                        "title": "Questions",
+                        "description": "The questions of this category, from top to bottom.",
+                        "maxItems": 100,
+                        "item": {
+                            "title": "Question",
+                            "settings": {
+                                "question": {
+                                    "type": "text",
+                                    "title": "Question",
+                                    "description": "The question as visitors would ask it. Without it, the entry is not shown.",
+                                    "maxLength": 300,
+                                    "default": ""
+                                },
+                                "answer": {
+                                    "type": "richText",
+                                    "title": "Answer",
+                                    "description": "The answer. Say the most important thing first.",
+                                    "maxLength": 20000,
+                                    "default": ""
+                                },
+                                "anchor": {
+                                    "type": "text",
+                                    "title": "Name for deep links",
+                                    "description": "With \"dog\", the address of the page followed by #dog opens this answer. If it is empty, the name is made from the question. Only used if deep links are on.",
+                                    "maxLength": 100,
+                                    "default": ""
+                                },
+                                "visible": {
+                                    "type": "boolean",
+                                    "title": "Visible",
+                                    "description": "Switch it off to hide the question without deleting it.",
+                                    "default": true
+                                }
+                            }
+                        },
+                        "default": []
+                    },
+                    "visible": {
+                        "type": "boolean",
+                        "title": "Visible",
+                        "description": "Switch it off to hide the whole category without deleting it.",
+                        "default": true
+                    }
+                }
+            },
+            "default": [
+                {
+                    "title": "Before your stay",
+                    "questions": [
+                        { "question": "How do I book?", "answer": "<p>Write your answer here.</p>" }
+                    ]
+                }
+            ],
+            "example": [
+                {
+                    "title": "Before your stay",
+                    "questions": [
+                        {
+                            "question": "Can I bring my dog?",
+                            "answer": "<p>Yes, but please keep it on a <strong>lead</strong>.</p>",
+                            "anchor": "dog"
+                        },
+                        { "question": "How can I pay?", "answer": "<p>By card or bank transfer.</p>" }
+                    ]
+                },
+                {
+                    "title": "On arrival",
+                    "questions": [
+                        { "question": "When can I check in?", "answer": "<p>From 2 pm.</p>" }
+                    ]
+                }
+            ]
+        },
+        "heading": {
+            "type": "text",
+            "title": "Heading",
+            "description": "The heading above the questions. Leave it empty for none.",
+            "group": "intro",
+            "maxLength": 200,
+            "default": "Frequently asked questions"
+        },
+        "headingLevel": {
+            "type": "choice",
+            "title": "Heading level",
+            "description": "The level in the outline of the page. It must fit the headings around it.",
+            "options": [
+                { "value": 1, "title": "Heading 1" },
+                { "value": 2, "title": "Heading 2" },
+                { "value": 3, "title": "Heading 3" },
+                { "value": 4, "title": "Heading 4" },
+                { "value": 5, "title": "Heading 5" },
+                { "value": 6, "title": "Heading 6" }
+            ],
+            "default": 2,
+            "group": "intro",
+            "if": { "setting": "heading" }
+        },
+        "description": {
+            "type": "richText",
+            "title": "Short description",
+            "description": "One or two sentences below the heading.",
+            "group": "intro",
+            "maxLength": 5000,
+            "default": ""
+        },
+        "showSearch": {
+            "type": "boolean",
+            "title": "Show search",
+            "description": "A field that filters the questions while the visitor types. Useful from about ten questions.",
+            "group": "intro",
+            "default": true
+        },
+        "searchPlaceholder": {
+            "type": "text",
+            "title": "Text in the search field",
+            "description": "Shown while the field is empty.",
+            "group": "intro",
+            "maxLength": 100,
+            "default": "What are you looking for?",
+            "if": { "setting": "showSearch" }
+        },
+        "searchLabel": {
+            "type": "text",
+            "title": "Name of the search field",
+            "description": "Not visible. Screen readers say it, so do not leave it empty.",
+            "group": "intro",
+            "maxLength": 100,
+            "default": "Search the questions",
+            "if": { "setting": "showSearch" }
+        },
+        "clearLabel": {
+            "type": "text",
+            "title": "Name of the button that clears the search",
+            "description": "Not visible. Screen readers say it, so do not leave it empty.",
+            "group": "intro",
+            "maxLength": 100,
+            "default": "Clear search",
+            "if": { "setting": "showSearch" }
+        },
+        "noResults": {
+            "type": "text",
+            "title": "Text without results",
+            "description": "Shown if the search finds nothing. Leave it empty to show nothing.",
+            "group": "intro",
+            "maxLength": 200,
+            "default": "",
+            "if": { "setting": "showSearch" }
+        },
+        "columns": {
+            "type": "integer",
+            "title": "Columns",
+            "description": "How many cards are next to each other. A value applies from its screen size upwards.",
+            "group": "layout",
+            "responsive": true,
+            "min": 1,
+            "max": 4,
+            "default": { "base": 1, "lg": 2 }
+        },
+        "accent": {
+            "type": "color",
+            "title": "Accent colour",
+            "description": "For arrows, links in answers and the active search field. It needs enough contrast to the background.",
+            "group": "layout",
+            "default": "#008000"
+        },
+        "categoryLevel": {
+            "type": "choice",
+            "title": "Heading level of categories",
+            "description": "The questions get the level below: with level 3, they are level 4.",
+            "options": [
+                { "value": 1, "title": "Heading 1" },
+                { "value": 2, "title": "Heading 2" },
+                { "value": 3, "title": "Heading 3" },
+                { "value": 4, "title": "Heading 4" },
+                { "value": 5, "title": "Heading 5" },
+                { "value": 6, "title": "Heading 6" }
+            ],
+            "default": 3,
+            "group": "layout"
+        },
+        "schema": {
+            "type": "boolean",
+            "title": "Data for search engines",
+            "description": "Adds the questions as FAQPage data (schema.org). Use it for only one FAQ on a page.",
+            "group": "features",
+            "default": true
+        },
+        "deepLinks": {
+            "type": "boolean",
+            "title": "Deep links",
+            "description": "Gives every question its own address, for example /faq#dog, which opens the answer. The address in the browser changes when a visitor opens an answer.",
+            "group": "features",
+            "default": false
+        },
+        "scroll": {
+            "type": "boolean",
+            "title": "Scroll to the opened question",
+            "description": "Moves the question to the top of the window when a visitor opens it.",
+            "group": "features",
+            "default": true
+        },
+        "scrollOffset": {
+            "type": "integer",
+            "title": "Distance from the top",
+            "description": "In px. Use more if the header of the site stays visible while scrolling.",
+            "group": "features",
+            "control": "slider",
+            "min": 0,
+            "max": 300,
+            "default": 50,
+            "if": { "setting": "scroll" }
+        }
+    },
+    "template": {
+        "tag": "div",
+        "classes": ["examplefaq"],
+        "attributes": {
+            "data-deep-links": {
+                "setting": "deepLinks",
+                "map": { "true": "on", "false": "" }
+            },
+            "data-scroll": {
+                "setting": "scroll",
+                "map": { "true": "on", "false": "" }
+            },
+            "data-scroll-offset": { "setting": "scrollOffset" }
+        },
+        "variables": { "--examplefaq-accent": {"setting": "accent"}, "--examplefaq-columns": {"setting": "columns"} },
+        "content": [
+            {
+                "tag": {
+                    "setting": "headingLevel",
+                    "map": { "1": "h1", "2": "h2", "3": "h3", "4": "h4", "5": "h5", "6": "h6" }
+                },
+                "if": { "setting": "heading" },
+                "classes": ["examplefaq-heading"],
+                "content": [
+                    { "text": "heading" }
+                ]
+            },
+            {
+                "tag": "div",
+                "if": { "setting": "description" },
+                "classes": ["examplefaq-description"],
+                "content": [
+                    { "richText": "description" }
+                ]
+            },
+            {
+                "tag": "div",
+                "if": { "setting": "showSearch" },
+                "classes": ["examplefaq-search"],
+                "content": [
+                    {
+                        "tag": "label",
+                        "classes": ["visually-hidden"],
+                        "attributes": { "for": {"id": "search"} },
+                        "content": [
+                            { "text": "searchLabel" }
+                        ]
+                    },
+                    {
+                        "tag": "input",
+                        "classes": ["examplefaq-input"],
+                        "attributes": {
+                            "type": "search",
+                            "id": { "id": "search" },
+                            "placeholder": { "setting": "searchPlaceholder" },
+                            "autocomplete": "off"
+                        }
+                    },
+                    {
+                        "tag": "button",
+                        "classes": ["examplefaq-clear"],
+                        "attributes": { "aria-label": {"setting": "clearLabel"}, "hidden": true }
+                    }
+                ]
+            },
+            {
+                "tag": "div",
+                "if": [{"setting": "showSearch"}, {"setting": "noResults"}],
+                "attributes": { "role": "status" },
+                "content": [
+                    {
+                        "tag": "p",
+                        "classes": ["examplefaq-no-results"],
+                        "attributes": { "hidden": true },
+                        "content": [
+                            { "text": "noResults" }
+                        ]
+                    }
+                ]
+            },
+            {
+                "tag": "div",
+                "classes": ["examplefaq-grid"],
+                "content": [
+                    {
+                        "each": "categories",
+                        "content": [
+                            {
+                                "tag": "div",
+                                "if": [{"setting": "visible"}, {"setting": "questions"}],
+                                "classes": ["examplefaq-card"],
+                                "content": [
+                                    {
+                                        "tag": {
+                                            "setting": "categoryLevel",
+                                            "map": {
+                                                "1": "h1",
+                                                "2": "h2",
+                                                "3": "h3",
+                                                "4": "h4",
+                                                "5": "h5",
+                                                "6": "h6"
+                                            }
+                                        },
+                                        "if": { "setting": "title" },
+                                        "classes": ["examplefaq-category"],
+                                        "content": [
+                                            { "text": "title" }
+                                        ]
+                                    },
+                                    {
+                                        "each": "questions",
+                                        "content": [
+                                            {
+                                                "tag": "div",
+                                                "if": [{"setting": "visible"}, {"setting": "question"}],
+                                                "classes": ["examplefaq-item"],
+                                                "attributes": { "id": {"setting": "anchor"} },
+                                                "content": [
+                                                    {
+                                                        "tag": {
+                                                            "setting": "categoryLevel",
+                                                            "map": {
+                                                                "1": "h2",
+                                                                "2": "h3",
+                                                                "3": "h4",
+                                                                "4": "h5",
+                                                                "5": "h6",
+                                                                "6": "h6"
+                                                            }
+                                                        },
+                                                        "classes": ["examplefaq-question"],
+                                                        "content": [
+                                                            {
+                                                                "tag": "button",
+                                                                "classes": ["examplefaq-toggle"],
+                                                                "attributes": {
+                                                                    "aria-expanded": "false",
+                                                                    "aria-controls": { "id": "answer" }
+                                                                },
+                                                                "content": [
+                                                                    {
+                                                                        "tag": "span",
+                                                                        "classes": ["examplefaq-text"],
+                                                                        "content": [
+                                                                            { "text": "question" }
+                                                                        ]
+                                                                    }
+                                                                ]
+                                                            }
+                                                        ]
+                                                    },
+                                                    {
+                                                        "tag": "div",
+                                                        "classes": ["examplefaq-answer"],
+                                                        "attributes": { "id": {"id": "answer"}, "hidden": true },
+                                                        "content": [
+                                                            {
+                                                                "tag": "div",
+                                                                "classes": ["examplefaq-content"],
+                                                                "content": [
+                                                                    { "richText": "answer" }
+                                                                ]
+                                                            }
+                                                        ]
+                                                    }
+                                                ]
+                                            }
+                                        ]
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    }
+}

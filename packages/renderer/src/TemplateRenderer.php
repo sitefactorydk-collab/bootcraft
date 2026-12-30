@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace Sitefactory\SFPageBuilder\Renderer;
 
 use Sitefactory\SFPageBuilder\Elements\Breakpoint;
+use Sitefactory\SFPageBuilder\Elements\Condition;
 use Sitefactory\SFPageBuilder\Elements\Definition;
 use Sitefactory\SFPageBuilder\Elements\RichText;
 use Sitefactory\SFPageBuilder\Elements\SafeUrl;
@@ -264,9 +265,23 @@ final class TemplateRenderer
     }
 
     /**
-     * @param array<string, mixed> $condition
+     * @param array<mixed> $condition One condition or a list of them.
      */
     private static function applies(array $condition, Scope $scope): bool
+    {
+        foreach (Condition::all($condition) as $single) {
+            if (!self::singleApplies($single, $scope)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * @param array<string, mixed> $condition
+     */
+    private static function singleApplies(array $condition, Scope $scope): bool
     {
         $value = $scope->props[$condition['setting']];
 

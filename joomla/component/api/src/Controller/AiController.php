@@ -75,7 +75,8 @@ class AiController extends BaseController
             /** @var SFPageBuilderComponent $component */
             $component = $this->app->bootComponent('com_sfpagebuilder');
             $pages     = new SitePages($component->getMVCFactory(), $user);
-            $tools     = new Tools($component->getElements(), $pages, $connection->access, new SiteLinks());
+            $renderer  = $component->getRenderer(new SiteLinks());
+            $tools     = new Tools($component->getElements(), $pages, $connection->access, $renderer);
 
             return (new Server($tools, Text::_('COM_SFPAGEBUILDER'), self::version()))->handle($request);
         });
