@@ -110,7 +110,7 @@ test('scripts are only loaded on pages that need them', async ({ administration,
 
   for (const [content, scripts] of [
     [[text('x', 'Only text'), progress], []],
-    [[accordion()], ['collapse']],
+    [[accordion()], ['accordion', 'collapse']],
     [[tabs], ['tab']],
     [[carousel()], ['carousel', 'carousel']],
     [[modal], ['modal', 'modal']],
@@ -125,6 +125,22 @@ test('scripts are only loaded on pages that need them', async ({ administration,
   await expect(visitor.locator('.com-sfpagebuilder-page')).toBeVisible();
   // None of them runs in the preview.
   expect(await editor.canvas.locator('script[src]').count()).toBe(0);
+});
+
+test('an accordion opened in a hurry still has only one open item', async ({ administration, page }) => {
+  const editor = await administration.createPage(title);
+  await editor.load(pageOf(accordion({ onlyOne: true })));
+  await page.goto(address(page));
+  // The second one while the first one is still moving.
+  await page.getByRole('button', { name: 'First' }).evaluate((first) => {
+    first.click();
+    setTimeout(() => document.querySelectorAll<HTMLElement>('.accordion-button')[1]?.click(), 100);
+  });
+
+  await expect(page.getByText('Answer two')).toBeVisible();
+  await expect(page.getByText('Answer one')).toBeHidden();
+  await expect(page.getByRole('button', { name: 'First', expanded: false })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Second', expanded: true })).toBeVisible();
 });
 
 for (const reducedMotion of ['no-preference', 'reduce'] as const) {

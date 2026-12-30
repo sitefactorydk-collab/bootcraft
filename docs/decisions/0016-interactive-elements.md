@@ -27,6 +27,7 @@ Only for what Bootstrap does not do. They have no dependencies.
 
 | File | Why |
 |---|---|
+| `accordion.ts` | Bootstrap overlooks an item that is still moving when the next one opens. It stays open, and its button says that it is closed. |
 | `carousel.ts` | Slides that move by themselves need a button to stop them (WCAG 2.2.2), and Bootstrap has none. The script presses "Next slide", so Bootstrap still does the work. |
 | `modal.ts` | Moves the open window to the end of the page, as Bootstrap asks for. Otherwise, it could be hidden with a closed tab or stand behind the dark background. It also keeps the Tab key inside. |
 | `counter.ts` | Bootstrap has no counter. |

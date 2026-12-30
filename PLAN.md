@@ -25,7 +25,7 @@ Use: `Not started`, `In progress`, `Blocked` or `Done`.
 | 2.2 Styling and responsive design | Done | 0.10.0 | 30 December 2026 |
 | 2.3a Images, videos and media manager | Done | 0.11.1 | 30 December 2026 |
 | 2.3b Other content elements | Done | 0.12.0 | 30 December 2026 |
-| 2.4 Interactive elements | In progress | 0.13.0 | |
+| 2.4 Interactive elements | In progress | 0.13.1 | |
 | 2.5 Revisions, saved sections and templates | Not started | | |
 | 2.6 Public beta | Not started | | |
 | **Phase 3: Joomla integration** | | | |

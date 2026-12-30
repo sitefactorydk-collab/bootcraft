@@ -5,7 +5,7 @@
     "description": "Titles that open and close what is below them, for example questions with answers. It contains only accordion items.",
     "group": "content",
     "children": ["accordion-item"],
-    "assets": { "styles": ["accordion.css"], "bootstrap": ["collapse"] },
+    "assets": { "styles": ["accordion.css"], "scripts": ["accordion.js"], "bootstrap": ["collapse"] },
     "settings": {
         "onlyOne": {
             "type": "boolean",
