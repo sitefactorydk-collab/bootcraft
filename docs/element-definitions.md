@@ -22,6 +22,7 @@ A mistake in a definition is refused with a message that says where it is.
 | `template` | See below. |
 | `migrations` | Needed from version 2. |
 | `groups` | Optional: groups in the settings panel, in order: `{"design": {"title": "Design"}}`. |
+| `styles` | Optional: which [styles](#styles) the element can have, for example `["@spacing", "shadow"]`. By default, all of them. |
 | `assets` | Optional: CSS and JavaScript files that the element needs: `{"styles": ["faq.css"], "scripts": ["faq.js"]}`. Only names. In Joomla, they are in the folders `css` and `js` of the add-on's media folder, and are loaded only on pages with the element. |
 
 AI apps choose elements and settings by their `description` and learn from `example`. Say what something is for, not only what it is.
@@ -38,7 +39,7 @@ Names are camelCase. Every setting has `type`, `title`, `description` and `defau
 | `boolean` | | `true` or `false` |
 | `choice` | `options` with `value` and `title` | One of the values |
 | `link` | | `{"url": "/contact", "newTab": false}` |
-| `color` | | `"#0b6b61"`, or `""` for the colour of the site |
+| `color` | | `"#0b6b61"`, a global colour of the website such as `"global:brand"`, or `""` for the colour of the site |
 | `list` | `item`, `maxItems` | A list of objects, see below |
 
 With `"responsive": true` the value is an object: `{"base": 12, "md": 6}`. `base` is required. The other sizes are `sm`, `md`, `lg`, `xl` and `xxl`, and a value applies from its size upwards.
@@ -82,6 +83,8 @@ A template is one tag that contains everything else.
 | `{"each": "questions", "content": []}` | Repeats the content for every entry of a list. Inside, the settings of the entry can be used, and those around it. If both have the same name, the entry comes first. |
 | `"if": {"setting": "title"}` | Only if the setting is not empty or is on. Also `"is": value` and `"isNot": value`. In a list of conditions, all must apply. |
 
+One tag can have `"styles": true`, see [Styles](#styles).
+
 A template cannot hold fixed text, because nobody could translate or change it. Use a setting with a default.
 
 Classes:
@@ -118,7 +121,7 @@ An empty attribute is left out. `button` always gets `type="button"`. Names star
 }
 ```
 
-It works with colours, numbers and choices. An empty colour gives no variable, so write `var(--faq-accent, currentcolor)`.
+It works with colours, numbers and choices. An empty colour gives no variable, and a global one that was deleted has no value, so write `var(--faq-accent, currentcolor)`. A global colour becomes `var(--sfpb-color-brand)`, so do not expect six digits, neither in CSS nor in JavaScript.
 
 A responsive setting gives one variable for every screen size: `--faq-columns` for the smallest, then `--faq-columns-sm`, `-md`, `-lg`, `-xl` and `-xxl`. Sizes without a value get the one of the next smaller size, so all of them can be used:
 
@@ -126,6 +129,21 @@ A responsive setting gives one variable for every screen size: `--faq-columns` f
 .faq { --count: var(--faq-columns); }
 @media (min-width: 768px) { .faq { --count: var(--faq-columns-md); } }
 ```
+
+## Styles
+
+Spacing, text, background, border, shadow and visibility are the same for all elements. You do not need settings for them. They are listed in `packages/elements/resources/styles.json`, and a page stores them apart from the settings:
+
+```json
+"styles": { "paddingTop": { "base": 40, "md": 80 }, "textColor": { "base": "global:brand" } }
+```
+
+- Every value applies from its screen size upwards. `base` is not required.
+- They go to the outermost tag of the template. If another one is better, give it `"styles": true`. Visibility always belongs to the outermost tag.
+- The groups are `@spacing`, `@typography`, `@background`, `@border`, `@shadow` and `@visibility`. If a later version of an element allows fewer, pages stay usable, and the others are left out.
+- They need no migration. Their rules belong to the version of the page format.
+
+See [decision 0013](decisions/0013-styles.md).
 
 ## Migrations
 
@@ -149,6 +167,7 @@ The texts in a definition are English. In Joomla, a language file can translate 
 The editor preview (`packages/editor/src/template.ts`) must give the same HTML as `TemplateRenderer.php`:
 
 - Elements next to each other are separated by one line break. An element that renders nothing is left out completely.
+- The classes of the styles come after those of the template: `sfpb-style-<id>` on the tag that gets them, and `sfpb-outer-<id>` on the outermost one.
 - `class` comes first, then `type="button"`, then `attributes` in their order, then `style`, `href`, `target` and `rel`.
 - Nothing separates what a loop repeats.
 - Ids are `sfpb-<id of the element>-<name>`, followed by the position in every loop around it: `sfpb-a1b2c3-answer-0-2`.

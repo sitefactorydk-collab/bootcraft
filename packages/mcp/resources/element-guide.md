@@ -165,7 +165,7 @@ The `name` is camelCase. Every setting needs `name`, `type`, `title`, `descripti
 | `boolean` | | `true` or `false` |
 | `choice` | `options`: a list of `{"value": "left", "title": "Left"}` | One of the values. Letters, digits, `-` and `_` |
 | `link` | | `{"url": "/contact", "newTab": false}` |
-| `color` | | `"#0b6b61"`, or `""` for the colour of the website |
+| `color` | | `"#0b6b61"`, a global colour such as `"global:brand"`, or `""` for the colour of the website |
 | `list` | `item` with `title` and `settings` (a list again), and `maxItems` | A list of objects. Up to three lists inside each other |
 
 Optional for every setting:
@@ -175,6 +175,8 @@ Optional for every setting:
 - `if`: shows the setting in the editor only if another one is on: `{"setting": "showButton"}`.
 - `responsive`: `true` for a value per screen size: `{"base": 1, "md": 3}`. The sizes are `base`, `sm`, `md`, `lg`, `xl` and `xxl`. Not for lists.
 - `control`: `buttons` for a choice, or `slider` for a number.
+
+Do not make settings for spacing around the element, its background, border, shadow or visibility. Every element has these already, as "styles".
 
 There is no setting for images yet.
 
@@ -202,7 +204,7 @@ Fixed text is not possible, because nobody could change or translate it. Use a s
 
 **Attributes:** `title`, `lang`, `dir`, `role`, `aria-…`, and `data-…` if the name starts with `data-custom-` and the name of the element. The value is a fixed text, `{"setting": "tone"}`, or a setting with a `map`. `hidden`, `disabled`, `checked` and `open` take `true` or a boolean setting. `"id": {"id": "panel"}` makes an id that is unique on the page, and `"aria-controls": {"id": "panel"}` points to it.
 
-**Variables** hand colours, numbers and choices to the CSS: `"--custom-price-list-gap": {"setting": "gap", "unit": "px"}`. A responsive setting gives one more variable for each larger size: `…-sm`, `-md`, `-lg`, `-xl` and `-xxl`. An empty colour gives none, so write `var(--name, currentcolor)`.
+**Variables** hand colours, numbers and choices to the CSS: `"--custom-price-list-gap": {"setting": "gap", "unit": "px"}`. A responsive setting gives one more variable for each larger size: `…-sm`, `-md`, `-lg`, `-xl` and `-xxl`. An empty colour gives none, so write `var(--name, currentcolor)`. A global colour arrives as another variable, which works the same.
 
 **Elements inside:** `"children": ["@content"]` allows all content elements in the slot. `"children": ["custom/tab"]` allows only that one. An element that only makes sense inside another gets `"group": "layout"`.
 

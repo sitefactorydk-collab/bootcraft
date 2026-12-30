@@ -42,13 +42,14 @@ Follow these. If you think one is wrong, say so and explain why before writing c
 
 ```json
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "root": [
     {
       "id": "a1b2c3",
       "type": "section",
       "version": 1,
       "props": { "container": "fixed" },
+      "styles": { "paddingTop": { "base": 40, "md": 80 } },
       "children": []
     }
   ]

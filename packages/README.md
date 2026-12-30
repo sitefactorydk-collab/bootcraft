@@ -25,6 +25,14 @@ $page   = $reader->readStored($json);    // when showing: tolerates missing add-
 $html   = (new PageRenderer($registry, $links))->render($page);
 ```
 
+The CSS for the styles of the elements goes into a style tag in the head. If it or the HTML uses global colours or fonts, those have to come first:
+
+```php
+$css    = (new PageRenderer($registry))->css($page);
+$design = Design::fromJson($storedColoursAndFonts);   // global colours and fonts of the website
+$head   = (str_contains($css . $html, 'var(--sfpb-') ? $design->css() : '') . $css;
+```
+
 `$links` is optional and implements `LinkResolver`, so the CMS can turn stored addresses into readable ones.
 
 For add-ons, the CMS can also give an `OutputProvider`, which finds their PHP, and a function that is told if it fails:
@@ -61,6 +69,7 @@ await createEditor(container, { page, schema, host });
 
 - `page` comes from `$reader->readStored($json)->toJson()`.
 - `schema` comes from `(new EditorSchema($registry, $translate))->toArray()`. The editor knows no element by itself.
+- `design` is optional: `{ design: $design->toArray(), css: $design->css() }`. If the user may change it, `host.saveDesign()` must exist. What it gets must go through `Design::fromJson()`.
 - `unavailable` is optional: the ids of `$page->unavailable()`, which the editor must not change.
 - `host` is what the CMS provides: texts, saving, the style sheets of the website, and closing. See `editor/src/host.ts`. For Joomla, it is in `joomla/editor/`.
 

@@ -39,8 +39,8 @@ This is the overview. See [PLAN.md](PLAN.md) for the detailed milestones and cur
 - [x] New elements made by AI, with approval, import and export
 - [x] Add-ons as Joomla plugins
 - [ ] About 25 elements
-- [ ] Responsive controls
-- [ ] Global colours and fonts
+- [x] Spacing, text, background, border, shadow and visibility for every element, with values per screen size
+- [x] Global colours and fonts
 - [ ] Joomla media manager
 - [x] Search for elements, layers, copy and paste, writing on the page, and keyboard shortcuts
 - [x] Undo and redo
@@ -77,7 +77,7 @@ A small page looks like this:
 
 ```json
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "root": [
     {
       "id": "a1b2c3",
@@ -90,6 +90,7 @@ A small page looks like this:
           "type": "heading",
           "version": 1,
           "props": { "text": "Hello Joomla", "level": 1 },
+          "styles": { "fontSize": { "base": 32, "md": 48 }, "textColor": { "base": "global:brand" } },
           "children": []
         }
       ]
@@ -136,6 +137,16 @@ There is no release yet. To try the current development version on a test site, 
 3. Create a menu item of the type **SF Page Builder > Page** and select the page.
 
 **Layers** on the left shows everything on the page as a tree. Drag elements there to move them.
+
+### Styles, colours and fonts
+
+Select an element and open **Style** on the right: spacing, text, background, border, shadow and visibility. Values for **All screens** apply everywhere. For larger screens, choose a **Screen size** first. The preview then changes to that size.
+
+**Colours and fonts** at the top holds the global colours and fonts of the website. Add for example a colour "Brand", and choose it for texts and backgrounds. If you change it later, it changes on every page at once, also on published ones. This needs the permission **Edit Colours and Fonts**. At first, only Super Users have it.
+
+If you hide an element on some screens, it is also hidden in the preview. You find it under **Layers**.
+
+### Copying, closing and the keyboard
 
 Copied elements can also be pasted into other pages of the same website. If you close the editor with changes that are not saved, it asks what to do with them.
 

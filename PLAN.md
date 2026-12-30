@@ -375,4 +375,9 @@ Add ideas here instead of extending the current milestone.
 - AI access: let an AI choose images from the media manager (needs 2.3), and let it see a picture of a page.
 - Editor: select several elements at once, hide the panels for more space, and icons for elements.
 - Editor: write texts of lists directly on the page, for example the questions of the FAQ.
+- Styles: colour gradients, and how an element looks under the mouse.
+- Styles: a warning if the contrast between text and background is too low (WCAG).
+- Styles: copy the look of one element to another.
+- Global sizes for spacing and texts, next to the global colours and fonts.
+- Fonts that the website stores itself and loads for global fonts.
 - Links to other pages that do not depend on Joomla's addresses, for import, export and WordPress (3.3, 5.2).

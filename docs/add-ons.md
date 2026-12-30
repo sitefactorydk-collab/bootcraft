@@ -338,10 +338,13 @@ There are two methods, and you can use either or both:
 | `$context->uniqueId('dog')` | An id that no other add-on gets on this page: `dog`, then `dog-2` |
 | `$context->richText($props['answer'])` | A formatted text as visitors get it, with readable addresses |
 | `$context->url($props['link']['url'])` | An address as visitors get it, not escaped. Empty if it is not safe. |
+| `$context->color($props['color'])` | A colour as CSS. It can be a global colour of the website, such as `global:brand`, which becomes a CSS variable. |
 
 ## Good to know
 
 **The preview.** The editor shows what the template makes, with your style sheets. It runs neither your JavaScript nor your PHP. Make an element that is useful without them, and let them add to it.
+
+**Spacing, colours and so on.** Every element has a "Style" tab with spacing, text, background, border, shadow and visibility, also yours. You do not have to do anything. The styles use classes on the tags of your template. If your PHP replaces the HTML instead of adding to it, keep them. See [Styles](element-definitions.md#styles).
 
 **Where the PHP runs.** On the website, and also in the administration and for AI apps, to check pages and to preview them. Do not rely on a menu item or on the template of the website. Do not send emails or save anything while an element is shown.
 
