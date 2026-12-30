@@ -352,6 +352,8 @@ If the project holds copies of `PLAN.md` or `README.md`, replace them with the n
 
 Add ideas here instead of extending the current milestone.
 
+- Defaults of texts in the language of the site, for example the heading of a new FAQ.
+- Drag entries of lists with the mouse.
 - Smart Search plugin, so visitors can find the text of pages.
 - Categories for pages.
 - "Save as copy" and changing several pages at once in the page list.

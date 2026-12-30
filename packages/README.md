@@ -27,6 +27,14 @@ $html   = (new PageRenderer($registry, $links))->render($page);
 
 `$links` is optional and implements `LinkResolver`, so the CMS can turn stored addresses into readable ones.
 
+For add-ons, the CMS can also give an `OutputProvider`, which finds their PHP, and a function that is told if it fails:
+
+```php
+$html = (new PageRenderer($registry, $links, $outputs, $onError))->render($page);
+```
+
+`$page->types()` lists the elements that visitors see. The `styles` and `scripts` of their definitions are the names of the files that the CMS has to load.
+
 ## AI access
 
 ```php
@@ -35,7 +43,7 @@ $sign       = new AuthorizationServer(new Addresses($baseAddress), $connections,
 $connection = $sign->authenticate($request);             // null: answer with $sign->challenge($request)
 
 // $pages implements PageStore for the user of the connection.
-$tools    = new Tools($registry, $pages, $connection->access, $links);
+$tools    = new Tools($registry, $pages, $connection->access, $renderer);
 $response = (new Server($tools, $name, $version))->handle($request);
 ```
 
@@ -51,6 +59,7 @@ await createEditor(container, { page, schema, host });
 
 - `page` comes from `$reader->readStored($json)->toJson()`.
 - `schema` comes from `(new EditorSchema($registry, $translate))->toArray()`. The editor knows no element by itself.
+- `unavailable` is optional: the ids of `$page->unavailable()`, which the editor must not change.
 - `host` is what the CMS provides: texts, saving, the style sheets of the website, and closing. See `editor/src/host.ts`. For Joomla, it is in `joomla/editor/`.
 
 What the editor sends to `host.save()` must go through `$reader->read()`, like any other input.

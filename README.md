@@ -10,7 +10,7 @@ SF Page Builder (Sitefactory Page Builder) is an open source visual page builder
 - **Standard Bootstrap 5.3.** Pages use markup that developers already know.
 - **Structured content.** Pages are stored as versioned JSON, not as finished HTML, so elements can improve without breaking existing pages.
 - **Made for AI too.** AI apps such as Claude can connect to your site and build pages with every element. Creating new elements with AI is planned.
-- **Open to add-ons.** Add-ons with new elements will be installed as normal Joomla plugins.
+- **Open to add-ons.** Add-ons with new elements are normal Joomla plugins. A simple one needs no PHP.
 - **Made for more than one CMS.** The editor and renderer do not depend on Joomla.
 
 ## Requirements
@@ -36,7 +36,7 @@ This is the overview. See [PLAN.md](PLAN.md) for the detailed milestones and cur
 
 ### 2. Usable builder
 - [x] Built-in MCP server for AI assistants
-- [ ] Add-ons as Joomla plugins
+- [x] Add-ons as Joomla plugins
 - [ ] About 25 elements
 - [ ] Responsive controls
 - [ ] Global colours and fonts
@@ -109,11 +109,13 @@ joomla/
   package/         Installable Joomla package
   plugins/         The address for AI apps. Article and editor integration are planned
   module/          Builder content in template positions (planned)
+examples/          Example add-on: a FAQ with search
 wordpress/         Added in the WordPress phase (planned)
 build/             Scripts for the editor, the installable ZIP and the JSON Schema
 tests/             Tests for PHP and the editor, the install test on a real Joomla site, and tests in real browsers
 docs/
-  element-definitions.md  How to write an element
+  add-ons.md       How to make an add-on for Joomla
+  element-definitions.md  Everything that an element can contain
   decisions/       Records of major technical decisions
   handovers/       Summary of each finished milestone
 project.json       Display name and version
@@ -146,7 +148,15 @@ The app has your permissions and never more. It cannot delete pages. You can wit
 
 If an app cannot connect, check that the plugin **Web Services - SF Page Builder** is enabled, and that nothing in front of the site blocks `/api/index.php/v1/sfpagebuilder/`.
 
-**Uninstalling also deletes all pages.** To remove it, uninstall the **SF Page Builder** package under **System > Manage > Extensions**.
+### Add-ons
+
+An add-on brings more elements. Install its ZIP under **System > Install > Extensions**, and enable it under **System > Manage > Plugins** if it does not do that itself. If an add-on has a mistake, the page list says so.
+
+If you disable or uninstall an add-on, pages keep its content. Visitors see it again when the add-on is back.
+
+The [FAQ](examples/joomla/plg_sfpagebuilder_examplefaq) is an example. `composer build` makes its ZIP, too. To make your own, see [docs/add-ons.md](docs/add-ons.md).
+
+**Uninstalling SF Page Builder also deletes all pages.** To remove it, uninstall the **SF Page Builder** package under **System > Manage > Extensions**.
 
 ## Development
 
@@ -156,7 +166,7 @@ You need Git, PHP 8.1 or later with the dom and zip extensions, Composer, and No
 composer install   # Install the development tools for PHP
 npm ci             # Install GrapesJS and the development tools for the editor
 
-composer build     # Compile the editor and build dist/pkg_sfpagebuilder-<version>.zip
+composer build     # Compile the editor and build dist/pkg_sfpagebuilder-<version>.zip and the example add-on
 composer check     # Check code style and run the unit tests for PHP (compile the editor first)
 npm run check      # Check types and code style, and run the tests for the editor
 npm run format     # Format the TypeScript code
@@ -170,7 +180,7 @@ The editor tests also run PHP, because they compare the preview with the public 
 
 The version and display name are set in `project.json`.
 
-To test everything on a new Joomla site, from the update to the pages, their permissions and AI access, compile the editor with `npm run build`, create an empty MySQL or MariaDB database and run this on Linux, macOS or WSL:
+To test everything on a new Joomla site, from the update to the pages, their permissions, AI access and add-ons, compile the editor with `npm run build`, create an empty MySQL or MariaDB database and run this on Linux, macOS or WSL:
 
 ```bash
 DB_USER=root DB_PASS=root DB_NAME=sfpb_test tests/joomla/install-cycle.sh 6.2.2
