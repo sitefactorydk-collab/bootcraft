@@ -346,6 +346,15 @@ describe('the editor', () => {
       expect(text()).toBe('Hel');
     });
 
+    it('selects the element around what is gone', async () => {
+      await open(section(heading('A')));
+      button('Section').click();
+      get('[data-type="heading"]').click();
+      expect(get('h2[tabindex]').textContent).toBe('Heading');
+      press('Ctrl+z', document.body);
+      expect(get('h2[tabindex]').textContent).toBe('Section');
+    });
+
     it('draws only what is different', async () => {
       await open(section(heading('A'), heading('B')));
       const view = () => canvasEditor().getWrapper()?.getEl() as HTMLElement;

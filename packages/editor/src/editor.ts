@@ -471,12 +471,13 @@ class Shell implements PageEditor {
       return;
     }
 
-    const before = this.selected;
+    // If the selected element is gone, the one around it is the closest.
+    const before = [this.selected, ...(this.selected?.parents() ?? [])].filter(isElement);
     const changed = show(this.editor, page, this.elements);
     clearTimeout(this.pendingChange);
 
     // Show what is different now.
-    const selected = changed ?? (before !== undefined && isOnPage(this.editor, before) ? before : undefined);
+    const selected = changed ?? before.find((component) => isOnPage(this.editor, component));
 
     if (this.selected === selected) {
       this.renderPanel();
