@@ -15,6 +15,7 @@ use Sitefactory\SFPageBuilder\Elements\Setting\ChoiceType;
 use Sitefactory\SFPageBuilder\Elements\Setting\ColorType;
 use Sitefactory\SFPageBuilder\Elements\Setting\EmbedType;
 use Sitefactory\SFPageBuilder\Elements\Setting\FileType;
+use Sitefactory\SFPageBuilder\Elements\Setting\HtmlType;
 use Sitefactory\SFPageBuilder\Elements\Setting\ImageType;
 use Sitefactory\SFPageBuilder\Elements\Setting\IntegerType;
 use Sitefactory\SFPageBuilder\Elements\Setting\LinkType;
@@ -32,7 +33,7 @@ final class Condition
     /** Kinds of settings that can be empty or off. */
     private const CAN_BE_EMPTY = [
         TextType::class, RichTextType::class, BooleanType::class, LinkType::class, ColorType::class, ListType::class,
-        ImageType::class, FileType::class, EmbedType::class,
+        ImageType::class, FileType::class, EmbedType::class, HtmlType::class,
     ];
 
     private const CAN_BE_COMPARED = [ChoiceType::class, BooleanType::class, IntegerType::class];

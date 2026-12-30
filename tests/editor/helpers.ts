@@ -9,6 +9,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import type { Component, Editor } from 'grapesjs';
 import { startCanvas } from '../../packages/editor/src/canvas';
 import { PLACEHOLDER, SLOT } from '../../packages/editor/src/canvas-element';
+import { RAW } from '../../packages/editor/src/raw-html';
 import type { Translate } from '../../packages/editor/src/index';
 import { TEXTS } from '../../packages/editor/src/index';
 import type { Page } from '../../packages/editor/src/page';
@@ -23,7 +24,7 @@ export function php<T>(task: string, input: unknown = null): T {
   return JSON.parse(output.toString()) as T;
 }
 
-export const elements = new Elements(php<Schema>('schema'));
+export const elements = new Elements(php<Schema>('schema'), undefined, true);
 
 export const translate: Translate = (key, ...values) => {
   let i = 0;
@@ -81,6 +82,12 @@ export function previewHtml(editor: Editor): string {
     if (element.classList.length === 0) {
       element.removeAttribute('class');
     }
+  }
+
+  // Raw HTML is in a frame, where it cannot do any harm.
+  for (const frame of copy.querySelectorAll<HTMLIFrameElement>(`iframe[${RAW}]`)) {
+    const inside = new DOMParser().parseFromString(frame.srcdoc, 'text/html').body;
+    frame.replaceWith(...inside.childNodes);
   }
 
   copy.querySelectorAll(`[${SLOT}]`).forEach((slot) => slot.removeAttribute(SLOT));

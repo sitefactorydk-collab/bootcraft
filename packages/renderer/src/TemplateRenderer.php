@@ -26,7 +26,7 @@ use Sitefactory\SFPageBuilder\Elements\TemplateChecker;
 /**
  * Fills in the template of an element. The definition has checked the template already.
  *
- * Every text, attribute and address is escaped here, whatever the page reader has checked before.
+ * Every text, attribute and address is escaped here, whatever the page reader has checked before. Raw HTML is not.
  */
 final class TemplateRenderer
 {
@@ -73,6 +73,11 @@ final class TemplateRenderer
 
         if (isset($node['richText'])) {
             return RichText::clean($scope->props[$node['richText']], $this->links->resolve(...));
+        }
+
+        if (isset($node['html'])) {
+            // The only place where something is not escaped. Whoever wrote it has the permission for it.
+            return $scope->props[$node['html']];
         }
 
         if (isset($node['slot'])) {

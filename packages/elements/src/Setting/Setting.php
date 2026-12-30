@@ -88,7 +88,7 @@ final class Setting
 
         $kind = is_array($data) ? $data['type'] ?? null : null;
         $keys = match ($kind) {
-            'text', 'richText' => ['maxLength'],
+            'text', 'richText', 'html' => ['maxLength'],
             'integer'          => ['min', 'max'],
             'choice'           => ['options'],
             'list'             => ['item', 'maxItems'],
@@ -99,6 +99,10 @@ final class Setting
                 . ' or list'
             ),
         };
+
+        if ($kind === 'html' && $depth > 0) {
+            throw new InvalidDefinition("$where: a list cannot hold raw HTML");
+        }
 
         $optional = [
             ...self::OPTIONAL,
@@ -124,6 +128,7 @@ final class Setting
         $type = match ($kind) {
             'text'     => new TextType($data['maxLength']),
             'richText' => new RichTextType($data['maxLength']),
+            'html'     => new HtmlType($data['maxLength']),
             'integer'  => new IntegerType($data['min'], $data['max']),
             'boolean'  => new BooleanType(),
             'choice'   => new ChoiceType(self::options($data['options'], $where)),

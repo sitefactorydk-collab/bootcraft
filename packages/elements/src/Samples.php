@@ -124,6 +124,7 @@ final class Samples
 
         yield from match ($setting->kind) {
             'text'     => ['', substr('A & <i> "b"', 0, $longest), str_repeat('x', $longest)],
+            'html'     => ['', '<b>A</b>'],
             'richText' => $longest < 8 ? [''] : ['', '<p>' . str_repeat('x', $longest - 7) . '</p>'],
             'integer'  => self::numbers($setting->limits['min'], $setting->limits['max']),
             'boolean'  => [true, false],

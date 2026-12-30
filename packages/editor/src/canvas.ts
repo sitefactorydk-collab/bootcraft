@@ -13,6 +13,7 @@ import type { ResolveMedia } from './media';
 import { asStored } from './media';
 import type { Page, PageNode } from './page';
 import { isSame } from './page';
+import { RAW, updateRawFrames } from './raw-html';
 import { escape } from './rich-text';
 import { WRITING } from './writing';
 import type { Elements } from './schema';
@@ -36,6 +37,7 @@ const CANVAS_CSS = `
   [${WRITING}] { outline: 2px solid #0b6b61 !important; outline-offset: 3px; cursor: text; }
   [${WRITING}='text'] { white-space: pre-wrap; }
   [data-gjs-type="${COMPONENT_TYPE}"] :is(button, input, label, summary, img, video, iframe) { pointer-events: none; }
+  iframe[${RAW}] { display: block; width: 100%; border: 0; }
   [${PLACEHOLDER}] {
     display: inline-block; padding: .5rem .75rem; border: 1px dashed #6b7280;
     background: #f3f4f6; color: #374151; font: 14px/1.4 system-ui, sans-serif;
@@ -58,7 +60,7 @@ export function startCanvas(
     container,
     width: 'auto',
     height: '100%',
-    plugins: [(instance: Editor) => registerElement(instance, elements, translate, resolveMedia)],
+    plugins: [(instance: Editor) => registerElement(instance, elements, translate, resolveMedia, styles.head)],
 
     // By default, GrapesJS reports its use to its makers and loads icons from a CDN.
     telemetry: false,
@@ -239,6 +241,7 @@ export function setCss(editor: Editor, name: 'design' | 'page', css: string): vo
 
   if (style.textContent !== css) {
     style.textContent = css;
+    updateRawFrames(head.ownerDocument);
   }
 }
 

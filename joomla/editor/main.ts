@@ -28,6 +28,7 @@ interface Options {
   design: { design: Design; css: string; revision: string; mayChange: boolean };
   /** The ids of elements that cannot be used as they were saved. */
   unavailable: string[];
+  mayUseHtml: boolean;
   /** Opens this page in the editor again. */
   editUrl: string;
   settingsUrl: string;
@@ -178,8 +179,8 @@ async function start(container: HTMLElement): Promise<void> {
 
   try {
     const page = JSON.parse(container.dataset.page ?? '') as Page;
-    const { schema, unavailable, design } = options;
-    await createEditor(container, { page, schema, host, unavailable, design });
+    const { schema, unavailable, mayUseHtml, design } = options;
+    await createEditor(container, { page, schema, host, unavailable, mayUseHtml, design });
   } catch (error) {
     container.textContent = translate('loadFailed');
     throw error;

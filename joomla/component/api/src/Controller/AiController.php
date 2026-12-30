@@ -20,6 +20,8 @@ use Sitefactory\SFPageBuilder\Administrator\Ai\Gate;
 use Sitefactory\SFPageBuilder\Administrator\Ai\SitePages;
 use Sitefactory\SFPageBuilder\Administrator\Element\ElementRepository;
 use Sitefactory\SFPageBuilder\Administrator\Extension\SFPageBuilderComponent;
+use Sitefactory\SFPageBuilder\Administrator\Model\PageModel;
+use Sitefactory\SFPageBuilder\Mcp\Access;
 use Sitefactory\SFPageBuilder\Mcp\Http\Request;
 use Sitefactory\SFPageBuilder\Mcp\Http\Response;
 use Sitefactory\SFPageBuilder\Mcp\OAuth\AuthorizationServer;
@@ -75,7 +77,11 @@ class AiController extends BaseController
 
             /** @var SFPageBuilderComponent $component */
             $component = $this->app->bootComponent('com_sfpagebuilder');
-            $pages     = new SitePages($component->getMVCFactory(), $user);
+            $pages     = new SitePages(
+                $component->getMVCFactory(),
+                $user,
+                Access::allows($connection->access, Access::HTML)
+            );
             $renderer  = $component->getRenderer(new SiteLinks());
             $elements  = $user->authorise(ElementRepository::CREATE, 'com_sfpagebuilder')
                 ? new ElementRepository(Factory::getContainer()->get(DatabaseInterface::class), $user)
@@ -86,7 +92,8 @@ class AiController extends BaseController
                 $connection->access,
                 $renderer,
                 $elements,
-                $component->getDesign()
+                $component->getDesign(),
+                (bool) $user->authorise(PageModel::HTML, 'com_sfpagebuilder')
             );
 
             return (new Server($tools, Text::_('COM_SFPAGEBUILDER'), self::version()))->handle($request);

@@ -240,9 +240,6 @@ final class AuthorizationServerTest extends TestCase
         self::assertSame(80, preg_match_all('/./u', $name));
     }
 
-    /**
-     * @return array{array<string, mixed>, string} The keys, and the id of the app.
-     */
     public function testMakingElementsIsAnAddition(): void
     {
         [$keys] = $this->connect(Access::DRAFT . ' ' . Access::ELEMENTS);
@@ -261,6 +258,27 @@ final class AuthorizationServerTest extends TestCase
         self::assertFalse(Access::allows(Access::DRAFT . ' ' . Access::ELEMENTS, Access::PUBLISH));
     }
 
+    public function testRawHtmlIsAnAdditionToo(): void
+    {
+        [$keys] = $this->connect(Access::DRAFT . ' ' . Access::HTML);
+        self::assertSame('pages:read pages:draft pages:html', $keys['scope']);
+        [$keys] = $this->connect(Access::PUBLISH . ' ' . Access::ELEMENTS . ' ' . Access::HTML);
+        self::assertSame('pages:read pages:draft pages:publish elements:draft pages:html', $keys['scope']);
+
+        foreach (['', Access::DRAFT . ' ' . Access::HTML . ' ', Access::HTML . ' ' . Access::DRAFT] as $wrong) {
+            self::assertFalse(Access::isValid($wrong), $wrong);
+        }
+
+        self::assertFalse(Access::isValid(Access::DRAFT . ' ' . Access::HTML . ' ' . Access::HTML));
+        self::assertFalse(Access::allows(Access::PUBLISH, Access::HTML));
+        self::assertFalse(Access::allows(Access::PUBLISH . ' ' . Access::ELEMENTS, Access::HTML));
+        self::assertFalse(Access::allows(Access::DRAFT . ' ' . Access::HTML, Access::PUBLISH));
+        self::assertFalse(Access::allows(Access::DRAFT . ' ' . Access::HTML, Access::ELEMENTS));
+    }
+
+    /**
+     * @return array{array<string, mixed>, string} The keys, and the id of the app.
+     */
     private function connect(string $access = Access::DRAFT): array
     {
         [$code, $id] = $this->approve($access);

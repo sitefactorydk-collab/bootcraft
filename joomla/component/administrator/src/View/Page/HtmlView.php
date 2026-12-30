@@ -115,6 +115,8 @@ class HtmlView extends BaseHtmlView
             'schema'       => (new EditorSchema($component->getElements(), self::translate(...)))->toArray(),
             'design'       => $design->describe() + ['mayChange' => $design->mayChange()],
             'unavailable'  => $unavailable ?? [],
+            // Only for the look of the editor. The server checks it on every save.
+            'mayUseHtml'   => $model->mayUseHtml(),
             'editUrl'      => Route::_(PageController::getEditorUrl($id), false),
             'settingsUrl'  => Route::_("index.php?option=com_sfpagebuilder&task=page.edit&id=$id", false),
             'formUrl'      => Route::_('index.php?option=com_sfpagebuilder', false),

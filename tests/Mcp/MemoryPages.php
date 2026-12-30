@@ -24,6 +24,8 @@ final class MemoryPages implements PageStore
     /** @var array<int, PageRecord> */
     public array $records = [];
 
+    public bool $mayUseHtml = false;
+
     public function __construct(private readonly Registry $registry)
     {
     }
@@ -93,7 +95,7 @@ final class MemoryPages implements PageStore
     {
         $reader = new PageReader($this->registry);
         $before = isset($this->records[$id]) ? $reader->readStored($this->records[$id]->content) : null;
-        $stored = $reader->read($content, $before)->toJson();
+        $stored = $reader->read($content, $before, null, $this->mayUseHtml)->toJson();
 
         return $this->records[$id] = new PageRecord(
             $id,

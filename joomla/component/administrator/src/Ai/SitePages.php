@@ -35,9 +35,13 @@ final class SitePages implements PageStore
     /**
      * @param User $user The user that the app acts for. It must be the current user of the application and of
      *                   the session, too, because parts of Joomla ask for those.
+     * @param bool $mayUseHtml Whether the user lets the app use raw HTML. The user needs the permission as well.
      */
-    public function __construct(private readonly MVCFactoryInterface $factory, private readonly User $user)
-    {
+    public function __construct(
+        private readonly MVCFactoryInterface $factory,
+        private readonly User $user,
+        private readonly bool $mayUseHtml = false
+    ) {
     }
 
     public function find(string $search, ?string $status, int $limit, int $offset): array
@@ -205,6 +209,10 @@ final class SitePages implements PageStore
         /** @var PageModel $model */
         $model = $this->factory->createModel('Page', 'Administrator', ['ignore_request' => true]);
         $model->setCurrentUser($this->user);
+
+        if (!$this->mayUseHtml) {
+            $model->refuseHtml();
+        }
 
         return $model;
     }

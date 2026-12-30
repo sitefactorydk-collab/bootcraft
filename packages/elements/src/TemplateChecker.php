@@ -15,6 +15,7 @@ use Sitefactory\SFPageBuilder\Elements\Setting\ChoiceType;
 use Sitefactory\SFPageBuilder\Elements\Setting\ColorType;
 use Sitefactory\SFPageBuilder\Elements\Setting\EmbedType;
 use Sitefactory\SFPageBuilder\Elements\Setting\FileType;
+use Sitefactory\SFPageBuilder\Elements\Setting\HtmlType;
 use Sitefactory\SFPageBuilder\Elements\Setting\ImageType;
 use Sitefactory\SFPageBuilder\Elements\Setting\IntegerType;
 use Sitefactory\SFPageBuilder\Elements\Setting\LinkType;
@@ -27,7 +28,8 @@ use Sitefactory\SFPageBuilder\Elements\Setting\TextType;
  * Checks the template of an element definition. docs/element-definitions.md describes the language.
  *
  * A template is data: it can choose tags, classes and attributes from fixed lists and place settings, but it
- * cannot run code or output anything unescaped.
+ * cannot run code or output anything unescaped. The only exception is {"html": …}, which needs a setting with raw HTML.
+ * Definition gives those only to our own elements.
  */
 final class TemplateChecker
 {
@@ -144,6 +146,14 @@ final class TemplateChecker
         }
     }
 
+    /**
+     * @param array<string, Setting> $settings
+     */
+    private static function hasHtml(array $settings): bool
+    {
+        return array_filter($settings, static fn (Setting $setting): bool => $setting->type instanceof HtmlType) !== [];
+    }
+
     private function checkReferences(): void
     {
         foreach ($this->references as [$name, $where, $loop]) {
@@ -191,9 +201,11 @@ final class TemplateChecker
             return;
         }
 
-        $isRichText = array_key_exists('richText', $node);
-
-        if ($isRichText) {
+        // Others learn from the message below what is possible, and that must not be raw HTML.
+        if (array_key_exists('html', $node) && self::hasHtml($this->settings)) {
+            Shape::object($node, $where, ['html'], ['if']);
+            $this->setting($node['html'], "$where/html", [HtmlType::class]);
+        } elseif (array_key_exists('richText', $node)) {
             Shape::object($node, $where, ['richText'], ['if']);
             $this->setting($node['richText'], "$where/richText", [RichTextType::class]);
         } elseif (($node['slot'] ?? null) === 'children') {
@@ -536,7 +548,10 @@ final class TemplateChecker
             "$where/setting",
             $hasMap
                 ? [ChoiceType::class, BooleanType::class]
-                : [TextType::class, ChoiceType::class, IntegerType::class, ColorType::class, EmbedType::class]
+                : [
+                    TextType::class, ChoiceType::class, IntegerType::class, ColorType::class, EmbedType::class,
+                    ...(str_starts_with($name, 'data-') ? [HtmlType::class] : []),
+                ]
         );
 
         if ($hasMap) {

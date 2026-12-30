@@ -87,6 +87,9 @@ $date   = static fn (int $time): string => HTMLHelper::_('date', '@' . $time, Te
                         <?php if (Access::allows($connection->access, Access::ELEMENTS)) : ?>
                             <div><?php echo Text::_('COM_SFPAGEBUILDER_AI_ACCESS_ELEMENTS'); ?></div>
                         <?php endif; ?>
+                        <?php if (Access::allows($connection->access, Access::HTML)) : ?>
+                            <div><?php echo Text::_('COM_SFPAGEBUILDER_AI_ACCESS_HTML'); ?></div>
+                        <?php endif; ?>
                     </td>
                     <td><?php echo $date((int) $connection->created); ?></td>
                     <td>

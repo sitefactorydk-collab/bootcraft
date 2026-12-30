@@ -17,6 +17,7 @@ export const TEXTS = {
   cancel: 'Cancel',
   cannotChoose: 'The media manager did not answer. You can type the address of the file.',
   cannotCopy: 'This cannot be copied, because it contains an element that is not available.',
+  cannotCopyHtml: 'This cannot be copied, because it contains raw HTML, and you do not have the permission for it.',
   cannotPaste: 'There is nothing to paste that fits here.',
   canvas: 'Page preview',
   chooseCaptions: 'Choose captions',
@@ -52,6 +53,11 @@ export const TEXTS = {
   hasValues: '%s (has values)',
   heading: 'Heading %s',
   hiddenHere: '%s (hidden at this size)',
+  htmlLocked:
+    'You do not have the permission for raw HTML. You can move this element, change its style or delete it, but not change its settings.',
+  htmlNothing:
+    'Raw HTML: nothing to see in the preview. Scripts, and anything from other websites, only work on the page.',
+  htmlPreview: 'Preview of raw HTML',
   imageUnknown: 'This image cannot be loaded. Check the address.',
   invalidColor: 'Enter a colour with six digits, such as #0b6b61.',
   invalidVideo: 'Enter the address of a video on YouTube or Vimeo.',

@@ -168,6 +168,8 @@ function field(
     }
     case 'embed':
       return embedControl(label, String(value), onChange, tools, describedBy);
+    case 'html':
+      return code(setting, label, String(value), onChange, describedBy);
     case 'richText':
       return richTextControl(setting, label, String(value), onChange, tools, describedBy);
     default:
@@ -229,6 +231,24 @@ function text(
       input.value = next;
     },
   });
+
+  return labelled(label, input);
+}
+
+/** Raw HTML. The tab key goes to the next field, as everywhere else. */
+function code(setting: Setting, label: string, value: string, onChange: Change, describedBy?: string): HTMLElement {
+  const input = h('textarea', {
+    class: 'sfpb-code',
+    id: uniqueId(),
+    rows: 12,
+    maxlength: setting.maxLength,
+    spellcheck: 'false',
+    autocomplete: 'off',
+    autocapitalize: 'off',
+    'aria-describedby': describedBy,
+    input: () => onChange(input.value),
+  });
+  input.value = value;
 
   return labelled(label, input);
 }
@@ -643,8 +663,12 @@ function list(setting: Setting, value: Props[], onChange: Change, tools: Tools, 
 
 /** Where typing starts. In front of a formatted text, the text editor has its own buttons. */
 export function firstControl(container: HTMLElement): HTMLElement | undefined {
-  return [...container.querySelectorAll<HTMLElement>('input, select, [contenteditable]')].find((control) => {
+  return [...container.querySelectorAll<HTMLElement>('input, select, textarea, [contenteditable]')].find((control) => {
     const closed = control.closest('details:not([open])');
+
+    if (control.matches(':disabled')) {
+      return false;
+    }
 
     return control.closest('.sfpb-text-tools, [hidden]') === null && (closed === null || !container.contains(closed));
   });

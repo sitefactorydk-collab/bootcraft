@@ -1,0 +1,80 @@
+{
+    "type": "html",
+    "version": 1,
+    "title": "Raw HTML",
+    "description": "Your own HTML, for example a map, a form or a widget of another provider. Visitors get it exactly as it is, with scripts, so only use code that you trust. Adding and changing it needs a permission of its own.",
+    "group": "content",
+    "children": [],
+    "groups": {
+        "consent": { "title": "Before it is loaded" }
+    },
+    "assets": { "styles": ["html.css"], "scripts": ["html.js"] },
+    "settings": {
+        "code": {
+            "type": "html",
+            "title": "HTML",
+            "description": "Scripts, and anything from other websites, only work on the public page, not in this preview. Close every tag that you open.",
+            "maxLength": 100000,
+            "default": "",
+            "example": "<p>Opening hours: <strong>9 to 17</strong></p>"
+        },
+        "askFirst": {
+            "type": "boolean",
+            "title": "Ask visitors first",
+            "description": "Visitors see a notice, and nothing of the HTML is used before they agree. Keep this on if it loads anything from other websites, because those receive data about your visitors. Switch it off if it does not.",
+            "default": true,
+            "example": false
+        },
+        "title": {
+            "type": "text",
+            "title": "Name",
+            "description": "What visitors get, and from whom, for example: Map from OpenStreetMap.",
+            "group": "consent",
+            "if": { "setting": "askFirst" },
+            "maxLength": 200,
+            "default": ""
+        },
+        "consentText": {
+            "type": "text",
+            "title": "Explanation",
+            "description": "Tells visitors what happens if they agree. Your privacy policy should say more about it.",
+            "group": "consent",
+            "if": { "setting": "askFirst" },
+            "maxLength": 500,
+            "default": "If you load this content, other providers may receive data about you, such as your IP address, and may set cookies."
+        },
+        "consentButton": {
+            "type": "text",
+            "title": "Button",
+            "description": "The text on the button that loads the content.",
+            "group": "consent",
+            "if": { "setting": "askFirst" },
+            "maxLength": 100,
+            "default": "Load content"
+        }
+    },
+    "template": {
+        "tag": "div",
+        "if": { "setting": "code" },
+        "classes": ["sfpb-html"],
+        "content": [
+            { "html": "code", "if": { "setting": "askFirst", "is": false } },
+            {
+                "tag": "div",
+                "if": { "setting": "askFirst" },
+                "classes": ["sfpb-html-consent"],
+                "attributes": { "data-code": { "setting": "code" } },
+                "content": [
+                    {
+                        "tag": "p",
+                        "if": { "setting": "title" },
+                        "classes": ["fw-bold"],
+                        "content": [{ "text": "title" }]
+                    },
+                    { "tag": "p", "if": { "setting": "consentText" }, "content": [{ "text": "consentText" }] },
+                    { "tag": "button", "classes": ["btn", "btn-primary"], "content": [{ "text": "consentButton" }] }
+                ]
+            }
+        ]
+    }
+}

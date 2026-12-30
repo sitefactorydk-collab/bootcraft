@@ -46,6 +46,8 @@ final class PageReader
 
     private bool $stored = false;
 
+    private bool $mayUseHtml = false;
+
     /** The version of the page format that is being read. */
     private int $format = Page::SCHEMA_VERSION;
 
@@ -78,11 +80,20 @@ final class PageReader
      * @param Page|null                      $before The saved version of the same page, from readStored().
      * @param null|callable(string): string $filter  The site's own filter for formatted text. It runs on texts
      *                                               that are new or changed, and the result is cleaned again.
+     * @param bool                           $mayUseHtml Whether the user has the permission for raw HTML. Without it,
+     *                                                   only elements with raw HTML that $before holds can pass, with
+     *                                                   exactly the same settings.
      *
      * @throws InvalidPage
      */
-    public function read(string $json, ?Page $before = null, ?callable $filter = null): Page
-    {
+    public function read(
+        string $json,
+        ?Page $before = null,
+        ?callable $filter = null,
+        bool $mayUseHtml = false
+    ): Page {
+        $this->mayUseHtml = $mayUseHtml;
+
         $page = $this->process($json, false, $before, $filter);
 
         // Filled in defaults make a page larger. It must still be readable after it is saved.
@@ -282,6 +293,10 @@ final class PageReader
 
         $checked ??= $versionIsValid && !$isNewer ? $this->props($props, $definition, $version, "$path/props") : [];
 
+        if (!$this->stored && !$this->mayUseHtml && $definition->isRaw()) {
+            $this->checkSameHtml($checked, $definition, is_string($id) ? $id : '', "$path/props");
+        }
+
         if ($checked !== [] && $this->filter !== null && is_string($id)) {
             $checked = $this->filtered($checked, $definition, $this->before[$id][0] ?? null, "$path/props");
         }
@@ -294,6 +309,26 @@ final class PageReader
             $this->nodes($children, "$path/children", $definition, $depth + 1),
             styles: $this->styles($data['styles'] ?? [], $definition, "$path/styles")
         );
+    }
+
+    /**
+     * Somebody without the permission works on a page with raw HTML from somebody else. The element may be moved, get
+     * another look or be deleted, but not be changed. A copy has another id, so it does not pass either.
+     *
+     * @param array<string, mixed> $props
+     */
+    private function checkSameHtml(array $props, Definition $definition, string $id, string $path): void
+    {
+        $before = $this->before[$id][0] ?? null;
+
+        if ($before?->type !== $definition->type || $before->unavailable !== null || $before->props !== $props) {
+            $this->problem(
+                $path,
+                'html_not_allowed',
+                "$definition->type can only be added, copied or changed with the permission for raw HTML. Without it,"
+                    . ' the element can be moved or removed, and its settings must stay exactly as they are'
+            );
+        }
     }
 
     /**

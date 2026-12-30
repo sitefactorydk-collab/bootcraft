@@ -17,6 +17,7 @@ use Joomla\Database\DatabaseInterface;
 use Sitefactory\SFPageBuilder\Administrator\Ai\Gate;
 use Sitefactory\SFPageBuilder\Administrator\Element\ElementRepository;
 use Sitefactory\SFPageBuilder\Administrator\Model\AiModel;
+use Sitefactory\SFPageBuilder\Administrator\Model\PageModel;
 use Sitefactory\SFPageBuilder\Mcp\Access;
 use Sitefactory\SFPageBuilder\Mcp\OAuth\Authorization;
 use Sitefactory\SFPageBuilder\Mcp\OAuth\AuthorizationServer;
@@ -45,6 +46,11 @@ class AiController extends BaseController
         // The screen only offers this to users who may make elements. It is checked again on every request.
         if ($this->input->post->getBool('elements') && $user->authorise(ElementRepository::CREATE, $this->option)) {
             $access .= ' ' . Access::ELEMENTS;
+        }
+
+        // The same for raw HTML.
+        if ($this->input->post->getBool('html') && $user->authorise(PageModel::HTML, $this->option)) {
+            $access .= ' ' . Access::HTML;
         }
 
         $this->answer(static fn (AuthorizationServer $server, Authorization $request): string => $server->approve(

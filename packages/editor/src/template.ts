@@ -4,6 +4,8 @@
  * @license    GPL-2.0-or-later
  */
 
+import type { RawContext } from './raw-html';
+import { rawFrame } from './raw-html';
 import { parse, RichText } from './rich-text';
 import type { ResolveMedia } from './media';
 import { asStored, embedPage, embedProvider, mediaAddress } from './media';
@@ -54,7 +56,7 @@ interface Scope {
 
 /**
  * Fills in the template of an element for the preview. It must give the same HTML as TemplateRenderer.php;
- * tests/editor/preview.test.ts compares them.
+ * tests/editor/preview.test.ts compares them. The only difference is raw HTML, which is in a frame.
  */
 export class TemplateRenderer {
   private readonly richText: RichText;
@@ -62,6 +64,7 @@ export class TemplateRenderer {
   constructor(
     private readonly schema: Schema,
     private readonly resolveMedia: ResolveMedia = asStored,
+    private readonly raw: RawContext = { head: '', nothing: '', title: '' },
   ) {
     this.richText = new RichText(schema);
   }
@@ -72,7 +75,7 @@ export class TemplateRenderer {
    */
   render(document: Document, definition: Definition, props: Props, id: string, styles?: Styles): Rendered | null {
     const classes = new StyleClasses(this.schema, definition, id, styles);
-    const run = new Run(document, this.schema, this.richText, id, classes, this.resolveMedia);
+    const run = new Run(document, this.schema, this.richText, id, classes, this.resolveMedia, this.raw);
     const [element] = run.node(definition.template, {
       settings: byName(definition.settings),
       props,
@@ -94,6 +97,7 @@ class Run {
     private readonly id: string,
     private readonly styles: StyleClasses,
     private readonly resolveMedia: ResolveMedia,
+    private readonly raw: RawContext,
   ) {}
 
   node(node: TemplateNode, scope: Scope, parent?: Element): Node[] {
@@ -121,6 +125,10 @@ class Run {
         parent,
         [...body.childNodes].map((child) => this.document.importNode(child, true)),
       );
+    }
+
+    if (node.html !== undefined) {
+      return [rawFrame(this.document, String(scope.props[node.html]), this.id, this.raw)];
     }
 
     if (node.slot !== undefined) {

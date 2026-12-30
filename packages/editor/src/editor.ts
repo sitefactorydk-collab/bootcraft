@@ -10,7 +10,7 @@ import { childrenOf, contentOf, isElement, toComponent, toNode, toPage } from '.
 import type { Device } from './canvas';
 import { DEVICES, fit, isOnPage, move, rootUnderPointer, setCss, SETTLE_TIME, show, startCanvas } from './canvas';
 import { isAllowed, redraw, spotsOf } from './canvas-element';
-import { canCopy, copy, copyOf, paste } from './clipboard';
+import { copy, copyOf, paste, whyNotCopy } from './clipboard';
 import type { TextControl, Tools } from './controls';
 import { firstControl, settingsForm } from './controls';
 import { changeDesign } from './design-dialog';
@@ -45,8 +45,9 @@ const MESSAGE_TIME = 6000;
 /**
  * The full-screen editor: elements and layers on the left, the page in the middle, settings on the right.
  *
- * The option "unavailable" holds the ids of elements that the server cannot use as they were saved, and "design" the
- * global colours and fonts, also as CSS variables.
+ * The option "unavailable" holds the ids of elements that the server cannot use as they were saved, "mayUseHtml" says
+ * whether the user has the permission for raw HTML, and "design" holds the global colours and fonts, also as CSS
+ * variables.
  */
 export async function createEditor(
   container: HTMLElement,
@@ -55,10 +56,11 @@ export async function createEditor(
     schema: Schema;
     host: Host;
     unavailable?: string[];
+    mayUseHtml?: boolean;
     design?: { design: Design; css: string };
   },
 ): Promise<PageEditor> {
-  const elements = new Elements(options.schema, new Set(options.unavailable));
+  const elements = new Elements(options.schema, new Set(options.unavailable), options.mayUseHtml);
   const shell = new Shell(container, elements, options.host, options.page, options.design);
   await shell.start();
 
@@ -528,9 +530,10 @@ class Shell implements PageEditor {
 
     this.stopWriting();
     const node = toNode(component);
+    const reason = whyNotCopy(node, this.elements);
 
-    if (!canCopy(node, this.elements)) {
-      this.tell(this.host.translate('cannotCopy'));
+    if (reason !== null) {
+      this.tell(this.host.translate(reason));
 
       return false;
     }
@@ -562,9 +565,10 @@ class Shell implements PageEditor {
 
     this.stopWriting();
     const node = toNode(component);
+    const reason = whyNotCopy(node, this.elements);
 
-    if (!canCopy(node, this.elements)) {
-      this.tell(this.host.translate('cannotCopy'));
+    if (reason !== null) {
+      this.tell(this.host.translate(reason));
 
       return;
     }
@@ -1172,6 +1176,19 @@ class Shell implements PageEditor {
     this.openGroups.set(type, openGroups);
 
     const change = (name: string, value: unknown) => this.setSetting(component, name, value);
+
+    if (this.elements.isLocked(type)) {
+      const tools = { ...this.tools(), texts: undefined };
+
+      return [
+        h('p', { class: 'sfpb-help' }, this.host.translate('htmlLocked')),
+        h(
+          'fieldset',
+          { class: 'sfpb-locked', disabled: true },
+          ...settingsForm(settings, groups, props, change, tools, openGroups),
+        ),
+      ];
+    }
 
     return settingsForm(settings, groups, props, change, this.tools(), openGroups);
   }

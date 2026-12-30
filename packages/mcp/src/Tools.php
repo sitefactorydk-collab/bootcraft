@@ -41,6 +41,10 @@ final class Tools
 
     private const PAGES_PER_ANSWER = 50;
 
+    private const NO_HTML = 'You may not add, copy or change this element, because it can hold scripts. If a page'
+        . ' has one, you can move or remove it with edit_elements. To allow more, the user needs the permission for raw'
+        . ' HTML and has to connect you again. Do not try to do the same in another way.';
+
     private readonly PageRenderer $renderer;
 
     private readonly ?ElementTools $elements;
@@ -49,6 +53,8 @@ final class Tools
      * @param PageRenderer|null $renderer The one for visitors, with the addresses of the site and the PHP of add-ons.
      * @param ElementStore|null $elements Null if the user may not make elements.
      * @param Design|null       $design   The global colours and fonts of the website.
+     * @param bool              $mayUseHtml Whether the user may use raw HTML. The assistant also needs the access
+     *                                      for it. PageStore must check both again when it saves.
      */
     public function __construct(
         private readonly Registry $registry,
@@ -56,7 +62,8 @@ final class Tools
         private readonly string $access,
         ?PageRenderer $renderer = null,
         ?ElementStore $elements = null,
-        private readonly ?Design $design = null
+        private readonly ?Design $design = null,
+        private readonly bool $mayUseHtml = false
     ) {
         $this->renderer = $renderer ?? new PageRenderer($registry);
         $this->elements = $elements === null ? null : new ElementTools($registry, $elements, $this->renderer);
@@ -80,6 +87,11 @@ final class Tools
                 ? 'If no element fits, you can make a new one. Start with get_element_guide. '
                 : '')
             . self::NOTICE;
+    }
+
+    private function canUseHtml(): bool
+    {
+        return $this->mayUseHtml && Access::allows($this->access, Access::HTML);
     }
 
     /**
@@ -372,7 +384,8 @@ final class Tools
                     'title'       => $definition->title,
                     'description' => $definition->description,
                     'canContain'  => $this->canContain($definition),
-                ] + ($types === [] ? [] : $this->details($definition));
+                ] + ($definition->isRaw() && !$this->canUseHtml() ? ['restriction' => self::NO_HTML] : [])
+                  + ($types === [] ? [] : $this->details($definition));
             }
         }
 
@@ -463,7 +476,10 @@ final class Tools
         $reader = new PageReader($this->registry);
         $page   = isset($arguments->id)
             ? $reader->readStored($this->pages->get($arguments->id)->content)
-            : $reader->read(PageContent::fromElements($this->registry, $arguments->elements)->toJson());
+            : $reader->read(
+                PageContent::fromElements($this->registry, $arguments->elements)->toJson(),
+                mayUseHtml: $this->canUseHtml()
+            );
 
         return [
             'notice'      => self::NOTICE,

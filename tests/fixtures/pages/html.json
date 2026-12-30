@@ -1,0 +1,35 @@
+{
+    "schemaVersion": 2,
+    "root": [
+        {
+            "id": "s1",
+            "type": "section",
+            "version": 1,
+            "props": {},
+            "children": [
+                {
+                    "id": "h1",
+                    "type": "html",
+                    "version": 1,
+                    "props": {
+                        "code": "<table class=\"plain\"><tr><td>A &amp; B</td></tr></table>\n<script>window.shown = \"<b>\";</script>",
+                        "askFirst": false
+                    },
+                    "styles": { "marginBottom": { "base": 20 } },
+                    "children": []
+                },
+                {
+                    "id": "h2",
+                    "type": "html",
+                    "version": 1,
+                    "props": {
+                        "code": "<iframe src=\"https://example.com/?a=1&amp;b='2'\"></iframe><script>alert(\"</div>\")</script>",
+                        "title": "Map from <Example>"
+                    },
+                    "children": []
+                },
+                { "id": "h3", "type": "html", "version": 1, "props": {}, "children": [] }
+            ]
+        }
+    ]
+}

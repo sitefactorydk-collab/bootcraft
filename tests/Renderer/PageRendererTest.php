@@ -29,7 +29,7 @@ final class PageRendererTest extends TestCase
     public function testSamplePages(string $file): void
     {
         $registry = Registry::builtIn();
-        $page     = (new PageReader($registry))->read((string) file_get_contents($file));
+        $page     = (new PageReader($registry))->read((string) file_get_contents($file), mayUseHtml: true);
         $expected = rtrim((string) file_get_contents(substr($file, 0, -5) . '.html'), "\n");
 
         self::assertSame($expected, (new PageRenderer($registry))->render($page));

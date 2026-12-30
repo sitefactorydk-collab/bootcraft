@@ -86,8 +86,13 @@ export function registerElement(
   elements: Elements,
   translate: Translate,
   resolveMedia: ResolveMedia,
+  head: string,
 ): void {
-  const templates = new TemplateRenderer(elements.schema, resolveMedia);
+  const templates = new TemplateRenderer(elements.schema, resolveMedia, {
+    head,
+    nothing: translate('htmlNothing'),
+    title: translate('htmlPreview'),
+  });
   const parent = editor.Components.getType('default')?.view as unknown as ViewClass;
 
   const accepts = (source: Component, target: Component) => isAllowed(source, target, elements);

@@ -103,7 +103,19 @@ export interface Option {
 
 export interface Setting {
   name: string;
-  type: 'text' | 'richText' | 'integer' | 'boolean' | 'choice' | 'link' | 'color' | 'image' | 'file' | 'embed' | 'list';
+  type:
+    | 'text'
+    | 'richText'
+    | 'html'
+    | 'integer'
+    | 'boolean'
+    | 'choice'
+    | 'link'
+    | 'color'
+    | 'image'
+    | 'file'
+    | 'embed'
+    | 'list';
   title: string;
   description: string;
   control: string;
@@ -144,6 +156,8 @@ export interface TemplateNode {
   if?: Condition | Condition[];
   text?: string;
   richText?: string;
+  /** The setting with raw HTML. */
+  html?: string;
   slot?: string;
   tag?: string | { setting: string; map: Record<string, string> };
   link?: string;
@@ -179,10 +193,12 @@ export class Elements {
 
   /**
    * @param unavailable The ids of the elements that the server cannot use as they were saved.
+   * @param mayUseHtml  Whether the user may add and change raw HTML. The server checks it on every save.
    */
   constructor(
     readonly schema: Schema,
     readonly unavailable: ReadonlySet<string> = new Set(),
+    private readonly mayUseHtml = false,
   ) {
     const all = new Map(schema.elements.map((definition) => [definition.type, definition]));
     const layout = [...schema.root];
@@ -197,6 +213,11 @@ export class Elements {
 
   get(type: string): Definition | undefined {
     return this.byType.get(type);
+  }
+
+  /** Whether the user may only move, style and delete elements of this type. */
+  isLocked(type: string): boolean {
+    return !this.mayUseHtml && this.get(type)?.settings.some((setting) => setting.type === 'html') === true;
   }
 
   all(): Definition[] {

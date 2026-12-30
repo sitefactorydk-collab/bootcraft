@@ -15,6 +15,11 @@
             description="COM_SFPAGEBUILDER_ACTION_DESIGN_EDIT_DESC"
         />
         <action
+            name="html.edit"
+            title="COM_SFPAGEBUILDER_ACTION_HTML_EDIT"
+            description="COM_SFPAGEBUILDER_ACTION_HTML_EDIT_DESC"
+        />
+        <action
             name="ai.connect"
             title="COM_SFPAGEBUILDER_ACTION_AI_CONNECT"
             description="COM_SFPAGEBUILDER_ACTION_AI_CONNECT_DESC"

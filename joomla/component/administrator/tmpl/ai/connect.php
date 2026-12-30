@@ -12,6 +12,7 @@ use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
 use Sitefactory\SFPageBuilder\Administrator\Element\ElementRepository;
+use Sitefactory\SFPageBuilder\Administrator\Model\PageModel;
 use Sitefactory\SFPageBuilder\Mcp\Access;
 
 /** @var \Sitefactory\SFPageBuilder\Administrator\View\Ai\HtmlView $this */
@@ -20,6 +21,20 @@ $levels = [
     Access::READ    => ['COM_SFPAGEBUILDER_AI_ACCESS_READ', 'COM_SFPAGEBUILDER_AI_ACCESS_READ_DESC'],
     Access::DRAFT   => ['COM_SFPAGEBUILDER_AI_ACCESS_DRAFT', 'COM_SFPAGEBUILDER_AI_ACCESS_DRAFT_DESC'],
     Access::PUBLISH => ['COM_SFPAGEBUILDER_AI_ACCESS_PUBLISH', 'COM_SFPAGEBUILDER_AI_ACCESS_PUBLISH_DESC'],
+];
+
+// Name of the field => the permission that the user needs, and the texts.
+$additions = [
+    'elements' => [
+        ElementRepository::CREATE,
+        'COM_SFPAGEBUILDER_AI_ACCESS_ELEMENTS',
+        'COM_SFPAGEBUILDER_AI_ACCESS_ELEMENTS_DESC',
+    ],
+    'html'     => [
+        PageModel::HTML,
+        'COM_SFPAGEBUILDER_AI_ACCESS_HTML',
+        'COM_SFPAGEBUILDER_AI_ACCESS_HTML_DESC',
+    ],
 ];
 ?>
 <div class="row">
@@ -84,24 +99,26 @@ $levels = [
                         </div>
                     <?php endforeach; ?>
                 </fieldset>
-                <?php if ($this->getCurrentUser()->authorise(ElementRepository::CREATE, 'com_sfpagebuilder')) : ?>
-                    <div class="form-check mb-4">
-                        <input
-                            class="form-check-input"
-                            type="checkbox"
-                            name="elements"
-                            id="access-elements"
-                            value="1"
-                            aria-describedby="access-elements-help"
-                        >
-                        <label class="form-check-label" for="access-elements">
-                            <?php echo Text::_('COM_SFPAGEBUILDER_AI_ACCESS_ELEMENTS'); ?>
-                        </label>
-                        <div class="form-text" id="access-elements-help">
-                            <?php echo Text::_('COM_SFPAGEBUILDER_AI_ACCESS_ELEMENTS_DESC'); ?>
+                <?php foreach ($additions as $name => [$permission, $label, $help]) : ?>
+                    <?php if ($this->getCurrentUser()->authorise($permission, 'com_sfpagebuilder')) : ?>
+                        <div class="form-check mb-4">
+                            <input
+                                class="form-check-input"
+                                type="checkbox"
+                                name="<?php echo $name; ?>"
+                                id="access-<?php echo $name; ?>"
+                                value="1"
+                                aria-describedby="access-<?php echo $name; ?>-help"
+                            >
+                            <label class="form-check-label" for="access-<?php echo $name; ?>">
+                                <?php echo Text::_($label); ?>
+                            </label>
+                            <div class="form-text" id="access-<?php echo $name; ?>-help">
+                                <?php echo Text::_($help); ?>
+                            </div>
                         </div>
-                    </div>
-                <?php endif; ?>
+                    <?php endif; ?>
+                <?php endforeach; ?>
                 <input type="hidden" name="request" value="<?php echo $this->escape($this->rawRequest); ?>">
                 <?php echo HTMLHelper::_('form.token'); ?>
                 <button class="btn btn-primary" type="submit" name="task" value="ai.allow">

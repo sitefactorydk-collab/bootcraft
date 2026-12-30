@@ -18,6 +18,7 @@ declare(strict_types=1);
 
 use Sitefactory\SFPageBuilder\Elements\CustomElement;
 use Sitefactory\SFPageBuilder\Elements\EditorSchema;
+use Sitefactory\SFPageBuilder\Elements\Page;
 use Sitefactory\SFPageBuilder\Elements\PageReader;
 use Sitefactory\SFPageBuilder\Elements\Registry;
 use Sitefactory\SFPageBuilder\Elements\RichText;
@@ -38,14 +39,15 @@ $registry->add(CustomElement::make($example->name, ElementTools::fromLists($exam
 $task   = $argv[1] ?? '';
 $reader = new PageReader($registry);
 $pages  = new PageRenderer($registry);
+$read   = static fn (string $json): Page => $reader->read($json, mayUseHtml: true);
 $input  = $task === 'schema' ? [] : json_decode((string) stream_get_contents(STDIN), true, 512, JSON_THROW_ON_ERROR);
 
 $output = match ($task) {
     'schema' => (new EditorSchema($registry))->toArray(),
-    'render' => array_map(static fn (string $json): string => $pages->render($reader->read($json)), $input),
-    'css'    => array_map(static fn (string $json): string => $pages->css($reader->read($json)), $input),
+    'render' => array_map(static fn (string $json): string => $pages->render($read($json)), $input),
+    'css'    => array_map(static fn (string $json): string => $pages->css($read($json)), $input),
     'clean'  => array_map(static fn (string $html): string => RichText::clean($html), $input),
-    'save'   => array_map(static fn (string $json): string => $reader->read($json)->toJson(), $input),
+    'save'   => array_map(static fn (string $json): string => $read($json)->toJson(), $input),
 };
 
 echo json_encode($output, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);

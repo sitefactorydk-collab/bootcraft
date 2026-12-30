@@ -23,6 +23,9 @@ final class ToolsTest extends TestCase
 
     private MemoryPages $pages;
 
+    /** Whether the user has the permission for raw HTML. */
+    private bool $mayUseHtml = false;
+
     protected function setUp(): void
     {
         $this->registry = Registry::builtIn();
@@ -171,7 +174,9 @@ final class ToolsTest extends TestCase
     public function testEveryExampleIsValid(): void
     {
         $this->registry->addDirectory(dirname(__DIR__) . '/fixtures/addon');
-        $types = array_keys($this->registry->all());
+        $this->mayUseHtml = true;
+        $access           = Access::DRAFT . ' ' . Access::HTML;
+        $types            = array_keys($this->registry->all());
 
         foreach ($this->call('list_elements', ['types' => $types])['elements'] as $element) {
             $example = [$element['example']];
@@ -182,7 +187,7 @@ final class ToolsTest extends TestCase
                 }
             }
 
-            self::assertArrayHasKey('html', $this->call('preview_page', ['elements' => $example]));
+            self::assertArrayHasKey('html', $this->call('preview_page', ['elements' => $example], $access));
         }
     }
 
@@ -302,6 +307,56 @@ final class ToolsTest extends TestCase
         self::assertStringContainsString('"New"', $this->pages->records[1]->content);
     }
 
+    public function testRawHtmlNeedsBothThePermissionAndTheAccess(): void
+    {
+        $withHtml = Access::DRAFT . ' ' . Access::HTML;
+        $elements = [['type' => 'section', 'id' => 's1', 'children' => [
+            ['type' => 'html', 'id' => 'h1', 'props' => ['code' => '<script>a()</script>', 'askFirst' => false]],
+        ]]];
+        $new      = ['title' => 'Raw', 'elements' => $elements];
+
+        foreach ([[false, $withHtml], [true, Access::DRAFT], [true, Access::PUBLISH]] as [$may, $access]) {
+            $this->mayUseHtml = $may;
+            $this->refused('/permission for raw HTML/', 'create_page', $new, $access);
+            $this->refused('/permission for raw HTML/', 'preview_page', ['elements' => $elements], $access);
+            $listed = $this->call('list_elements', ['types' => ['html', 'text']], $access)['elements'];
+            self::assertSame(['html'], array_column(
+                array_filter($listed, static fn (array $element): bool => isset($element['restriction'])),
+                'type'
+            ));
+        }
+
+        self::assertSame([], $this->pages->records);
+        $page = $this->call('create_page', $new, $withHtml);
+        self::assertStringContainsString(
+            '<script>a()</script>',
+            $this->call('preview_page', ['id' => $page['id']], $withHtml)['html']
+        );
+        self::assertStringNotContainsString(
+            'restriction',
+            $this->json($this->call('list_elements', [], $withHtml))
+        );
+
+        // Without the access, the app can work around it.
+        $id   = $page['id'];
+        $edit = fn (array $operation): array => ['id' => $id, 'operations' => [$operation], 'revision' =>
+            $this->call('get_page', ['id' => $id])['revision']];
+        $this->refused('/raw HTML/', 'edit_elements', $edit(['op' => 'set', 'id' => 'h1', 'props' => ['code' => '']]));
+        $this->refused('/raw HTML/', 'edit_elements', $edit([
+            'op' => 'add', 'parent' => 's1', 'element' => ['id' => 'h2'] + $elements[0]['children'][0],
+        ]));
+        $this->refused('/raw HTML/', 'create_page', ['title' => 'Copy', 'copyOf' => $id]);
+        $page = $this->call('edit_elements', $edit([
+            'op' => 'add', 'parent' => 's1', 'index' => 0,
+            'element' => ['type' => 'heading', 'props' => ['text' => 'A']],
+        ]));
+        self::assertSame('<script>a()</script>', $page['elements'][0]['children'][1]['props']['code']);
+        $page = $this->call('edit_elements', $edit(['op' => 'move', 'id' => 'h1', 'parent' => 's1', 'index' => 0]));
+        self::assertSame('h1', $page['elements'][0]['children'][0]['id']);
+        $page = $this->call('edit_elements', $edit(['op' => 'remove', 'id' => 'h1']));
+        self::assertCount(1, $page['elements'][0]['children']);
+    }
+
     public function testContentIsMarkedAsContent(): void
     {
         $text = static fn (string $text): string => '{"schemaVersion":1,"root":[{"id":"s1","type":"section",'
@@ -321,7 +376,10 @@ final class ToolsTest extends TestCase
 
     private function tools(string $access = Access::DRAFT): Tools
     {
-        return new Tools($this->registry, $this->pages, $access);
+        // The CMS asks for the permission of the user and for the access of the app, too.
+        $this->pages->mayUseHtml = $this->mayUseHtml && Access::allows($access, Access::HTML);
+
+        return new Tools($this->registry, $this->pages, $access, mayUseHtml: $this->mayUseHtml);
     }
 
     /**

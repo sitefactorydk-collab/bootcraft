@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace Sitefactory\SFPageBuilder\Elements;
 
 use JsonException;
+use Sitefactory\SFPageBuilder\Elements\Setting\HtmlType;
 use Sitefactory\SFPageBuilder\Elements\Setting\Setting;
 
 /**
@@ -105,6 +106,12 @@ final class Definition
 
         $groups   = self::groups($data['groups'] ?? []);
         $settings = Setting::allFromArray($data['settings'], 'settings', array_keys($groups));
+
+        // Add-ons have PHP for what a template cannot do, and elements that are made on the website must not have it.
+        if (str_contains($data['type'], '/') && self::hasHtml($settings)) {
+            throw new InvalidDefinition('only elements of the page builder itself can have raw HTML');
+        }
+
         $used     = array_map(static fn (Setting $setting): ?string => $setting->group, $settings);
 
         if (array_diff(array_keys($groups), $used) !== []) {
@@ -163,6 +170,22 @@ final class Definition
         }
 
         return $names;
+    }
+
+    /**
+     * Whether it can hold raw HTML. Then a user needs a permission to add or change it.
+     */
+    public function isRaw(): bool
+    {
+        return self::hasHtml($this->settings);
+    }
+
+    /**
+     * @param array<string, Setting> $settings
+     */
+    private static function hasHtml(array $settings): bool
+    {
+        return array_filter($settings, static fn (Setting $setting): bool => $setting->type instanceof HtmlType) !== [];
     }
 
     public function accepts(self $child): bool

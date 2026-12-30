@@ -4,6 +4,7 @@
  * @license    GPL-2.0-or-later
  */
 
+import type { TextKey } from './host';
 import type { PageNode } from './page';
 import { defaults, isUnavailable, newId } from './page';
 import type { Elements } from './schema';
@@ -50,10 +51,19 @@ export function copyOf(node: PageNode): PageNode {
 }
 
 /**
- * An element that is not available here belongs to its place and its id: only the website can say what it is.
+ * Why the element cannot be copied, or null if it can. One that is not available here belongs to its place and its id:
+ * only the website can say what it is. A copy of raw HTML would be new raw HTML.
  */
-export function canCopy(node: PageNode, elements: Elements): boolean {
-  return !isUnavailable(node, elements) && node.children.every((child) => canCopy(child, elements));
+export function whyNotCopy(node: PageNode, elements: Elements): TextKey | null {
+  if (isUnavailable(node, elements)) {
+    return 'cannotCopy';
+  }
+
+  if (elements.isLocked(node.type)) {
+    return 'cannotCopyHtml';
+  }
+
+  return node.children.map((child) => whyNotCopy(child, elements)).find((reason) => reason !== null) ?? null;
 }
 
 /**
@@ -68,7 +78,12 @@ function usable(value: unknown, elements: Elements): PageNode | null {
   const { type, version, props, styles, children } = value as Partial<PageNode>;
   const definition = elements.get(String(type));
 
-  if (definition === undefined || definition.version !== version || !Array.isArray(children)) {
+  if (
+    definition === undefined ||
+    elements.isLocked(definition.type) ||
+    definition.version !== version ||
+    !Array.isArray(children)
+  ) {
     return null;
   }
 

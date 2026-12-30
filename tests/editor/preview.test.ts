@@ -32,6 +32,7 @@ describe('the preview has the same HTML as the public page', () => {
             {},
             {
               text: 'Text',
+              code: '<i>Code</i>',
               content: '<p>Text</p>',
               label: 'Label',
               title: 'Title',
@@ -42,7 +43,7 @@ describe('the preview has the same HTML as the public page', () => {
               file: { src: 'images/a.mp4' },
               embed: 'youtube:M7lc1UVf-VE',
             },
-            { source: 'external', embed: 'vimeo:76979871', file: { src: 'images/a.mp4' } },
+            { askFirst: false, code: '<i>Code</i>', source: 'external', embed: 'vimeo:76979871', file: { src: 'images/a.mp4' } },
           ].map((others) => {
             const known = definition.settings.map(({ name }) => name);
             const props = Object.fromEntries(Object.entries(others).filter(([name]) => known.includes(name)));
@@ -83,6 +84,8 @@ function valuesOf(setting: Setting): unknown[] {
         '<p>&nbsp;</p>',
         '<p>A &amp; <a href="/x?a=1&amp;b=2" target="_blank">b</a>\u00a0c</p>\n<ul><li>d</li></ul>',
       ];
+    case 'html':
+      return ['', ' ', '<p class="a">A &amp; b</p>\n<script>x("<\/p>")</script><b onclick="c()">c</b>'];
     case 'link':
       return ['', '/a?b=1&c=2', 'mailto:a@example.com'].flatMap((url) => [
         { url, newTab: false },

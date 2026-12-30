@@ -28,6 +28,9 @@ defined('_JEXEC') or die;
  */
 class PageModel extends AdminModel
 {
+    /** The permission for raw HTML. */
+    public const HTML = 'html.edit';
+
     private const SHOWN_PROBLEMS = 10;
 
     /**
@@ -48,6 +51,8 @@ class PageModel extends AdminModel
     /** @var Problem[] */
     private array $problems = [];
 
+    private bool $isHtmlRefused = false;
+
     /**
      * Whether the user may edit a page. "Edit own" is enough for pages that the user has created.
      */
@@ -67,6 +72,22 @@ class PageModel extends AdminModel
         $table = $this->getTable();
 
         return $table->load($id) && (int) $table->created_by === (int) $user->id;
+    }
+
+    /**
+     * Whether raw HTML can be added and changed here. Without it, what is on a page already can stay.
+     */
+    public function mayUseHtml(): bool
+    {
+        return !$this->isHtmlRefused && $this->getCurrentUser()->authorise(self::HTML, $this->option);
+    }
+
+    /**
+     * From now on, raw HTML is refused even if the user may use it. AI apps need more than the permission of the user.
+     */
+    public function refuseHtml(): void
+    {
+        $this->isHtmlRefused = true;
     }
 
     /**
@@ -195,7 +216,7 @@ class PageModel extends AdminModel
 
         try {
             $table->content = $this->getPageReader()
-                ->read($content, $before, ComponentHelper::filterText(...))
+                ->read($content, $before, ComponentHelper::filterText(...), $this->mayUseHtml())
                 ->toJson();
         } catch (InvalidPage $e) {
             $this->problems = $e->problems;

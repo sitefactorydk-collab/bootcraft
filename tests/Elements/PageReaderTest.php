@@ -107,9 +107,9 @@ final class PageReaderTest extends TestCase
     public function testReadingAndWritingAgainChangesNothing(string $file): void
     {
         $reader = new PageReader(Registry::builtIn());
-        $once   = $reader->read((string) file_get_contents($file))->toJson();
+        $once   = $reader->read((string) file_get_contents($file), mayUseHtml: true)->toJson();
 
-        self::assertSame($once, $reader->read($once)->toJson());
+        self::assertSame($once, $reader->read($once, mayUseHtml: true)->toJson());
         self::assertSame($once, $reader->readStored($once)->toJson());
     }
 
