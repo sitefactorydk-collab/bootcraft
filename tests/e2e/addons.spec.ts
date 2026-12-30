@@ -120,8 +120,11 @@ test('the preview of the FAQ looks like the public page', async ({ administratio
   const editor = await administration.createPage(title);
   await editor.load(content(FAQ));
   const id = new URL(tab.url()).searchParams.get('id');
-  // Without scripts, because the preview does not run them either.
-  const visitor = await browser.newContext({ javaScriptEnabled: false, locale: 'en-GB' });
+  // Without the script of the add-on, because the preview does not run it either.
+  const visitor = await browser.newContext({ locale: 'en-GB' });
+  await visitor.route('**/media/plg_sfpagebuilder_examplefaq/js/**', (route) =>
+    route.fulfill({ contentType: 'text/javascript', body: '' }),
+  );
   const site = await visitor.newPage();
 
   for (const [device, width] of [
