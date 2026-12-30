@@ -35,15 +35,18 @@ test('build, change and save a page with the keyboard alone', async ({ administr
   const editor = await administration.createPage(title);
   const { keyboard } = page;
   const tabTo = async (target: Locator): Promise<void> => {
+    const way: string[] = [];
+
     for (let i = 0; i < 60; i++) {
       if (await target.evaluate((element) => element === document.activeElement)) {
         return;
       }
 
       await keyboard.press('Tab');
+      way.push(await page.evaluate(() => document.activeElement?.outerHTML.slice(0, 120) ?? ''));
     }
 
-    throw new Error('Tab does not get there');
+    throw new Error(`Tab does not get there, but to:\n${way.join('\n')}`);
   };
 
   // From the top of the page, without ever using the mouse.
