@@ -154,7 +154,7 @@ Every element can also have a background image, under **Style > Background**.
 
 Videos can be files of the website, or on YouTube or Vimeo. Paste the address of the video, and visitors see a notice first. **Nothing is loaded from YouTube or Vimeo until they press the button**, and the answer is not stored. Mention these providers in your privacy policy.
 
-Joomla does not accept captions (`.vtt`) by itself. To upload them, add `vtt` under **Content > Media > Options** to the allowed extensions and to the document extensions. If your website sends a Content Security Policy, it must allow frames from `www.youtube-nocookie.com` and `player.vimeo.com`.
+Joomla does not accept captions (`.vtt`) by itself. To upload them, open **Content > Media > Options**, and add `vtt` to **Allowed Extensions** and **Legal Document Extensions**, and `text/vtt` to **Legal MIME Types**. If your website sends a Content Security Policy, it must allow frames from `www.youtube-nocookie.com` and `player.vimeo.com`.
 
 ### Copying, closing and the keyboard
 

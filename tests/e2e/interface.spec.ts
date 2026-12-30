@@ -150,7 +150,7 @@ test('write on the page and format the text there', async ({ administration, pag
   await keyboard.type('Cake');
   await keyboard.press('Shift+Home');
   await tool('Link').click();
-  await editor.panel.getByLabel('Address').fill('/cake');
+  await editor.panel.getByLabel('Address', { exact: true }).fill('/cake');
   await tool('Apply').click();
   await expect(editor.canvas.getByRole('link', { name: 'Cake' })).toBeVisible();
   await keyboard.press('Escape');

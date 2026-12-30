@@ -135,10 +135,10 @@ test('write and format text', async ({ administration, page: tab }) => {
     await keyboard.type('Cake');
     await keyboard.press('Shift+Home');
     await tool('Link').click();
-    await editor.panel.getByLabel('Address').fill('javascript:alert(1)');
+    await editor.panel.getByLabel('Address', { exact: true }).fill('javascript:alert(1)');
     await tool('Apply').click();
     await expect(editor.panel.getByRole('alert')).toContainText('Use an address on this site');
-    await editor.panel.getByLabel('Address').fill('/cake?a=1&b=2');
+    await editor.panel.getByLabel('Address', { exact: true }).fill('/cake?a=1&b=2');
     await tool('Apply').click();
 
     // In front of a new format, Firefox leaves a space that does not break the line.
