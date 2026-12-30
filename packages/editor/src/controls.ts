@@ -206,9 +206,12 @@ function integer(
   describedBy?: string,
 ): HTMLElement {
   const { min = 0, max = 0 } = setting;
+  const isSlider = setting.control === 'slider';
   const error = errorText();
+  // Screen readers know the value from the slider itself.
+  const shown = h('output', { 'aria-hidden': 'true' }, String(value));
   const input = h('input', {
-    type: setting.control === 'slider' ? 'range' : 'number',
+    type: isSlider ? 'range' : 'number',
     id: uniqueId(),
     min,
     max,
@@ -217,6 +220,7 @@ function integer(
     input: () => {
       const number = input.valueAsNumber;
       const isValid = Number.isInteger(number) && number >= min && number <= max;
+      shown.textContent = input.value;
       showError(input, error, isValid ? '' : tools.translate('notNumber', String(min), String(max)));
 
       if (isValid) {
@@ -226,7 +230,17 @@ function integer(
   });
   input.value = String(value);
 
-  return h('div', {}, labelled(label, input), error);
+  if (!isSlider) {
+    return h('div', {}, labelled(label, input), error);
+  }
+
+  return h(
+    'div',
+    { class: 'sfpb-field' },
+    h('label', { class: 'sfpb-label', for: input.id }, label),
+    h('div', { class: 'sfpb-slider' }, input, shown),
+    error,
+  );
 }
 
 function checkbox(label: string, value: boolean, onChange: Change, describedBy?: string): HTMLElement {
@@ -453,10 +467,11 @@ function list(setting: Setting, value: Props[], onChange: Change, tools: Tools, 
     }
 
     const made = entry(props);
+    // Before it is on the page. Chrome does not focus anything in an entry that has just been opened.
+    made.element.open = true;
     entries.splice(at, 0, made);
     arrange();
     changed();
-    made.element.open = true;
     firstControl(made.element)?.focus();
     tools.announce(translate('addedElement', itemTitle));
   }

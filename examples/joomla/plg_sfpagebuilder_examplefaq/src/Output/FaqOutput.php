@@ -57,7 +57,7 @@ final class FaqOutput extends ElementOutput
                 $answer = $context->richText($question['answer']);
                 $answer = trim((string) preg_replace('/\s+/u', ' ', strip_tags($answer, self::TAGS)));
 
-                if ($answer !== '' && self::isShown($category, $question)) {
+                if (trim(strip_tags($answer)) !== '' && self::isShown($category, $question)) {
                     $entities[] = [
                         '@type'          => 'Question',
                         'name'           => trim($question['question']),

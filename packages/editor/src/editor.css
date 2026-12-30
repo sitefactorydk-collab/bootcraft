@@ -83,6 +83,15 @@
   outline: none;
 }
 
+/* The administration makes a box out of these. */
+.sfpb :is(details, summary, details[open] > summary) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
 /* Buttons. GrapesJS has its own, which start with "gjs-". */
 .sfpb :is(.sfpb-bar a, .sfpb-bar button, .sfpb-alert button, .sfpb-panel button) {
   min-height: 32px;
@@ -302,35 +311,28 @@
 
 .sfpb-setting details {
   margin: 8px 0 0;
-  padding: 0;
-  border: 0;
-  background: none;
 }
 
-.sfpb-setting summary {
-  margin: 0;
+.sfpb .sfpb-setting summary {
   padding: 2px 0;
-  border: 0;
-  background: none;
   color: var(--sfpb-accent);
   cursor: pointer;
 }
 
-.sfpb-setting details.sfpb-item {
+.sfpb .sfpb-item {
   margin: 0;
   border: 1px solid var(--sfpb-line);
   border-radius: 4px;
 }
 
-.sfpb-group {
-  margin: 18px 0 0;
+.sfpb .sfpb-group {
+  margin-top: 18px;
   border-top: 1px solid var(--sfpb-line);
 }
 
-.sfpb-group > summary {
-  margin: 0;
-  padding: 10px 0 2px;
-  font-size: 14px;
+.sfpb .sfpb-group > summary {
+  padding: 12px 0 0;
+  font-size: 15px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -350,18 +352,35 @@
   margin-bottom: 12px;
 }
 
-.sfpb-setting .sfpb-item > summary {
+.sfpb .sfpb-setting .sfpb-item > summary {
   padding: 7px 10px;
   color: inherit;
   overflow-wrap: anywhere;
 }
 
-.sfpb-item[open] > summary {
+.sfpb .sfpb-item[open] > summary {
+  border-radius: 4px 4px 0 0;
   background: var(--sfpb-soft);
 }
 
 .sfpb-item .sfpb-actions {
   flex-wrap: wrap;
+}
+
+.sfpb-slider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sfpb-slider input {
+  flex: 1;
+  min-width: 0;
+}
+
+.sfpb-slider output {
+  min-width: 3ch;
+  text-align: end;
 }
 
 .sfpb-color {

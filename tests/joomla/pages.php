@@ -389,7 +389,7 @@ sql('UPDATE ' . TABLE . ' SET content = ? WHERE id = ?', [$saved, $second]);
 $html = $visitor->get("index.php/component/sfpagebuilder/page/$second-links");
 check('the rest of the page is still shown', $visitor->status === 200 && has($html, 'Visible</h'));
 $html = $admin->get("administrator/index.php?option=com_sfpagebuilder&task=page.edit&id=$second");
-check('the editor names the missing element', has($html, 'vendor/faq', 'an add-on is missing or disabled'));
+check('the editor names the missing element', has($html, 'vendor/faq', 'an add-on is missing, disabled'));
 save($admin, $second, ['title' => 'Links', 'alias' => 'links', 'content' => str_replace('Visible', 'Changed', $saved)]);
 $after = (string) column($second, 'content');
 $kept  = (string) json_encode($faq, JSON_UNESCAPED_SLASHES);

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # Installs, updates and uninstalls the package on a new, real Joomla site and checks every step.
-# In between, pages.php tests the pages themselves, and ai.php tests AI access.
+# In between, pages.php tests the pages themselves, ai.php tests AI access, and addons.php tests add-ons.
 #
 # Usage:   tests/joomla/install-cycle.sh <joomla-version> [browser ...]
 # Example: tests/joomla/install-cycle.sh 6.2.2 chromium firefox
@@ -25,8 +25,8 @@ DB_NAME="${DB_NAME:-sfpb_test}"
 PORT="${PORT:-8090}"
 
 # The version that the update starts from. It is built from this commit.
-OLD_VERSION='0.5.0'
-OLD_COMMIT='8a10e83f51127ffce4c300114c4a25e13b9995c8'
+OLD_VERSION='0.6.0'
+OLD_COMMIT='80480a1962bc131e6135171bace527ad52e7d73c'
 
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 WORK="$(mktemp -d)"
@@ -125,6 +125,7 @@ php "$REPO/build/build.php" --output="$WORK/zips" >/dev/null
 NEW_VERSION="$(php -r 'echo json_decode(file_get_contents($argv[1]))->version;' "$REPO/project.json")"
 OLD_ZIP="$WORK/zips/pkg_sfpagebuilder-$OLD_VERSION.zip"
 NEW_ZIP="$WORK/zips/pkg_sfpagebuilder-$NEW_VERSION.zip"
+FAQ_ZIP="$(echo "$WORK"/zips/plg_sfpagebuilder_examplefaq-*.zip)"
 
 if [ -z "${JOOMLA_ZIP:-}" ]; then
     JOOMLA_ZIP="$WORK/joomla.zip"
@@ -150,7 +151,7 @@ echo 'Install'
 joomla extension:install --path="$OLD_ZIP" >"$WORK/out" || { cat "$WORK/out" >&2; fail 'installs'; }
 expect 'package is registered' "$OLD_VERSION" "$(installed_version pkg_sfpagebuilder)"
 expect 'component is registered' "$OLD_VERSION" "$(installed_version com_sfpagebuilder)"
-expect 'database version is recorded' 0.3.0 "$(sql "SELECT version_id FROM t_schemas JOIN t_extensions USING (extension_id) WHERE element = 'com_sfpagebuilder'")"
+expect 'database version is recorded' 0.6.0 "$(sql "SELECT version_id FROM t_schemas JOIN t_extensions USING (extension_id) WHERE element = 'com_sfpagebuilder'")"
 expect 'administration menu item exists' 1 "$(sql "SELECT COUNT(*) FROM t_menu WHERE client_id = 1 AND link LIKE '%option=com_sfpagebuilder%'")"
 log_in
 check_screen 'No pages have been created yet'
@@ -176,6 +177,7 @@ check_screen 'No pages have been created yet'
 
 php "$REPO/tests/joomla/pages.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" || fail 'pages'
 php "$REPO/tests/joomla/ai.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" || fail 'AI access'
+php "$REPO/tests/joomla/addons.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" "$FAQ_ZIP" || fail 'add-ons'
 
 echo 'Reinstall and downgrade'
 PAGES="$(sql 'SELECT COUNT(*), MD5(GROUP_CONCAT(MD5(content) ORDER BY id)) FROM t_sfpagebuilder_pages')"
@@ -192,7 +194,9 @@ joomla extension:remove "$(sql "SELECT extension_id FROM t_extensions WHERE elem
 expect 'no database records are left' 0 "$(count_records)"
 expect 'no tables are left' '' "$(sql "SHOW TABLES LIKE '%sfpagebuilder%'")"
 # Joomla 6 keeps compiled language files of every extension in its own cache, so that is left out.
-expect 'no files are left' '' "$(find "$SITE" -iname '*sfpagebuilder*' -not -path "$SITE/administrator/cache/*")"
+# It also keeps the empty folder of a plugin group.
+expect 'no files are left' '' "$(find "$SITE" -iname '*sfpagebuilder*' -not -path "$SITE/administrator/cache/*" \
+    -not \( -path "$SITE/plugins/sfpagebuilder" -empty \))"
 
 echo 'New installation'
 joomla extension:install --path="$NEW_ZIP" >"$WORK/out" || { cat "$WORK/out" >&2; fail 'installs'; }
@@ -201,6 +205,7 @@ check_screen 'No pages have been created yet'
 
 if [ $# -gt 0 ]; then
     echo "Browsers: $*"
+    joomla extension:install --path="$FAQ_ZIP" >"$WORK/out" || { cat "$WORK/out" >&2; fail 'the FAQ installs'; }
     # On the first login, Joomla's welcome tour leaves the page that was opened.
     sql 'UPDATE t_guidedtours SET autostart = 0'
     # This plugin contacts Joomla's servers, and reports an error if the browser moves on before the answer.

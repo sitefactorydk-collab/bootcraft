@@ -282,4 +282,31 @@ export const test = base.extend<{ administration: Administration; trouble: strin
   },
 });
 
+/** Position, size and look of everything inside an element. */
+export async function looks(container: Locator): Promise<{ look: object; box: number[] }[]> {
+  return container.evaluate(async (root) => {
+    await root.ownerDocument.fonts.ready;
+    const start = root.getBoundingClientRect();
+    const view = root.ownerDocument.defaultView as Window;
+    const styles = [
+      'display', 'color', 'background-color', 'font-family', 'font-size', 'font-weight', 'font-style', 'line-height',
+      'text-align', 'text-decoration-line', 'margin', 'padding', 'border',
+    ]; // prettier-ignore
+
+    return [...root.querySelectorAll('*:not(script)')].map((item) => {
+      const { x, y, width, height } = item.getBoundingClientRect();
+      const style = view.getComputedStyle(item);
+
+      return {
+        look: {
+          tag: item.localName,
+          text: item.children.length === 0 ? item.textContent : '',
+          style: Object.fromEntries(styles.map((name) => [name, style.getPropertyValue(name)])),
+        },
+        box: [x - start.x, y - start.y, width, height],
+      };
+    });
+  });
+}
+
 export { expect };

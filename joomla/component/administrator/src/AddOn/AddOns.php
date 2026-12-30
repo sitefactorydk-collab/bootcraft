@@ -167,11 +167,15 @@ final class AddOns implements OutputProvider
     }
 
     /**
-     * @return string[] The enabled add-ons.
+     * @return string[] The enabled add-ons. If two bring the same type of element, the one that was installed first
+     *                  keeps it.
      */
     private static function names(): array
     {
-        return array_map(static fn (object $plugin): string => $plugin->name, PluginHelper::getPlugin(self::GROUP));
+        $plugins = PluginHelper::getPlugin(self::GROUP);
+        usort($plugins, static fn (object $a, object $b): int => (int) $a->id <=> (int) $b->id);
+
+        return array_map(static fn (object $plugin): string => $plugin->name, $plugins);
     }
 
     private function read(string $name): void
