@@ -3,7 +3,7 @@
 The plan has five phases, split into milestones. **Each milestone is worked on in its own chat.** The Git repository and this file carry the work from one chat to the next.
 
 - **Repository:** https://github.com/sitefactorydk-collab/sf-page-builder
-- **Current milestone:** 2.0c (it can be done before 2.0b)
+- **Current milestone:** 2.0b
 
 ## Status
 
@@ -20,7 +20,7 @@ Use: `Not started`, `In progress`, `Blocked` or `Done`.
 | **Phase 2: Usable builder** | | | |
 | 2.0a AI access: pages (MCP server) | Done | 0.6.0 | 30 December 2026 |
 | 2.0b AI access: new elements | Not started | | |
-| 2.0c Add-ons as Joomla plugins | Not started | | |
+| 2.0c Add-ons as Joomla plugins | Done | 0.7.1 | 30 December 2026 |
 | 2.1 Editor interface | Not started | | |
 | 2.2 Styling and responsive design | Not started | | |
 | 2.3 Content elements | Not started | | |
