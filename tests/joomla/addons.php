@@ -70,6 +70,8 @@ function install(string $zip): void
     }
 
     clearCache();
+    // The web server only looks every two seconds whether PHP files have changed, and this was another process.
+    sleep(3);
 }
 
 function addOnId(string $name): int
