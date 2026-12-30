@@ -702,6 +702,9 @@ class Shell implements PageEditor {
 
     if (isOnPage(this.editor, component)) {
       redraw(component);
+      // GrapesJS still has the old element, for its buttons and for the label under the mouse.
+      this.editor.getModel().setHovered(undefined);
+      this.editor.trigger('component:update', component);
       control?.show(String(contentOf(component).props[setting]));
     }
 

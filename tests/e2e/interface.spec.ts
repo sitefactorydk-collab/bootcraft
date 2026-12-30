@@ -128,6 +128,15 @@ test('write on the page and format the text there', async ({ administration, pag
   await expect(editor.canvas.locator('[contenteditable]')).toHaveCount(0);
   await expect(title1).toHaveText('Our café  <b>');
 
+  // The buttons and the label are at the element again, and not where the old one was drawn.
+  for (const part of ['.gjs-toolbar-item:visible', '.gjs-badge:visible']) {
+    await expect(async () => {
+      const [found, box] = [await page.locator(part).first().boundingBox({ timeout: 500 }), await title1.boundingBox()];
+      expect(Math.abs((found?.y ?? 0) - (box?.y ?? 0))).toBeLessThan(80);
+      expect(found?.x).toBeGreaterThan((box?.x ?? 0) - 5);
+    }).toPass({ timeout: 5_000 });
+  }
+
   await text.dblclick({ position: { x: 10, y: 10 } });
   await expect(editor.panel.getByText('You are writing on the page.')).toBeVisible();
   await keyboard.press('End');
