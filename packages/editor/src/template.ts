@@ -5,7 +5,17 @@
  */
 
 import { parse, RichText } from './rich-text';
-import type { ClassEntry, Condition, Definition, Link, Props, Schema, Setting, TemplateNode } from './schema';
+import type {
+  AttributeValue,
+  ClassEntry,
+  Condition,
+  Definition,
+  Link,
+  Props,
+  Schema,
+  Setting,
+  TemplateNode,
+} from './schema';
 
 /** Where the elements inside this one go: in front of the anchor. */
 export interface Slot {
@@ -20,6 +30,14 @@ export interface Rendered {
 
 const BASE = 'base';
 
+/** What a template can use at one place: the settings of the element, and inside a loop also those of the entry. */
+interface Scope {
+  settings: Map<string, Setting>;
+  props: Props;
+  /** The positions in the loops around, such as "-0-2". */
+  loop: string;
+}
+
 /**
  * Fills in the template of an element for the preview. It must give the same HTML as TemplateRenderer.php;
  * tests/editor/preview.test.ts compares them.
@@ -32,12 +50,12 @@ export class TemplateRenderer {
   }
 
   /**
+   * @param id The id of the element.
    * @returns null if visitors would not see anything of this element.
    */
-  render(document: Document, definition: Definition, props: Props): Rendered | null {
-    const settings = new Map(definition.settings.map((setting) => [setting.name, setting]));
-    const run = new Run(document, this.schema, this.richText, settings, props);
-    const [element] = run.node(definition.template);
+  render(document: Document, definition: Definition, props: Props, id: string): Rendered | null {
+    const run = new Run(document, this.schema, this.richText, id);
+    const [element] = run.node(definition.template, { settings: byName(definition.settings), props, loop: '' });
 
     return element === undefined ? null : { element: element as Element, slot: run.slot };
   }
@@ -50,21 +68,20 @@ class Run {
     private readonly document: Document,
     private readonly schema: Schema,
     private readonly richText: RichText,
-    private readonly settings: Map<string, Setting>,
-    private readonly props: Props,
+    private readonly id: string,
   ) {}
 
-  node(node: TemplateNode, parent?: Element): Node[] {
-    if (node.if !== undefined && !this.applies(node.if)) {
+  node(node: TemplateNode, scope: Scope, parent?: Element): Node[] {
+    if (node.if !== undefined && !applies(node.if, scope.settings, scope.props, this.richText)) {
       return [];
     }
 
     if (node.text !== undefined) {
-      return [this.document.createTextNode(String(this.props[node.text]))];
+      return [this.document.createTextNode(String(scope.props[node.text]))];
     }
 
     if (node.richText !== undefined) {
-      const body = parse(this.richText.clean(String(this.props[node.richText])));
+      const body = parse(this.richText.clean(String(scope.props[node.richText])));
 
       return [...body.childNodes].map((child) => this.document.importNode(child, true));
     }
@@ -76,42 +93,55 @@ class Run {
       return [anchor];
     }
 
-    return [this.tag(node)];
+    if (node.each !== undefined) {
+      const settings = new Map([...scope.settings, ...byName(scope.settings.get(node.each)?.item?.settings ?? [])]);
+
+      return (scope.props[node.each] as Props[]).flatMap((item, i) => {
+        const inside = { settings, props: { ...scope.props, ...item }, loop: `${scope.loop}-${i}` };
+
+        return (node.content ?? []).flatMap((child) => this.node(child, inside, parent));
+      });
+    }
+
+    return [this.tag(node, scope)];
   }
 
-  private tag(node: TemplateNode): Element {
+  private tag(node: TemplateNode, scope: Scope): Element {
     const tag =
-      typeof node.tag === 'object' ? mapped(node.tag.map, this.props[node.tag.setting]) : (node.tag as string);
+      typeof node.tag === 'object' ? mapped(node.tag.map, scope.props[node.tag.setting]) : (node.tag as string);
     const element = this.document.createElement(tag);
 
-    for (const [name, value] of this.attributes(node)) {
-      if (value !== '') {
+    for (const [name, value] of this.attributes(node, scope)) {
+      if (value === true) {
+        element.setAttribute(name, '');
+      } else if (value !== '' && value !== false) {
         element.setAttribute(name, value);
       }
     }
 
     if (!this.schema.voidTags.includes(tag)) {
-      element.append(...(node.content ?? []).flatMap((child) => this.node(child, element)));
+      element.append(...(node.content ?? []).flatMap((child) => this.node(child, scope, element)));
     }
 
     return element;
   }
 
-  private attributes(node: TemplateNode): Map<string, string> {
-    const classes = (node.classes ?? []).flatMap((entry) => this.classes(entry));
-    const attributes = new Map([['class', [...new Set(classes)].join(' ')]]);
+  private attributes(node: TemplateNode, scope: Scope): Map<string, string | boolean> {
+    const classes = (node.classes ?? []).flatMap((entry) => this.classes(entry, scope));
+    const attributes = new Map<string, string | boolean>([['class', [...new Set(classes)].join(' ')]]);
 
-    for (const [name, value] of Object.entries(node.attributes ?? {})) {
-      if (typeof value === 'string') {
-        attributes.set(name, value);
-      } else {
-        const setting = this.props[value.setting];
-        attributes.set(name, value.map === undefined ? String(setting) : mapped(value.map, setting));
-      }
+    if (node.tag === 'button') {
+      attributes.set('type', 'button');
     }
 
+    for (const [name, value] of Object.entries(node.attributes ?? {})) {
+      attributes.set(name, this.attribute(name, value, scope));
+    }
+
+    attributes.set('style', this.variables(node, scope));
+
     if (node.link !== undefined) {
-      const link = this.props[node.link] as Link;
+      const link = scope.props[node.link] as Link;
 
       if (link.url !== '' && this.richText.isSafeUrl(link.url)) {
         attributes.set('href', link.url);
@@ -125,12 +155,57 @@ class Run {
     return attributes;
   }
 
-  private classes(entry: ClassEntry): string[] {
+  private attribute(name: string, value: AttributeValue, scope: Scope): string | boolean {
+    if (typeof value !== 'object') {
+      return value;
+    }
+
+    if ('id' in value) {
+      return `sfpb-${this.id}-${value.id}${scope.loop}`;
+    }
+
+    const setting = scope.props[value.setting];
+
+    if (this.schema.booleans.includes(name)) {
+      return setting === true;
+    }
+
+    if (name === 'id') {
+      return new RegExp(this.schema.idPattern).test(String(setting)) ? String(setting) : '';
+    }
+
+    return value.map === undefined ? String(setting) : mapped(value.map, setting);
+  }
+
+  /** Settings as CSS variables. A responsive one gives a variable for every screen size. */
+  private variables(node: TemplateNode, scope: Scope): string {
+    return Object.entries(node.variables ?? {})
+      .flatMap(([name, { setting, unit = '' }]) => {
+        const value = scope.props[setting];
+
+        if (scope.settings.get(setting)?.responsive !== true) {
+          return [[name, value, unit]];
+        }
+
+        let last: unknown;
+
+        return this.schema.breakpoints.map((breakpoint) => {
+          last = (value as Record<string, unknown>)[breakpoint] ?? last;
+
+          return [breakpoint === BASE ? name : `${name}-${breakpoint}`, last, unit];
+        });
+      })
+      .filter(([, value]) => /^#?[A-Za-z0-9_-]+$/.test(String(value)))
+      .map(([name, value, unit]) => `${name}:${value}${unit};`)
+      .join('');
+  }
+
+  private classes(entry: ClassEntry, scope: Scope): string[] {
     if (typeof entry === 'string') {
       return [entry];
     }
 
-    if (entry.if !== undefined && !this.applies(entry.if)) {
+    if (entry.if !== undefined && !applies(entry.if, scope.settings, scope.props, this.richText)) {
       return [];
     }
 
@@ -138,8 +213,8 @@ class Run {
       return [entry.class as string];
     }
 
-    const value = this.props[entry.setting];
-    const isResponsive = this.settings.get(entry.setting)?.responsive === true;
+    const value = scope.props[entry.setting];
+    const isResponsive = scope.settings.get(entry.setting)?.responsive === true;
     const values = isResponsive ? (value as Record<string, unknown>) : { [BASE]: value };
 
     // In the fixed order, because the preview also shows settings that have just been changed.
@@ -156,33 +231,45 @@ class Run {
       })
       .filter((name) => name !== '');
   }
+}
 
-  private applies(condition: Condition): boolean {
-    const value = this.props[condition.setting];
+export function byName(settings: Setting[]): Map<string, Setting> {
+  return new Map(settings.map((setting) => [setting.name, setting]));
+}
 
-    if ('is' in condition && value !== condition.is) {
-      return false;
-    }
+/** Whether the "if" of a template or a setting is true. */
+export function applies(
+  condition: Condition,
+  settings: Map<string, Setting>,
+  props: Props,
+  richText: RichText,
+): boolean {
+  const value = props[condition.setting];
 
-    if ('isNot' in condition) {
-      return value !== condition.isNot;
-    }
+  if ('is' in condition && value !== condition.is) {
+    return false;
+  }
 
-    if ('is' in condition) {
-      return true;
-    }
+  if ('isNot' in condition) {
+    return value !== condition.isNot;
+  }
 
-    // Without a comparison, the question is whether the setting holds anything.
-    switch (this.settings.get(condition.setting)?.type) {
-      case 'boolean':
-        return value === true;
-      case 'link':
-        return (value as Link).url !== '';
-      case 'richText':
-        return !this.richText.isEmpty(String(value));
-      default:
-        return /[^ \t\n\r\0\v]/.test(String(value));
-    }
+  if ('is' in condition) {
+    return true;
+  }
+
+  // Without a comparison, the question is whether the setting holds anything.
+  switch (settings.get(condition.setting)?.type) {
+    case 'boolean':
+      return value === true;
+    case 'link':
+      return (value as Link).url !== '';
+    case 'list':
+      return (value as Props[]).length > 0;
+    case 'richText':
+      return !richText.isEmpty(String(value));
+    default:
+      return /[^ \t\n\r\0\v]/.test(String(value));
   }
 }
 

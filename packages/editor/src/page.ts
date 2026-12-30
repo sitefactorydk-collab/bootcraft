@@ -4,7 +4,7 @@
  * @license    GPL-2.0-or-later
  */
 
-import type { Elements, Props } from './schema';
+import type { Elements, Props, Setting } from './schema';
 
 /** One element as it is stored. */
 export interface PageNode {
@@ -37,6 +37,10 @@ export function isUnavailable(node: PageNode, elements: Elements): boolean {
   return definition === undefined || node.version > definition.version;
 }
 
+export function defaults(settings: Setting[]): Props {
+  return Object.fromEntries(settings.map((setting) => [setting.name, structuredClone(setting.default)]));
+}
+
 export function createNode(type: string, elements: Elements, props: Props = {}, children: PageNode[] = []): PageNode {
   const definition = elements.get(type);
 
@@ -44,13 +48,11 @@ export function createNode(type: string, elements: Elements, props: Props = {}, 
     throw new Error(`There is no element of type ${type}`);
   }
 
-  const defaults = definition.settings.map((setting) => [setting.name, structuredClone(setting.default)]);
-
   return {
     id: newId(),
     type,
     version: definition.version,
-    props: { ...Object.fromEntries(defaults), ...props },
+    props: { ...defaults(definition.settings), ...props },
     children,
   };
 }

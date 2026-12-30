@@ -13,6 +13,11 @@ export interface Schema {
   root: string[];
   breakpoints: string[];
   voidTags: string[];
+  /** Attributes that are there or not. */
+  booleans: string[];
+  /** What a setting must hold to be used as an id. */
+  idPattern: string;
+  colorPattern: string;
   url: { pattern: string; maxLength: number };
   richText: { allowed: [string, string[]][]; dropped: string[]; blocks: string[]; paragraphs: string[] };
   elements: Definition[];
@@ -26,8 +31,15 @@ export interface Definition {
   group: string;
   /** Types it may contain, and "@group" for a whole group. */
   children: string[];
+  /** Groups in the settings panel. Settings without one come first. */
+  groups: Group[];
   settings: Setting[];
   template: TemplateNode;
+}
+
+export interface Group {
+  name: string;
+  title: string;
 }
 
 export interface Option {
@@ -37,7 +49,7 @@ export interface Option {
 
 export interface Setting {
   name: string;
-  type: 'text' | 'richText' | 'integer' | 'boolean' | 'choice' | 'link';
+  type: 'text' | 'richText' | 'integer' | 'boolean' | 'choice' | 'link' | 'color' | 'list';
   title: string;
   description: string;
   control: string;
@@ -47,6 +59,12 @@ export interface Setting {
   min?: number;
   max?: number;
   options?: Option[];
+  /** For a list: what one entry is called, and its settings. */
+  item?: { title: string; settings: Setting[] };
+  maxItems?: number;
+  /** The setting is only shown if this applies. */
+  if?: Condition;
+  group?: string;
 }
 
 export interface Condition {
@@ -65,10 +83,7 @@ export type ClassEntry =
       omitBase?: unknown;
     };
 
-export interface Mapped {
-  setting: string;
-  map?: Record<string, string>;
-}
+export type AttributeValue = string | true | { id: string } | { setting: string; map?: Record<string, string> };
 
 /** See docs/element-definitions.md. PHP has checked every template before it gets here. */
 export interface TemplateNode {
@@ -79,7 +94,9 @@ export interface TemplateNode {
   tag?: string | { setting: string; map: Record<string, string> };
   link?: string;
   classes?: ClassEntry[];
-  attributes?: Record<string, string | Mapped>;
+  attributes?: Record<string, AttributeValue>;
+  variables?: Record<string, { setting: string; unit?: string }>;
+  each?: string;
   content?: TemplateNode[];
 }
 

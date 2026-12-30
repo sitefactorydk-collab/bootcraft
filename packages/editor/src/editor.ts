@@ -8,7 +8,7 @@ import type { Component, Editor } from 'grapesjs';
 import { childrenOf, contentOf, isElement, toComponent, toPage } from './adapter';
 import type { Device } from './canvas';
 import { DEVICES, fit, show, startCanvas } from './canvas';
-import { settingControl } from './controls';
+import { firstControl, settingsForm } from './controls';
 import { h } from './dom';
 import type { Host, Problem } from './host';
 import type { Page, PageNode } from './page';
@@ -313,7 +313,7 @@ class Shell implements PageEditor {
     }
 
     this.select(added);
-    this.firstControl().focus();
+    (firstControl(this.panel) ?? this.panelHeading())?.focus();
     this.status.textContent = this.host.translate('addedElement', this.titleOf(type));
   }
 
@@ -396,14 +396,6 @@ class Shell implements PageEditor {
     return this.elements.get(type)?.title ?? type;
   }
 
-  /** Where typing starts. In front of the text itself, the text editor has its own buttons. */
-  private firstControl(): HTMLElement {
-    const controls = this.panel.querySelectorAll<HTMLElement>('input, select, [contenteditable]');
-    const first = [...controls].find((control) => control.closest('.sfpb-text-tools, [hidden]') === null);
-
-    return first ?? (this.panelHeading() as HTMLElement);
-  }
-
   private panelHeading(): HTMLElement | null {
     return this.panel.querySelector('h2');
   }
@@ -443,23 +435,31 @@ class Shell implements PageEditor {
     );
   }
 
+  /** For every type of element, which groups of settings are open. */
+  private readonly openGroups = new Map<string, Map<string, boolean>>();
+
   private settings(component: Component): HTMLElement[] {
     const { type, props } = contentOf(component);
-    const tools = { schema: this.elements.schema, richText: this.richText, translate: this.host.translate };
+    const { settings = [], groups = [] } = this.elements.get(type) ?? {};
+    const openGroups = this.openGroups.get(type) ?? new Map<string, boolean>();
+    this.openGroups.set(type, openGroups);
 
-    return (this.elements.get(type)?.settings ?? []).map((setting) =>
-      settingControl(
-        setting,
-        props[setting.name],
-        (value) => {
-          const content = contentOf(component);
-          component.set({ node: { ...content, props: { ...content.props, [setting.name]: value } } } as never);
-          this.editor.refresh({ tools: true });
-          this.changed();
-        },
-        tools,
-      ),
-    );
+    const change = (name: string, value: unknown) => {
+      const content = contentOf(component);
+      component.set({ node: { ...content, props: { ...content.props, [name]: value } } } as never);
+      this.editor.refresh({ tools: true });
+      this.changed();
+    };
+    const tools = {
+      schema: this.elements.schema,
+      richText: this.richText,
+      translate: this.host.translate,
+      announce: (message: string) => {
+        this.status.textContent = message;
+      },
+    };
+
+    return settingsForm(settings, groups, props, change, tools, openGroups);
   }
 
   private path(component: Component): HTMLElement {

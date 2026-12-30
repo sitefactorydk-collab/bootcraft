@@ -11,7 +11,9 @@ declare(strict_types=1);
 namespace Sitefactory\SFPageBuilder\Elements;
 
 use JsonException;
+use Sitefactory\SFPageBuilder\Elements\Setting\ListType;
 use Sitefactory\SFPageBuilder\Elements\Setting\RichTextType;
+use Sitefactory\SFPageBuilder\Elements\Setting\Setting;
 use stdClass;
 
 /**
@@ -369,13 +371,12 @@ final class PageReader
 
         foreach ($props as $name => $value) {
             $setting = $definition->settings[$name];
+            $known   = array_key_exists($name, $before) ? self::texts($setting, $before[$name]) : [];
+            $value   = $this->filteredValue($setting, $value, $known);
 
-            if (!$setting->type instanceof RichTextType || ($before[$name] ?? null) === $value) {
+            if ($value === $props[$name]) {
                 continue;
             }
-
-            $apply = fn (string $text): string => $text === '' ? '' : RichText::clean(($this->filter)($text));
-            $value = $setting->responsive ? array_map($apply, $value) : $apply($value);
 
             foreach ($setting->problems($value) as [$below, $message]) {
                 $this->problem("$path/$name$below", 'invalid_value', "$setting->title $message");
@@ -385,6 +386,52 @@ final class PageReader
         }
 
         return $props;
+    }
+
+    /**
+     * @param string[] $known Texts that were in this setting before. In a list, they may have moved.
+     */
+    private function filteredValue(Setting $setting, mixed $value, array $known): mixed
+    {
+        if ($setting->type instanceof ListType) {
+            foreach ($value as $i => $item) {
+                foreach ($setting->type->settings as $name => $inner) {
+                    $value[$i][$name] = $this->filteredValue($inner, $item[$name], $known);
+                }
+            }
+
+            return $value;
+        }
+
+        if (!$setting->type instanceof RichTextType) {
+            return $value;
+        }
+
+        $apply = fn (string $text): string => $text === '' || in_array($text, $known, true)
+            ? $text
+            : RichText::clean(($this->filter)($text));
+
+        return $setting->responsive ? array_map($apply, $value) : $apply($value);
+    }
+
+    /**
+     * @return string[] Every formatted text in a checked value.
+     */
+    private static function texts(Setting $setting, mixed $value): array
+    {
+        if ($setting->type instanceof RichTextType) {
+            return array_values((array) $value);
+        }
+
+        $texts = [];
+
+        foreach ($setting->type instanceof ListType ? $value : [] as $item) {
+            foreach ($setting->type->settings as $name => $inner) {
+                array_push($texts, ...self::texts($inner, $item[$name]));
+            }
+        }
+
+        return $texts;
     }
 
     /**

@@ -1,0 +1,55 @@
+<?php
+
+/**
+ * @package    SFPageBuilder
+ * @copyright  (C) 2026 Sitefactory
+ * @license    GPL-2.0-or-later
+ */
+
+declare(strict_types=1);
+
+namespace Sitefactory\SFPageBuilder\Renderer;
+
+use Sitefactory\SFPageBuilder\Elements\Setting\Setting;
+
+/**
+ * What a template can use at one place: the settings of the element, and inside a loop also those of the entry.
+ */
+final class Scope
+{
+    /**
+     * @param array<string, Setting> $settings
+     * @param array<string, mixed>   $props
+     * @param string                 $elementId The id of the element.
+     * @param string                 $loop      The positions in the loops around, such as "-0-2".
+     */
+    public function __construct(
+        public readonly array $settings,
+        public readonly array $props,
+        private readonly string $elementId,
+        private readonly string $loop = ''
+    ) {
+    }
+
+    /**
+     * @param array<string, Setting> $settings
+     * @param array<string, mixed>   $props
+     */
+    public function inside(array $settings, array $props, int $position): self
+    {
+        return new self(
+            $settings + $this->settings,
+            $props + $this->props,
+            $this->elementId,
+            "$this->loop-$position"
+        );
+    }
+
+    /**
+     * An id that is unique on the page, because the one of the element is.
+     */
+    public function id(string $name): string
+    {
+        return "sfpb-$this->elementId-$name$this->loop";
+    }
+}

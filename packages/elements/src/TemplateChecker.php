@@ -12,8 +12,10 @@ namespace Sitefactory\SFPageBuilder\Elements;
 
 use Sitefactory\SFPageBuilder\Elements\Setting\BooleanType;
 use Sitefactory\SFPageBuilder\Elements\Setting\ChoiceType;
+use Sitefactory\SFPageBuilder\Elements\Setting\ColorType;
 use Sitefactory\SFPageBuilder\Elements\Setting\IntegerType;
 use Sitefactory\SFPageBuilder\Elements\Setting\LinkType;
+use Sitefactory\SFPageBuilder\Elements\Setting\ListType;
 use Sitefactory\SFPageBuilder\Elements\Setting\RichTextType;
 use Sitefactory\SFPageBuilder\Elements\Setting\Setting;
 use Sitefactory\SFPageBuilder\Elements\Setting\TextType;
@@ -29,27 +31,76 @@ final class TemplateChecker
     /** Tags that may contain blocks such as paragraphs, and so formatted text and other elements. */
     private const CONTAINERS = [
         'div', 'section', 'article', 'aside', 'header', 'footer', 'nav', 'blockquote', 'figure', 'figcaption',
-        'li', 'dd',
+        'li', 'dd', 'details',
     ];
 
     private const TAGS = [
         ...self::CONTAINERS,
         'p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'span', 'strong', 'em', 'small', 'cite', 'ul', 'ol', 'dl', 'dt',
-        'a', 'hr', 'br',
+        'a', 'button', 'label', 'input', 'summary', 'hr', 'br',
     ];
 
-    public const VOID_TAGS = ['hr', 'br'];
+    public const VOID_TAGS = ['hr', 'br', 'input'];
 
-    private const ATTRIBUTE = '/^(title|lang|dir|role|aria-[a-z]+)$/D';
+    /** Tags with rules of their own, so a template cannot choose between them and other tags. */
+    private const SPECIAL = ['a', 'button', 'label', 'details', ...self::VOID_TAGS];
+
+    /** Tags that people operate. None of them can be inside a link or a button. */
+    private const INTERACTIVE = ['a', 'button', 'label', 'input', 'details'];
+
+    /** The names "data-gjs-" and "data-sfpb-" belong to the editor. */
+    private const ATTRIBUTE = '/^(title|lang|dir|role|aria-[a-z]+|data-(?!gjs-|sfpb-)[a-z][a-z0-9]*(-[a-z0-9]+)*)$/D';
+
+    /** Attributes that only some tags have. */
+    private const TAG_ATTRIBUTES = [
+        'input' => ['type', 'placeholder', 'autocomplete', 'inputmode', 'min', 'max', 'step', 'value'],
+        'label' => ['for'],
+    ];
+
+    /** Attributes that are there or not, and the tags that have them. */
+    public const BOOLEAN_ATTRIBUTES = [
+        'hidden'   => self::TAGS,
+        'checked'  => ['input'],
+        'disabled' => ['input', 'button'],
+        'open'     => ['details'],
+    ];
+
+    /** Attributes that hold an id. */
+    private const ID_ATTRIBUTES = [
+        'id', 'for', 'aria-activedescendant', 'aria-controls', 'aria-describedby', 'aria-details', 'aria-errormessage',
+        'aria-flowto', 'aria-labelledby', 'aria-owns',
+    ];
+
+    /** Nothing that asks for passwords or files. */
+    private const INPUT_TYPES = ['search', 'text', 'number', 'range', 'checkbox'];
 
     private const CLASS_NAME = '/^[A-Za-z0-9_-]+$/D';
 
+    /** No hyphens, so that ids that are made from it cannot be the same by accident. */
+    private const ID_NAME = '/^[a-z][A-Za-z0-9]{0,39}$/D';
+
+    /** What a setting must hold to be used as an id. Works in PHP and in JavaScript. */
+    public const ID_VALUE = '^[A-Za-z][A-Za-z0-9_-]*$';
+
+    private const VARIABLE = '/^--[a-z][a-z0-9]*(-[a-z0-9]+)*$/D';
+
+    private const UNITS = ['px', 'rem', 'em', '%', 'vh', 'vw', 'ms', 's', 'deg', 'fr'];
+
     private int $slots = 0;
 
+    /** Where the template is inside a loop. Every loop adds its place. */
+    private string $loop = '';
+
+    /** @var array<string, array{string, string}> Name => where the id is given, and in which loop. */
+    private array $ids = [];
+
+    /** @var list<array{string, string, string}> Name, place and loop of everything that points to an id. */
+    private array $references = [];
+
     /**
-     * @param array<string, Setting> $settings
+     * @param array<string, Setting> $settings The settings that can be used at the current place.
      */
-    private function __construct(private readonly array $settings)
+    private function __construct(private array $settings)
     {
     }
 
@@ -65,6 +116,7 @@ final class TemplateChecker
         }
 
         $checker->node($template, 'template', null, false);
+        $checker->checkReferences();
 
         if ($checker->slots !== ($hasChildren ? 1 : 0)) {
             throw new InvalidDefinition($hasChildren
@@ -73,18 +125,38 @@ final class TemplateChecker
         }
     }
 
-    private function node(mixed $node, string $where, ?string $parentTag, bool $insideLink): void
+    private function checkReferences(): void
+    {
+        foreach ($this->references as [$name, $where, $loop]) {
+            if (($this->ids[$name][1] ?? null) !== $loop) {
+                throw new InvalidDefinition(
+                    "$where: no tag in the same loop has the attribute \"id\" with {\"id\": \"$name\"}"
+                );
+            }
+        }
+    }
+
+    /**
+     * @param bool $isInteractive Whether it is inside a link or a button.
+     */
+    private function node(mixed $node, string $where, ?string $parentTag, bool $isInteractive): void
     {
         if (!Shape::isObject($node)) {
             throw new InvalidDefinition("$where must be an object");
         }
 
         if (array_key_exists('if', $node)) {
-            $this->condition($node['if'], "$where/if");
+            Condition::check($node['if'], $this->settings, "$where/if");
         }
 
         if (array_key_exists('tag', $node)) {
-            $this->tag($node, $where, $insideLink);
+            $this->tag($node, $where, $isInteractive);
+
+            return;
+        }
+
+        if (array_key_exists('each', $node)) {
+            $this->each($node, $where, $parentTag, $isInteractive);
 
             return;
         }
@@ -105,24 +177,54 @@ final class TemplateChecker
             // Children always belong to the page, so they may not disappear because of a setting.
             Shape::object($node, $where, ['slot']);
             $this->slots++;
+
+            if ($this->loop !== '') {
+                throw new InvalidDefinition("$where: the children can only be shown once, so not in a loop");
+            }
         } else {
-            throw new InvalidDefinition("$where must have one of: tag, text, richText, or slot with \"children\"");
+            throw new InvalidDefinition(
+                "$where must have one of: tag, text, richText, each, or slot with \"children\""
+            );
         }
 
-        if ($insideLink || !in_array($parentTag, self::CONTAINERS, true)) {
+        if ($isInteractive || !in_array($parentTag, self::CONTAINERS, true)) {
             throw new InvalidDefinition(
-                "$where must be directly inside one of these tags, and not inside a link: "
+                "$where must be directly inside one of these tags, and not inside a link or button: "
                 . implode(', ', self::CONTAINERS)
             );
         }
     }
 
     /**
+     * A loop over the entries of a list. Inside, the settings of the entry can be used, and those around it. If both
+     * have the same name, the entry comes first.
+     *
      * @param array<string, mixed> $node
      */
-    private function tag(array $node, string $where, bool $insideLink): void
+    private function each(array $node, string $where, ?string $parentTag, bool $isInteractive): void
     {
-        Shape::object($node, $where, ['tag'], ['classes', 'attributes', 'link', 'content', 'if']);
+        Shape::object($node, $where, ['each', 'content'], ['if']);
+
+        $list = $this->setting($node['each'], "$where/each", [ListType::class]);
+        assert($list->type instanceof ListType);
+
+        [$settings, $loop] = [$this->settings, $this->loop];
+        $this->settings    = $list->type->settings + $settings;
+        $this->loop        = $where;
+
+        foreach (Shape::list($node['content'], "$where/content") as $i => $child) {
+            $this->node($child, "$where/content/$i", $parentTag, $isInteractive);
+        }
+
+        [$this->settings, $this->loop] = [$settings, $loop];
+    }
+
+    /**
+     * @param array<string, mixed> $node
+     */
+    private function tag(array $node, string $where, bool $isInteractive): void
+    {
+        Shape::object($node, $where, ['tag'], ['classes', 'attributes', 'variables', 'link', 'content', 'if']);
 
         $tags = is_array($node['tag']) ? $this->tagMap($node['tag'], "$where/tag") : [$node['tag']];
 
@@ -132,8 +234,13 @@ final class TemplateChecker
             }
         }
 
-        if (is_array($node['tag']) && array_intersect($tags, ['a', ...self::VOID_TAGS]) !== []) {
-            throw new InvalidDefinition("$where/tag must not choose between a, hr, br and other tags");
+        if (is_array($node['tag']) && array_intersect($tags, self::SPECIAL) !== []) {
+            throw new InvalidDefinition("$where/tag must not choose between other tags and: "
+                . implode(', ', self::SPECIAL));
+        }
+
+        if ($isInteractive && in_array($tags[0], self::INTERACTIVE, true)) {
+            throw new InvalidDefinition("$where: {$tags[0]} must not be inside a link or a button");
         }
 
         $isLink = $tags === ['a'];
@@ -144,10 +251,6 @@ final class TemplateChecker
 
         if ($isLink) {
             $this->setting($node['link'], "$where/link", [LinkType::class]);
-
-            if ($insideLink) {
-                throw new InvalidDefinition("$where: a link must not be inside another link");
-            }
         }
 
         foreach (Shape::list($node['classes'] ?? [], "$where/classes") as $i => $entry) {
@@ -161,8 +264,23 @@ final class TemplateChecker
         }
 
         foreach ($attributes as $name => $value) {
-            Shape::matching((string) $name, self::ATTRIBUTE, "$where/attributes: the name $name");
-            $this->attribute($value, "$where/attributes/$name");
+            $this->attribute((string) $name, $value, $tags, "$where/attributes");
+        }
+
+        if ($tags === ['input'] && !in_array($attributes['type'] ?? null, self::INPUT_TYPES, true)) {
+            throw new InvalidDefinition("$where: input needs the attribute \"type\" with one of: "
+                . implode(', ', self::INPUT_TYPES));
+        }
+
+        $variables = $node['variables'] ?? [];
+
+        if (!Shape::isObject($variables)) {
+            throw new InvalidDefinition("$where/variables must be an object");
+        }
+
+        foreach ($variables as $name => $value) {
+            Shape::matching((string) $name, self::VARIABLE, "$where/variables: the name $name");
+            $this->variable($value, "$where/variables/$name");
         }
 
         $content = Shape::list($node['content'] ?? [], "$where/content");
@@ -177,7 +295,7 @@ final class TemplateChecker
 
             foreach ($tags as $tag) {
                 $this->slots = $before;
-                $this->node($child, "$where/content/$i", $tag, $insideLink || $isLink);
+                $this->node($child, "$where/content/$i", $tag, $isInteractive || $isLink || $tag === 'button');
             }
         }
     }
@@ -207,7 +325,7 @@ final class TemplateChecker
         $entry = Shape::object($entry, $where, [], ['setting', 'class', 'map', 'if', 'omitBase']);
 
         if (array_key_exists('if', $entry)) {
-            $this->condition($entry['if'], "$where/if");
+            Condition::check($entry['if'], $this->settings, "$where/if");
         }
 
         if (array_key_exists('class', $entry) === array_key_exists('map', $entry)) {
@@ -267,8 +385,53 @@ final class TemplateChecker
         }
     }
 
-    private function attribute(mixed $value, string $where): void
+    /**
+     * @param string[] $tags The tags that can have it.
+     */
+    private function attribute(string $name, mixed $value, array $tags, string $where): void
     {
+        $where = "$where/$name";
+
+        if (isset(self::BOOLEAN_ATTRIBUTES[$name])) {
+            if (array_diff($tags, self::BOOLEAN_ATTRIBUTES[$name]) !== []) {
+                throw new InvalidDefinition("$where is not possible on this tag");
+            }
+
+            if ($value !== true) {
+                $setting = Shape::object($value, "$where, if it is not true,", ['setting'])['setting'];
+                $this->setting($setting, "$where/setting", [BooleanType::class]);
+            }
+
+            return;
+        }
+
+        if ($name !== 'id' && !in_array($name, self::TAG_ATTRIBUTES[$tags[0]] ?? [], true)) {
+            Shape::matching($name, self::ATTRIBUTE, "$where: the name $name");
+        }
+
+        $takesId = in_array($name, self::ID_ATTRIBUTES, true);
+
+        if (is_array($value) && array_key_exists('id', $value) && ($takesId || str_starts_with($name, 'data-'))) {
+            $this->id($name, Shape::object($value, $where, ['id'])['id'], $where);
+
+            return;
+        }
+
+        if ($name === 'id') {
+            $setting = Shape::object($value, $where, ['setting'])['setting'];
+            $this->setting($setting, "$where/setting", [TextType::class]);
+
+            return;
+        }
+
+        if ($takesId) {
+            throw new InvalidDefinition("$where must be {\"id\": …} with a name that a tag has");
+        }
+
+        if ($name === 'autocomplete' && $value !== 'off') {
+            throw new InvalidDefinition("$where can only be \"off\"");
+        }
+
         if (is_string($value)) {
             return;
         }
@@ -278,7 +441,9 @@ final class TemplateChecker
         $setting = $this->setting(
             $value['setting'],
             "$where/setting",
-            $hasMap ? [ChoiceType::class, BooleanType::class] : [TextType::class, ChoiceType::class, IntegerType::class]
+            $hasMap
+                ? [ChoiceType::class, BooleanType::class]
+                : [TextType::class, ChoiceType::class, IntegerType::class, ColorType::class]
         );
 
         if ($hasMap) {
@@ -286,30 +451,38 @@ final class TemplateChecker
         }
     }
 
-    private function condition(mixed $condition, string $where): void
+    private function id(string $attribute, mixed $name, string $where): void
     {
-        $condition = Shape::object($condition, $where, ['setting'], ['is', 'isNot']);
+        Shape::matching($name, self::ID_NAME, "$where/id");
 
-        if (count($condition) === 1) {
-            $this->setting(
-                $condition['setting'],
-                "$where/setting",
-                [TextType::class, RichTextType::class, BooleanType::class, LinkType::class]
-            );
+        if ($attribute !== 'id') {
+            $this->references[] = [$name, $where, $this->loop];
 
             return;
         }
 
-        $setting = $this->setting(
-            $condition['setting'],
+        // With a choice of tags, the same place is checked more than once.
+        if (($this->ids[$name][0] ?? $where) !== $where) {
+            throw new InvalidDefinition("$where: another tag has the id $name already");
+        }
+
+        $this->ids[$name] = [$where, $this->loop];
+    }
+
+    private function variable(mixed $value, string $where): void
+    {
+        $value   = Shape::object($value, $where, ['setting'], ['unit']);
+        $hasUnit = array_key_exists('unit', $value);
+
+        $this->setting(
+            $value['setting'],
             "$where/setting",
-            [ChoiceType::class, BooleanType::class, IntegerType::class]
+            $hasUnit ? [IntegerType::class] : [IntegerType::class, ChoiceType::class, ColorType::class],
+            true
         );
 
-        foreach (['is', 'isNot'] as $key) {
-            if (array_key_exists($key, $condition) && $setting->type->problems($condition[$key]) !== []) {
-                throw new InvalidDefinition("$where/$key is not a possible value of {$setting->name}");
-            }
+        if ($hasUnit && !in_array($value['unit'], self::UNITS, true)) {
+            throw new InvalidDefinition("$where/unit must be one of: " . implode(', ', self::UNITS));
         }
     }
 
@@ -347,20 +520,6 @@ final class TemplateChecker
      */
     private function setting(mixed $name, string $where, array $types, bool $mayBeResponsive = false): Setting
     {
-        $setting = is_string($name) ? $this->settings[$name] ?? null : null;
-
-        if ($setting === null) {
-            throw new InvalidDefinition("$where must be the name of a setting of this element");
-        }
-
-        if (!in_array($setting->type::class, $types, true)) {
-            throw new InvalidDefinition("$where: the setting $name has a type that cannot be used here");
-        }
-
-        if ($setting->responsive && !$mayBeResponsive) {
-            throw new InvalidDefinition("$where: only classes can use $name, because it has a value per screen size");
-        }
-
-        return $setting;
+        return Condition::setting($name, $this->settings, $where, $types, $mayBeResponsive);
     }
 }

@@ -14,8 +14,8 @@ use Sitefactory\SFPageBuilder\Elements\Breakpoint;
 use Sitefactory\SFPageBuilder\Elements\Definition;
 use Sitefactory\SFPageBuilder\Elements\RichText;
 use Sitefactory\SFPageBuilder\Elements\SafeUrl;
+use Sitefactory\SFPageBuilder\Elements\Setting\ListType;
 use Sitefactory\SFPageBuilder\Elements\Setting\RichTextType;
-use Sitefactory\SFPageBuilder\Elements\Setting\Setting;
 use Sitefactory\SFPageBuilder\Elements\TemplateChecker;
 
 /**
@@ -32,89 +32,179 @@ final class TemplateRenderer
     /**
      * @param array<string, mixed> $props    All settings of the element.
      * @param string               $children The rendered children.
+     * @param string               $id       The id of the element.
      */
-    public function render(Definition $definition, array $props, string $children): string
+    public function render(Definition $definition, array $props, string $children, string $id): string
     {
-        return $this->node($definition->template, $definition->settings, $props, $children);
+        return $this->node($definition->template, new Scope($definition->settings, $props, $id), $children);
     }
 
     /**
-     * @param array<string, mixed>   $node
-     * @param array<string, Setting> $settings
-     * @param array<string, mixed>   $props
+     * @param array<string, mixed> $node
      */
-    private function node(array $node, array $settings, array $props, string $children): string
+    private function node(array $node, Scope $scope, string $children): string
     {
-        if (isset($node['if']) && !$this->applies($node['if'], $settings, $props)) {
+        if (isset($node['if']) && !self::applies($node['if'], $scope)) {
             return '';
         }
 
         if (isset($node['text'])) {
-            return self::escape((string) $props[$node['text']]);
+            return self::escape((string) $scope->props[$node['text']]);
         }
 
         if (isset($node['richText'])) {
-            return RichText::clean($props[$node['richText']], $this->links->resolve(...));
+            return RichText::clean($scope->props[$node['richText']], $this->links->resolve(...));
         }
 
         if (isset($node['slot'])) {
             return $children;
         }
 
+        if (isset($node['each'])) {
+            return $this->each($node, $scope, $children);
+        }
+
         $tag = $node['tag'];
 
         if (is_array($tag)) {
-            $tag = self::mapped($tag['map'], $props[$tag['setting']]);
+            $tag = self::mapped($tag['map'], $scope->props[$tag['setting']]);
         }
 
-        $html = "<$tag" . $this->attributes($node, $settings, $props) . '>';
+        $html = "<$tag" . $this->attributes($node, $scope) . '>';
 
         if (in_array($tag, TemplateChecker::VOID_TAGS, true)) {
             return $html;
         }
 
-        foreach ($node['content'] ?? [] as $child) {
-            $html .= $this->node($child, $settings, $props, $children);
-        }
-
-        return "$html</$tag>";
+        return $html . $this->content($node['content'] ?? [], $scope, $children) . "</$tag>";
     }
 
     /**
-     * @param array<string, mixed>   $node
-     * @param array<string, Setting> $settings
-     * @param array<string, mixed>   $props
+     * @param list<array<string, mixed>> $content
      */
-    private function attributes(array $node, array $settings, array $props): string
+    private function content(array $content, Scope $scope, string $children): string
+    {
+        $html = '';
+
+        foreach ($content as $child) {
+            $html .= $this->node($child, $scope, $children);
+        }
+
+        return $html;
+    }
+
+    /**
+     * @param array<string, mixed> $node
+     */
+    private function each(array $node, Scope $scope, string $children): string
+    {
+        $list = $scope->settings[$node['each']]->type;
+        assert($list instanceof ListType);
+        $html = '';
+
+        foreach (array_values($scope->props[$node['each']]) as $i => $item) {
+            $html .= $this->content($node['content'], $scope->inside($list->settings, $item, $i), $children);
+        }
+
+        return $html;
+    }
+
+    /**
+     * @param array<string, mixed> $node
+     */
+    private function attributes(array $node, Scope $scope): string
     {
         $classes = [];
 
         foreach ($node['classes'] ?? [] as $entry) {
-            array_push($classes, ...$this->classes($entry, $settings, $props));
+            array_push($classes, ...$this->classes($entry, $scope));
         }
 
         $attributes = ['class' => implode(' ', array_unique($classes))];
 
-        foreach ($node['attributes'] ?? [] as $name => $value) {
-            if (is_array($value)) {
-                $setting = $props[$value['setting']];
-                $value   = isset($value['map']) ? self::mapped($value['map'], $setting) : (string) $setting;
-            }
-
-            $attributes[$name] = $value;
+        if ($node['tag'] === 'button') {
+            // Otherwise, it would send a form that happens to be around it.
+            $attributes['type'] = 'button';
         }
 
+        foreach ($node['attributes'] ?? [] as $name => $value) {
+            $attributes[$name] = $this->attribute($name, $value, $scope);
+        }
+
+        $attributes['style'] = $this->variables($node['variables'] ?? [], $scope);
+
         if (isset($node['link'])) {
-            $attributes += $this->link($props[$node['link']]);
+            $attributes += $this->link($scope->props[$node['link']]);
         }
 
         $html = '';
 
         foreach ($attributes as $name => $value) {
-            $html .= $value === '' ? '' : " $name=\"" . self::escape($value) . '"';
+            $html .= match ($value) {
+                '', false => '',
+                true      => " $name",
+                default   => " $name=\"" . self::escape($value) . '"',
+            };
         }
 
         return $html;
+    }
+
+    private function attribute(string $name, mixed $value, Scope $scope): string|bool
+    {
+        if (!is_array($value)) {
+            return $value;
+        }
+
+        if (isset($value['id'])) {
+            return $scope->id($value['id']);
+        }
+
+        $setting = $scope->props[$value['setting']];
+
+        if (isset(TemplateChecker::BOOLEAN_ATTRIBUTES[$name])) {
+            return $setting === true;
+        }
+
+        if ($name === 'id') {
+            return preg_match('/' . TemplateChecker::ID_VALUE . '/D', $setting) ? $setting : '';
+        }
+
+        return isset($value['map']) ? self::mapped($value['map'], $setting) : (string) $setting;
+    }
+
+    /**
+     * Settings as CSS variables. A responsive one gives a variable for every screen size, so that a style sheet can
+     * use "--columns-lg" without knowing whether somebody has set a value for exactly this size.
+     *
+     * @param array<string, array<string, string>> $variables
+     */
+    private function variables(array $variables, Scope $scope): string
+    {
+        $css = '';
+
+        foreach ($variables as $name => $entry) {
+            $value  = $scope->props[$entry['setting']];
+            $values = [Breakpoint::BASE => $value];
+
+            if ($scope->settings[$entry['setting']]->responsive) {
+                $last = null;
+
+                foreach (Breakpoint::ALL as $breakpoint) {
+                    $values[$breakpoint] = $last = $value[$breakpoint] ?? $last;
+                }
+            }
+
+            foreach ($values as $breakpoint => $single) {
+                // Whatever came past the checks must not be able to end this value and start something else.
+                if (preg_match('/^#?[A-Za-z0-9_-]+$/D', (string) $single)) {
+                    $css .= $name . ($breakpoint === Breakpoint::BASE ? '' : "-$breakpoint")
+                        . ":$single" . ($entry['unit'] ?? '') . ';';
+                }
+            }
+        }
+
+        return $css;
     }
 
     /**
@@ -135,18 +225,16 @@ final class TemplateRenderer
 
     /**
      * @param string|array<string, mixed> $entry
-     * @param array<string, Setting>      $settings
-     * @param array<string, mixed>        $props
      *
      * @return string[]
      */
-    private function classes(string|array $entry, array $settings, array $props): array
+    private function classes(string|array $entry, Scope $scope): array
     {
         if (is_string($entry)) {
             return [$entry];
         }
 
-        if (isset($entry['if']) && !$this->applies($entry['if'], $settings, $props)) {
+        if (isset($entry['if']) && !self::applies($entry['if'], $scope)) {
             return [];
         }
 
@@ -154,8 +242,8 @@ final class TemplateRenderer
             return [$entry['class']];
         }
 
-        $value   = $props[$entry['setting']];
-        $values  = $settings[$entry['setting']]->responsive ? $value : [Breakpoint::BASE => $value];
+        $value   = $scope->props[$entry['setting']];
+        $values  = $scope->settings[$entry['setting']]->responsive ? $value : [Breakpoint::BASE => $value];
         $classes = [];
 
         foreach ($values as $breakpoint => $single) {
@@ -176,13 +264,11 @@ final class TemplateRenderer
     }
 
     /**
-     * @param array<string, mixed>   $condition
-     * @param array<string, Setting> $settings
-     * @param array<string, mixed>   $props
+     * @param array<string, mixed> $condition
      */
-    private function applies(array $condition, array $settings, array $props): bool
+    private static function applies(array $condition, Scope $scope): bool
     {
-        $value = $props[$condition['setting']];
+        $value = $scope->props[$condition['setting']];
 
         if (array_key_exists('is', $condition) && $value !== $condition['is']) {
             return false;
@@ -196,12 +282,15 @@ final class TemplateRenderer
             return true;
         }
 
+        $type = $scope->settings[$condition['setting']]->type;
+
         // Without a comparison, the question is whether the setting holds anything.
         return match (true) {
-            is_bool($value)  => $value,
-            is_array($value) => $value['url'] !== '',
-            $settings[$condition['setting']]->type instanceof RichTextType => !RichText::isEmpty($value),
-            default          => trim($value) !== '',
+            is_bool($value)               => $value,
+            $type instanceof ListType     => $value !== [],
+            is_array($value)              => $value['url'] !== '',
+            $type instanceof RichTextType => !RichText::isEmpty($value),
+            default                       => trim($value) !== '',
         };
     }
 

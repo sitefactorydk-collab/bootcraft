@@ -316,6 +316,69 @@
   cursor: pointer;
 }
 
+.sfpb-setting details.sfpb-item {
+  margin: 0;
+  border: 1px solid var(--sfpb-line);
+  border-radius: 4px;
+}
+
+.sfpb-group {
+  margin: 18px 0 0;
+  border-top: 1px solid var(--sfpb-line);
+}
+
+.sfpb-group > summary {
+  margin: 0;
+  padding: 10px 0 2px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sfpb-items {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0 !important;
+  list-style: none;
+}
+
+.sfpb-item > :not(summary) {
+  margin-inline: 10px;
+}
+
+.sfpb-item > :last-child:not(summary) {
+  margin-bottom: 12px;
+}
+
+.sfpb-setting .sfpb-item > summary {
+  padding: 7px 10px;
+  color: inherit;
+  overflow-wrap: anywhere;
+}
+
+.sfpb-item[open] > summary {
+  background: var(--sfpb-soft);
+}
+
+.sfpb-item .sfpb-actions {
+  flex-wrap: wrap;
+}
+
+.sfpb-color {
+  display: flex;
+  gap: 6px;
+}
+
+.sfpb-color input[type='color'] {
+  flex: 0 0 44px;
+  height: 34px;
+  padding: 2px;
+  border: 1px solid #7d8896;
+  border-radius: 4px;
+  background: #fff;
+  cursor: pointer;
+}
+
 .sfpb-label {
   display: block;
   margin: 8px 0 4px;

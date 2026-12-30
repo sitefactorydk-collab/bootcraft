@@ -39,13 +39,33 @@ final class Page
      */
     public function unavailableTypes(): array
     {
+        return $this->typesOf(static fn (Node $node): bool => $node->unavailable !== null);
+    }
+
+    /**
+     * Types that visitors see. A CMS uses this to load only the files that the page needs.
+     *
+     * @return string[]
+     */
+    public function types(): array
+    {
+        return $this->typesOf(static fn (Node $node): bool => $node->unavailable === null);
+    }
+
+    /**
+     * @param callable(Node): bool $isWanted
+     *
+     * @return string[]
+     */
+    private function typesOf(callable $isWanted): array
+    {
         $types = [];
         $queue = $this->root;
 
         while ($queue !== []) {
             $node = array_pop($queue);
 
-            if ($node->unavailable !== null) {
+            if ($isWanted($node)) {
                 $types[$node->type] = true;
             }
 

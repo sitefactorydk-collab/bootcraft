@@ -6,14 +6,18 @@
 
 import { h, uniqueId } from './dom';
 import type { Translate } from './host';
+import { defaults } from './page';
 import type { RichText } from './rich-text';
 import { richTextControl } from './rich-text-control';
-import type { Link, Schema, Setting } from './schema';
+import type { Group, Link, Props, Schema, Setting } from './schema';
+import { applies, byName } from './template';
 
 export interface Tools {
   schema: Schema;
   richText: RichText;
   translate: Translate;
+  /** Tells screen readers and everyone else what has just happened. */
+  announce(message: string): void;
 }
 
 type Change = (value: unknown) => void;
@@ -24,10 +28,67 @@ const WIDTHS: Record<string, number> = { sm: 576, md: 768, lg: 992, xl: 1200, xx
 const BASE = 'base';
 
 /**
+ * The controls for several settings, in their groups. A setting that has no effect at the moment is hidden, but keeps
+ * its value.
+ *
+ * @param openGroups Which groups are open. It is updated, so that they stay as the user has left them.
+ */
+export function settingsForm(
+  settings: Setting[],
+  groups: Group[],
+  values: Props,
+  onChange: (name: string, value: unknown) => void,
+  tools: Tools,
+  openGroups = new Map<string, boolean>(),
+): HTMLElement[] {
+  const current = { ...values };
+  const known = byName(settings);
+  const rows = settings.map((setting) => {
+    const change = (value: unknown) => {
+      current[setting.name] = value;
+      showNeeded();
+      onChange(setting.name, value);
+    };
+
+    return { setting, element: settingControl(setting, current[setting.name], change, tools) };
+  });
+  const rowsOf = (group?: string) => rows.filter(({ setting }) => setting.group === group);
+  const sections = groups.map(({ name, title }, i) => {
+    const isOpen = openGroups.get(name) ?? (i === 0 && rowsOf().length === 0);
+    const element = h(
+      'details',
+      { class: 'sfpb-group', open: isOpen, toggle: () => openGroups.set(name, element.open) },
+      h('summary', {}, title),
+      ...rowsOf(name).map((row) => row.element),
+    );
+
+    return { name, element };
+  });
+
+  function showNeeded(): void {
+    for (const { setting, element } of rows) {
+      element.hidden = setting.if !== undefined && !applies(setting.if, known, current, tools.richText);
+    }
+
+    for (const { name, element } of sections) {
+      element.hidden = rowsOf(name).every((row) => row.element.hidden);
+    }
+  }
+
+  showNeeded();
+
+  return [...rowsOf().map((row) => row.element), ...sections.map(({ element }) => element)];
+}
+
+/**
  * The control for one setting, with its label and description. It calls onChange with the complete new value.
  */
 export function settingControl(setting: Setting, value: unknown, onChange: Change, tools: Tools): HTMLElement {
   const help = h('p', { class: 'sfpb-help', id: uniqueId() }, setting.description);
+
+  if (setting.type === 'list') {
+    return list(setting, value as Props[], onChange, tools, help);
+  }
 
   if (!setting.responsive) {
     return h('div', { class: 'sfpb-setting' }, field(setting, setting.title, value, onChange, tools, help.id), help);
@@ -81,6 +142,8 @@ function field(
       return checkbox(label, value === true, onChange, describedBy);
     case 'link':
       return link(label, value as Link, onChange, tools, describedBy);
+    case 'color':
+      return color(label, String(value), onChange, tools, describedBy);
     case 'richText':
       return richTextControl(label, String(value), onChange, tools, describedBy);
     default:
@@ -266,6 +329,209 @@ function link(label: string, value: Link, onChange: Change, tools: Tools, descri
       onChange({ ...current });
     }),
   );
+}
+
+/**
+ * A field for the code of a colour, which can be empty, next to the colour picker of the browser, which cannot.
+ */
+function color(label: string, value: string, onChange: Change, tools: Tools, describedBy?: string): HTMLElement {
+  const isValid = new RegExp(tools.schema.colorPattern);
+  const error = errorText();
+  const input = h('input', {
+    type: 'text',
+    id: uniqueId(),
+    maxlength: 7,
+    spellcheck: 'false',
+    autocomplete: 'off',
+    placeholder: tools.translate('siteColor'),
+    'aria-describedby': [describedBy, error.id].filter(Boolean).join(' '),
+    input: () => {
+      const typed = fullColor(input.value);
+      showError(input, error, isValid.test(typed) ? '' : tools.translate('invalidColor'));
+
+      if (isValid.test(typed)) {
+        picker.value = typed || NO_COLOR;
+        onChange(typed);
+      }
+    },
+  });
+  const picker = h('input', {
+    type: 'color',
+    'aria-label': `${label}: ${tools.translate('pickColor')}`,
+    input: () => {
+      input.value = picker.value;
+      showError(input, error, '');
+      onChange(picker.value);
+    },
+  });
+  input.value = value;
+  picker.value = value || NO_COLOR;
+
+  return h(
+    'div',
+    { class: 'sfpb-field' },
+    h('label', { class: 'sfpb-label', for: input.id }, label),
+    h('div', { class: 'sfpb-color' }, picker, input),
+    error,
+  );
+}
+
+/** What the colour picker shows if there is no colour. */
+const NO_COLOR = '#ffffff';
+
+/** People also write colours without # and with three digits. */
+function fullColor(typed: string): string {
+  const digits = typed.trim().toLowerCase().replace(/^#/, '');
+  const all = digits.length === 3 ? digits.replace(/./g, '$&$&') : digits;
+
+  return all === '' ? '' : `#${all}`;
+}
+
+interface Entry {
+  value: Props;
+  element: HTMLDetailsElement;
+  title: HTMLElement;
+  up: HTMLElement;
+  down: HTMLElement;
+}
+
+/**
+ * A list of entries that can be opened, moved, copied and deleted. The entries keep their controls when they move, so
+ * nothing that is open or half typed gets lost.
+ */
+function list(setting: Setting, value: Props[], onChange: Change, tools: Tools, help: HTMLElement): HTMLElement {
+  const { translate } = tools;
+  const { title: itemTitle = '', settings = [] } = setting.item ?? {};
+  const max = setting.maxItems ?? 0;
+  const naming = settings.find((item) => item.type === 'text' && !item.responsive);
+  const entries: Entry[] = [];
+
+  const items = h('ol', { class: 'sfpb-items' });
+  const add = h(
+    'button',
+    { type: 'button', click: () => insert(entries.length, defaults(settings)) },
+    translate('addElement', itemTitle),
+  );
+  const full = h('p', { class: 'sfpb-help', hidden: true }, translate('maxItems', String(max)));
+
+  function entry(props: Props): Entry {
+    const action = (text: string, click: () => void) => h('button', { type: 'button', click }, text);
+    const title = h('span');
+    const up = action(translate('moveUp'), () => move(made, -1, up));
+    const down = action(translate('moveDown'), () => move(made, 1, down));
+    const change = (name: string, next: unknown) => {
+      made.value = { ...made.value, [name]: next };
+      changed();
+    };
+    const made: Entry = {
+      value: props,
+      title,
+      up,
+      down,
+      element: h(
+        'details',
+        { class: 'sfpb-item' },
+        h('summary', {}, title),
+        h(
+          'div',
+          { class: 'sfpb-actions' },
+          up,
+          down,
+          action(translate('duplicate'), () => insert(entries.indexOf(made) + 1, structuredClone(made.value))),
+          action(translate('delete'), () => remove(made)),
+        ),
+        ...settingsForm(settings, [], props, change, tools),
+      ),
+    };
+
+    return made;
+  }
+
+  function insert(at: number, props: Props): void {
+    if (entries.length >= max) {
+      return;
+    }
+
+    const made = entry(props);
+    entries.splice(at, 0, made);
+    arrange();
+    changed();
+    made.element.open = true;
+    firstControl(made.element)?.focus();
+    tools.announce(translate('addedElement', itemTitle));
+  }
+
+  function move(moved: Entry, by: number, button: HTMLElement): void {
+    const from = entries.indexOf(moved);
+
+    if (from + by >= 0 && from + by < entries.length) {
+      entries.splice(from, 1);
+      entries.splice(from + by, 0, moved);
+      arrange();
+      changed();
+      button.focus();
+    }
+  }
+
+  function remove(removed: Entry): void {
+    const at = entries.indexOf(removed);
+    entries.splice(at, 1);
+    arrange();
+    changed();
+    (entries[at] ?? entries[at - 1])?.element.querySelector('summary')?.focus();
+
+    if (entries.length === 0) {
+      add.focus();
+    }
+
+    tools.announce(translate('deletedElement', itemTitle));
+  }
+
+  function arrange(): void {
+    items.replaceChildren(...entries.map(({ element }) => h('li', {}, element)));
+    items.hidden = entries.length === 0;
+    entries.forEach(({ up, down }, i) => {
+      up.setAttribute('aria-disabled', String(i === 0));
+      down.setAttribute('aria-disabled', String(i === entries.length - 1));
+    });
+    add.setAttribute('aria-disabled', String(entries.length >= max));
+    full.hidden = entries.length < max;
+    showTitles();
+  }
+
+  function showTitles(): void {
+    entries.forEach(({ value: props, title }, i) => {
+      const name = naming === undefined ? '' : String(props[naming.name]).trim();
+      title.textContent = `${i + 1}. ${name || itemTitle}`;
+    });
+  }
+
+  function changed(): void {
+    showTitles();
+    onChange(entries.map((item) => item.value));
+  }
+
+  entries.push(...value.map(entry));
+  arrange();
+
+  return h(
+    'fieldset',
+    { class: 'sfpb-setting', 'aria-describedby': help.id },
+    h('legend', {}, setting.title),
+    help,
+    items,
+    add,
+    full,
+  );
+}
+
+/** Where typing starts. In front of a formatted text, the text editor has its own buttons. */
+export function firstControl(container: HTMLElement): HTMLElement | undefined {
+  return [...container.querySelectorAll<HTMLElement>('input, select, [contenteditable]')].find((control) => {
+    const closed = control.closest('details:not([open])');
+
+    return control.closest('.sfpb-text-tools, [hidden]') === null && (closed === null || !container.contains(closed));
+  });
 }
 
 function labelled(label: string, input: HTMLElement): HTMLElement {

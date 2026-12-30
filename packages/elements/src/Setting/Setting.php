@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace Sitefactory\SFPageBuilder\Elements\Setting;
 
 use Sitefactory\SFPageBuilder\Elements\Breakpoint;
+use Sitefactory\SFPageBuilder\Elements\Condition;
 use Sitefactory\SFPageBuilder\Elements\InvalidDefinition;
 use Sitefactory\SFPageBuilder\Elements\Shape;
 
@@ -23,10 +24,13 @@ final class Setting
 
     private const COMMON = ['type', 'title', 'description', 'default'];
 
-    private const OPTIONAL = ['responsive', 'control', 'example'];
+    private const OPTIONAL = ['responsive', 'control', 'example', 'if'];
 
     /**
-     * @param array<string, mixed> $limits What the kind of setting needs besides: maxLength, min and max, or options.
+     * @param array<string, mixed>      $limits    What the kind of setting needs besides: maxLength, min and max, or
+     *                                             options.
+     * @param array<string, mixed>|null $condition The editor shows the setting only if this applies.
+     * @param string|null               $group     The group in the settings panel.
      */
     private function __construct(
         public readonly string $name,
@@ -38,11 +42,45 @@ final class Setting
         public readonly bool $responsive,
         public readonly string $control,
         public readonly mixed $default,
-        public readonly mixed $example
+        public readonly mixed $example,
+        public readonly ?array $condition,
+        public readonly ?string $group
     ) {
     }
 
-    public static function fromArray(string $name, mixed $data, string $where): self
+    /**
+     * Reads the settings of an element, or of the entries of a list.
+     *
+     * @param string[] $groups Names of the groups that a setting can belong to.
+     * @param int      $depth  How many lists are around these settings.
+     *
+     * @return array<string, self>
+     */
+    public static function allFromArray(mixed $data, string $where, array $groups = [], int $depth = 0): array
+    {
+        if (!Shape::isObject($data)) {
+            throw new InvalidDefinition("$where must be an object");
+        }
+
+        $settings = [];
+
+        foreach ($data as $name => $setting) {
+            $settings[$name] = self::fromArray((string) $name, $setting, "$where/$name", $groups, $depth);
+        }
+
+        foreach ($settings as $name => $setting) {
+            if ($setting->condition !== null) {
+                Condition::check($setting->condition, array_diff_key($settings, [$name => 1]), "$where/$name/if");
+            }
+        }
+
+        return $settings;
+    }
+
+    /**
+     * @param string[] $groups
+     */
+    private static function fromArray(string $name, mixed $data, string $where, array $groups, int $depth): self
     {
         if (!preg_match(self::NAME, $name)) {
             throw new InvalidDefinition("$where: the name must be camelCase with at most 40 letters and digits");
@@ -53,15 +91,17 @@ final class Setting
             'text', 'richText' => ['maxLength'],
             'integer'          => ['min', 'max'],
             'choice'           => ['options'],
-            'boolean', 'link'  => [],
+            'list'             => ['item', 'maxItems'],
+            'boolean', 'link', 'color' => [],
             default            => throw new InvalidDefinition(
-                "$where: \"type\" must be text, richText, integer, boolean, choice or link"
+                "$where: \"type\" must be text, richText, integer, boolean, choice, link, color or list"
             ),
         };
 
-        $data = Shape::object($data, $where, array_merge(self::COMMON, $keys), self::OPTIONAL);
+        $optional = $groups === [] ? self::OPTIONAL : [...self::OPTIONAL, 'group'];
+        $data     = Shape::object($data, $where, array_merge(self::COMMON, $keys), $optional);
 
-        foreach (array_diff($keys, ['options']) as $key) {
+        foreach (array_diff($keys, ['options', 'item']) as $key) {
             if (!is_int($data[$key])) {
                 throw new InvalidDefinition("$where: \"$key\" must be a whole number");
             }
@@ -74,6 +114,8 @@ final class Setting
             'boolean'  => new BooleanType(),
             'choice'   => new ChoiceType(self::options($data['options'], $where)),
             'link'     => new LinkType(),
+            'color'    => new ColorType(),
+            'list'     => self::listType($data, $where, $depth),
         };
 
         $responsive = $data['responsive'] ?? false;
@@ -83,6 +125,14 @@ final class Setting
             throw new InvalidDefinition("$where: \"responsive\" must be true or false");
         }
 
+        if ($responsive && $type instanceof ListType) {
+            throw new InvalidDefinition("$where: a list cannot be responsive, but the settings of its entries can");
+        }
+
+        if (isset($data['group']) && !in_array($data['group'], $groups, true)) {
+            throw new InvalidDefinition("$where: \"group\" must be one of " . implode(', ', $groups));
+        }
+
         if (!in_array($control, $type->controls(), true)) {
             throw new InvalidDefinition("$where: \"control\" must be one of " . implode(', ', $type->controls()));
         }
@@ -90,14 +140,16 @@ final class Setting
         $setting = new self(
             $name,
             $kind,
-            array_intersect_key($data, array_flip($keys)),
+            array_intersect_key($data, array_flip(array_diff($keys, ['item']))),
             Shape::text($data['title'], "$where: \"title\""),
             Shape::text($data['description'], "$where: \"description\""),
             $type,
             $responsive,
             $control,
             $data['default'],
-            $data['example'] ?? null
+            $data['example'] ?? null,
+            $data['if'] ?? null,
+            $data['group'] ?? null
         );
 
         foreach (['default', 'example'] as $key) {
@@ -114,6 +166,10 @@ final class Setting
      */
     public function problems(mixed $value): array
     {
+        if ($this->type instanceof ListType) {
+            return $this->type->problemsBelow($value);
+        }
+
         if (!$this->responsive) {
             return array_map(static fn (string $message): array => ['', $message], $this->type->problems($value));
         }
@@ -164,6 +220,10 @@ final class Setting
         $hint   = isset($schema['description']) ? ' ' . $schema['description'] : '';
         unset($schema['description']);
 
+        if ($this->condition !== null) {
+            $hint .= ' ' . Condition::describe($this->condition);
+        }
+
         if ($this->responsive) {
             $schema = [
                 'type'                 => 'object',
@@ -181,6 +241,29 @@ final class Setting
         }
 
         return $schema;
+    }
+
+    /**
+     * @param array<string, mixed> $data
+     */
+    private static function listType(array $data, string $where, int $depth): ListType
+    {
+        if ($depth >= ListType::MAX_DEPTH) {
+            throw new InvalidDefinition("$where: only " . ListType::MAX_DEPTH . ' lists can be inside each other');
+        }
+
+        if ($data['maxItems'] < 1 || $data['maxItems'] > ListType::MAX_ITEMS) {
+            throw new InvalidDefinition("$where: \"maxItems\" must be from 1 to " . ListType::MAX_ITEMS);
+        }
+
+        $item     = Shape::object($data['item'], "$where/item", ['title', 'settings']);
+        $settings = self::allFromArray($item['settings'], "$where/item/settings", [], $depth + 1);
+
+        if ($settings === []) {
+            throw new InvalidDefinition("$where/item/settings must not be empty");
+        }
+
+        return new ListType(Shape::text($item['title'], "$where/item/title"), $settings, $data['maxItems']);
     }
 
     /**

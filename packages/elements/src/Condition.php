@@ -1,0 +1,105 @@
+<?php
+
+/**
+ * @package    SFPageBuilder
+ * @copyright  (C) 2026 Sitefactory
+ * @license    GPL-2.0-or-later
+ */
+
+declare(strict_types=1);
+
+namespace Sitefactory\SFPageBuilder\Elements;
+
+use Sitefactory\SFPageBuilder\Elements\Setting\BooleanType;
+use Sitefactory\SFPageBuilder\Elements\Setting\ChoiceType;
+use Sitefactory\SFPageBuilder\Elements\Setting\ColorType;
+use Sitefactory\SFPageBuilder\Elements\Setting\IntegerType;
+use Sitefactory\SFPageBuilder\Elements\Setting\LinkType;
+use Sitefactory\SFPageBuilder\Elements\Setting\ListType;
+use Sitefactory\SFPageBuilder\Elements\Setting\RichTextType;
+use Sitefactory\SFPageBuilder\Elements\Setting\Setting;
+use Sitefactory\SFPageBuilder\Elements\Setting\TextType;
+
+/**
+ * The "if" of templates and settings: {"setting": "title"}, or with "is" or "isNot" and a value.
+ */
+final class Condition
+{
+    /** Kinds of settings that can be empty or off. */
+    private const CAN_BE_EMPTY = [
+        TextType::class, RichTextType::class, BooleanType::class, LinkType::class, ColorType::class, ListType::class,
+    ];
+
+    private const CAN_BE_COMPARED = [ChoiceType::class, BooleanType::class, IntegerType::class];
+
+    /**
+     * @param array<string, Setting> $settings The settings that it may ask for.
+     */
+    public static function check(mixed $condition, array $settings, string $where): void
+    {
+        $condition = Shape::object($condition, $where, ['setting'], ['is', 'isNot']);
+        $setting   = self::setting(
+            $condition['setting'],
+            $settings,
+            "$where/setting",
+            count($condition) === 1 ? self::CAN_BE_EMPTY : self::CAN_BE_COMPARED
+        );
+
+        foreach (['is', 'isNot'] as $key) {
+            if (array_key_exists($key, $condition) && $setting->type->problems($condition[$key]) !== []) {
+                throw new InvalidDefinition("$where/$key is not a possible value of {$setting->name}");
+            }
+        }
+    }
+
+    /**
+     * Finds the setting that a definition names, and checks that it can be used there.
+     *
+     * @param array<string, Setting> $settings
+     * @param class-string[]         $types
+     */
+    public static function setting(
+        mixed $name,
+        array $settings,
+        string $where,
+        array $types,
+        bool $mayBeResponsive = false
+    ): Setting {
+        $setting = is_string($name) ? $settings[$name] ?? null : null;
+
+        if ($setting === null) {
+            throw new InvalidDefinition("$where must be the name of a setting of this element");
+        }
+
+        if (!in_array($setting->type::class, $types, true)) {
+            throw new InvalidDefinition("$where: the setting $name has a type that cannot be used here");
+        }
+
+        if ($setting->responsive && !$mayBeResponsive) {
+            throw new InvalidDefinition(
+                "$where: only classes and variables can use $name, because it has a value per screen size"
+            );
+        }
+
+        return $setting;
+    }
+
+    /**
+     * Explains it to AI assistants.
+     *
+     * @param array<string, mixed> $condition
+     */
+    public static function describe(array $condition): string
+    {
+        $parts = [];
+
+        foreach (['is' => 'is', 'isNot' => 'is not'] as $key => $word) {
+            if (array_key_exists($key, $condition)) {
+                $parts[] = "$word " . json_encode($condition[$key], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+            }
+        }
+
+        return "Only used if \"{$condition['setting']}\" "
+            . ($parts === [] ? 'is on or not empty' : implode(' and ', $parts)) . '.';
+    }
+}

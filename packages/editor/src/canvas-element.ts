@@ -66,10 +66,10 @@ export function registerElement(editor: Editor, elements: Elements, translate: T
   const accepts = (source: Component, target: Component) => isAllowed(source, target, elements);
 
   const render = (view: View): Rendered | null => {
-    const { type, props, unavailable } = contentOf(view.model);
+    const { id, type, props, unavailable } = contentOf(view.model);
     const definition = elements.get(type);
 
-    return unavailable !== null || definition === undefined ? null : templates.render(document, definition, props);
+    return unavailable !== null || definition === undefined ? null : templates.render(document, definition, props, id);
   };
 
   editor.Components.addType(COMPONENT_TYPE, {

@@ -1,0 +1,187 @@
+{
+    "type": "example/steps",
+    "version": 1,
+    "title": "Steps",
+    "description": "Phases with steps that can be ticked off. An example that uses lists, ids, variables and files.",
+    "group": "content",
+    "children": [],
+    "groups": {
+        "content": { "title": "Content" },
+        "design": { "title": "Design" }
+    },
+    "assets": { "styles": ["steps.css"], "scripts": ["steps.js"] },
+    "settings": {
+        "title": {
+            "type": "text",
+            "title": "Title",
+            "description": "Shown above everything.",
+            "maxLength": 100,
+            "default": ""
+        },
+        "phases": {
+            "type": "list",
+            "title": "Phases",
+            "description": "The phases, from first to last.",
+            "group": "content",
+            "maxItems": 5,
+            "item": {
+                "title": "Phase",
+                "settings": {
+                    "title": {
+                        "type": "text",
+                        "title": "Title",
+                        "description": "The name of the phase.",
+                        "maxLength": 100,
+                        "default": "Phase"
+                    },
+                    "tint": {
+                        "type": "color",
+                        "title": "Tint",
+                        "description": "Background colour of the phase.",
+                        "default": ""
+                    },
+                    "steps": {
+                        "type": "list",
+                        "title": "Steps",
+                        "description": "What to do in this phase.",
+                        "maxItems": 10,
+                        "item": {
+                            "title": "Step",
+                            "settings": {
+                                "label": {
+                                    "type": "text",
+                                    "title": "Label",
+                                    "description": "What to do, in a few words.",
+                                    "maxLength": 100,
+                                    "default": ""
+                                },
+                                "hasHelp": {
+                                    "type": "boolean",
+                                    "title": "Has help",
+                                    "description": "Whether there is a longer text.",
+                                    "default": false
+                                },
+                                "help": {
+                                    "type": "richText",
+                                    "title": "Help",
+                                    "description": "The longer text.",
+                                    "maxLength": 1000,
+                                    "default": "<p>Help</p>",
+                                    "if": { "setting": "hasHelp" }
+                                },
+                                "done": {
+                                    "type": "boolean",
+                                    "title": "Done",
+                                    "description": "Whether it is ticked.",
+                                    "default": false
+                                },
+                                "anchor": {
+                                    "type": "text",
+                                    "title": "Anchor",
+                                    "description": "An id for links to this step.",
+                                    "maxLength": 50,
+                                    "default": ""
+                                }
+                            }
+                        },
+                        "default": []
+                    }
+                }
+            },
+            "default": [],
+            "example": [{ "title": "Plan", "steps": [{ "label": "Choose a date", "done": true }] }]
+        },
+        "columns": {
+            "type": "integer",
+            "title": "Columns",
+            "description": "How many phases are next to each other.",
+            "group": "design",
+            "responsive": true,
+            "min": 1,
+            "max": 4,
+            "default": { "base": 1 }
+        },
+        "gap": {
+            "type": "integer",
+            "title": "Gap",
+            "description": "Space between columns in px.",
+            "group": "design",
+            "min": 0,
+            "max": 60,
+            "default": 20,
+            "if": { "setting": "accent" }
+        },
+        "accent": {
+            "type": "color",
+            "title": "Accent",
+            "description": "The colour of the ticks.",
+            "group": "design",
+            "default": "#0B6B61"
+        }
+    },
+    "template": {
+        "tag": "div",
+        "classes": ["steps"],
+        "attributes": { "data-steps": "all", "data-accent": { "setting": "accent" } },
+        "variables": {
+            "--steps-accent": { "setting": "accent" },
+            "--steps-columns": { "setting": "columns" },
+            "--steps-gap": { "setting": "gap", "unit": "px" }
+        },
+        "content": [
+            { "tag": "h3", "if": { "setting": "title" }, "content": [{ "text": "title" }] },
+            { "tag": "p", "if": { "setting": "accent" }, "content": [{ "text": "gap" }] },
+            {
+                "each": "phases",
+                "if": { "setting": "phases" },
+                "content": [
+                    {
+                        "tag": "section",
+                        "attributes": { "aria-labelledby": { "id": "phase" } },
+                        "variables": { "--steps-tint": { "setting": "tint" } },
+                        "content": [
+                            {
+                                "tag": "h4",
+                                "attributes": { "id": { "id": "phase" } },
+                                "content": [{ "text": "title" }, { "tag": "small", "content": [{ "text": "gap" }] }]
+                            },
+                            {
+                                "each": "steps",
+                                "content": [
+                                    {
+                                        "tag": "div",
+                                        "if": { "setting": "label" },
+                                        "attributes": { "id": { "setting": "anchor" } },
+                                        "content": [
+                                            {
+                                                "tag": "input",
+                                                "attributes": {
+                                                    "type": "checkbox",
+                                                    "id": { "id": "tick" },
+                                                    "checked": { "setting": "done" },
+                                                    "aria-describedby": { "id": "help" }
+                                                }
+                                            },
+                                            {
+                                                "tag": "label",
+                                                "attributes": { "for": { "id": "tick" } },
+                                                "content": [{ "text": "label" }]
+                                            },
+                                            {
+                                                "tag": "div",
+                                                "if": { "setting": "hasHelp" },
+                                                "attributes": { "id": { "id": "help" }, "hidden": true },
+                                                "content": [{ "richText": "help" }]
+                                            }
+                                        ]
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            },
+            { "tag": "button", "classes": ["btn"], "attributes": { "disabled": true }, "content": [{ "text": "title" }] }
+        ]
+    }
+}

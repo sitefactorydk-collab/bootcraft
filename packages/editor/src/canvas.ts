@@ -6,7 +6,7 @@
 
 import type { Component, Editor } from 'grapesjs';
 import grapesjs from 'grapesjs';
-import { toComponents } from './adapter';
+import { COMPONENT_TYPE, toComponents } from './adapter';
 import { arrangeRoot, isAllowed, PLACEHOLDER, registerElement, SLOT } from './canvas-element';
 import type { CanvasStyles, Translate } from './host';
 import type { Page } from './page';
@@ -18,10 +18,14 @@ export const DEVICES = { desktop: 1280, tablet: 768, phone: 375 } as const;
 
 export type Device = keyof typeof DEVICES;
 
-/** What only the editor shows: places that are still empty, and elements that visitors do not see. */
+/**
+ * What only the editor shows: places that are still empty, and elements that visitors do not see. Buttons and fields
+ * inside an element do nothing here, so a click on them selects the element.
+ */
 const CANVAS_CSS = `
   [data-gjs-type="wrapper"] { min-height: 90vh; }
   [${SLOT}]:empty { min-height: 4rem; outline: 1px dashed #6b7280; outline-offset: -2px; }
+  [data-gjs-type="${COMPONENT_TYPE}"] :is(button, input, label, summary) { pointer-events: none; }
   [${PLACEHOLDER}] {
     display: inline-block; padding: .5rem .75rem; border: 1px dashed #6b7280;
     background: #f3f4f6; color: #374151; font: 14px/1.4 system-ui, sans-serif;

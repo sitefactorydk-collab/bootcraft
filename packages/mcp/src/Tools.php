@@ -17,9 +17,7 @@ use Sitefactory\SFPageBuilder\Elements\Page;
 use Sitefactory\SFPageBuilder\Elements\PageReader;
 use Sitefactory\SFPageBuilder\Elements\Problem;
 use Sitefactory\SFPageBuilder\Elements\Registry;
-use Sitefactory\SFPageBuilder\Renderer\LinkResolver;
 use Sitefactory\SFPageBuilder\Renderer\PageRenderer;
-use Sitefactory\SFPageBuilder\Renderer\PlainLinks;
 use stdClass;
 
 /**
@@ -37,12 +35,18 @@ final class Tools
 
     private const PAGES_PER_ANSWER = 50;
 
+    private readonly PageRenderer $renderer;
+
+    /**
+     * @param PageRenderer|null $renderer The one for visitors, with the addresses of the site and the PHP of add-ons.
+     */
     public function __construct(
         private readonly Registry $registry,
         private readonly PageStore $pages,
         private readonly string $access,
-        private readonly LinkResolver $links = new PlainLinks()
+        ?PageRenderer $renderer = null
     ) {
+        $this->renderer = $renderer ?? new PageRenderer($registry);
     }
 
     /**
@@ -391,7 +395,7 @@ final class Tools
 
         return [
             'notice'      => self::NOTICE,
-            'html'        => (new PageRenderer($this->registry, $this->links))->render($page),
+            'html'        => $this->renderer->render($page),
             'unavailable' => $page->unavailableTypes(),
         ];
     }

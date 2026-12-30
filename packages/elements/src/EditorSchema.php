@@ -10,6 +10,8 @@ declare(strict_types=1);
 
 namespace Sitefactory\SFPageBuilder\Elements;
 
+use Sitefactory\SFPageBuilder\Elements\Setting\ColorType;
+use Sitefactory\SFPageBuilder\Elements\Setting\ListType;
 use Sitefactory\SFPageBuilder\Elements\Setting\Setting;
 
 /**
@@ -40,6 +42,9 @@ final class EditorSchema
             'root'          => Page::ROOT,
             'breakpoints'   => Breakpoint::ALL,
             'voidTags'      => TemplateChecker::VOID_TAGS,
+            'booleans'      => array_keys(TemplateChecker::BOOLEAN_ATTRIBUTES),
+            'idPattern'     => TemplateChecker::ID_VALUE,
+            'colorPattern'  => ColorType::PATTERN,
             'url'           => ['pattern' => SafeUrl::PATTERN, 'maxLength' => SafeUrl::MAX_LENGTH],
             'richText'      => [
                 // A list of pairs, because PHP would write a tag without attributes and an empty object alike.
@@ -68,12 +73,30 @@ final class EditorSchema
             'description' => ($this->translate)("$definition->type.description", $definition->description),
             'group'       => $definition->group,
             'children'    => $definition->children,
-            'settings'    => array_map(
-                fn (Setting $setting): array => $this->setting($setting, "$definition->type.settings.$setting->name"),
-                array_values($definition->settings)
+            'groups'      => array_map(
+                fn (string $name, string $title): array => [
+                    'name'  => $name,
+                    'title' => ($this->translate)("$definition->type.groups.$name.title", $title),
+                ],
+                array_keys($definition->groups),
+                $definition->groups
             ),
+            'settings'    => $this->settings($definition->settings, "$definition->type.settings"),
             'template'    => $definition->template,
         ];
+    }
+
+    /**
+     * @param array<string, Setting> $settings
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function settings(array $settings, string $key): array
+    {
+        return array_map(
+            fn (Setting $setting): array => $this->setting($setting, "$key.$setting->name"),
+            array_values($settings)
+        );
     }
 
     /**
@@ -88,6 +111,21 @@ final class EditorSchema
                 "$key.options.{$option['value']}",
                 $option['title']
             );
+        }
+
+        if ($setting->type instanceof ListType) {
+            $limits['item'] = [
+                'title'    => ($this->translate)("$key.item.title", $setting->type->itemTitle),
+                'settings' => $this->settings($setting->type->settings, "$key.item.settings"),
+            ];
+        }
+
+        if ($setting->condition !== null) {
+            $limits['if'] = $setting->condition;
+        }
+
+        if ($setting->group !== null) {
+            $limits['group'] = $setting->group;
         }
 
         return [

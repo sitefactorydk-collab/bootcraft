@@ -101,6 +101,27 @@ final class ToolsTest extends TestCase
         self::assertSame(3, $page['elements'][0]['children'][0]['version']);
     }
 
+    public function testListsAndConditionsAreExplained(): void
+    {
+        $this->registry->addDirectory(dirname(__DIR__) . '/fixtures/addon');
+        [$steps] = $this->call('list_elements', ['types' => ['example/steps']])['elements'];
+        $step    = $steps['settings']['phases']['items']['properties']['steps']['items'];
+
+        self::assertSame('Step', $step['title']);
+        self::assertSame(100, $step['properties']['label']['maxLength']);
+        self::assertStringEndsWith(
+            'Only used if "accent" is on or not empty.',
+            $steps['settings']['gap']['description']
+        );
+
+        // An assistant may leave out settings inside lists, too.
+        $elements = [['type' => 'section', 'children' => [['type' => 'example/steps', 'props' => [
+            'phases' => [['title' => 'Plan', 'steps' => [['label' => 'Call']]]],
+        ]]]]];
+        $page     = $this->call('create_page', ['title' => 'Steps', 'elements' => $elements]);
+        self::assertFalse($page['elements'][0]['children'][0]['props']['phases'][0]['steps'][0]['done']);
+    }
+
     public function testEveryExampleIsValid(): void
     {
         $this->registry->addDirectory(dirname(__DIR__) . '/fixtures/addon');

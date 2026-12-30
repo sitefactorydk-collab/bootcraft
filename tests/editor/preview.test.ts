@@ -7,6 +7,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Page, PageNode } from '../../packages/editor/src/page';
 import { createNode } from '../../packages/editor/src/page';
+import type { Setting } from '../../packages/editor/src/schema';
 import { elements, normalised, openCanvas, php, previewHtml, samplePages } from './helpers';
 
 describe('the preview has the same HTML as the public page', () => {
@@ -17,21 +18,7 @@ describe('the preview has the same HTML as the public page', () => {
   it('with every option of every element at every screen size', async () => {
     const nodes = elements.all().flatMap((definition) =>
       definition.settings.flatMap((setting) => {
-        const values: unknown[] = {
-          choice: (setting.options ?? []).map((option) => option.value),
-          integer: [setting.min, setting.max],
-          boolean: [true, false],
-          text: ['', ' ', 'A & <b> "c" \'d\' ø'],
-          richText: [
-            '',
-            '<p>&nbsp;</p>',
-            '<p>A &amp; <a href="/x?a=1&amp;b=2" target="_blank">b</a>\u00a0c</p>\n<ul><li>d</li></ul>',
-          ],
-          link: ['', '/a?b=1&c=2', 'mailto:a@example.com'].flatMap((url) => [
-            { url, newTab: false },
-            { url, newTab: true },
-          ]),
-        }[setting.type];
+        const values = valuesOf(setting);
         const all = setting.responsive
           ? values.flatMap((value) => [
               { base: value },
@@ -66,6 +53,41 @@ describe('the preview has the same HTML as the public page', () => {
     expect(previewHtml(editor)).toBe(normalised(expected.join('\n')));
   });
 });
+
+/** Values that show every way in which a setting can change the page. */
+function valuesOf(setting: Setting): unknown[] {
+  switch (setting.type) {
+    case 'choice':
+      return (setting.options ?? []).map((option) => option.value);
+    case 'integer':
+      return [setting.min, setting.max];
+    case 'boolean':
+      return [true, false];
+    case 'text':
+      return ['', ' ', 'A & <b> "c" \'d\' ø', 'an-id_1'];
+    case 'richText':
+      return [
+        '',
+        '<p>&nbsp;</p>',
+        '<p>A &amp; <a href="/x?a=1&amp;b=2" target="_blank">b</a>\u00a0c</p>\n<ul><li>d</li></ul>',
+      ];
+    case 'link':
+      return ['', '/a?b=1&c=2', 'mailto:a@example.com'].flatMap((url) => [
+        { url, newTab: false },
+        { url, newTab: true },
+      ]);
+    case 'color':
+      return ['', '#0b6b61'];
+    case 'list': {
+      // One entry for every value of each of its settings, with the others filled in.
+      const settings = setting.item?.settings ?? [];
+      const full = Object.fromEntries(settings.map((item) => [item.name, valuesOf(item).at(-1)]));
+      const entries = settings.flatMap((item) => valuesOf(item).map((value) => ({ ...full, [item.name]: value })));
+
+      return [[], ...entries.map((entry) => [entry]), entries.slice(0, setting.maxItems)];
+    }
+  }
+}
 
 /** Puts an element where it is allowed. */
 function around(node: PageNode): PageNode[] {

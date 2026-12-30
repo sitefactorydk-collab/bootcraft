@@ -38,8 +38,11 @@ final class Definition
 
     /**
      * @param string[]                $children   Types it may contain, and "@group" for a whole group.
+     * @param array<string, string>   $groups     Name => title of the groups in the settings panel, in order.
      * @param array<string, Setting>  $settings
      * @param array<string, mixed>    $template
+     * @param string[]                $styles     Names of CSS files that the element needs.
+     * @param string[]                $scripts    Names of JavaScript files that the element needs.
      * @param array<int, Migration>   $migrations
      */
     private function __construct(
@@ -49,8 +52,11 @@ final class Definition
         public readonly string $description,
         public readonly string $group,
         public readonly array $children,
+        public readonly array $groups,
         public readonly array $settings,
         public readonly array $template,
+        public readonly array $styles,
+        public readonly array $scripts,
         private readonly array $migrations
     ) {
     }
@@ -76,7 +82,7 @@ final class Definition
             $data,
             'the definition',
             ['type', 'version', 'title', 'description', 'group', 'children', 'settings', 'template'],
-            ['migrations']
+            ['groups', 'assets', 'migrations']
         );
 
         Shape::matching($data['type'], self::TYPE, 'type');
@@ -95,15 +101,15 @@ final class Definition
             }
         }
 
-        if (!Shape::isObject($data['settings'])) {
-            throw new InvalidDefinition('settings must be an object');
+        $groups   = self::groups($data['groups'] ?? []);
+        $settings = Setting::allFromArray($data['settings'], 'settings', array_keys($groups));
+        $used     = array_map(static fn (Setting $setting): ?string => $setting->group, $settings);
+
+        if (array_diff(array_keys($groups), $used) !== []) {
+            throw new InvalidDefinition('groups has a group without settings');
         }
 
-        $settings = [];
-
-        foreach ($data['settings'] as $name => $setting) {
-            $settings[$name] = Setting::fromArray((string) $name, $setting, "settings/$name");
-        }
+        $assets = Shape::object($data['assets'] ?? [], 'assets', [], ['styles', 'scripts']);
 
         TemplateChecker::check($data['template'], $settings, $data['children'] !== []);
 
@@ -114,10 +120,44 @@ final class Definition
             Shape::text($data['description'], 'description'),
             $data['group'],
             $data['children'],
+            $groups,
             $settings,
             $data['template'],
+            self::files($assets['styles'] ?? [], 'css', 'assets/styles'),
+            self::files($assets['scripts'] ?? [], 'js', 'assets/scripts'),
             Migration::listFromArray($data['migrations'] ?? [], $data['version'])
         );
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private static function groups(mixed $data): array
+    {
+        if (!Shape::isObject($data)) {
+            throw new InvalidDefinition('groups must be an object');
+        }
+
+        foreach ($data as $name => $group) {
+            Shape::matching((string) $name, Setting::NAME, "groups: the name $name");
+            Shape::text(Shape::object($group, "groups/$name", ['title'])['title'], "groups/$name/title");
+        }
+
+        return array_map(static fn (array $group): string => $group['title'], $data);
+    }
+
+    /**
+     * Only names, no paths: where the files are is a matter of the CMS.
+     *
+     * @return string[]
+     */
+    private static function files(mixed $names, string $extension, string $where): array
+    {
+        foreach (Shape::list($names, $where) as $name) {
+            Shape::matching($name, "/^[a-z0-9]+(?:[._-][a-z0-9]+)*\\.$extension\$/D", "$where: every file name");
+        }
+
+        return $names;
     }
 
     public function accepts(self $child): bool

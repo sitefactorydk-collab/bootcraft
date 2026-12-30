@@ -124,6 +124,96 @@ describe('the editor', () => {
     expect(align()).toBe('{"base":"start","sm":"center"}');
   });
 
+  describe('with settings of an add-on', () => {
+    async function openSteps(props = {}) {
+      const node = createNode('example/steps', elements, props);
+      const editor = await open(createNode('section', elements, {}, [node]));
+      button('Section').click();
+      [...container.querySelectorAll<HTMLElement>('.sfpb-content button')].at(-1)?.click();
+
+      return { editor, props: () => editor.getPage().root[0]?.children[0]?.props as Record<string, unknown> };
+    }
+
+    const inPanel = (selector: string) => [...container.querySelectorAll<HTMLElement>(`.sfpb-panel ${selector}`)];
+    const summaries = () => inPanel('.sfpb-item > summary').map((item) => item.textContent);
+    const buttonIn = (entry: HTMLElement | undefined, text: string) =>
+      [...(entry?.querySelectorAll('button') ?? [])].find((item) => item.textContent === text) as HTMLElement;
+
+    it('fills lists inside lists, with the keyboard alone', async () => {
+      const { editor, props } = await openSteps();
+
+      button('Add Phase').click();
+      expect((document.activeElement as HTMLInputElement).value).toBe('Phase');
+      type(document.activeElement as HTMLInputElement, 'Plan');
+      button('Add Step').click();
+      type(document.activeElement as HTMLInputElement, 'Call');
+      button('Add Step').click();
+      type(document.activeElement as HTMLInputElement, 'Write');
+      expect(summaries()).toEqual(['1. Plan', '1. Call', '2. Write']);
+      expect(get('.sfpb-status').textContent).toBe('Step added');
+
+      const steps = () => (props().phases as { steps: { label: string }[] }[])[0]?.steps.map(({ label }) => label);
+      const up = buttonIn(inPanel('.sfpb-item').at(-1), 'Move up');
+      up.click();
+      expect(steps()).toEqual(['Write', 'Call']);
+      expect(document.activeElement).toBe(up);
+      expect(up.getAttribute('aria-disabled')).toBe('true');
+      up.click();
+      expect(steps()).toEqual(['Write', 'Call']);
+
+      buttonIn(inPanel('.sfpb-item .sfpb-item')[0], 'Duplicate').click();
+      type(document.activeElement as HTMLInputElement, 'Copy');
+      expect(steps()).toEqual(['Write', 'Copy', 'Call']);
+      buttonIn(inPanel('.sfpb-item .sfpb-item')[0], 'Delete').click();
+      expect(steps()).toEqual(['Copy', 'Call']);
+      expect(document.activeElement?.textContent).toBe('1. Copy');
+
+      const page = editor.getPage();
+      expect(php('save', [JSON.stringify(page)])).toEqual([JSON.stringify(page)]);
+    });
+
+    it('stops at the largest number of entries', async () => {
+      const { props } = await openSteps();
+
+      for (let i = 0; i < 7; i++) {
+        button('Add Phase').click();
+      }
+
+      expect(props().phases).toHaveLength(5);
+      expect(button('Add Phase').getAttribute('aria-disabled')).toBe('true');
+      expect(get('.sfpb-panel').textContent).toContain('There can be no more than 5 entries.');
+    });
+
+    it('hides settings that have no effect, and keeps their values', async () => {
+      const { props } = await openSteps({ gap: 7 });
+      const gap = control('Gap').closest('.sfpb-setting') as HTMLElement;
+
+      expect(gap.hidden).toBe(false);
+      type(control('Accent'), '');
+      expect(gap.hidden).toBe(true);
+      expect(props()).toMatchObject({ accent: '', gap: 7 });
+      type(control('Accent'), '#ABC');
+      expect(gap.hidden).toBe(false);
+      expect(props().accent).toBe('#aabbcc');
+      type(control('Accent'), 'blue');
+      expect(control('Accent').getAttribute('aria-invalid')).toBe('true');
+      expect(props().accent).toBe('#aabbcc');
+    });
+
+    it('shows settings in groups that stay open', async () => {
+      await openSteps();
+      const groups = () => inPanel('.sfpb-group') as HTMLDetailsElement[];
+
+      expect(groups().map((group) => group.querySelector('summary')?.textContent)).toEqual(['Content', 'Design']);
+      expect(control('Title').closest('.sfpb-group')).toBeNull();
+      (groups()[1] as HTMLDetailsElement).open = true;
+      groups()[1]?.dispatchEvent(new Event('toggle'));
+      button('Section').click();
+      [...container.querySelectorAll<HTMLElement>('.sfpb-content button')].at(-1)?.click();
+      expect(groups().map((group) => group.open)).toEqual([false, true]);
+    });
+  });
+
   it('keeps the page and shows the element if the server refuses it', async () => {
     const link = createNode('button', elements, { label: 'Go' });
     const editor = await open(createNode('section', elements, {}, [createNode('heading', elements), link]));

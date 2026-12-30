@@ -24,6 +24,7 @@ final class Migration
         'set'        => ['setting', 'value'],
         'map'        => ['setting', 'values'],
         'responsive' => ['setting'],
+        'each'       => ['setting', 'steps'],
     ];
 
     /**
@@ -44,9 +45,7 @@ final class Migration
             $entry = Shape::object($entry, "migrations/$i", ['from', 'steps']);
             $steps = Shape::list($entry['steps'], "migrations/$i/steps");
 
-            foreach ($steps as $n => $step) {
-                self::checkStep($step, "migrations/$i/steps/$n");
-            }
+            self::checkSteps($steps, "migrations/$i/steps");
 
             $migrations[] = [$entry['from'], new self($steps)];
         }
@@ -100,10 +99,24 @@ final class Migration
                 case 'responsive':
                     $props[$name] = [Breakpoint::BASE => $value];
                     break;
+                case 'each':
+                    $props[$name] = is_array($value)
+                        ? array_map(static fn (mixed $item): mixed => self::applyToItem($step['steps'], $item), $value)
+                        : $value;
+                    break;
             }
         }
 
         return $props;
+    }
+
+    /**
+     * @param list<array<string, mixed>> $steps
+     */
+    private static function applyToItem(array $steps, mixed $item): mixed
+    {
+        // PageReader refuses anything that is not an object, and says where.
+        return Shape::isObject($item) ? (new self($steps))->apply($item) : $item;
     }
 
     /**
@@ -114,6 +127,13 @@ final class Migration
         $key = is_bool($value) ? ($value ? 'true' : 'false') : $value;
 
         return (is_string($key) || is_int($key)) && array_key_exists($key, $values) ? $values[$key] : $value;
+    }
+
+    private static function checkSteps(mixed $steps, string $where): void
+    {
+        foreach (Shape::list($steps, $where) as $i => $step) {
+            self::checkStep($step, "$where/$i");
+        }
     }
 
     private static function checkStep(mixed $step, string $where): void
@@ -130,6 +150,10 @@ final class Migration
             if (isset($step[$key])) {
                 Shape::matching($step[$key], Setting::NAME, "$where/$key");
             }
+        }
+
+        if ($op === 'each') {
+            self::checkSteps($step['steps'], "$where/steps");
         }
 
         if ($op === 'map' && (!is_array($step['values']) || $step['values'] === [])) {

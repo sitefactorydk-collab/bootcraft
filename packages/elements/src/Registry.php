@@ -29,7 +29,10 @@ final class Registry
     {
         $registry = new self();
 
-        foreach (self::definitionsIn(dirname(__DIR__) . '/definitions') as $definition) {
+        $directory = dirname(__DIR__) . '/definitions';
+
+        foreach (self::filesIn($directory) as $file) {
+            $definition = Definition::fromFile("$directory/$file");
             $registry->definitions[$definition->type] = $definition;
         }
 
@@ -54,14 +57,22 @@ final class Registry
     }
 
     /**
-     * Adds every element in a folder: one JSON file for each. Either all are added or none.
+     * Adds every element in a folder: one JSON file for each.
+     *
+     * @param null|callable(InvalidDefinition): void $onProblem Gets the mistakes. The elements without one are added.
+     *                                                          By default, a mistake is thrown and none is added.
      */
-    public function addDirectory(string $directory): void
+    public function addDirectory(string $directory, ?callable $onProblem = null): void
     {
         $extended = clone $this;
 
-        foreach (self::definitionsIn($directory) as $definition) {
-            $extended->add($definition);
+        foreach (self::filesIn($directory) as $file) {
+            try {
+                $definition = Definition::fromFile("$directory/$file");
+                $extended->add($definition);
+            } catch (InvalidDefinition $e) {
+                $onProblem === null ? throw $e : $onProblem($e);
+            }
         }
 
         $this->definitions = $extended->definitions;
@@ -81,22 +92,17 @@ final class Registry
     }
 
     /**
-     * @return Definition[]
+     * @return string[]
      */
-    private static function definitionsIn(string $directory): array
+    private static function filesIn(string $directory): array
     {
         if (!is_dir($directory)) {
             throw new InvalidDefinition("$directory is not a folder");
         }
 
-        $files = array_filter(
+        return array_values(array_filter(
             scandir($directory) ?: [],
             static fn (string $file): bool => str_ends_with($file, '.json')
-        );
-
-        return array_map(
-            static fn (string $file): Definition => Definition::fromFile("$directory/$file"),
-            array_values($files)
-        );
+        ));
     }
 }

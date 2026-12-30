@@ -10,9 +10,11 @@ declare(strict_types=1);
 
 namespace Sitefactory\SFPageBuilder\Renderer;
 
+use Sitefactory\SFPageBuilder\Elements\Definition;
 use Sitefactory\SFPageBuilder\Elements\Node;
 use Sitefactory\SFPageBuilder\Elements\Page;
 use Sitefactory\SFPageBuilder\Elements\Registry;
+use Throwable;
 
 /**
  * Renders a page as Bootstrap 5.3 HTML.
@@ -21,14 +23,26 @@ final class PageRenderer
 {
     private readonly TemplateRenderer $templates;
 
-    public function __construct(private readonly Registry $registry, LinkResolver $links = new PlainLinks())
-    {
+    /** @var null|callable(string, Throwable): void */
+    private $onError;
+
+    /**
+     * @param OutputProvider|null                    $outputs The PHP of add-ons.
+     * @param null|callable(string, Throwable): void $onError Gets the type of an element and what its PHP has thrown.
+     */
+    public function __construct(
+        private readonly Registry $registry,
+        private readonly LinkResolver $links = new PlainLinks(),
+        private readonly ?OutputProvider $outputs = null,
+        ?callable $onError = null
+    ) {
         $this->templates = new TemplateRenderer($links);
+        $this->onError   = $onError;
     }
 
     public function render(Page $page): string
     {
-        return $this->nodes($page->root);
+        return $this->nodes($page->root, new PageIds());
     }
 
     /**
@@ -36,7 +50,7 @@ final class PageRenderer
      *
      * @param Node[] $nodes
      */
-    private function nodes(array $nodes): string
+    private function nodes(array $nodes, PageIds $ids): string
     {
         $html = [];
 
@@ -44,10 +58,34 @@ final class PageRenderer
             $definition = $node->unavailable === null ? $this->registry->get($node->type) : null;
 
             if ($definition !== null) {
-                $html[] = $this->templates->render($definition, $node->props, $this->nodes($node->children));
+                $html[] = $this->element($definition, $node, $this->nodes($node->children, $ids), $ids);
             }
         }
 
         return implode("\n", array_filter($html, static fn (string $part): bool => $part !== ''));
+    }
+
+    /**
+     * The PHP of an add-on can fail in any way. The rest of the page, and the element itself, must not depend on it.
+     */
+    private function element(Definition $definition, Node $node, string $children, PageIds $ids): string
+    {
+        try {
+            $output = $this->outputs?->getOutput($node->type);
+
+            if ($output !== null) {
+                $context = new ElementContext($node->id, $this->links, $ids);
+                $props   = $output->prepare($node->props, $context) + $node->props;
+                $html    = $this->templates->render($definition, $props, $children, $node->id);
+
+                return $output->finish($html, $props, $context);
+            }
+        } catch (Throwable $e) {
+            if ($this->onError !== null) {
+                ($this->onError)($node->type, $e);
+            }
+        }
+
+        return $this->templates->render($definition, $node->props, $children, $node->id);
     }
 }
