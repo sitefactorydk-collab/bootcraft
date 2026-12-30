@@ -5,7 +5,7 @@
  */
 
 import { execFileSync } from 'node:child_process';
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import type { Component, Editor } from 'grapesjs';
 import { startCanvas } from '../../packages/editor/src/canvas';
 import { PLACEHOLDER, SLOT } from '../../packages/editor/src/canvas-element';
@@ -32,7 +32,7 @@ export const translate: Translate = (key, ...values) => {
 };
 
 /** The sample pages, as the server hands them to the editor: complete with defaults. */
-export function samplePages(): { name: string; page: Page; html: string }[] {
+export function samplePages(): { name: string; page: Page; html: string; css: string }[] {
   const names = readdirSync(PAGES).filter((name) => name.endsWith('.json'));
   const files = names.map((name) => readFileSync(`${PAGES}/${name}`, 'utf8'));
 
@@ -40,8 +40,11 @@ export function samplePages(): { name: string; page: Page; html: string }[] {
     name: names[i] as string,
     page: JSON.parse(json) as Page,
     html: readFileSync(`${PAGES}/${names[i]}`.replace(/json$/, 'html'), 'utf8').trimEnd(),
+    css: cssOf(`${PAGES}/${names[i]}`.replace(/json$/, 'css')),
   }));
 }
+
+const cssOf = (file: string) => (existsSync(file) ? readFileSync(file, 'utf8').trimEnd() : '');
 
 export async function openCanvas(page: Page): Promise<Editor> {
   const container = document.createElement('div');

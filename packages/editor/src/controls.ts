@@ -9,7 +9,8 @@ import type { Translate } from './host';
 import { defaults } from './page';
 import type { RichText } from './rich-text';
 import { richTextControl } from './rich-text-control';
-import type { Group, Link, Props, Schema, Setting } from './schema';
+import type { Design, Group, Link, Props, Schema, Setting } from './schema';
+import { GLOBAL } from './styles';
 import { applies, byName } from './template';
 
 /** What the preview needs from the control of a text, so that both show the same while somebody writes there. */
@@ -27,12 +28,11 @@ export interface Tools {
   announce(message: string): void;
   /** The controls of all texts that are not in a list, by the name of their setting. */
   texts?: Map<string, TextControl> | undefined;
+  /** The global colours and fonts to choose from. */
+  design?: Design | undefined;
 }
 
 type Change = (value: unknown) => void;
-
-/** Bootstrap's screen sizes in px. */
-const WIDTHS: Record<string, number> = { sm: 576, md: 768, lg: 992, xl: 1200, xxl: 1400 };
 
 const BASE = 'base';
 
@@ -126,7 +126,7 @@ export function settingControl(setting: Setting, value: unknown, onChange: Chang
       { open: larger.some((breakpoint) => breakpoint in values) },
       h('summary', {}, tools.translate('largerScreens')),
       ...larger.map((breakpoint) => {
-        const label = tools.translate('screenFrom', String(WIDTHS[breakpoint]));
+        const label = tools.translate('screenFrom', String(tools.schema.widths[breakpoint]));
 
         return optionalField(setting, label, values[breakpoint], change(breakpoint), tools);
       }),
@@ -221,13 +221,17 @@ function text(
   return labelled(label, input);
 }
 
-function integer(
+/**
+ * @param inherited If this is given, the field may be empty. onChange then gets "". It shows this text instead.
+ */
+export function integer(
   setting: Setting,
   label: string,
   value: unknown,
   onChange: Change,
   tools: Tools,
   describedBy?: string,
+  inherited?: string,
 ): HTMLElement {
   const { min = 0, max = 0 } = setting;
   const isSlider = setting.control === 'slider';
@@ -240,15 +244,18 @@ function integer(
     min,
     max,
     step: 1,
+    placeholder: inherited,
     'aria-describedby': [describedBy, error.id].filter(Boolean).join(' '),
     input: () => {
       const number = input.valueAsNumber;
-      const isValid = Number.isInteger(number) && number >= min && number <= max;
+      // While somebody types something like "-", the value is empty, too.
+      const isEmpty = inherited !== undefined && input.value === '' && !input.validity.badInput;
+      const isValid = isEmpty || (Number.isInteger(number) && number >= min && number <= max);
       shown.textContent = input.value;
       showError(input, error, isValid ? '' : tools.translate('notNumber', String(min), String(max)));
 
       if (isValid) {
-        onChange(number);
+        onChange(isEmpty ? '' : number);
       }
     },
   });
@@ -279,7 +286,7 @@ function checkbox(label: string, value: boolean, onChange: Change, describedBy?:
 }
 
 /** Options are told apart by their position, because the values 1 and "1" are not the same. */
-function select(
+export function select(
   setting: Setting,
   label: string,
   value: unknown,
@@ -370,9 +377,20 @@ function link(label: string, value: Link, onChange: Change, tools: Tools, descri
 }
 
 /**
- * A field for the code of a colour, which can be empty, next to the colour picker of the browser, which cannot.
+ * A field for the code of a colour, which can be empty, next to the colour picker of the browser, which cannot. If the
+ * website has global colours, one of them can be chosen instead.
+ *
+ * @param placeholder What applies if it is empty.
  */
-function color(label: string, value: string, onChange: Change, tools: Tools, describedBy?: string): HTMLElement {
+export function color(
+  label: string,
+  value: string,
+  onChange: Change,
+  tools: Tools,
+  describedBy?: string,
+  placeholder = tools.translate('siteColor'),
+): HTMLElement {
+  const { translate, design } = tools;
   const isValid = new RegExp(tools.schema.colorPattern);
   const error = errorText();
   const input = h('input', {
@@ -381,11 +399,11 @@ function color(label: string, value: string, onChange: Change, tools: Tools, des
     maxlength: 7,
     spellcheck: 'false',
     autocomplete: 'off',
-    placeholder: tools.translate('siteColor'),
+    placeholder,
     'aria-describedby': [describedBy, error.id].filter(Boolean).join(' '),
     input: () => {
       const typed = fullColor(input.value);
-      showError(input, error, isValid.test(typed) ? '' : tools.translate('invalidColor'));
+      showError(input, error, isValid.test(typed) ? '' : translate('invalidColor'));
 
       if (isValid.test(typed)) {
         picker.value = typed || NO_COLOR;
@@ -395,21 +413,68 @@ function color(label: string, value: string, onChange: Change, tools: Tools, des
   });
   const picker = h('input', {
     type: 'color',
-    'aria-label': `${label}: ${tools.translate('pickColor')}`,
+    'aria-label': `${label}: ${translate('pickColor')}`,
     input: () => {
       input.value = picker.value;
       showError(input, error, '');
       onChange(picker.value);
     },
   });
-  input.value = value;
-  picker.value = value || NO_COLOR;
+  const own = h('div', { class: 'sfpb-color' }, picker, input);
+  const isGlobal = value.startsWith(GLOBAL);
+
+  if (!isGlobal) {
+    input.value = value;
+    picker.value = value || NO_COLOR;
+  }
+
+  const colors = design?.colors ?? [];
+
+  if (colors.length === 0 && !isGlobal) {
+    return h('div', { class: 'sfpb-field' }, h('label', { class: 'sfpb-label', for: input.id }, label), own, error);
+  }
+
+  const valueOf = (chosen: string) => colors.find(({ id }) => chosen === `${GLOBAL}${id}`)?.value;
+  const swatch = h('span', { class: 'sfpb-swatch', 'aria-hidden': 'true' });
+  const choice = h(
+    'select',
+    {
+      id: uniqueId(),
+      'aria-describedby': describedBy,
+      change: () => {
+        if (choice.value === '') {
+          // The user probably wants to change the one that was there a little.
+          input.value = valueOf(last) ?? '';
+          picker.value = input.value || NO_COLOR;
+          showError(input, error, '');
+        }
+
+        last = choice.value;
+        show();
+        onChange(choice.value || input.value);
+      },
+    },
+    h('option', { value: '' }, translate('ownColor')),
+    ...colors.map(({ id, title }) => h('option', { value: `${GLOBAL}${id}` }, title)),
+    isGlobal && valueOf(value) === undefined ? h('option', { value }, translate('deletedColor')) : null,
+  );
+  let last = isGlobal ? value : '';
+  choice.value = last;
+  input.setAttribute('aria-label', `${label}: ${translate('ownColor')}`);
+
+  const show = () => {
+    own.hidden = choice.value !== '';
+    swatch.hidden = choice.value === '';
+    swatch.style.backgroundColor = valueOf(choice.value) ?? '';
+  };
+  show();
 
   return h(
     'div',
     { class: 'sfpb-field' },
-    h('label', { class: 'sfpb-label', for: input.id }, label),
-    h('div', { class: 'sfpb-color' }, picker, input),
+    h('label', { class: 'sfpb-label', for: choice.id }, label),
+    h('div', { class: 'sfpb-color' }, swatch, choice),
+    own,
     error,
   );
 }

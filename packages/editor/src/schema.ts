@@ -12,6 +12,8 @@ export interface Schema {
   /** Types that may stand at the top level of a page. */
   root: string[];
   breakpoints: string[];
+  /** Where each screen size begins, in px. */
+  widths: Record<string, number>;
   voidTags: string[];
   /** Attributes that are there or not. */
   booleans: string[];
@@ -20,6 +22,9 @@ export interface Schema {
   colorPattern: string;
   url: { pattern: string; maxLength: number };
   richText: { allowed: [string, string[]][]; dropped: string[]; blocks: string[]; paragraphs: string[] };
+  styles: { groups: Group[]; sets: StyleSet[]; all: Style[] };
+  /** The settings of the global colours and fonts. */
+  design: Setting[];
   elements: Definition[];
 }
 
@@ -34,7 +39,52 @@ export interface Definition {
   /** Groups in the settings panel. Settings without one come first. */
   groups: Group[];
   settings: Setting[];
+  /** The names of the styles that it can have. */
+  styles: string[];
   template: TemplateNode;
+}
+
+/** Styles that are shown together, such as the four sides. */
+export interface StyleSet {
+  name: string;
+  title: string;
+  description: string;
+}
+
+/** One thing about the look of an element. See packages/elements/styles.json. */
+export interface Style {
+  name: string;
+  type: 'integer' | 'choice' | 'color' | 'font';
+  title: string;
+  description: string;
+  group: string;
+  set?: string;
+  min?: number;
+  max?: number;
+  options?: Option[];
+  /** A declaration with {value}, or one for each option. */
+  css: string | Record<string, string>;
+  /** Values of other styles that this one does not work without. */
+  needs?: Record<string, StyleValue>;
+  /** It belongs to the outermost tag, and counts for each screen size on its own. */
+  outer?: boolean;
+}
+
+export type StyleValue = string | number;
+
+/** The styles of an element: name -> screen size -> value. */
+export type Styles = Record<string, Record<string, StyleValue>>;
+
+/** A global colour or font of the website. Pages refer to it as "global:" and its id. */
+export interface DesignEntry {
+  id: string;
+  title: string;
+  [name: string]: string;
+}
+
+export interface Design {
+  colors: DesignEntry[];
+  fonts: DesignEntry[];
 }
 
 export interface Group {
@@ -96,6 +146,8 @@ export interface TemplateNode {
   classes?: ClassEntry[];
   attributes?: Record<string, AttributeValue>;
   variables?: Record<string, { setting: string; unit?: string }>;
+  /** This tag gets the styles of the element, instead of the outermost one. */
+  styles?: true;
   each?: string;
   content?: TemplateNode[];
 }

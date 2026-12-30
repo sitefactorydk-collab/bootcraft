@@ -4,7 +4,7 @@
  * @license    GPL-2.0-or-later
  */
 
-import type { Elements, Props, Setting } from './schema';
+import type { Elements, Props, Setting, Styles } from './schema';
 
 /** One element as it is stored. */
 export interface PageNode {
@@ -12,6 +12,8 @@ export interface PageNode {
   type: string;
   version: number;
   props: Props;
+  /** Left out if there are none. */
+  styles?: Styles;
   children: PageNode[];
 }
 
@@ -94,6 +96,7 @@ function isSameNode(a: PageNode, b: PageNode): boolean {
       a.type === b.type &&
       a.version === b.version &&
       (a.props === b.props || isSame(a.props, b.props)) &&
+      (a.styles === b.styles || isSame(a.styles, b.styles)) &&
       isSameList(a.children, b.children))
   );
 }

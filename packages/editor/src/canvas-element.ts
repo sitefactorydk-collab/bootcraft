@@ -5,6 +5,7 @@
  */
 
 import type { Component, Editor } from 'grapesjs';
+import type { Content } from './adapter';
 import { childrenOf, COMPONENT_TYPE, contentOf, isElement } from './adapter';
 import type { Elements } from './schema';
 import type { Rendered, Slot, Spot } from './template';
@@ -86,10 +87,12 @@ export function registerElement(editor: Editor, elements: Elements, translate: T
   const accepts = (source: Component, target: Component) => isAllowed(source, target, elements);
 
   const render = (view: View): Rendered | null => {
-    const { id, type, props, unavailable } = contentOf(view.model);
+    const { id, type, props, styles, unavailable } = contentOf(view.model);
     const definition = elements.get(type);
 
-    return unavailable !== null || definition === undefined ? null : templates.render(document, definition, props, id);
+    return unavailable !== null || definition === undefined
+      ? null
+      : templates.render(document, definition, props, id, styles);
   };
 
   editor.Components.addType(COMPONENT_TYPE, {
@@ -137,9 +140,14 @@ export function registerElement(editor: Editor, elements: Elements, translate: T
       },
 
       init(this: View) {
-        this.listenTo(this.model, 'change:node', (_model: unknown, _node: unknown, options?: { writing?: boolean }) => {
+        this.listenTo(this.model, 'change:node', (_model: unknown, node: Content, options?: { writing?: boolean }) => {
+          const before = this.model.previous('node') as Content | null;
+          // Then only the style sheet is different. Drawing everything inside again would take long, for example
+          // while somebody drags in the colour picker.
+          const isOnlyStyle = before?.props === node.props && namesOf(before) === namesOf(node);
+
           // The preview already shows what somebody writes there, and the cursor must stay.
-          if (options?.writing !== true) {
+          if (options?.writing !== true && !isOnlyStyle) {
             this.reset();
           }
         });
@@ -230,6 +238,10 @@ export function registerElement(editor: Editor, elements: Elements, translate: T
       },
     } as never,
   });
+}
+
+function namesOf({ styles = {} }: Content): string {
+  return Object.keys(styles).sort().join();
 }
 
 /** The same for the top level of the page. */

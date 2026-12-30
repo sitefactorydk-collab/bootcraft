@@ -65,7 +65,7 @@ function usable(value: unknown, elements: Elements): PageNode | null {
     return null;
   }
 
-  const { type, version, props, children } = value as Partial<PageNode>;
+  const { type, version, props, styles, children } = value as Partial<PageNode>;
   const definition = elements.get(String(type));
 
   if (definition === undefined || definition.version !== version || !Array.isArray(children)) {
@@ -83,6 +83,7 @@ function usable(value: unknown, elements: Elements): PageNode | null {
     type: definition.type,
     version,
     props: { ...defaults(definition.settings), ...props },
+    ...(styles === undefined ? {} : { styles }),
     children: inside as PageNode[],
   };
 }

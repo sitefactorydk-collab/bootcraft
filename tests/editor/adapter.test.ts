@@ -27,7 +27,7 @@ async function open(page: Page) {
   const editor = await openCanvas(page);
   const wrapper = editor.getWrapper() as Component;
 
-  return { editor, wrapper, read: () => toPage(wrapper, 1) };
+  return { editor, wrapper, read: () => toPage(wrapper, 2) };
 }
 
 describe('between GrapesJS and our page format', () => {
@@ -42,14 +42,14 @@ describe('between GrapesJS and our page format', () => {
     const root = [
       createNode('section', elements, {}, [createForUser('row', elements), createForUser('text', elements)]),
     ];
-    const json = JSON.stringify({ schemaVersion: 1, root });
+    const json = JSON.stringify({ schemaVersion: 2, root });
 
     expect(php<string[]>('save', [json])).toEqual([json]);
   });
 
   it('elements of a missing add-on stay exactly as they are', async () => {
     const newer = { ...createNode('heading', elements, { text: 'Later', extra: 1 }), version: 99 };
-    const page = { schemaVersion: 1, root: [createNode('section', elements, {}, [missing, newer, text('<p>A</p>')])] };
+    const page = { schemaVersion: 2, root: [createNode('section', elements, {}, [missing, newer, text('<p>A</p>')])] };
     const { editor, wrapper, read } = await open(page);
     const [section] = childrenOf(wrapper) as [Component];
     const [first] = childrenOf(section) as [Component];
@@ -75,7 +75,7 @@ describe('between GrapesJS and our page format', () => {
 
   it('moving and removing elements keeps the preview in order', async () => {
     const texts = ['A', 'B', 'C', 'D'].map((letter) => text(`<p>${letter}</p>`));
-    const { editor, wrapper } = await open({ schemaVersion: 1, root: [createNode('section', elements, {}, texts)] });
+    const { editor, wrapper } = await open({ schemaVersion: 2, root: [createNode('section', elements, {}, texts)] });
     const [section] = childrenOf(wrapper) as [Component];
     const children = section.components();
     const shown = () => previewHtml(editor).replace(/<[^>]+>/g, '');
@@ -89,7 +89,7 @@ describe('between GrapesJS and our page format', () => {
 
     children.at(3).remove();
     expect(shown()).toBe('B\nC\nA');
-    expect(toPage(wrapper, 1).root[0]?.children.map(({ props }) => props.content)).toEqual([
+    expect(toPage(wrapper, 2).root[0]?.children.map(({ props }) => props.content)).toEqual([
       '<p>B</p>',
       '<p>C</p>',
       '<p>A</p>',
@@ -107,7 +107,7 @@ describe('between GrapesJS and our page format', () => {
   it('elements only go where the page format allows them', async () => {
     const row = createForUser('row', elements);
     const section = createNode('section', elements, {}, [row, text('<p>A</p>'), missing]);
-    const { wrapper } = await open({ schemaVersion: 1, root: [section] });
+    const { wrapper } = await open({ schemaVersion: 2, root: [section] });
     const [sectionPart] = childrenOf(wrapper) as [Component];
     const [rowPart, textPart, missingPart] = childrenOf(sectionPart) as [Component, Component, Component];
     const [columnPart] = childrenOf(rowPart) as [Component];

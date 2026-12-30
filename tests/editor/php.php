@@ -5,6 +5,7 @@
  *
  * Usage: php tests/editor/php.php schema
  *        php tests/editor/php.php render < pages.json   For each page, the HTML that visitors get.
+ *        php tests/editor/php.php css < pages.json      For each page, the CSS of its styles.
  *        php tests/editor/php.php clean < texts.json    Each formatted text after cleaning.
  *        php tests/editor/php.php save < pages.json     Each page as it is stored.
  *
@@ -42,6 +43,7 @@ $input  = $task === 'schema' ? [] : json_decode((string) stream_get_contents(STD
 $output = match ($task) {
     'schema' => (new EditorSchema($registry))->toArray(),
     'render' => array_map(static fn (string $json): string => $pages->render($reader->read($json)), $input),
+    'css'    => array_map(static fn (string $json): string => $pages->css($reader->read($json)), $input),
     'clean'  => array_map(static fn (string $html): string => RichText::clean($html), $input),
     'save'   => array_map(static fn (string $json): string => $reader->read($json)->toJson(), $input),
 };

@@ -10,6 +10,8 @@ interface Choice<T> {
   text: string;
   value: T;
   isPrimary?: boolean;
+  /** Runs first. If the answer is false, the dialog stays open. */
+  before?: () => Promise<boolean>;
 }
 
 /**
@@ -41,16 +43,28 @@ export function ask<T>(
       h(
         'div',
         { class: 'sfpb-actions' },
-        ...choices.map(({ text, value, isPrimary }) =>
+        ...choices.map(({ text, value, isPrimary, before }) =>
           h(
             'button',
             {
               type: 'button',
               class: isPrimary === true ? 'sfpb-primary' : undefined,
               autofocus: isPrimary,
-              click: () => {
-                answer = value;
-                dialog.close();
+              click: async ({ currentTarget }: MouseEvent) => {
+                const button = currentTarget as HTMLButtonElement;
+
+                if (button.getAttribute('aria-disabled') === 'true') {
+                  return;
+                }
+
+                button.setAttribute('aria-disabled', 'true');
+                const mayClose = before === undefined || (await before());
+                button.removeAttribute('aria-disabled');
+
+                if (mayClose) {
+                  answer = value;
+                  dialog.close();
+                }
               },
             },
             text,

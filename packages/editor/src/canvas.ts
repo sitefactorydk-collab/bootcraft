@@ -15,8 +15,8 @@ import { escape } from './rich-text';
 import { WRITING } from './writing';
 import type { Elements } from './schema';
 
-/** Width of the preview in px. Bootstrap's sizes begin at 576, 768, 992, 1200 and 1400. */
-export const DEVICES = { desktop: 1280, tablet: 768, phone: 375 } as const;
+/** Width of the preview in px: one for every screen size, which begin at 576, 768, 992, 1200 and 1400. */
+export const DEVICES = { phone: 375, largePhone: 576, tablet: 768, laptop: 992, desktop: 1280, wide: 1400 } as const;
 
 export type Device = keyof typeof DEVICES;
 
@@ -148,9 +148,13 @@ export function show(editor: Editor, page: Page, elements: Elements): Component 
     }
 
     const { children, ...rest } = node;
-    const { props, version } = contentOf(component);
+    const { props, styles, version } = contentOf(component);
 
-    if (version !== node.version || (props !== node.props && !isSame(props, node.props))) {
+    if (
+      version !== node.version ||
+      (props !== node.props && !isSame(props, node.props)) ||
+      (styles !== node.styles && !isSame(styles, node.styles))
+    ) {
       changed ??= component;
       component.set({ node: { ...rest, unavailable: null } } as never);
     }
@@ -208,6 +212,31 @@ export function move(component: Component, parent: Component, at: number): void 
   // "temporary" tells GrapesJS that the element comes back, so that it keeps it selected.
   (component.parent() as Component).components().remove(component, { temporary: true } as never);
   parent.components().add(component, { at });
+}
+
+/**
+ * Shows CSS in the preview: the global colours and fonts, or the styles of the page. It stands after the style sheets
+ * of the website, as on the public page.
+ */
+export function setCss(editor: Editor, name: 'design' | 'page', css: string): void {
+  const head = editor.Canvas.getDocument()?.head;
+
+  // The editor was taken off the page in the meantime.
+  if (head === undefined) {
+    return;
+  }
+
+  let style = head.querySelector(`style[data-sfpb-css="${name}"]`);
+
+  if (style === null) {
+    style = head.ownerDocument.createElement('style');
+    style.setAttribute('data-sfpb-css', name);
+    head.append(style);
+  }
+
+  if (style.textContent !== css) {
+    style.textContent = css;
+  }
 }
 
 /** Whether the element is still somewhere on the page. */

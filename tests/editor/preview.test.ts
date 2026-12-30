@@ -39,7 +39,7 @@ describe('the preview has the same HTML as the public page', () => {
         );
       }),
     );
-    const pages = nodes.map((node): Page => ({ schemaVersion: 1, root: around(node) }));
+    const pages = nodes.map((node): Page => ({ schemaVersion: 2, root: around(node) }));
     const expected = php<string[]>(
       'render',
       pages.map((page) => JSON.stringify(page)),
@@ -48,7 +48,7 @@ describe('the preview has the same HTML as the public page', () => {
     expect(nodes.length).toBeGreaterThan(200);
 
     // All in one page is much faster than hundreds of canvases.
-    const editor = await openCanvas({ schemaVersion: 1, root: pages.flatMap((page) => page.root) });
+    const editor = await openCanvas({ schemaVersion: 2, root: pages.flatMap((page) => page.root) });
 
     expect(previewHtml(editor)).toBe(normalised(expected.join('\n')));
   });

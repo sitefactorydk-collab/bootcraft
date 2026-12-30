@@ -41,13 +41,15 @@ export function toComponents(page: Page, elements: Elements): ComponentDefinitio
 
 /** GrapesJS -> our page format. */
 export function toNode(component: Component): PageNode {
-  const { id, type, version, props, unavailable } = contentOf(component);
+  const { id, type, version, props, styles, unavailable } = contentOf(component);
 
   if (unavailable !== null) {
     return unavailable;
   }
 
-  return { id, type, version, props, children: childrenOf(component).map(toNode) };
+  const children = childrenOf(component).map(toNode);
+
+  return styles === undefined ? { id, type, version, props, children } : { id, type, version, props, styles, children };
 }
 
 export function toPage(wrapper: Component, schemaVersion: number): Page {

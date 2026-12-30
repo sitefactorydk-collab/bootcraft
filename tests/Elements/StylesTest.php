@@ -16,6 +16,7 @@ use Sitefactory\SFPageBuilder\Elements\InvalidDefinition;
 use Sitefactory\SFPageBuilder\Elements\InvalidPage;
 use Sitefactory\SFPageBuilder\Elements\Page;
 use Sitefactory\SFPageBuilder\Elements\PageReader;
+use Sitefactory\SFPageBuilder\Elements\Problem;
 use Sitefactory\SFPageBuilder\Elements\Registry;
 use Sitefactory\SFPageBuilder\Elements\Setting\ChoiceType;
 use Sitefactory\SFPageBuilder\Elements\Styles;
@@ -62,7 +63,7 @@ final class StylesTest extends TestCase
 
     public function testTheFirstFormatHasNoStyles(): void
     {
-        $this->expectExceptionMessage('unknown_key');
+        $this->expectExceptionMessage('Only these keys are allowed: id, type, version, props, children');
         self::read(['paddingTop' => ['base' => 1]], format: 1);
     }
 
@@ -89,7 +90,8 @@ final class StylesTest extends TestCase
         try {
             self::read($styles, $type);
         } catch (InvalidPage $e) {
-            self::assertStringContainsString($expected, $e->getMessage());
+            $found = array_map(static fn (Problem $problem): string => "$problem->path $problem->code", $e->problems);
+            self::assertStringEndsWith($expected, $found[0]);
 
             return;
         }

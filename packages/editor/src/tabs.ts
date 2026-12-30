@@ -13,7 +13,7 @@ interface Tab {
 }
 
 /** Tabs as the ARIA guide describes them: the arrow keys change the tab, and Tab goes into it. */
-export function tabs(label: string, items: Tab[]): HTMLElement[] {
+export function tabs(label: string, items: Tab[], first = 0): HTMLElement[] {
   const made = items.map(({ title, content, onShow }) => {
     const id = uniqueId();
     const panel = h(
@@ -55,7 +55,7 @@ export function tabs(label: string, items: Tab[]): HTMLElement[] {
     }
   }
 
-  show(made[0]?.tab as HTMLElement);
+  show(made[first]?.tab as HTMLElement);
 
   return [
     h('div', { role: 'tablist', class: 'sfpb-tabs', 'aria-label': label }, ...made.map(({ tab }) => tab)),

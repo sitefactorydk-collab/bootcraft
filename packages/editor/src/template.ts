@@ -14,8 +14,10 @@ import type {
   Props,
   Schema,
   Setting,
+  Styles,
   TemplateNode,
 } from './schema';
+import { colorCss, StyleClasses } from './styles';
 
 /** Where the elements inside this one go: in front of the anchor. */
 export interface Slot {
@@ -62,9 +64,14 @@ export class TemplateRenderer {
    * @param id The id of the element.
    * @returns null if visitors would not see anything of this element.
    */
-  render(document: Document, definition: Definition, props: Props, id: string): Rendered | null {
-    const run = new Run(document, this.schema, this.richText, id);
-    const [element] = run.node(definition.template, { settings: byName(definition.settings), props, loop: '' });
+  render(document: Document, definition: Definition, props: Props, id: string, styles?: Styles): Rendered | null {
+    const classes = new StyleClasses(this.schema, definition, id, styles);
+    const run = new Run(document, this.schema, this.richText, id, classes);
+    const [element] = run.node(definition.template, {
+      settings: byName(definition.settings),
+      props,
+      loop: '',
+    });
 
     return element === undefined ? null : { element: element as Element, slot: run.slot, spots: run.spots };
   }
@@ -79,6 +86,7 @@ class Run {
     private readonly schema: Schema,
     private readonly richText: RichText,
     private readonly id: string,
+    private readonly styles: StyleClasses,
   ) {}
 
   node(node: TemplateNode, scope: Scope, parent?: Element): Node[] {
@@ -154,7 +162,7 @@ class Run {
   }
 
   private attributes(node: TemplateNode, scope: Scope): Map<string, string | boolean> {
-    const classes = (node.classes ?? []).flatMap((entry) => this.classes(entry, scope));
+    const classes = [...(node.classes ?? []).flatMap((entry) => this.classes(entry, scope)), ...this.styles.for(node)];
     const attributes = new Map<string, string | boolean>([['class', [...new Set(classes)].join(' ')]]);
 
     if (node.tag === 'button') {
@@ -201,7 +209,11 @@ class Run {
       return new RegExp(this.schema.idPattern).test(String(setting)) ? String(setting) : '';
     }
 
-    return value.map === undefined ? String(setting) : mapped(value.map, setting);
+    if (value.map !== undefined) {
+      return mapped(value.map, setting);
+    }
+
+    return scope.settings.get(value.setting)?.type === 'color' ? colorCss(String(setting)) : String(setting);
   }
 
   /** Settings as CSS variables. A responsive one gives a variable for every screen size. */
@@ -222,8 +234,8 @@ class Run {
           return [breakpoint === BASE ? name : `${name}-${breakpoint}`, last, unit];
         });
       })
-      .filter(([, value]) => /^#?[A-Za-z0-9_-]+$/.test(String(value)))
-      .map(([name, value, unit]) => `${name}:${value}${unit};`)
+      .filter(([, value]) => /^(#|global:)?[A-Za-z0-9_-]+$/.test(String(value)))
+      .map(([name, value, unit]) => `${name}:${colorCss(String(value))}${unit};`)
       .join('');
   }
 

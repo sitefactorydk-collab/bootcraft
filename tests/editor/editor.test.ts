@@ -45,7 +45,7 @@ function type(input: HTMLInputElement | HTMLSelectElement, value: string): void 
 }
 
 async function open(...content: Page['root'][number][]) {
-  const page = { schemaVersion: 1, root: content };
+  const page = { schemaVersion: 2, root: content };
 
   return createEditor(container, { page, schema: elements.schema, host });
 }
@@ -227,7 +227,7 @@ describe('the editor', () => {
 
     it('shows settings in groups that stay open', async () => {
       await openSteps();
-      const groups = () => inPanel('.sfpb-group') as HTMLDetailsElement[];
+      const groups = () => inPanel('[role="tabpanel"]:not([hidden]) > .sfpb-group') as HTMLDetailsElement[];
 
       expect(groups().map((group) => group.querySelector('summary')?.textContent)).toEqual(['Content', 'Design']);
       expect(control('Title').closest('.sfpb-group')).toBeNull();

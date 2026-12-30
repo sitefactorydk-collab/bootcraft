@@ -574,9 +574,11 @@ final class PageReader
             }
 
             $problems = $style->problems($values);
+            // "Top" alone would not say what is meant.
+            $title    = ($style->set === null ? '' : "{$styles->sets[$style->set]['title']}: ") . $style->title;
 
             foreach ($problems as [$end, $message]) {
-                $this->problem("$below$end", 'invalid_value', "$style->title $message");
+                $this->problem("$below$end", 'invalid_value', "$title $message");
             }
 
             if ($problems === []) {

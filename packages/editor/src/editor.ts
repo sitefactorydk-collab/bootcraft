@@ -8,11 +8,12 @@ import type { Component, Editor } from 'grapesjs';
 import type { Content } from './adapter';
 import { childrenOf, contentOf, isElement, toComponent, toNode, toPage } from './adapter';
 import type { Device } from './canvas';
-import { DEVICES, fit, isOnPage, move, rootUnderPointer, SETTLE_TIME, show, startCanvas } from './canvas';
+import { DEVICES, fit, isOnPage, move, rootUnderPointer, setCss, SETTLE_TIME, show, startCanvas } from './canvas';
 import { isAllowed, redraw, spotsOf } from './canvas-element';
 import { canCopy, copy, copyOf, paste } from './clipboard';
-import type { TextControl } from './controls';
+import type { TextControl, Tools } from './controls';
 import { firstControl, settingsForm } from './controls';
+import { changeDesign } from './design-dialog';
 import { ask } from './dialog';
 import { h } from './dom';
 import { elementList } from './element-list';
@@ -22,10 +23,12 @@ import { LayerTree } from './layer-tree';
 import type { Page, PageNode } from './page';
 import { createForUser, createNode, isSamePage } from './page';
 import { parse, RichText } from './rich-text';
-import type { Schema, Setting } from './schema';
+import type { Design, Schema, Setting, StyleValue } from './schema';
 import { Elements } from './schema';
 import type { Action } from './shortcuts';
 import { actionFor, ariaKeys, keysFor, LISTED } from './shortcuts';
+import { stylePanel } from './style-panel';
+import { breakpointFor, pageCss, valueAt, withStyle } from './styles';
 import { tabs } from './tabs';
 import type { Spot } from './template';
 import { closeSpot, openSpot, setCursorAtEnd, writePlainText } from './writing';
@@ -42,14 +45,21 @@ const MESSAGE_TIME = 6000;
 /**
  * The full-screen editor: elements and layers on the left, the page in the middle, settings on the right.
  *
- * The option "unavailable" holds the ids of elements that the server cannot use as they were saved.
+ * The option "unavailable" holds the ids of elements that the server cannot use as they were saved, and "design" the
+ * global colours and fonts, also as CSS variables.
  */
 export async function createEditor(
   container: HTMLElement,
-  options: { page: Page; schema: Schema; host: Host; unavailable?: string[] },
+  options: {
+    page: Page;
+    schema: Schema;
+    host: Host;
+    unavailable?: string[];
+    design?: { design: Design; css: string };
+  },
 ): Promise<PageEditor> {
   const elements = new Elements(options.schema, new Set(options.unavailable));
-  const shell = new Shell(container, elements, options.host, options.page);
+  const shell = new Shell(container, elements, options.host, options.page, options.design);
   await shell.start();
 
   return shell;
@@ -72,6 +82,7 @@ class Shell implements PageEditor {
   private readonly redoButton: HTMLButtonElement;
   private readonly side: HTMLElement;
   private readonly panel: HTMLElement;
+  private readonly deviceSelect: HTMLSelectElement;
 
   constructor(
     private readonly container: HTMLElement,
@@ -79,6 +90,7 @@ class Shell implements PageEditor {
     private readonly host: Host,
     /** The page as the server has it. */
     private saved: Page,
+    private design: { design: Design; css: string } = { design: { colors: [], fonts: [] }, css: '' },
   ) {
     this.richText = new RichText(elements.schema);
     this.emptyHint = h('p', { class: 'sfpb-empty', hidden: true }, host.translate('emptyPage'));
@@ -87,6 +99,7 @@ class Shell implements PageEditor {
     this.undoButton = this.button('undo');
     this.redoButton = this.button('redo');
     this.panel = h('div', { class: 'sfpb-panel' });
+    this.deviceSelect = this.devices();
     this.tree = new LayerTree(host.translate('layers'), {
       root: () => this.wrapper,
       selected: () => this.selected,
@@ -152,6 +165,7 @@ class Shell implements PageEditor {
     const styles = await this.host.canvasStyles();
     this.editor = await startCanvas(this.canvas, this.saved, this.elements, styles, translate);
 
+    setCss(this.editor, 'design', this.design.css);
     this.addCommands();
     this.editor.on('component:selected component:deselected', () => this.selectionChanged());
     this.editor.on('component:add component:remove', () => this.changed());
@@ -177,6 +191,7 @@ class Shell implements PageEditor {
     fit(this.editor, this.canvas);
     // What the canvas makes of the page is where the history starts.
     this.history.replace(this.getPage());
+    this.showStyles();
     this.renderPanel();
     this.tree.render();
     this.showState();
@@ -225,6 +240,7 @@ class Shell implements PageEditor {
     if (!isSamePage(result.page, sent) && isSamePage(this.getPage(), sent)) {
       this.stopWriting();
       show(this.editor, result.page, this.elements);
+      this.showStyles();
       this.history.replace(this.getPage());
       this.renderPanel();
       this.tree.render();
@@ -273,6 +289,7 @@ class Shell implements PageEditor {
     this.wrapLoose();
 
     if (this.history.record(this.getPage(), this.changeKey)) {
+      this.showStyles();
       this.tree.render();
       this.showState();
     }
@@ -477,6 +494,7 @@ class Shell implements PageEditor {
     // If the selected element is gone, the one around it is the closest.
     const before = [this.selected, ...(this.selected?.parents() ?? [])].filter(isElement);
     const changed = show(this.editor, page, this.elements);
+    this.showStyles();
     clearTimeout(this.pendingChange);
 
     // Show what is different now.
@@ -728,6 +746,68 @@ class Shell implements PageEditor {
     this.changed(key);
   }
 
+  /** Gives the preview the CSS for the styles of all elements, as visitors get it. */
+  private showStyles(): void {
+    setCss(this.editor, 'page', pageCss(this.getPage(), this.elements));
+  }
+
+  /** The screen size whose styles are changed in the panel. */
+  private styleSize = 'base';
+
+  private setStyle(component: Component, name: string, value: StyleValue | undefined): void {
+    const { styles: before, ...content } = contentOf(component);
+    const key = `${content.id}/styles/${name}/${this.styleSize}`;
+
+    if (this.pendingChange !== 0 && this.changeKey !== key) {
+      this.commit();
+    }
+
+    const styles = withStyle(before, name, this.styleSize, value, this.elements.schema);
+    const node: Content = styles === undefined ? content : { ...content, styles };
+    component.set({ node } as never);
+    this.showStyles();
+    this.editor.refresh();
+    this.changed(key);
+  }
+
+  /** Shows the preview in the size that is being changed. For all screens, any size will do. */
+  private setStyleSize(size: string): void {
+    this.styleSize = size;
+
+    if (size !== 'base') {
+      const { schema } = this.elements;
+      const device = (Object.keys(DEVICES) as Device[]).find((name) => breakpointFor(DEVICES[name], schema) === size);
+      this.setDevice(device ?? 'desktop');
+    }
+
+    this.renderPanel();
+    this.panel.querySelector<HTMLElement>('[data-setting="style-size"] select')?.focus();
+  }
+
+  private async changeDesign(): Promise<void> {
+    const { translate, saveDesign } = this.host;
+
+    if (saveDesign === undefined) {
+      return;
+    }
+
+    this.stopWriting();
+    const saved = await changeDesign(
+      this.container,
+      this.design.design,
+      (design) => saveDesign.call(this.host, design),
+      this.tools(),
+    );
+
+    if (saved !== null) {
+      this.design = saved;
+      setCss(this.editor, 'design', saved.css);
+      this.renderPanel();
+      this.editor.refresh();
+      this.tell(translate('designSaved'));
+    }
+  }
+
   /** A button for something that also has a shortcut. */
   private button(action: Action, attributes: Record<string, string> = {}, text = this.host.translate(action)) {
     return h(
@@ -767,8 +847,9 @@ class Shell implements PageEditor {
       { class: 'sfpb-bar' },
       h('h1', {}, translate('editor')),
       h('div', { class: 'sfpb-history' }, this.undoButton, this.redoButton),
-      this.devices(),
+      h('label', { class: 'sfpb-devices' }, translate('device'), this.deviceSelect),
       this.status,
+      host.saveDesign === undefined ? null : button(translate('colorsAndFonts'), () => void this.changeDesign()),
       this.button('shortcuts'),
       host.viewUrl === undefined
         ? null
@@ -810,26 +891,36 @@ class Shell implements PageEditor {
     return answer === 'discard' || (answer === 'save' && (await this.store()));
   }
 
-  private devices(): HTMLElement {
+  private devices(): HTMLSelectElement {
     const { translate } = this.host;
-    const buttons = (Object.keys(DEVICES) as Device[]).map((device) =>
-      h(
-        'button',
-        {
-          type: 'button',
-          'aria-pressed': String(device === 'desktop'),
-          title: `${DEVICES[device]} px`,
-          click: (event: Event) => {
-            buttons.forEach((button) => button.setAttribute('aria-pressed', String(button === event.currentTarget)));
-            this.editor.setDevice(device);
-            fit(this.editor, this.canvas);
-          },
+    const select = h(
+      'select',
+      {
+        change: () => {
+          this.setDevice(select.value as Device);
+
+          // What is changed for larger screens could not be seen in this preview.
+          if (DEVICES[select.value as Device] < (this.elements.schema.widths[this.styleSize] ?? 0)) {
+            this.styleSize = 'base';
+            this.renderPanel();
+          }
         },
-        translate(device),
+      },
+      ...(Object.keys(DEVICES) as Device[]).map((device) =>
+        h('option', { value: device }, translate('screenSize', translate(device), String(DEVICES[device]))),
       ),
     );
+    select.value = 'desktop';
 
-    return h('div', { class: 'sfpb-devices', role: 'group', 'aria-label': translate('device') }, ...buttons);
+    return select;
+  }
+
+  private setDevice(device: Device): void {
+    this.deviceSelect.value = device;
+    this.editor.setDevice(device);
+    fit(this.editor, this.canvas);
+    // They say what is hidden at this size.
+    this.tree.render();
   }
 
   private draggedTitle = '';
@@ -985,6 +1076,11 @@ class Shell implements PageEditor {
   }
 
   private focusSettings(): void {
+    if (this.isStyling) {
+      this.isStyling = false;
+      this.renderPanel();
+    }
+
     (firstControl(this.panel) ?? this.panelHeading())?.focus();
   }
 
@@ -1024,10 +1120,47 @@ class Shell implements PageEditor {
         unavailable === null ? (definition?.description ?? '') : translate('unavailableHelp'),
       ),
       this.actions(component),
-      ...(unavailable === null ? this.settings(component) : []),
-      ...(definition === undefined || definition.children.length === 0 ? [] : this.contentList(component)),
+      ...(unavailable === null && definition !== undefined ? this.settingTabs(component) : []),
     );
   }
+
+  /** Which tab is open stays the same from one element to the next. */
+  private isStyling = false;
+
+  private settingTabs(component: Component): HTMLElement[] {
+    const { translate } = this.host;
+    const { type, styles } = contentOf(component);
+    const { styles: allowed = [], children = [] } = this.elements.get(type) ?? {};
+
+    return tabs(
+      translate('settings'),
+      [
+        {
+          title: translate('settings'),
+          content: [...this.settings(component), ...(children.length === 0 ? [] : this.contentList(component))],
+          onShow: () => (this.isStyling = false),
+        },
+        {
+          title: translate('style'),
+          content: stylePanel(
+            {
+              allowed,
+              styles,
+              size: this.styleSize,
+              openGroups: this.openStyles,
+              setSize: (size) => this.setStyleSize(size),
+              onChange: (name, value) => this.setStyle(component, name, value),
+            },
+            this.tools(),
+          ),
+          onShow: () => (this.isStyling = true),
+        },
+      ],
+      this.isStyling ? 1 : 0,
+    );
+  }
+
+  private readonly openStyles = new Map<string, boolean>();
 
   /** For every type of element, which groups of settings are open. */
   private readonly openGroups = new Map<string, Map<string, boolean>>();
@@ -1039,15 +1172,19 @@ class Shell implements PageEditor {
     this.openGroups.set(type, openGroups);
 
     const change = (name: string, value: unknown) => this.setSetting(component, name, value);
-    const tools = {
+
+    return settingsForm(settings, groups, props, change, this.tools(), openGroups);
+  }
+
+  private tools(): Tools {
+    return {
       schema: this.elements.schema,
       richText: this.richText,
       translate: this.host.translate,
       announce: (message: string) => this.tell(message),
       texts: this.texts,
+      design: this.design.design,
     };
-
-    return settingsForm(settings, groups, props, change, tools, openGroups);
   }
 
   private path(component: Component): HTMLElement {
@@ -1102,13 +1239,18 @@ class Shell implements PageEditor {
 
   /** The title of an element, with the beginning of its text to tell it from others. */
   private labelOf(component: Component): string {
-    const { type, props } = contentOf(component);
+    const { type, props, styles } = contentOf(component);
     const setting = this.elements.get(type)?.settings.find((item) => item.type === 'text' || item.type === 'richText');
     const text = setting === undefined || setting.responsive ? '' : String(props[setting.name] ?? '');
     const plain = setting?.type === 'richText' ? (parse(text).textContent ?? '') : text;
     const short = [...plain.trim()].slice(0, 40).join('');
 
-    return short === '' ? this.titleOf(type) : `${this.titleOf(type)}: ${short}`;
+    const label = short === '' ? this.titleOf(type) : `${this.titleOf(type)}: ${short}`;
+    const { schema } = this.elements;
+    const size = breakpointFor(DEVICES[this.deviceSelect.value as Device], schema);
+    const isHidden = valueAt(styles?.visibility, size, schema.breakpoints) === 'hidden';
+
+    return isHidden ? this.host.translate('hiddenHere', label) : label;
   }
 
   /** Selects an element from the panel, and keeps the keyboard focus there. */

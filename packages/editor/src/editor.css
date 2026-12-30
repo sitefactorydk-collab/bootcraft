@@ -151,8 +151,20 @@
 
 .sfpb-devices {
   display: flex;
-  gap: 4px;
-  margin-inline: 8px;
+  align-items: center;
+  gap: 6px;
+  margin: 0 8px;
+}
+
+.sfpb-devices select {
+  width: auto;
+  min-height: 32px;
+  padding: 4px 8px;
+  border: 1px solid #7d8896;
+  border-radius: 4px;
+  background: #fff;
+  color: var(--sfpb-ink);
+  font: inherit;
 }
 
 .sfpb-history {
@@ -263,6 +275,10 @@
   display: flex;
   margin: -16px -16px 16px;
   border-bottom: 1px solid var(--sfpb-line);
+}
+
+.sfpb-panel .sfpb-tabs {
+  margin-block: 16px 0;
 }
 
 .sfpb .sfpb-tabs button {
@@ -598,6 +614,24 @@
 
 .sfpb-color {
   display: flex;
+  gap: 6px;
+}
+
+.sfpb-color + .sfpb-color {
+  margin-top: 6px;
+}
+
+.sfpb-swatch {
+  flex: 0 0 44px;
+  height: 34px;
+  border: 1px solid #7d8896;
+  border-radius: 4px;
+}
+
+/* The four sides next to each other. */
+.sfpb-sides {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 6px;
 }
 
