@@ -13,9 +13,12 @@ namespace Sitefactory\SFPageBuilder\Renderer;
 use Sitefactory\SFPageBuilder\Elements\Breakpoint;
 use Sitefactory\SFPageBuilder\Elements\Condition;
 use Sitefactory\SFPageBuilder\Elements\Definition;
+use Sitefactory\SFPageBuilder\Elements\MediaUrl;
 use Sitefactory\SFPageBuilder\Elements\RichText;
 use Sitefactory\SFPageBuilder\Elements\SafeUrl;
 use Sitefactory\SFPageBuilder\Elements\Setting\ColorType;
+use Sitefactory\SFPageBuilder\Elements\Setting\EmbedType;
+use Sitefactory\SFPageBuilder\Elements\Setting\ImageType;
 use Sitefactory\SFPageBuilder\Elements\Setting\ListType;
 use Sitefactory\SFPageBuilder\Elements\Setting\RichTextType;
 use Sitefactory\SFPageBuilder\Elements\TemplateChecker;
@@ -27,8 +30,10 @@ use Sitefactory\SFPageBuilder\Elements\TemplateChecker;
  */
 final class TemplateRenderer
 {
-    public function __construct(private readonly LinkResolver $links)
-    {
+    public function __construct(
+        private readonly LinkResolver $links,
+        private readonly MediaResolver $media = new PlainMedia()
+    ) {
     }
 
     /**
@@ -59,7 +64,11 @@ final class TemplateRenderer
         }
 
         if (isset($node['text'])) {
-            return self::escape((string) $scope->props[$node['text']]);
+            $value = (string) $scope->props[$node['text']];
+
+            return self::escape($scope->settings[$node['text']]->type instanceof EmbedType
+                ? EmbedType::provider($value)
+                : $value);
         }
 
         if (isset($node['richText'])) {
@@ -78,6 +87,11 @@ final class TemplateRenderer
 
         if (is_array($tag)) {
             $tag = self::mapped($tag['map'], $scope->props[$tag['setting']]);
+        }
+
+        // Without its file, nobody would see more than a broken image.
+        if (isset($node['source']) && $this->address($scope, $node['source']) === '') {
+            return '';
         }
 
         $html = "<$tag" . $this->attributes($node, $scope, $isOutermost) . '>';
@@ -146,16 +160,22 @@ final class TemplateRenderer
         $attributes['style'] = $this->variables($node['variables'] ?? [], $scope);
 
         if (isset($node['link'])) {
-            $attributes += $this->link($scope->props[$node['link']]);
+            $attributes += $this->link($scope, $node['link']);
+        }
+
+        if (isset($node['source'])) {
+            $attributes += $this->source($node, $scope);
         }
 
         $html = '';
 
         foreach ($attributes as $name => $value) {
-            $html .= match ($value) {
-                '', false => '',
-                true      => " $name",
-                default   => " $name=\"" . self::escape($value) . '"',
+            $html .= match (true) {
+                $value === true                    => " $name",
+                // An empty "alt" says that the image can be ignored. Without it, screen readers read the address.
+                $value === '' && $name === 'alt'   => ' alt=""',
+                $value === '' || $value === false  => '',
+                default                            => " $name=\"" . self::escape($value) . '"',
             };
         }
 
@@ -226,12 +246,55 @@ final class TemplateRenderer
     }
 
     /**
-     * @param array{url: string, newTab: bool} $link
+     * The address of an image or another file for visitors, or an empty text if there is none.
+     *
+     * @param string $name The name of its setting.
+     */
+    private function address(Scope $scope, string $name): string
+    {
+        $file    = $scope->props[$name];
+        $isValid = $scope->settings[$name]->type->problems($file) === [] && $file['src'] !== '';
+        $address = $isValid ? $this->media->resolveMedia($file['src']) : '';
+
+        return MediaUrl::isSafe($address) ? $address : '';
+    }
+
+    /**
+     * @param array<string, mixed> $node
      *
      * @return array<string, string>
      */
-    private function link(array $link): array
+    private function source(array $node, Scope $scope): array
     {
+        $file       = $scope->props[$node['source']];
+        $attributes = ['src' => $this->address($scope, $node['source'])];
+
+        if (($file['width'] ?? 0) > 0 && $file['height'] > 0) {
+            $attributes += ['width' => (string) $file['width'], 'height' => (string) $file['height']];
+        }
+
+        return $attributes + (isset($node['poster'])
+            ? ['poster' => $this->address($scope, $node['poster'])]
+            : []);
+    }
+
+    /**
+     * A link setting, the file of an image, or the page of a video on the website of its provider.
+     *
+     * @return array<string, string>
+     */
+    private function link(Scope $scope, string $name): array
+    {
+        [$type, $link] = [$scope->settings[$name]->type, $scope->props[$name]];
+
+        if ($type instanceof ImageType) {
+            return ['href' => $this->address($scope, $name)];
+        }
+
+        if ($type instanceof EmbedType) {
+            return ['href' => EmbedType::page($link), 'target' => '_blank', 'rel' => 'noopener'];
+        }
+
         $url = $link['url'] !== '' && SafeUrl::isSafe($link['url']) ? $this->links->resolve($link['url']) : '';
 
         if ($url === '' || !SafeUrl::isSafe($url)) {
@@ -300,6 +363,16 @@ final class TemplateRenderer
      */
     private static function singleApplies(array $condition, Scope $scope): bool
     {
+        if (isset($condition['any'])) {
+            foreach ($condition['any'] as $single) {
+                if (self::applies($single, $scope)) {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         $value = $scope->props[$condition['setting']];
 
         if (array_key_exists('is', $condition) && $value !== $condition['is']) {
@@ -320,7 +393,7 @@ final class TemplateRenderer
         return match (true) {
             is_bool($value)               => $value,
             $type instanceof ListType     => $value !== [],
-            is_array($value)              => $value['url'] !== '',
+            is_array($value)              => ($value['url'] ?? $value['src']) !== '',
             $type instanceof RichTextType => !RichText::isEmpty($value),
             default                       => trim($value) !== '',
         };

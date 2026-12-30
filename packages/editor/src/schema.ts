@@ -21,6 +21,10 @@ export interface Schema {
   idPattern: string;
   colorPattern: string;
   url: { pattern: string; maxLength: number };
+  /** Which addresses images can have, and which those files that must be on the website itself. */
+  media: { pattern: string; sameSite: string };
+  /** Videos such as "youtube:…", and the names of the providers. */
+  embed: { pattern: string; providers: Record<string, string> };
   richText: { allowed: [string, string[]][]; dropped: string[]; blocks: string[]; paragraphs: string[] };
   styles: { groups: Group[]; sets: StyleSet[]; all: Style[] };
   /** The settings of the global colours and fonts. */
@@ -54,7 +58,7 @@ export interface StyleSet {
 /** One thing about the look of an element. See packages/elements/resources/styles.json. */
 export interface Style {
   name: string;
-  type: 'integer' | 'choice' | 'color' | 'font';
+  type: 'integer' | 'choice' | 'color' | 'font' | 'image';
   title: string;
   description: string;
   group: string;
@@ -99,7 +103,7 @@ export interface Option {
 
 export interface Setting {
   name: string;
-  type: 'text' | 'richText' | 'integer' | 'boolean' | 'choice' | 'link' | 'color' | 'list';
+  type: 'text' | 'richText' | 'integer' | 'boolean' | 'choice' | 'link' | 'color' | 'image' | 'file' | 'embed' | 'list';
   title: string;
   description: string;
   control: string;
@@ -112,16 +116,16 @@ export interface Setting {
   /** For a list: what one entry is called, and its settings. */
   item?: { title: string; settings: Setting[] };
   maxItems?: number;
+  /** For a file: what it is. */
+  accept?: 'video' | 'captions';
+  /** For an image: it must be on the website itself. */
+  sameSite?: boolean;
   /** The setting is only shown if this applies. */
   if?: Condition | Condition[];
   group?: string;
 }
 
-export interface Condition {
-  setting: string;
-  is?: unknown;
-  isNot?: unknown;
-}
+export type Condition = { setting: string; is?: unknown; isNot?: unknown } | { any: (Condition | Condition[])[] };
 
 export type ClassEntry =
   | string
@@ -143,6 +147,9 @@ export interface TemplateNode {
   slot?: string;
   tag?: string | { setting: string; map: Record<string, string> };
   link?: string;
+  /** The setting with the file of an image, a video or its captions. */
+  source?: string;
+  poster?: string;
   classes?: ClassEntry[];
   attributes?: Record<string, AttributeValue>;
   variables?: Record<string, { setting: string; unit?: string }>;
@@ -155,6 +162,13 @@ export interface TemplateNode {
 export interface Link {
   url: string;
   newTab: boolean;
+}
+
+/** The value of an image or file setting. Files have no size. */
+export interface MediaFile {
+  src: string;
+  width?: number;
+  height?: number;
 }
 
 export type Props = Record<string, unknown>;

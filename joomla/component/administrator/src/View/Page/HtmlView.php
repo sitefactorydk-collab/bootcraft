@@ -121,6 +121,14 @@ class HtmlView extends BaseHtmlView
             'canvasUrl'    => $site . 'index.php?option=com_sfpagebuilder&view=canvas&tmpl=component',
             'bootstrapUrl' => $site . 'media/vendor/bootstrap/css/bootstrap.min.css',
             'viewUrl'      => $this->getPublicUrl(),
+            'media'        => [
+                'root'       => $site,
+                // Null if the user may not see the files. Joomla's media manager checks this again.
+                'managerUrl' => $this->getCurrentUser()->authorise('core.manage', 'com_media')
+                    ? Route::_('index.php?option=com_media&view=media&tmpl=component', false)
+                    : null,
+                'filesUrl'   => Route::_('index.php?option=com_media&format=json&task=api.files&url=1', false),
+            ],
         ]);
 
         self::addTexts();

@@ -1,0 +1,246 @@
+{
+    "schemaVersion": 2,
+    "root": [
+        {
+            "id": "s1",
+            "type": "section",
+            "version": 1,
+            "props": {},
+            "styles": {
+                "backgroundColor": {
+                    "base": "#223344"
+                },
+                "backgroundImage": {
+                    "base": "images/it's(1).jpg",
+                    "lg": "/files/wide.webp?a=1&b=2"
+                },
+                "backgroundPosition": {
+                    "lg": "top-left"
+                }
+            },
+            "children": [
+                {
+                    "id": "i1",
+                    "type": "image",
+                    "version": 1,
+                    "props": {
+                        "image": {
+                            "src": "images/café-1.jpg",
+                            "width": 1200,
+                            "height": 800
+                        },
+                        "alt": "Tables in front of a \"café\" & a tree",
+                        "caption": "Our café <summer>",
+                        "link": {
+                            "url": "/contact",
+                            "newTab": true
+                        },
+                        "align": {
+                            "base": "center",
+                            "lg": "end"
+                        },
+                        "width": {
+                            "base": 100,
+                            "md": 50
+                        },
+                        "stretch": true,
+                        "ratio": "16x9",
+                        "priority": true
+                    },
+                    "children": []
+                },
+                {
+                    "id": "i2",
+                    "type": "image",
+                    "version": 1,
+                    "props": {
+                        "image": {
+                            "src": "https://example.com/a.png?x=1&y=2"
+                        }
+                    },
+                    "children": []
+                },
+                {
+                    "id": "i3",
+                    "type": "image",
+                    "version": 1,
+                    "props": {
+                        "alt": "No file yet"
+                    },
+                    "children": []
+                }
+            ]
+        },
+        {
+            "id": "s2",
+            "type": "section",
+            "version": 1,
+            "props": {},
+            "styles": {
+                "backgroundImage": {
+                    "base": "images/pattern.svg"
+                },
+                "backgroundSize": {
+                    "base": "auto"
+                },
+                "backgroundRepeat": {
+                    "base": "repeat",
+                    "md": "repeat-x"
+                }
+            },
+            "children": [
+                {
+                    "id": "g1",
+                    "type": "gallery",
+                    "version": 1,
+                    "props": {
+                        "images": [
+                            {
+                                "image": {
+                                    "src": "images/a.jpg",
+                                    "width": 600,
+                                    "height": 400
+                                },
+                                "alt": "A",
+                                "caption": "First"
+                            },
+                            {
+                                "alt": "Without a file"
+                            },
+                            {
+                                "image": {
+                                    "src": "images/b.jpg"
+                                },
+                                "alt": ""
+                            }
+                        ],
+                        "columns": {
+                            "base": 1,
+                            "sm": 2,
+                            "xl": 4
+                        },
+                        "gap": {
+                            "base": "small"
+                        },
+                        "ratio": "1x1",
+                        "rounded": true
+                    },
+                    "children": []
+                },
+                {
+                    "id": "g2",
+                    "type": "gallery",
+                    "version": 1,
+                    "props": {
+                        "images": [
+                            {
+                                "image": {
+                                    "src": "images/a.jpg"
+                                },
+                                "alt": "A",
+                                "caption": "First"
+                            }
+                        ],
+                        "enlarge": false,
+                        "ratio": "original"
+                    },
+                    "children": []
+                },
+                {
+                    "id": "g3",
+                    "type": "gallery",
+                    "version": 1,
+                    "props": {},
+                    "children": []
+                }
+            ]
+        },
+        {
+            "id": "s3",
+            "type": "section",
+            "version": 1,
+            "props": {},
+            "children": [
+                {
+                    "id": "v1",
+                    "type": "video",
+                    "version": 1,
+                    "props": {
+                        "file": {
+                            "src": "images/film.mp4"
+                        },
+                        "captions": {
+                            "src": "images/film.vtt"
+                        },
+                        "captionsLabel": "English",
+                        "title": "A tour",
+                        "poster": {
+                            "src": "images/film.jpg",
+                            "width": 1280,
+                            "height": 720
+                        },
+                        "caption": "Filmed in May",
+                        "loop": true
+                    },
+                    "children": []
+                },
+                {
+                    "id": "v2",
+                    "type": "video",
+                    "version": 1,
+                    "props": {
+                        "file": {
+                            "src": "images/film.mp4"
+                        },
+                        "ratio": "9x16"
+                    },
+                    "children": []
+                },
+                {
+                    "id": "v3",
+                    "type": "video",
+                    "version": 1,
+                    "props": {
+                        "source": "external",
+                        "embed": "youtube:M7lc1UVf-VE",
+                        "title": "About \"us\"",
+                        "poster": {
+                            "src": "images/film.jpg"
+                        }
+                    },
+                    "styles": {
+                        "borderRadius": {
+                            "base": 12
+                        }
+                    },
+                    "children": []
+                },
+                {
+                    "id": "v4",
+                    "type": "video",
+                    "version": 1,
+                    "props": {
+                        "source": "external",
+                        "embed": "vimeo:76979871:abcdef1234",
+                        "consentText": "",
+                        "watchLabel": "",
+                        "ratio": "4x3"
+                    },
+                    "children": []
+                },
+                {
+                    "id": "v5",
+                    "type": "video",
+                    "version": 1,
+                    "props": {
+                        "source": "external",
+                        "file": {
+                            "src": "images/film.mp4"
+                        }
+                    },
+                    "children": []
+                }
+            ]
+        }
+    ]
+}

@@ -130,6 +130,16 @@ final class Samples
             'choice'   => array_column($setting->limits['options'], 'value'),
             'link'     => [['url' => '', 'newTab' => false], ['url' => '/a?b=1&c=2', 'newTab' => true]],
             'color'    => ['', '#0b6b61'],
+            'image'    => [
+                ['src' => '', 'width' => 0, 'height' => 0],
+                ['src' => '/a.jpg?b=1&c=2', 'width' => 0, 'height' => 0],
+                ['src' => 'images/a.jpg', 'width' => 600, 'height' => 400],
+                ...(($setting->limits['sameSite'] ?? false)
+                    ? []
+                    : [['src' => 'https://example.com/a.jpg', 'width' => 0, 'height' => 0]]),
+            ],
+            'file'     => [['src' => ''], ['src' => 'images/a']],
+            'embed'    => ['', 'youtube:M7lc1UVf-VE', 'vimeo:76979871:abcdef1234'],
         };
     }
 

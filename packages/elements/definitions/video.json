@@ -1,0 +1,215 @@
+{
+    "type": "video",
+    "version": 1,
+    "title": "Video",
+    "description": "A video from the website itself, or from YouTube or Vimeo. Videos from there are only loaded after the visitor has agreed. Without a video, nothing is shown.",
+    "group": "content",
+    "children": [],
+    "groups": {
+        "consent": { "title": "Before the video is loaded" }
+    },
+    "assets": { "styles": ["video.css"], "scripts": ["video.js"] },
+    "settings": {
+        "source": {
+            "type": "choice",
+            "title": "Where the video is",
+            "description": "A file of the website, or a video on YouTube or Vimeo.",
+            "control": "buttons",
+            "options": [
+                { "value": "file", "title": "On this website" },
+                { "value": "external", "title": "YouTube or Vimeo" }
+            ],
+            "default": "file"
+        },
+        "file": {
+            "type": "file",
+            "accept": "video",
+            "title": "Video file",
+            "description": "A file of the website. MP4 works in every browser.",
+            "if": { "setting": "source", "is": "file" },
+            "default": { "src": "" },
+            "example": { "src": "images/example.mp4" }
+        },
+        "captions": {
+            "type": "file",
+            "accept": "captions",
+            "title": "Captions",
+            "description": "A WebVTT file (.vtt) with everything that is said, for people who cannot hear it. Videos with speech need one.",
+            "if": { "setting": "source", "is": "file" },
+            "default": { "src": "" }
+        },
+        "captionsLabel": {
+            "type": "text",
+            "title": "Name of the captions",
+            "description": "Shown in the menu of the video, for example the language.",
+            "if": [{ "setting": "source", "is": "file" }, { "setting": "captions" }],
+            "maxLength": 100,
+            "default": "Captions"
+        },
+        "embed": {
+            "type": "embed",
+            "title": "Address of the video",
+            "description": "The address of its page on YouTube or Vimeo.",
+            "if": { "setting": "source", "is": "external" },
+            "default": ""
+        },
+        "title": {
+            "type": "text",
+            "title": "Title",
+            "description": "What the video is about. Screen readers say it, and it is shown until a video from YouTube or Vimeo is loaded.",
+            "maxLength": 200,
+            "default": "",
+            "example": "A tour of our café"
+        },
+        "poster": {
+            "type": "image",
+            "sameSite": true,
+            "title": "Preview image",
+            "description": "Shown until the video starts. It must be on this website, because otherwise another company would see who visits the page.",
+            "default": { "src": "", "width": 0, "height": 0 }
+        },
+        "caption": {
+            "type": "text",
+            "title": "Text below",
+            "description": "A text below the video that everybody sees. Leave it empty for none.",
+            "maxLength": 500,
+            "default": ""
+        },
+        "ratio": {
+            "type": "choice",
+            "title": "Shape",
+            "description": "The shape of the video. A file that has another one gets black bars.",
+            "options": [
+                { "value": "16x9", "title": "16:9" },
+                { "value": "4x3", "title": "4:3" },
+                { "value": "1x1", "title": "Square" },
+                { "value": "21x9", "title": "21:9" },
+                { "value": "9x16", "title": "9:16, upright" }
+            ],
+            "default": "16x9"
+        },
+        "loop": {
+            "type": "boolean",
+            "title": "Repeat",
+            "description": "Starts the video again when it is over.",
+            "if": { "setting": "source", "is": "file" },
+            "default": false
+        },
+        "consentText": {
+            "type": "text",
+            "title": "Explanation",
+            "description": "Tells visitors what happens if they load the video. Your privacy policy should say more about it.",
+            "group": "consent",
+            "if": { "setting": "source", "is": "external" },
+            "maxLength": 500,
+            "default": "If you load the video, this provider receives data about you, such as your IP address, and may set cookies."
+        },
+        "consentButton": {
+            "type": "text",
+            "title": "Button",
+            "description": "The text on the button that loads the video.",
+            "group": "consent",
+            "if": { "setting": "source", "is": "external" },
+            "maxLength": 100,
+            "default": "Load video"
+        },
+        "watchLabel": {
+            "type": "text",
+            "title": "Link",
+            "description": "The text of the link to the page of the video. It opens in a new tab. Leave it empty for no link.",
+            "group": "consent",
+            "if": { "setting": "source", "is": "external" },
+            "maxLength": 100,
+            "default": "Watch it there, in a new tab"
+        }
+    },
+    "template": {
+        "tag": "figure",
+        "if": {
+            "any": [
+                [{ "setting": "source", "is": "file" }, { "setting": "file" }],
+                [{ "setting": "source", "is": "external" }, { "setting": "embed" }]
+            ]
+        },
+        "classes": ["sfpb-video"],
+        "content": [
+            {
+                "tag": "video",
+                "if": { "setting": "source", "is": "file" },
+                "source": "file",
+                "poster": "poster",
+                "classes": ["sfpb-video-frame", { "setting": "ratio", "class": "sfpb-video-{value}" }],
+                "attributes": {
+                    "controls": true,
+                    "playsinline": true,
+                    "loop": { "setting": "loop" },
+                    "preload": "metadata",
+                    "aria-label": { "setting": "title" }
+                },
+                "content": [
+                    {
+                        "tag": "track",
+                        "source": "captions",
+                        "attributes": { "kind": "captions", "label": { "setting": "captionsLabel" }, "default": true }
+                    }
+                ]
+            },
+            {
+                "tag": "div",
+                "if": { "setting": "source", "is": "external" },
+                "classes": [
+                    "sfpb-video-frame",
+                    "sfpb-video-consent",
+                    { "setting": "ratio", "class": "sfpb-video-{value}" }
+                ],
+                "attributes": { "data-video": { "setting": "embed" }, "data-title": { "setting": "title" } },
+                "content": [
+                    {
+                        "tag": "img",
+                        "source": "poster",
+                        "classes": ["sfpb-video-poster"],
+                        "attributes": { "alt": "", "loading": "lazy" }
+                    },
+                    {
+                        "tag": "div",
+                        "classes": ["sfpb-video-notice"],
+                        "content": [
+                            {
+                                "tag": "p",
+                                "if": { "setting": "title" },
+                                "classes": ["fw-bold"],
+                                "content": [{ "text": "title" }]
+                            },
+                            {
+                                "tag": "p",
+                                "content": [{ "tag": "strong", "content": [{ "text": "embed" }] }]
+                            },
+                            {
+                                "tag": "p",
+                                "if": { "setting": "consentText" },
+                                "content": [{ "text": "consentText" }]
+                            },
+                            {
+                                "tag": "button",
+                                "classes": ["btn", "btn-light"],
+                                "content": [{ "text": "consentButton" }]
+                            },
+                            {
+                                "tag": "a",
+                                "if": { "setting": "watchLabel" },
+                                "link": "embed",
+                                "content": [{ "text": "watchLabel" }]
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "tag": "figcaption",
+                "if": { "setting": "caption" },
+                "classes": ["figure-caption"],
+                "content": [{ "text": "caption" }]
+            }
+        ]
+    }
+}

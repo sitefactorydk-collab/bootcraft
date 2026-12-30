@@ -30,7 +30,19 @@ describe('the preview has the same HTML as the public page', () => {
         return all.flatMap((value) =>
           [
             {},
-            { text: 'Text', content: '<p>Text</p>', label: 'Label', title: 'Title', divider: true, style: 'outline' },
+            {
+              text: 'Text',
+              content: '<p>Text</p>',
+              label: 'Label',
+              title: 'Title',
+              divider: true,
+              style: 'outline',
+              image: { src: 'images/a.jpg', width: 6, height: 4 },
+              images: [{ image: { src: 'images/a.jpg', width: 0, height: 0 }, alt: 'Alt', caption: 'Caption' }],
+              file: { src: 'images/a.mp4' },
+              embed: 'youtube:M7lc1UVf-VE',
+            },
+            { source: 'external', embed: 'vimeo:76979871', file: { src: 'images/a.mp4' } },
           ].map((others) => {
             const known = definition.settings.map(({ name }) => name);
             const props = Object.fromEntries(Object.entries(others).filter(([name]) => known.includes(name)));
@@ -78,6 +90,16 @@ function valuesOf(setting: Setting): unknown[] {
       ]);
     case 'color':
       return ['', '#0b6b61'];
+    case 'image':
+      return [
+        { src: '', width: 0, height: 0 },
+        { src: '/a.jpg?b=1&c="d"', width: 0, height: 0 },
+        { src: 'images/a.jpg', width: 600, height: 400 },
+      ];
+    case 'file':
+      return [{ src: '' }, { src: 'images/a' }];
+    case 'embed':
+      return ['', 'youtube:M7lc1UVf-VE', 'vimeo:76979871:abcdef1234'];
     case 'list': {
       // One entry for every value of each of its settings, with the others filled in.
       const settings = setting.item?.settings ?? [];

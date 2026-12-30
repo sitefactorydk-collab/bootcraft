@@ -15,9 +15,13 @@ export const TEXTS = {
   bold: 'Bold',
   bulletList: 'Bulleted list',
   cancel: 'Cancel',
+  cannotChoose: 'The media manager did not answer. You can type the address of the file.',
   cannotCopy: 'This cannot be copied, because it contains an element that is not available.',
   cannotPaste: 'There is nothing to paste that fits here.',
   canvas: 'Page preview',
+  chooseCaptions: 'Choose captions',
+  chooseImage: 'Choose image',
+  chooseVideo: 'Choose video',
   close: 'Close',
   colorsAndFonts: 'Colours and fonts',
   content: 'Inside this element',
@@ -40,14 +44,17 @@ export const TEXTS = {
   elements: 'Elements',
   elementsFound: '%s found',
   elementsHelp: 'Drag an element onto the page, or press it to add it after the selected one.',
-  emptyElement: '%s: no text yet',
+  emptyElement: '%s: nothing to show yet',
   emptyPage: 'This page is empty. Drag an element here, or press one in the list.',
   emptyPlace: '%s: empty',
+  fileAddress: 'Address of the file',
   globalColor: 'Global colour',
   hasValues: '%s (has values)',
   heading: 'Heading %s',
   hiddenHere: '%s (hidden at this size)',
+  imageUnknown: 'This image cannot be loaded. Check the address.',
   invalidColor: 'Enter a colour with six digits, such as #0b6b61.',
+  invalidVideo: 'Enter the address of a video on YouTube or Vimeo.',
   italic: 'Italic',
   keepEditing: 'Keep editing',
   keyAlt: 'Alt',
@@ -99,6 +106,7 @@ export const TEXTS = {
   quote: 'Quote',
   redo: 'Redo',
   redone: 'Redone',
+  removeFile: 'Remove',
   sameAsSmaller: 'Same as smaller screens',
   save: 'Save',
   saveChanged: 'Saved. The site has removed formatting that you are not allowed to use.',
@@ -126,9 +134,13 @@ export const TEXTS = {
   undone: 'Undone',
   unsafeUrl:
     'Use an address on this site, or one that starts with https, http, mailto or tel. It must not contain spaces.',
+  unsafeFile: 'Use the address of a file on this site, without spaces, such as images/file.jpg.',
+  unsafeImage:
+    'Use an address on this site, such as images/photo.jpg, or one that starts with https. It must not contain spaces.',
   unsaved: 'Changes not saved',
   unsavedQuestion: 'This page has changes that are not saved.',
   unsavedTitle: 'Save your changes?',
+  useFile: 'Use this file',
   viewPage: 'View page',
   wide: 'Large desktop',
   write: 'Write in the element',
@@ -163,6 +175,23 @@ export interface CanvasStyles {
   rootClass: string;
 }
 
+export type MediaKind = 'image' | 'video' | 'captions';
+
+/** The files of the website. */
+export interface MediaLibrary {
+  /** The address as this window can load it. A stored one, such as images/a.jpg, belongs to the public website. */
+  url(address: string): string;
+  /** The address as it is stored: without the part that is the same for the whole website. */
+  shorten(address: string): string;
+  /**
+   * Lets the user choose a file. Left out if the user may not see the files.
+   *
+   * @returns The address as it is stored, or null if the user has not chosen anything.
+   * @throws If the file could not be found out.
+   */
+  choose?(kind: MediaKind, title: string): Promise<string | null>;
+}
+
 /** What the editor needs from the CMS around it. */
 export interface Host {
   translate: Translate;
@@ -171,6 +200,8 @@ export interface Host {
   /** Saves the global colours and fonts. Left out if the user may not change them. Never throws. */
   saveDesign?(design: Design): Promise<DesignResult>;
   canvasStyles(): Promise<CanvasStyles>;
+  /** Without it, the editor uses every address as it is, and nothing can be chosen. */
+  media?: MediaLibrary;
   close(): void;
   openSettings?(): void;
   /** The address of the public page, if visitors can see it. */

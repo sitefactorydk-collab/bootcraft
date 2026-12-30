@@ -1,0 +1,129 @@
+{
+    "type": "image",
+    "version": 1,
+    "title": "Image",
+    "description": "One image, with an optional caption and link. Without an image, nothing is shown.",
+    "group": "content",
+    "children": [],
+    "assets": { "styles": ["image.css"] },
+    "settings": {
+        "image": {
+            "type": "image",
+            "title": "Image",
+            "description": "A picture of the website, or its address.",
+            "default": { "src": "", "width": 0, "height": 0 },
+            "example": { "src": "images/example.jpg", "width": 1200, "height": 800 }
+        },
+        "alt": {
+            "type": "text",
+            "title": "Alternative text",
+            "description": "What the image shows, for people who cannot see it. If the image has a link, say where it leads. Leave it empty only if the image is just decoration.",
+            "maxLength": 300,
+            "default": "",
+            "example": "Two people at a table in front of our café"
+        },
+        "caption": {
+            "type": "text",
+            "title": "Caption",
+            "description": "A text below the image that everybody sees. Leave it empty for none.",
+            "maxLength": 500,
+            "default": "",
+            "example": "Our café in summer"
+        },
+        "link": {
+            "type": "link",
+            "title": "Link",
+            "description": "Where a click on the image leads. Leave the address empty for no link.",
+            "default": { "url": "", "newTab": false }
+        },
+        "align": {
+            "type": "choice",
+            "title": "Alignment",
+            "description": "Where an image that is narrower than the space around it stands. A value applies from its screen size upwards.",
+            "responsive": true,
+            "control": "buttons",
+            "options": [
+                { "value": "start", "title": "Start" },
+                { "value": "center", "title": "Centre" },
+                { "value": "end", "title": "End" }
+            ],
+            "default": { "base": "start" }
+        },
+        "width": {
+            "type": "integer",
+            "title": "Largest width",
+            "description": "In percent of the space around the image. A value applies from its screen size upwards.",
+            "responsive": true,
+            "control": "slider",
+            "min": 5,
+            "max": 100,
+            "default": { "base": 100 }
+        },
+        "stretch": {
+            "type": "boolean",
+            "title": "Enlarge small images",
+            "description": "Makes an image as wide as the largest width, even if the file is smaller. It can then look blurred.",
+            "default": false
+        },
+        "ratio": {
+            "type": "choice",
+            "title": "Shape",
+            "description": "Cuts off the edges of the image so that it gets this shape.",
+            "options": [
+                { "value": "original", "title": "As it is" },
+                { "value": "1x1", "title": "Square" },
+                { "value": "4x3", "title": "4:3" },
+                { "value": "3x2", "title": "3:2" },
+                { "value": "16x9", "title": "16:9" },
+                { "value": "21x9", "title": "21:9" },
+                { "value": "3x4", "title": "3:4, upright" }
+            ],
+            "default": "original"
+        },
+        "priority": {
+            "type": "boolean",
+            "title": "Load at once",
+            "description": "Switch this on for a large image at the top of the page. Others load when visitors come near them, which makes pages faster.",
+            "default": false
+        }
+    },
+    "template": {
+        "tag": "div",
+        "if": { "setting": "image" },
+        "classes": [{ "setting": "align", "class": "text{infix}-{value}", "omitBase": "start" }],
+        "content": [
+            {
+                "tag": "figure",
+                "styles": true,
+                "classes": [
+                    "sfpb-image",
+                    { "setting": "stretch", "map": { "true": "sfpb-image-stretch", "false": "" } },
+                    { "setting": "ratio", "map": { "original": "", "*": "sfpb-image-{value}" } }
+                ],
+                "variables": { "--sfpb-image-width": { "setting": "width", "unit": "%" } },
+                "content": [
+                    {
+                        "tag": "a",
+                        "link": "link",
+                        "content": [
+                            {
+                                "tag": "img",
+                                "source": "image",
+                                "attributes": {
+                                    "alt": { "setting": "alt" },
+                                    "loading": { "setting": "priority", "map": { "true": "eager", "false": "lazy" } }
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "tag": "figcaption",
+                        "if": { "setting": "caption" },
+                        "classes": ["figure-caption"],
+                        "content": [{ "text": "caption" }]
+                    }
+                ]
+            }
+        ]
+    }
+}

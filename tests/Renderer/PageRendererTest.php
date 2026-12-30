@@ -88,7 +88,19 @@ final class PageRendererTest extends TestCase
         }
 
         self::assertGreaterThan(150, count($used));
-        self::assertSame([], array_values(array_diff(array_map('strval', array_keys($used)), $bootstrap)));
+
+        // Our own classes are in the style sheets of the elements.
+        $own = implode('', array_map(
+            file_get_contents(...),
+            glob(dirname(__DIR__, 2) . '/packages/elements/assets/*.css') ?: []
+        ));
+        $unknown = array_filter(
+            array_diff(array_map('strval', array_keys($used)), $bootstrap),
+            static fn (string $class): bool => !preg_match('/^sfpb-/', $class)
+                || !preg_match('/\\.' . preg_quote($class, '/') . '(?![\w-])/', $own)
+        );
+
+        self::assertSame([], array_values($unknown));
     }
 
     /**

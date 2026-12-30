@@ -5,12 +5,15 @@
  */
 
 import { parse, RichText } from './rich-text';
+import type { ResolveMedia } from './media';
+import { asStored, embedPage, embedProvider, mediaAddress } from './media';
 import type {
   AttributeValue,
   ClassEntry,
   Condition,
   Definition,
   Link,
+  MediaFile,
   Props,
   Schema,
   Setting,
@@ -56,7 +59,10 @@ interface Scope {
 export class TemplateRenderer {
   private readonly richText: RichText;
 
-  constructor(private readonly schema: Schema) {
+  constructor(
+    private readonly schema: Schema,
+    private readonly resolveMedia: ResolveMedia = asStored,
+  ) {
     this.richText = new RichText(schema);
   }
 
@@ -66,7 +72,7 @@ export class TemplateRenderer {
    */
   render(document: Document, definition: Definition, props: Props, id: string, styles?: Styles): Rendered | null {
     const classes = new StyleClasses(this.schema, definition, id, styles);
-    const run = new Run(document, this.schema, this.richText, id, classes);
+    const run = new Run(document, this.schema, this.richText, id, classes, this.resolveMedia);
     const [element] = run.node(definition.template, {
       settings: byName(definition.settings),
       props,
@@ -87,11 +93,16 @@ class Run {
     private readonly richText: RichText,
     private readonly id: string,
     private readonly styles: StyleClasses,
+    private readonly resolveMedia: ResolveMedia,
   ) {}
 
   node(node: TemplateNode, scope: Scope, parent?: Element): Node[] {
     if (node.if !== undefined && !applies(node.if, scope.settings, scope.props, this.richText)) {
       return [];
+    }
+
+    if (node.text !== undefined && scope.settings.get(node.text)?.type === 'embed') {
+      return [this.document.createTextNode(embedProvider(String(scope.props[node.text]), this.schema))];
     }
 
     if (node.text !== undefined) {
@@ -129,7 +140,8 @@ class Run {
       });
     }
 
-    return [this.tag(node, scope)];
+    // Without its file, nobody would see more than a broken image.
+    return node.source !== undefined && this.address(node.source, scope) === '' ? [] : [this.tag(node, scope)];
   }
 
   /** Entries of lists are left out: they have no setting of their own that could be changed. */
@@ -149,7 +161,7 @@ class Run {
     for (const [name, value] of this.attributes(node, scope)) {
       if (value === true) {
         element.setAttribute(name, '');
-      } else if (value !== '' && value !== false) {
+      } else if (value !== false && (value !== '' || name === 'alt')) {
         element.setAttribute(name, value);
       }
     }
@@ -175,7 +187,27 @@ class Run {
 
     attributes.set('style', this.variables(node, scope));
 
-    if (node.link !== undefined) {
+    if (node.source !== undefined) {
+      const { width = 0, height = 0 } = scope.props[node.source] as MediaFile;
+      attributes.set('src', this.address(node.source, scope));
+
+      if (width > 0 && height > 0) {
+        attributes.set('width', String(width)).set('height', String(height));
+      }
+    }
+
+    if (node.poster !== undefined) {
+      attributes.set('poster', this.address(node.poster, scope));
+    }
+
+    const linkType = node.link === undefined ? undefined : scope.settings.get(node.link)?.type;
+
+    if (node.link !== undefined && linkType === 'image') {
+      attributes.set('href', this.address(node.link, scope));
+    } else if (node.link !== undefined && linkType === 'embed') {
+      const href = embedPage(String(scope.props[node.link]), this.schema);
+      attributes.set('href', href).set('target', '_blank').set('rel', 'noopener');
+    } else if (node.link !== undefined) {
       const link = scope.props[node.link] as Link;
 
       if (link.url !== '' && this.richText.isSafeUrl(link.url)) {
@@ -188,6 +220,10 @@ class Run {
     }
 
     return attributes;
+  }
+
+  private address(name: string, scope: Scope): string {
+    return mediaAddress(scope.props[name], scope.settings.get(name), this.schema, this.resolveMedia);
   }
 
   private attribute(name: string, value: AttributeValue, scope: Scope): string | boolean {
@@ -292,6 +328,10 @@ function singleApplies(
   props: Props,
   richText: RichText,
 ): boolean {
+  if ('any' in condition) {
+    return condition.any.some((single) => applies(single, settings, props, richText));
+  }
+
   const value = props[condition.setting];
 
   if ('is' in condition && value !== condition.is) {
@@ -312,6 +352,9 @@ function singleApplies(
       return value === true;
     case 'link':
       return (value as Link).url !== '';
+    case 'image':
+    case 'file':
+      return (value as MediaFile).src !== '';
     case 'list':
       return (value as Props[]).length > 0;
     case 'richText':

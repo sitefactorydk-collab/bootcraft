@@ -22,7 +22,7 @@ final class DefinitionTest extends TestCase
         $all = Registry::builtIn()->all();
 
         self::assertEqualsCanonicalizing(
-            ['section', 'row', 'column', 'heading', 'text', 'button'],
+            ['section', 'row', 'column', 'heading', 'text', 'button', 'image', 'gallery', 'video'],
             array_keys($all)
         );
 

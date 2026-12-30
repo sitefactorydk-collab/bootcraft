@@ -7,6 +7,7 @@
 import type { Component, Editor } from 'grapesjs';
 import type { Content } from './adapter';
 import { childrenOf, COMPONENT_TYPE, contentOf, isElement } from './adapter';
+import type { ResolveMedia } from './media';
 import type { Elements } from './schema';
 import type { Rendered, Slot, Spot } from './template';
 import { TemplateRenderer } from './template';
@@ -80,8 +81,13 @@ function typeOf(component: Component | undefined): string | null {
  * Teaches GrapesJS to show our elements. GrapesJS moves and selects them; what they look like comes from their
  * template, as on the public page.
  */
-export function registerElement(editor: Editor, elements: Elements, translate: Translate): void {
-  const templates = new TemplateRenderer(elements.schema);
+export function registerElement(
+  editor: Editor,
+  elements: Elements,
+  translate: Translate,
+  resolveMedia: ResolveMedia,
+): void {
+  const templates = new TemplateRenderer(elements.schema, resolveMedia);
   const parent = editor.Components.getType('default')?.view as unknown as ViewClass;
 
   const accepts = (source: Component, target: Component) => isAllowed(source, target, elements);

@@ -1,0 +1,30 @@
+{
+    "expected": [
+        "/root/0/children/0/props/file invalid_value"
+    ],
+    "schemaRejects": true,
+    "page": {
+        "schemaVersion": 2,
+        "root": [
+            {
+                "id": "a",
+                "type": "section",
+                "version": 1,
+                "props": {},
+                "children": [
+                    {
+                        "id": "b",
+                        "type": "video",
+                        "version": 1,
+                        "props": {
+                            "file": {
+                                "src": "https://example.com/a.mp4"
+                            }
+                        },
+                        "children": []
+                    }
+                ]
+            }
+        ]
+    }
+}

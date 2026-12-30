@@ -1,0 +1,234 @@
+{
+    "type": "gallery",
+    "version": 1,
+    "title": "Gallery",
+    "description": "Several images in columns. Visitors can enlarge them and go from one to the next. Without images, nothing is shown.",
+    "group": "content",
+    "children": [],
+    "groups": {
+        "texts": { "title": "Texts for the enlarged view" }
+    },
+    "assets": { "styles": ["gallery.css"], "scripts": ["gallery.js"] },
+    "settings": {
+        "images": {
+            "type": "list",
+            "title": "Images",
+            "description": "The images in their order.",
+            "maxItems": 100,
+            "item": {
+                "title": "Image",
+                "settings": {
+                    "image": {
+                        "type": "image",
+                        "title": "Image",
+                        "description": "The image file. Without one, this entry is not shown.",
+                        "default": { "src": "", "width": 0, "height": 0 }
+                    },
+                    "alt": {
+                        "type": "text",
+                        "title": "Alternative text",
+                        "description": "What the image shows, for people who cannot see it.",
+                        "maxLength": 300,
+                        "default": ""
+                    },
+                    "caption": {
+                        "type": "text",
+                        "title": "Caption",
+                        "description": "A text below the image that everybody sees. Leave it empty for none.",
+                        "maxLength": 500,
+                        "default": ""
+                    }
+                }
+            },
+            "default": [],
+            "example": [
+                {
+                    "image": { "src": "images/example-1.jpg", "width": 1200, "height": 800 },
+                    "alt": "The front of our café with green shutters",
+                    "caption": "Our café"
+                },
+                { "image": { "src": "images/example-2.jpg" }, "alt": "A slice of apple cake on a white plate" }
+            ]
+        },
+        "columns": {
+            "type": "choice",
+            "title": "Columns",
+            "description": "How many images stand next to each other. A value applies from its screen size upwards.",
+            "responsive": true,
+            "options": [
+                { "value": 1, "title": "1" },
+                { "value": 2, "title": "2" },
+                { "value": 3, "title": "3" },
+                { "value": 4, "title": "4" },
+                { "value": 5, "title": "5" },
+                { "value": 6, "title": "6" }
+            ],
+            "default": { "base": 2, "md": 3 }
+        },
+        "gap": {
+            "type": "choice",
+            "title": "Gap",
+            "description": "Space between the images.",
+            "responsive": true,
+            "options": [
+                { "value": "none", "title": "None" },
+                { "value": "extraSmall", "title": "Extra small" },
+                { "value": "small", "title": "Small" },
+                { "value": "medium", "title": "Medium" },
+                { "value": "large", "title": "Large" }
+            ],
+            "default": { "base": "medium" }
+        },
+        "ratio": {
+            "type": "choice",
+            "title": "Shape",
+            "description": "Cuts off the edges of the images so that all of them get this shape. Enlarged, they are complete.",
+            "options": [
+                { "value": "original", "title": "As they are" },
+                { "value": "1x1", "title": "Square" },
+                { "value": "4x3", "title": "4:3" },
+                { "value": "3x2", "title": "3:2" },
+                { "value": "16x9", "title": "16:9" },
+                { "value": "3x4", "title": "3:4, upright" }
+            ],
+            "default": "4x3"
+        },
+        "rounded": {
+            "type": "boolean",
+            "title": "Rounded corners",
+            "description": "Gives every image rounded corners, as the template of the website uses them.",
+            "default": false
+        },
+        "enlarge": {
+            "type": "boolean",
+            "title": "Enlarge images",
+            "description": "A click on an image shows it large, in front of the page.",
+            "default": true
+        },
+        "enlargeLabel": {
+            "type": "text",
+            "title": "Enlarge",
+            "description": "Screen readers say this after the alternative text of every image.",
+            "group": "texts",
+            "if": { "setting": "enlarge" },
+            "maxLength": 100,
+            "default": "Enlarge image"
+        },
+        "closeLabel": {
+            "type": "text",
+            "title": "Close",
+            "description": "The name of the button that closes the enlarged image.",
+            "group": "texts",
+            "if": { "setting": "enlarge" },
+            "maxLength": 100,
+            "default": "Close"
+        },
+        "previousLabel": {
+            "type": "text",
+            "title": "Previous image",
+            "description": "The name of the button that goes back.",
+            "group": "texts",
+            "if": { "setting": "enlarge" },
+            "maxLength": 100,
+            "default": "Previous image"
+        },
+        "nextLabel": {
+            "type": "text",
+            "title": "Next image",
+            "description": "The name of the button that goes on.",
+            "group": "texts",
+            "if": { "setting": "enlarge" },
+            "maxLength": 100,
+            "default": "Next image"
+        }
+    },
+    "template": {
+        "tag": "div",
+        "if": { "setting": "images" },
+        "classes": ["sfpb-gallery", { "setting": "ratio", "map": { "original": "", "*": "sfpb-gallery-{value}" } }],
+        "attributes": {
+            "data-close": { "setting": "closeLabel" },
+            "data-previous": { "setting": "previousLabel" },
+            "data-next": { "setting": "nextLabel" }
+        },
+        "content": [
+            {
+                "tag": "ul",
+                "classes": [
+                    "row",
+                    "list-unstyled",
+                    "mb-0",
+                    { "setting": "columns", "class": "row-cols{infix}-{value}" },
+                    {
+                        "setting": "gap",
+                        "map": {
+                            "none": "g{infix}-0",
+                            "extraSmall": "g{infix}-1",
+                            "small": "g{infix}-2",
+                            "medium": "g{infix}-3",
+                            "large": "g{infix}-4"
+                        }
+                    }
+                ],
+                "attributes": { "role": "list" },
+                "content": [
+                    {
+                        "each": "images",
+                        "content": [
+                            {
+                                "tag": "li",
+                                "if": { "setting": "image" },
+                                "classes": ["col"],
+                                "content": [
+                                    {
+                                        "tag": "figure",
+                                        "content": [
+                                            {
+                                                "tag": "a",
+                                                "if": { "setting": "enlarge" },
+                                                "link": "image",
+                                                "content": [
+                                                    {
+                                                        "tag": "img",
+                                                        "source": "image",
+                                                        "classes": [
+                                                            {
+                                                                "setting": "rounded",
+                                                                "map": { "true": "rounded", "false": "" }
+                                                            }
+                                                        ],
+                                                        "attributes": { "alt": { "setting": "alt" }, "loading": "lazy" }
+                                                    },
+                                                    {
+                                                        "tag": "span",
+                                                        "classes": ["visually-hidden"],
+                                                        "content": [{ "text": "enlargeLabel" }]
+                                                    }
+                                                ]
+                                            },
+                                            {
+                                                "tag": "img",
+                                                "if": { "setting": "enlarge", "is": false },
+                                                "source": "image",
+                                                "classes": [
+                                                    { "setting": "rounded", "map": { "true": "rounded", "false": "" } }
+                                                ],
+                                                "attributes": { "alt": { "setting": "alt" }, "loading": "lazy" }
+                                            },
+                                            {
+                                                "tag": "figcaption",
+                                                "if": { "setting": "caption" },
+                                                "classes": ["figure-caption"],
+                                                "content": [{ "text": "caption" }]
+                                            }
+                                        ]
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    }
+}

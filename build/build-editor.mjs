@@ -1,9 +1,10 @@
 /**
- * Compiles the editor for Joomla into dist/media, from where build.php takes it.
+ * Compiles the editor for Joomla, and the files that visitors get with some elements, into dist/media, from where
+ * build.php takes them.
  *
  * Usage: npm run build
  */
-import { readFileSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 
@@ -13,22 +14,40 @@ const target = `${root}dist/media`;
 rmSync(target, { recursive: true, force: true });
 mkdirSync(target, { recursive: true });
 
-await build({
+const common = {
     absWorkingDir: root,
+    outdir: 'dist/media',
+    bundle: true,
+    minify: true,
+    format: 'iife',
+    // The licences are in licenses.txt.
+    legalComments: 'none',
+    logLevel: 'warning',
+};
+
+// Their names in dist/media are those that the element definitions ask for: gallery.ts becomes js/gallery.js.
+await build({
+    ...common,
+    entryPoints: Object.fromEntries(
+        readdirSync(`${root}packages/elements/assets`).map((file) => {
+            const [name, extension] = file.split('.');
+
+            return [`${extension === 'ts' ? 'js' : 'css'}/${name}`, `packages/elements/assets/${file}`];
+        }),
+    ),
+    // Visitors may have older browsers than people who edit pages.
+    target: ['es2020', 'chrome111', 'firefox113', 'safari16.4'],
+});
+
+await build({
+    ...common,
     entryPoints: {
         'js/editor.min': 'joomla/editor/main.ts',
         'js/element-preview.min': 'joomla/editor/element-preview.ts',
         'css/editor.min': 'packages/editor/src/editor.css',
     },
-    outdir: 'dist/media',
-    bundle: true,
-    minify: true,
     target: ['es2022'],
-    format: 'iife',
     loader: { '.woff': 'dataurl', '.woff2': 'dataurl', '.ttf': 'dataurl', '.eot': 'dataurl', '.svg': 'dataurl' },
-    // Their licences are in licenses.txt.
-    legalComments: 'none',
-    logLevel: 'warning',
 });
 
 // Everything that is compiled into the editor. GrapesJS brings copies of the others.

@@ -13,6 +13,9 @@ namespace Sitefactory\SFPageBuilder\Elements;
 use Sitefactory\SFPageBuilder\Elements\Setting\BooleanType;
 use Sitefactory\SFPageBuilder\Elements\Setting\ChoiceType;
 use Sitefactory\SFPageBuilder\Elements\Setting\ColorType;
+use Sitefactory\SFPageBuilder\Elements\Setting\EmbedType;
+use Sitefactory\SFPageBuilder\Elements\Setting\FileType;
+use Sitefactory\SFPageBuilder\Elements\Setting\ImageType;
 use Sitefactory\SFPageBuilder\Elements\Setting\IntegerType;
 use Sitefactory\SFPageBuilder\Elements\Setting\LinkType;
 use Sitefactory\SFPageBuilder\Elements\Setting\ListType;
@@ -22,13 +25,14 @@ use Sitefactory\SFPageBuilder\Elements\Setting\TextType;
 
 /**
  * The "if" of templates and settings: {"setting": "title"}, or with "is" or "isNot" and a value. In a list
- * of conditions, all must apply.
+ * of conditions, all must apply. In {"any": [...]}, one of them is enough.
  */
 final class Condition
 {
     /** Kinds of settings that can be empty or off. */
     private const CAN_BE_EMPTY = [
         TextType::class, RichTextType::class, BooleanType::class, LinkType::class, ColorType::class, ListType::class,
+        ImageType::class, FileType::class, EmbedType::class,
     ];
 
     private const CAN_BE_COMPARED = [ChoiceType::class, BooleanType::class, IntegerType::class];
@@ -54,6 +58,20 @@ final class Condition
      */
     private static function checkSingle(mixed $condition, array $settings, string $where): void
     {
+        if (is_array($condition) && array_key_exists('any', $condition)) {
+            $any = Shape::list(Shape::object($condition, $where, ['any'])['any'], "$where/any");
+
+            if (count($any) < 2) {
+                throw new InvalidDefinition("$where/any must have at least two conditions");
+            }
+
+            foreach ($any as $i => $single) {
+                self::check($single, $settings, "$where/any/$i");
+            }
+
+            return;
+        }
+
         $condition = Shape::object($condition, $where, ['setting'], ['is', 'isNot']);
         $setting   = self::setting(
             $condition['setting'],
@@ -108,7 +126,7 @@ final class Condition
      */
     public static function describe(array $condition): string
     {
-        return 'Only used if ' . implode(' and ', array_map(self::describeSingle(...), self::all($condition))) . '.';
+        return 'Only used if ' . self::describeAll($condition) . '.';
     }
 
     /**
@@ -122,10 +140,22 @@ final class Condition
     }
 
     /**
+     * @param array<mixed> $condition
+     */
+    private static function describeAll(array $condition): string
+    {
+        return implode(' and ', array_map(self::describeSingle(...), self::all($condition)));
+    }
+
+    /**
      * @param array<string, mixed> $condition
      */
     private static function describeSingle(array $condition): string
     {
+        if (isset($condition['any'])) {
+            return '(' . implode(' or ', array_map(self::describeAll(...), $condition['any'])) . ')';
+        }
+
         $parts = [];
 
         foreach (['is' => 'is', 'isNot' => 'is not'] as $key => $word) {

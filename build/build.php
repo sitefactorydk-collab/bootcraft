@@ -69,7 +69,7 @@ function sharedFiles(): array
 }
 
 /**
- * The compiled editor.
+ * The compiled editor, and the CSS and JavaScript of our own elements.
  *
  * @return array<string, string> Path in the ZIP => file to add.
  */
@@ -77,7 +77,14 @@ function editorFiles(): array
 {
     $files = [];
 
-    foreach (['js/editor.min.js', 'js/element-preview.min.js', 'css/editor.min.css', 'licenses.txt'] as $path) {
+    $paths = ['js/editor.min.js', 'js/element-preview.min.js', 'css/editor.min.css', 'licenses.txt'];
+
+    foreach (listFiles(ROOT . '/packages/elements/assets') as $file) {
+        $name    = pathinfo($file, PATHINFO_FILENAME);
+        $paths[] = str_ends_with($file, '.ts') ? "js/$name.js" : "css/$name.css";
+    }
+
+    foreach ($paths as $path) {
         $file = ROOT . "/dist/media/$path";
 
         if (!is_file($file)) {

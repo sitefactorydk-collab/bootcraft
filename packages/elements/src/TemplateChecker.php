@@ -13,6 +13,9 @@ namespace Sitefactory\SFPageBuilder\Elements;
 use Sitefactory\SFPageBuilder\Elements\Setting\BooleanType;
 use Sitefactory\SFPageBuilder\Elements\Setting\ChoiceType;
 use Sitefactory\SFPageBuilder\Elements\Setting\ColorType;
+use Sitefactory\SFPageBuilder\Elements\Setting\EmbedType;
+use Sitefactory\SFPageBuilder\Elements\Setting\FileType;
+use Sitefactory\SFPageBuilder\Elements\Setting\ImageType;
 use Sitefactory\SFPageBuilder\Elements\Setting\IntegerType;
 use Sitefactory\SFPageBuilder\Elements\Setting\LinkType;
 use Sitefactory\SFPageBuilder\Elements\Setting\ListType;
@@ -38,15 +41,19 @@ final class TemplateChecker
         ...self::CONTAINERS,
         'p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'span', 'strong', 'em', 'small', 'cite', 'ul', 'ol', 'dl', 'dt',
         'a', 'button', 'label', 'input', 'summary', 'hr', 'br',
+        'img', 'video', 'track',
     ];
 
-    public const VOID_TAGS = ['hr', 'br', 'input'];
+    public const VOID_TAGS = ['hr', 'br', 'input', 'img', 'track'];
+
+    /** Tags that show a file. Its address comes from the setting in "source". Without one, the tag is left out. */
+    public const SOURCE_TAGS = ['img', 'video', 'track'];
 
     /** Tags with rules of their own, so a template cannot choose between them and other tags. */
-    private const SPECIAL = ['a', 'button', 'label', 'details', ...self::VOID_TAGS];
+    private const SPECIAL = ['a', 'button', 'label', 'details', 'video', ...self::VOID_TAGS];
 
     /** Tags that people operate. None of them can be inside a link or a button. */
-    private const INTERACTIVE = ['a', 'button', 'label', 'input', 'details'];
+    private const INTERACTIVE = ['a', 'button', 'label', 'input', 'details', 'video'];
 
     /** The names "data-gjs-" and "data-sfpb-" belong to the editor. */
     private const ATTRIBUTE = '/^(title|lang|dir|role|aria-[a-z]+|data-(?!gjs-|sfpb-)[a-z][a-z0-9]*(-[a-z0-9]+)*)$/D';
@@ -55,6 +62,9 @@ final class TemplateChecker
     private const TAG_ATTRIBUTES = [
         'input' => ['type', 'placeholder', 'autocomplete', 'inputmode', 'min', 'max', 'step', 'value'],
         'label' => ['for'],
+        'img'   => ['alt', 'loading'],
+        'video' => ['preload'],
+        'track' => ['kind', 'srclang', 'label'],
     ];
 
     /** Attributes that are there or not, and the tags that have them. */
@@ -63,6 +73,12 @@ final class TemplateChecker
         'checked'  => ['input'],
         'disabled' => ['input', 'button'],
         'open'     => ['details'],
+        // Nothing plays by itself, so there is no "autoplay".
+        'controls'    => ['video'],
+        'loop'        => ['video'],
+        'muted'       => ['video'],
+        'playsinline' => ['video'],
+        'default'     => ['track'],
     ];
 
     /** Attributes that hold an id. */
@@ -152,6 +168,10 @@ final class TemplateChecker
             Condition::check($node['if'], $this->settings, "$where/if");
         }
 
+        if (($parentTag === 'video') !== (($node['tag'] ?? null) === 'track') && !array_key_exists('each', $node)) {
+            throw new InvalidDefinition("$where: a video can only contain the tag track, and nothing else can");
+        }
+
         if (array_key_exists('tag', $node)) {
             $this->tag($node, $where, $isInteractive);
 
@@ -166,7 +186,7 @@ final class TemplateChecker
 
         if (array_key_exists('text', $node)) {
             Shape::object($node, $where, ['text'], ['if']);
-            $this->setting($node['text'], "$where/text", [TextType::class, IntegerType::class]);
+            $this->setting($node['text'], "$where/text", [TextType::class, IntegerType::class, EmbedType::class]);
 
             return;
         }
@@ -227,7 +247,7 @@ final class TemplateChecker
      */
     private function tag(array $node, string $where, bool $isInteractive): void
     {
-        $optional = ['classes', 'attributes', 'variables', 'link', 'content', 'if', 'styles'];
+        $optional = ['classes', 'attributes', 'variables', 'link', 'content', 'if', 'styles', 'source', 'poster'];
         Shape::object($node, $where, ['tag'], $optional);
 
         $tags = is_array($node['tag']) ? $this->tagMap($node['tag'], "$where/tag") : [$node['tag']];
@@ -258,8 +278,10 @@ final class TemplateChecker
         }
 
         if ($isLink) {
-            $this->setting($node['link'], "$where/link", [LinkType::class]);
+            $this->setting($node['link'], "$where/link", [LinkType::class, ImageType::class, EmbedType::class]);
         }
+
+        $this->source($node, $tags[0], $where);
 
         foreach (Shape::list($node['classes'] ?? [], "$where/classes") as $i => $entry) {
             $this->classEntry($entry, "$where/classes/$i");
@@ -305,6 +327,53 @@ final class TemplateChecker
                 $this->slots = $before;
                 $this->node($child, "$where/content/$i", $tag, $isInteractive || $isLink || $tag === 'button');
             }
+        }
+    }
+
+    /**
+     * Images, videos and captions get their address from a setting, never from a text.
+     *
+     * @param array<string, mixed> $node
+     */
+    private function source(array $node, string $tag, string $where): void
+    {
+        $isFile = in_array($tag, self::SOURCE_TAGS, true);
+
+        if ($isFile !== array_key_exists('source', $node)) {
+            throw new InvalidDefinition("$where: \"source\" is needed on the tags " . implode(', ', self::SOURCE_TAGS)
+                . ', and not allowed on other tags');
+        }
+
+        if (array_key_exists('poster', $node)) {
+            if ($tag !== 'video') {
+                throw new InvalidDefinition("$where: only the tag video can have a \"poster\"");
+            }
+
+            $this->setting($node['poster'], "$where/poster", [ImageType::class]);
+        }
+
+        if (!$isFile) {
+            return;
+        }
+
+        $setting = $this->setting(
+            $node['source'],
+            "$where/source",
+            [$tag === 'img' ? ImageType::class : FileType::class]
+        );
+        $accept  = $tag === 'track' ? FileType::CAPTIONS : FileType::VIDEO;
+
+        if ($setting->type instanceof FileType && $setting->type->accept !== $accept) {
+            throw new InvalidDefinition("$where/source: the setting $setting->name must accept \"$accept\"");
+        }
+
+        if ($tag === 'img' && !isset($node['attributes']['alt'])) {
+            throw new InvalidDefinition("$where: img needs the attribute \"alt\". Use \"\" if the image adds nothing"
+                . ' to what the texts say');
+        }
+
+        if ($tag === 'video' && ($node['attributes']['controls'] ?? null) !== true) {
+            throw new InvalidDefinition("$where: video needs the attribute \"controls\" with true");
         }
     }
 
@@ -467,7 +536,7 @@ final class TemplateChecker
             "$where/setting",
             $hasMap
                 ? [ChoiceType::class, BooleanType::class]
-                : [TextType::class, ChoiceType::class, IntegerType::class, ColorType::class]
+                : [TextType::class, ChoiceType::class, IntegerType::class, ColorType::class, EmbedType::class]
         );
 
         if ($hasMap) {

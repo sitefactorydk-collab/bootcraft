@@ -338,6 +338,7 @@ There are two methods, and you can use either or both:
 | `$context->uniqueId('dog')` | An id that no other add-on gets on this page: `dog`, then `dog-2` |
 | `$context->richText($props['answer'])` | A formatted text as visitors get it, with readable addresses |
 | `$context->url($props['link']['url'])` | An address as visitors get it, not escaped. Empty if it is not safe. |
+| `$context->mediaUrl($props['photo']['src'])` | The address of an image or file as visitors get it, not escaped. Empty if it is not safe. |
 | `$context->color($props['color'])` | A colour as CSS. It can be a global colour of the website, such as `global:brand`, which becomes a CSS variable. |
 
 ## Good to know

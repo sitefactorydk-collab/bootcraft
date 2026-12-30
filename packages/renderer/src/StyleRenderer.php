@@ -24,8 +24,10 @@ final class StyleRenderer
 {
     private readonly Styles $styles;
 
-    public function __construct(private readonly Registry $registry)
-    {
+    public function __construct(
+        private readonly Registry $registry,
+        private readonly MediaResolver $media = new PlainMedia()
+    ) {
         $this->styles = Styles::builtIn();
     }
 
@@ -82,7 +84,7 @@ final class StyleRenderer
                         $last[$name] = $value ?? $last[$name] ?? null;
                         $only .= $last[$name] === null ? '' : self::declaration($style->css($last[$name]));
                     } elseif ($value !== null) {
-                        $here .= self::declaration($style->css($value));
+                        $here .= self::declaration($style->css($value, $this->media->resolveMedia(...)));
                     }
                 }
 

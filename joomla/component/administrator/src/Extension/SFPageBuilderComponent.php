@@ -23,6 +23,7 @@ use Sitefactory\SFPageBuilder\Elements\Registry;
 use Sitefactory\SFPageBuilder\Renderer\LinkResolver;
 use Sitefactory\SFPageBuilder\Renderer\PageRenderer;
 use Sitefactory\SFPageBuilder\Renderer\PlainLinks;
+use Sitefactory\SFPageBuilder\Site\Service\SiteMedia;
 use Throwable;
 
 defined('_JEXEC') or die;
@@ -84,7 +85,8 @@ class SFPageBuilderComponent extends MVCComponent implements RouterServiceInterf
                 $text = "The PHP code of the element $type failed: {$e->getMessage()}"
                     . " in {$e->getFile()}, line {$e->getLine()}";
                 Log::add($text, Log::ERROR, 'com_sfpagebuilder');
-            }
+            },
+            new SiteMedia()
         );
     }
 }

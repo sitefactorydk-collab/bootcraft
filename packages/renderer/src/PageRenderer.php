@@ -34,9 +34,10 @@ final class PageRenderer
         private readonly Registry $registry,
         private readonly LinkResolver $links = new PlainLinks(),
         private readonly ?OutputProvider $outputs = null,
-        ?callable $onError = null
+        ?callable $onError = null,
+        private readonly MediaResolver $media = new PlainMedia()
     ) {
-        $this->templates = new TemplateRenderer($links);
+        $this->templates = new TemplateRenderer($links, $media);
         $this->onError   = $onError;
     }
 
@@ -45,7 +46,7 @@ final class PageRenderer
      */
     public function with(Registry $registry): self
     {
-        return new self($registry, $this->links, $this->outputs, $this->onError);
+        return new self($registry, $this->links, $this->outputs, $this->onError, $this->media);
     }
 
     public function render(Page $page): string
@@ -59,7 +60,7 @@ final class PageRenderer
      */
     public function css(Page $page): string
     {
-        return (new StyleRenderer($this->registry))->render($page);
+        return (new StyleRenderer($this->registry, $this->media))->render($page);
     }
 
     /**
@@ -93,7 +94,7 @@ final class PageRenderer
             $output = $this->outputs?->getOutput($node->type);
 
             if ($output !== null) {
-                $context = new ElementContext($node->id, $this->links, $ids);
+                $context = new ElementContext($node->id, $this->links, $ids, $this->media);
                 $props   = $output->prepare($node->props, $context) + $node->props;
                 $html    = $this->templates->render($definition, $props, $children, $node->id, $styles);
 

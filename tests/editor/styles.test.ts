@@ -24,6 +24,8 @@ function valuesOf({ type, min, max, options }: Style): StyleValue[] {
       return ['#0b6b61', 'global:brand'];
     case 'font':
       return ['global:a-1'];
+    case 'image':
+      return ['images/a.jpg', `https://example.com/it's(1)"</style>.jpg?a=$&&b=1`];
   }
 }
 

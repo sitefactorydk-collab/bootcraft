@@ -9,6 +9,8 @@ import grapesjs from 'grapesjs';
 import { childrenOf, COMPONENT_TYPE, contentOf, toComponent, toComponents } from './adapter';
 import { arrangeRoot, isAllowed, PLACEHOLDER, registerElement, SLOT } from './canvas-element';
 import type { CanvasStyles, Translate } from './host';
+import type { ResolveMedia } from './media';
+import { asStored } from './media';
 import type { Page, PageNode } from './page';
 import { isSame } from './page';
 import { escape } from './rich-text';
@@ -21,8 +23,8 @@ export const DEVICES = { phone: 375, largePhone: 576, tablet: 768, laptop: 992, 
 export type Device = keyof typeof DEVICES;
 
 /**
- * What only the editor shows: places that are still empty, and elements that visitors do not see. Buttons and fields
- * inside an element do nothing here, so a click on them selects the element.
+ * What only the editor shows: places that are still empty, and elements that visitors do not see. Buttons, fields
+ * and videos inside an element do nothing here, so a click on them selects the element.
  */
 const CANVAS_CSS = `
   [data-gjs-type="wrapper"] { min-height: 90vh; }
@@ -33,7 +35,7 @@ const CANVAS_CSS = `
   }
   [${WRITING}] { outline: 2px solid #0b6b61 !important; outline-offset: 3px; cursor: text; }
   [${WRITING}='text'] { white-space: pre-wrap; }
-  [data-gjs-type="${COMPONENT_TYPE}"] :is(button, input, label, summary) { pointer-events: none; }
+  [data-gjs-type="${COMPONENT_TYPE}"] :is(button, input, label, summary, img, video, iframe) { pointer-events: none; }
   [${PLACEHOLDER}] {
     display: inline-block; padding: .5rem .75rem; border: 1px dashed #6b7280;
     background: #f3f4f6; color: #374151; font: 14px/1.4 system-ui, sans-serif;
@@ -49,13 +51,14 @@ export function startCanvas(
   elements: Elements,
   styles: CanvasStyles,
   translate: Translate,
+  resolveMedia: ResolveMedia = asStored,
 ): Promise<Editor> {
   const custom = { custom: true };
   const editor = grapesjs.init({
     container,
     width: 'auto',
     height: '100%',
-    plugins: [(instance: Editor) => registerElement(instance, elements, translate)],
+    plugins: [(instance: Editor) => registerElement(instance, elements, translate, resolveMedia)],
 
     // By default, GrapesJS reports its use to its makers and loads icons from a CDN.
     telemetry: false,

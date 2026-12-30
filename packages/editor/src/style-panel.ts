@@ -7,6 +7,7 @@
 import type { Tools } from './controls';
 import { color, integer, select } from './controls';
 import { h, uniqueId } from './dom';
+import { mediaControl } from './media-control';
 import type { Setting, Style, Styles, StyleValue } from './schema';
 import { GLOBAL, valueAt } from './styles';
 
@@ -143,6 +144,20 @@ function control(style: Style, options: StylePanelOptions, tools: Tools, describ
         return select(setting, style.title, own, change, describedBy, nothing);
       case 'color':
         return color(style.title, String(own ?? ''), change, tools, describedBy, nameOf(smaller, tools) ?? nothing);
+      case 'image': {
+        const file = { src: String(own ?? '') };
+
+        return mediaControl(
+          'image',
+          style.title,
+          file,
+          ({ src }) => change(src),
+          tools,
+          false,
+          describedBy,
+          String(smaller ?? nothing),
+        );
+      }
       case 'font':
         return font(setting, own, change, tools, nothing, describedBy);
     }

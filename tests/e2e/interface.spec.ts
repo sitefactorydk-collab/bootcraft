@@ -201,7 +201,7 @@ test('build a page with the mouse, starting with any element', async ({ administ
   const editor = await administration.createPage(title);
   await editor.drag(editor.item('Heading'), editor.wrapper);
   await expect(editor.panel.getByRole('heading', { name: 'Heading', level: 2 })).toBeVisible();
-  await editor.canvas.getByText('Heading: no text yet').dblclick();
+  await editor.canvas.getByText('Heading: nothing to show yet').dblclick();
   await expect(editor.panel.getByLabel('Text', { exact: true })).toBeFocused();
   await page.keyboard.type('Welcome');
   await editor.drag(editor.item('Row'), editor.canvas.getByRole('heading'), { x: 0.5, y: 0.9 });
@@ -213,7 +213,7 @@ test('build a page with the mouse, starting with any element', async ({ administ
     await expect(editor.panel.getByRole('heading', { name: 'Text', level: 2 })).toBeVisible();
     expect((await outline(editor)).at(-1)).toEqual({ section: ['text'] });
     await page.getByRole('button', { name: 'Undo' }).click();
-    await expect(editor.canvas.getByText('Text: no text yet')).toHaveCount(0);
+    await expect(editor.canvas.getByText('Text: nothing to show yet')).toHaveCount(0);
   });
 
   await test.step('a column cannot stand alone', async () => {

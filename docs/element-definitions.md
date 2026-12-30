@@ -40,6 +40,9 @@ Names are camelCase. Every setting has `type`, `title`, `description` and `defau
 | `choice` | `options` with `value` and `title` | One of the values |
 | `link` | | `{"url": "/contact", "newTab": false}` |
 | `color` | | `"#0b6b61"`, a global colour of the website such as `"global:brand"`, or `""` for the colour of the site |
+| `image` | `sameSite` (optional) | `{"src": "images/photo.jpg", "width": 1200, "height": 800}`. A size of `0` is not known. With `"sameSite": true`, images of other websites are refused. |
+| `file` | `accept`: `video` or `captions` | `{"src": "images/film.mp4"}`, always a file of the website itself |
+| `embed` | | A video on YouTube or Vimeo, such as `"youtube:M7lc1UVf-VE"` |
 | `list` | `item`, `maxItems` | A list of objects, see below |
 
 With `"responsive": true` the value is an object: `{"base": 12, "md": 6}`. `base` is required. The other sizes are `sm`, `md`, `lg`, `xl` and `xxl`, and a value applies from its size upwards.
@@ -76,12 +79,14 @@ A template is one tag that contains everything else.
 |---|---|
 | `{"tag": "div", "classes": [], "attributes": {}, "content": []}` | A tag from the fixed list in `TemplateChecker::TAGS` |
 | `{"tag": {"setting": "level", "map": {"1": "h1", "2": "h2"}}}` | The tag depends on a setting |
-| `{"tag": "a", "link": "link"}` | A link. It fills in the address, target and rel from a `link` setting. |
-| `{"text": "title"}` | A text or integer setting, escaped |
+| `{"tag": "a", "link": "link"}` | A link. It fills in the address, target and rel from a `link` setting. With an `image` setting, it leads to the file, and with an `embed` setting to the page of the video. |
+| `{"tag": "img", "source": "photo", "attributes": {"alt": {"setting": "alt"}}}` | An image, with address and size from an `image` setting. `alt` is required, and `""` is only for decoration. |
+| `{"tag": "video", "source": "film", "poster": "photo"}` | A video from a `file` setting. `"controls": true` is required, and nothing can play by itself. Inside, only `{"tag": "track", "source": "captions"}` is possible. |
+| `{"text": "title"}` | A text or integer setting, escaped. An `embed` setting gives the name of the provider. |
 | `{"richText": "content"}` | A rich text setting, cleaned |
 | `{"slot": "children"}` | The elements inside this one |
 | `{"each": "questions", "content": []}` | Repeats the content for every entry of a list. Inside, the settings of the entry can be used, and those around it. If both have the same name, the entry comes first. |
-| `"if": {"setting": "title"}` | Only if the setting is not empty or is on. Also `"is": value` and `"isNot": value`. In a list of conditions, all must apply. |
+| `"if": {"setting": "title"}` | Only if the setting is not empty or is on. Also `"is": value` and `"isNot": value`. In a list of conditions, all must apply. In `{"any": [a, b]}`, one of them is enough. |
 
 One tag can have `"styles": true`, see [Styles](#styles).
 
@@ -102,12 +107,16 @@ Classes:
 | Attribute | Value |
 |---|---|
 | `title`, `lang`, `dir`, `role`, `aria-*`, `data-*` | A fixed text, `{"setting": "tone"}`, or a setting with a `map` like that of classes |
-| `hidden`, `disabled`, `checked`, `open` | `true`, or `{"setting": "isOpen"}` with a setting that is on or off |
+| `hidden`, `disabled`, `checked`, `open`, on `video` also `controls`, `loop`, `muted`, `playsinline`, and on `track` `default` | `true`, or `{"setting": "isOpen"}` with a setting that is on or off |
 | `id` | `{"id": "answer"}` makes an id that is unique on the page, also in a loop. `{"setting": "anchor"}` takes it from a text, if the text is a valid id. |
 | `for`, `aria-controls`, `aria-labelledby`, `aria-describedby` and others that point to an id | `{"id": "answer"}`, with the name of an id in the same loop. Also possible for `data-*`. |
 | On `input`: `type`, `placeholder`, `autocomplete`, `inputmode`, `min`, `max`, `step`, `value` | `type` is required: `search`, `text`, `number`, `range` or `checkbox`. `autocomplete` can only be `off`. |
 
-An empty attribute is left out. `button` always gets `type="button"`. Names starting with `data-gjs-` and `data-sfpb-` belong to the editor.
+On `img`, `loading` is possible, on `video` `preload`, and on `track` `kind`, `srclang` and `label`.
+
+Images, videos and captions without an address are left out, together with their tag.
+
+An empty attribute is left out, except `alt`. `button` always gets `type="button"`. Names starting with `data-gjs-` and `data-sfpb-` belong to the editor.
 
 ### Settings in CSS
 
@@ -171,4 +180,6 @@ The editor preview (`packages/editor/src/template.ts`) must give the same HTML a
 - `class` comes first, then `type="button"`, then `attributes` in their order, then `style`, `href`, `target` and `rel`.
 - Nothing separates what a loop repeats.
 - Ids are `sfpb-<id of the element>-<name>`, followed by the position in every loop around it: `sfpb-a1b2c3-answer-0-2`.
+- `src`, `width`, `height` and `poster` come last.
+- The address of a file goes through `MediaResolver` in PHP and `MediaLibrary.url()` in the editor.
 - A class is not repeated.

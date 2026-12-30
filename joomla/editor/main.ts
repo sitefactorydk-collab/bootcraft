@@ -15,6 +15,8 @@ import type {
   TextKey,
 } from '../../packages/editor/src/index';
 import { createEditor, TEXTS } from '../../packages/editor/src/index';
+import type { MediaOptions } from './media';
+import { mediaLibrary } from './media';
 import { readStyles } from './styles';
 
 /** What the builder layout of the page view sends. */
@@ -34,6 +36,7 @@ interface Options {
   canvasUrl: string;
   bootstrapUrl: string;
   viewUrl: string | null;
+  media: MediaOptions;
 }
 
 interface Answer<T> {
@@ -168,6 +171,7 @@ async function start(container: HTMLElement): Promise<void> {
     ...(options.design.mayChange ? { saveDesign: (design: Design) => saveDesign(options, design) } : {}),
     canvasStyles: () => readStyles(options.canvasUrl, options.bootstrapUrl),
     close: () => close(options),
+    media: mediaLibrary(options.media, translate, () => options.token),
     openSettings: () => location.assign(options.settingsUrl),
     ...(options.viewUrl === null ? {} : { viewUrl: options.viewUrl }),
   };

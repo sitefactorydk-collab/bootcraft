@@ -1,0 +1,29 @@
+{
+    "expected": [
+        "/root/0/children/0/props/embed invalid_value"
+    ],
+    "schemaRejects": true,
+    "page": {
+        "schemaVersion": 2,
+        "root": [
+            {
+                "id": "a",
+                "type": "section",
+                "version": 1,
+                "props": {},
+                "children": [
+                    {
+                        "id": "b",
+                        "type": "video",
+                        "version": 1,
+                        "props": {
+                            "source": "external",
+                            "embed": "https://example.com/player"
+                        },
+                        "children": []
+                    }
+                ]
+            }
+        ]
+    }
+}

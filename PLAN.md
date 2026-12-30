@@ -3,7 +3,7 @@
 The plan has five phases, split into milestones. **Each milestone is worked on in its own chat.** The Git repository and this file carry the work from one chat to the next.
 
 - **Repository:** https://github.com/sitefactorydk-collab/sf-page-builder
-- **Current milestone:** 2.3
+- **Current milestone:** 2.3a
 
 ## Status
 
@@ -23,7 +23,8 @@ Use: `Not started`, `In progress`, `Blocked` or `Done`.
 | 2.0c Add-ons as Joomla plugins | Done | 0.7.1 | 30 December 2026 |
 | 2.1 Editor interface | Done | 0.9.6 | 30 December 2026 |
 | 2.2 Styling and responsive design | Done | 0.10.0 | 30 December 2026 |
-| 2.3 Content elements | Not started | | |
+| 2.3a Images, videos and media manager | In progress | 0.11.0 | |
+| 2.3b Other content elements | Not started | | |
 | 2.4 Interactive elements | Not started | | |
 | 2.5 Revisions, saved sections and templates | Not started | | |
 | 2.6 Public beta | Not started | | |
@@ -208,11 +209,21 @@ If the project holds copies of `PLAN.md` or `README.md`, replace them with the n
 
 **Done when:** changing a global colour updates every page that uses it, and styles match in the preview and on the public page at every breakpoint.
 
-### 2.3 Content elements
+### 2.3a Images, videos and media manager
 
-**Build:** image, gallery, video, icon, list, divider, spacer, quote, card, alert, badge, table, button group and raw HTML, with the Joomla media manager.
+**Why it is split from 2.3b:** these elements need new parts of the page format, the template language and the editor. The others mostly need only definitions. See [decision 0014](docs/decisions/0014-images-and-videos.md).
 
-**Done when:** every element has settings, sample pages and tests. Raw HTML needs its own permission. Videos load nothing from other companies until the visitor agrees.
+**Build:** image, gallery, video and background images, with the Joomla media manager.
+
+**Done when:** every element has settings, sample pages and tests. Images can be chosen from the media manager. Videos load nothing from other companies until the visitor agrees.
+
+### 2.3b Other content elements
+
+**Needs:** 2.3a
+
+**Build:** icon, list, divider, spacer, quote, card, alert, badge, table, button group and raw HTML.
+
+**Done when:** every element has settings, sample pages and tests. Raw HTML needs its own permission, which is off by default.
 
 ### 2.4 Interactive elements
 
@@ -372,7 +383,12 @@ Add ideas here instead of extending the current milestone.
 - Custom elements: an editor for them in the administration, and earlier versions.
 - Definitions: say which setting names an entry of a list. Now it is always the first text, such as the year in a timeline.
 - Custom elements: show line by line what a change changes.
-- AI access: let an AI choose images from the media manager (needs 2.3), and let it see a picture of a page.
+- AI access: let an AI choose images from the media manager, and let it see a picture of a page.
+- Gallery: choose several images at once in the media manager.
+- Styles: a colour over a background image, so that texts stay readable, and no background image from a screen size on.
+- Images: smaller files for small screens (`srcset`).
+- Video: work together with consent extensions, so that visitors do not have to agree twice.
+- Pages: warn before saving if an image has no alternative text.
 - Editor: select several elements at once, hide the panels for more space, and icons for elements.
 - Editor: write texts of lists directly on the page, for example the questions of the FAQ.
 - Styles: colour gradients, and how an element looks under the mouse.

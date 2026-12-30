@@ -12,6 +12,7 @@ namespace Sitefactory\SFPageBuilder\Tests\Build;
 
 use PHPUnit\Framework\TestCase;
 use SimpleXMLElement;
+use Sitefactory\SFPageBuilder\Elements\Registry;
 use ZipArchive;
 
 /**
@@ -142,6 +143,24 @@ final class PackageTest extends TestCase
         foreach (['grapesjs', 'backbone', 'underscore', 'codemirror', 'Oliver Sartun'] as $name) {
             self::assertStringContainsString($name, self::$component['media/licenses.txt']);
         }
+    }
+
+    public function testTheFilesOfOurElementsAreIncluded(): void
+    {
+        $found = 0;
+
+        foreach (Registry::builtIn()->all() as $definition) {
+            foreach (['css' => $definition->styles, 'js' => $definition->scripts] as $folder => $names) {
+                foreach ($names as $name) {
+                    $content = self::$component["media/$folder/$name"] ?? '';
+                    self::assertNotSame('', $content, "$folder/$name");
+                    self::assertDoesNotMatchRegularExpression('~(?:url\(|@import)~', $content);
+                    $found++;
+                }
+            }
+        }
+
+        self::assertGreaterThan(3, $found);
     }
 
     public function testDatabaseFilesExistAndGiveTheSameTables(): void

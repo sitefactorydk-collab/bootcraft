@@ -201,6 +201,76 @@
             "group": "background",
             "css": "background-color:{value}"
         },
+        "backgroundImage": {
+            "type": "image",
+            "title": "Background image",
+            "description": "An image behind the element, in front of the background colour. Screen readers do not mention it. Texts must stay readable on every part of it, and while it loads, so choose a similar background colour, too.",
+            "group": "background",
+            "css": "background-image:url(\"{value}\")",
+            "needs": { "backgroundSize": "cover", "backgroundPosition": "center", "backgroundRepeat": "no-repeat" }
+        },
+        "backgroundSize": {
+            "type": "choice",
+            "title": "Size of the image",
+            "description": "How large the background image is. By default, it fills the whole element, and some of it can be cut off.",
+            "group": "background",
+            "options": [
+                { "value": "cover", "title": "Fill the element" },
+                { "value": "contain", "title": "Show all of it" },
+                { "value": "auto", "title": "Own size" }
+            ],
+            "css": {
+                "cover": "background-size:cover",
+                "contain": "background-size:contain",
+                "auto": "background-size:auto"
+            }
+        },
+        "backgroundPosition": {
+            "type": "choice",
+            "title": "Position of the image",
+            "description": "Which part of the background image stays visible if some of it is cut off. By default, the middle.",
+            "group": "background",
+            "options": [
+                { "value": "center", "title": "Middle" },
+                { "value": "top", "title": "Top" },
+                { "value": "bottom", "title": "Bottom" },
+                { "value": "left", "title": "Left" },
+                { "value": "right", "title": "Right" },
+                { "value": "top-left", "title": "Top left" },
+                { "value": "top-right", "title": "Top right" },
+                { "value": "bottom-left", "title": "Bottom left" },
+                { "value": "bottom-right", "title": "Bottom right" }
+            ],
+            "css": {
+                "center": "background-position:center",
+                "top": "background-position:top",
+                "bottom": "background-position:bottom",
+                "left": "background-position:left",
+                "right": "background-position:right",
+                "top-left": "background-position:top left",
+                "top-right": "background-position:top right",
+                "bottom-left": "background-position:bottom left",
+                "bottom-right": "background-position:bottom right"
+            }
+        },
+        "backgroundRepeat": {
+            "type": "choice",
+            "title": "Repeat the image",
+            "description": "For patterns: repeats the background image if it does not fill the element.",
+            "group": "background",
+            "options": [
+                { "value": "no-repeat", "title": "No" },
+                { "value": "repeat", "title": "Yes" },
+                { "value": "repeat-x", "title": "Only sideways" },
+                { "value": "repeat-y", "title": "Only downwards" }
+            ],
+            "css": {
+                "no-repeat": "background-repeat:no-repeat",
+                "repeat": "background-repeat:repeat",
+                "repeat-x": "background-repeat:repeat-x",
+                "repeat-y": "background-repeat:repeat-y"
+            }
+        },
         "borderTop": {
             "type": "integer",
             "title": "Top",

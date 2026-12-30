@@ -13,6 +13,7 @@ namespace Sitefactory\SFPageBuilder\Elements;
 use Sitefactory\SFPageBuilder\Elements\Setting\ChoiceType;
 use Sitefactory\SFPageBuilder\Elements\Setting\ColorType;
 use Sitefactory\SFPageBuilder\Elements\Setting\FontType;
+use Sitefactory\SFPageBuilder\Elements\Setting\ImageAddressType;
 use Sitefactory\SFPageBuilder\Elements\Setting\IntegerType;
 use Sitefactory\SFPageBuilder\Elements\Setting\SettingType;
 
@@ -58,6 +59,7 @@ final class Style
                 'choice'  => new ChoiceType($data['options']),
                 'color'   => new ColorType(),
                 'font'    => new FontType(),
+                'image'   => new ImageAddressType(),
             },
             $data['title'],
             $data['description'],
@@ -115,12 +117,22 @@ final class Style
 
     /**
      * The declaration for one value, such as "padding-top:20px". It is empty if there is nothing to declare.
+     *
+     * @param null|callable(string): string $resolve Turns the stored address of an image into the one for visitors.
      */
-    public function css(int|string $value): string
+    public function css(int|string $value, ?callable $resolve = null): string
     {
         // Whatever came past the checks must not be able to end this declaration and start something else.
         if ($this->type->problems($value) !== []) {
             return '';
+        }
+
+        if ($this->type instanceof ImageAddressType) {
+            $address = $resolve === null || $value === '' ? (string) $value : $resolve((string) $value);
+
+            return $address === '' || !MediaUrl::isSafe($address)
+                ? ''
+                : str_replace('{value}', MediaUrl::css($address), $this->css);
         }
 
         if (is_array($this->css)) {

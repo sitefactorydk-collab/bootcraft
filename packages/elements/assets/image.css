@@ -1,0 +1,93 @@
+.sfpb-image {
+  display: inline-block;
+  max-width: var(--sfpb-image-width);
+  margin: 0 0 1rem;
+  vertical-align: top;
+}
+
+.sfpb-image-stretch {
+  width: 100%;
+}
+
+/* The corners of the figure are also those of the image. */
+.sfpb-image a,
+.sfpb-image img {
+  display: block;
+  border-radius: inherit;
+}
+
+.sfpb-image img {
+  max-width: 100%;
+  height: auto;
+}
+
+.sfpb-image-stretch img {
+  width: 100%;
+}
+
+/* A long caption must not make the figure wider than its image. */
+.sfpb-image figcaption {
+  width: 0;
+  min-width: 100%;
+  margin-top: 0.5rem;
+}
+
+.sfpb-image-1x1 img {
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+.sfpb-image-4x3 img {
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.sfpb-image-3x2 img {
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+}
+
+.sfpb-image-16x9 img {
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.sfpb-image-21x9 img {
+  aspect-ratio: 21 / 9;
+  object-fit: cover;
+}
+
+.sfpb-image-3x4 img {
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+}
+
+@media (min-width: 576px) {
+  .sfpb-image {
+    max-width: var(--sfpb-image-width-sm);
+  }
+}
+
+@media (min-width: 768px) {
+  .sfpb-image {
+    max-width: var(--sfpb-image-width-md);
+  }
+}
+
+@media (min-width: 992px) {
+  .sfpb-image {
+    max-width: var(--sfpb-image-width-lg);
+  }
+}
+
+@media (min-width: 1200px) {
+  .sfpb-image {
+    max-width: var(--sfpb-image-width-xl);
+  }
+}
+
+@media (min-width: 1400px) {
+  .sfpb-image {
+    max-width: var(--sfpb-image-width-xxl);
+  }
+}

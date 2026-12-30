@@ -163,7 +163,7 @@ class Shell implements PageEditor {
     );
 
     const styles = await this.host.canvasStyles();
-    this.editor = await startCanvas(this.canvas, this.saved, this.elements, styles, translate);
+    this.editor = await startCanvas(this.canvas, this.saved, this.elements, styles, translate, this.host.media?.url);
 
     setCss(this.editor, 'design', this.design.css);
     this.addCommands();
@@ -748,7 +748,7 @@ class Shell implements PageEditor {
 
   /** Gives the preview the CSS for the styles of all elements, as visitors get it. */
   private showStyles(): void {
-    setCss(this.editor, 'page', pageCss(this.getPage(), this.elements));
+    setCss(this.editor, 'page', pageCss(this.getPage(), this.elements, this.host.media?.url));
   }
 
   /** The screen size whose styles are changed in the panel. */
@@ -1184,6 +1184,7 @@ class Shell implements PageEditor {
       announce: (message: string) => this.tell(message),
       texts: this.texts,
       design: this.design.design,
+      media: this.host.media,
     };
   }
 

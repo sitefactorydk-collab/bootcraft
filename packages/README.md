@@ -35,6 +35,14 @@ $head   = (str_contains($css . $html, 'var(--sfpb-') ? $design->css() : '') . $c
 
 `$links` is optional and implements `LinkResolver`, so the CMS can turn stored addresses into readable ones.
 
+Addresses of images and other files are stored without the part of the website, such as `images/photo.jpg`. A `MediaResolver` makes the address for visitors:
+
+```php
+$renderer = new PageRenderer($registry, $links, media: $media);
+```
+
+The CSS and JavaScript of our own elements are in `elements/assets/`. A definition names them as `gallery.css` and `gallery.js`, and the CMS loads them on pages with the element.
+
 For add-ons, the CMS can also give an `OutputProvider`, which finds their PHP, and a function that is told if it fails:
 
 ```php
@@ -71,7 +79,7 @@ await createEditor(container, { page, schema, host });
 - `schema` comes from `(new EditorSchema($registry, $translate))->toArray()`. The editor knows no element by itself.
 - `design` is optional: `{ design: $design->toArray(), css: $design->css() }`. If the user may change it, `host.saveDesign()` must exist. What it gets must go through `Design::fromJson()`.
 - `unavailable` is optional: the ids of `$page->unavailable()`, which the editor must not change.
-- `host` is what the CMS provides: texts, saving, the style sheets of the website, and closing. See `editor/src/host.ts`. For Joomla, it is in `joomla/editor/`.
+- `host` is what the CMS provides: texts, saving, choosing files (`media`), the style sheets of the website, and closing. See `editor/src/host.ts`. For Joomla, it is in `joomla/editor/`.
 
 What the editor sends to `host.save()` must go through `$reader->read()`, like any other input.
 

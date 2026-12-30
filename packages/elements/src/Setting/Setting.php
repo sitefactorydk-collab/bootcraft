@@ -27,8 +27,8 @@ final class Setting
     private const OPTIONAL = ['responsive', 'control', 'example', 'if'];
 
     /**
-     * @param array<string, mixed>      $limits    What the kind of setting needs besides: maxLength, min and max, or
-     *                                             options.
+     * @param array<string, mixed>      $limits    What the kind of setting needs besides: maxLength, min and max,
+     *                                             options, accept, or sameSite.
      * @param array<string, mixed>|null $condition The editor shows the setting only if this applies.
      * @param string|null               $group     The group in the settings panel.
      */
@@ -92,19 +92,33 @@ final class Setting
             'integer'          => ['min', 'max'],
             'choice'           => ['options'],
             'list'             => ['item', 'maxItems'],
-            'boolean', 'link', 'color' => [],
+            'file'             => ['accept'],
+            'boolean', 'link', 'color', 'image', 'embed' => [],
             default            => throw new InvalidDefinition(
-                "$where: \"type\" must be text, richText, integer, boolean, choice, link, color or list"
+                "$where: \"type\" must be text, richText, integer, boolean, choice, link, color, image, file, embed"
+                . ' or list'
             ),
         };
 
-        $optional = $groups === [] ? self::OPTIONAL : [...self::OPTIONAL, 'group'];
+        $optional = [
+            ...self::OPTIONAL,
+            ...($groups === [] ? [] : ['group']),
+            ...($kind === 'image' ? ['sameSite'] : []),
+        ];
         $data     = Shape::object($data, $where, array_merge(self::COMMON, $keys), $optional);
 
-        foreach (array_diff($keys, ['options', 'item']) as $key) {
+        foreach (array_diff($keys, ['options', 'item', 'accept']) as $key) {
             if (!is_int($data[$key])) {
                 throw new InvalidDefinition("$where: \"$key\" must be a whole number");
             }
+        }
+
+        if ($kind === 'file' && !in_array($data['accept'], FileType::ACCEPT, true)) {
+            throw new InvalidDefinition("$where: \"accept\" must be one of " . implode(', ', FileType::ACCEPT));
+        }
+
+        if (!is_bool($data['sameSite'] ?? false)) {
+            throw new InvalidDefinition("$where: \"sameSite\" must be true or false");
         }
 
         $type = match ($kind) {
@@ -115,6 +129,9 @@ final class Setting
             'choice'   => new ChoiceType(self::options($data['options'], $where)),
             'link'     => new LinkType(),
             'color'    => new ColorType(),
+            'image'    => new ImageType($data['sameSite'] ?? false),
+            'file'     => new FileType($data['accept']),
+            'embed'    => new EmbedType(),
             'list'     => self::listType($data, $where, $depth),
         };
 
@@ -140,7 +157,7 @@ final class Setting
         $setting = new self(
             $name,
             $kind,
-            array_intersect_key($data, array_flip(array_diff($keys, ['item']))),
+            array_intersect_key($data, array_flip([...array_diff($keys, ['item']), 'sameSite'])),
             Shape::text($data['title'], "$where: \"title\""),
             Shape::text($data['description'], "$where: \"description\""),
             $type,

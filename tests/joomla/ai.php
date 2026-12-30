@@ -107,6 +107,16 @@ $preview = $app->use('preview_page', ['id' => $id]);
 check('the preview is what visitors would get', $preview['html'] === trim(
     (string) file_get_contents(FIXTURES . '/pages/content.html')
 ));
+$picture = (int) $app->use('create_page', ['title' => 'With a picture', 'elements' => [
+    ['type' => 'section', 'children' => [['type' => 'image', 'props' => ['image' => ['src' => 'images/a.jpg']]]]],
+]])['id'];
+$folder  = rtrim((string) parse_url($address, PHP_URL_PATH), '/');
+$preview = $app->use('preview_page', ['id' => $picture]);
+check(
+    'pictures have the address for visitors, not one of the API',
+    has($preview['html'], " src=\"$folder/images/a.jpg\"")
+);
+sql('DELETE FROM ' . TABLE . ' WHERE id = ?', [$picture]);
 $html = openEditor($admin, $id);
 check('the page opens in the visual editor', editorPage($html) === column($id, 'content') && editorPage($html) !== '');
 

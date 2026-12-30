@@ -14,5 +14,5 @@
     "noEmit": true,
     "types": ["node"]
   },
-  "include": ["packages/editor/src", "joomla/editor", "tests/editor", "tests/e2e"]
+  "include": ["packages/editor/src", "packages/elements/assets", "joomla/editor", "tests/editor", "tests/e2e"]
 }

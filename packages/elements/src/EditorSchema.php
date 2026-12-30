@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace Sitefactory\SFPageBuilder\Elements;
 
 use Sitefactory\SFPageBuilder\Elements\Setting\ColorType;
+use Sitefactory\SFPageBuilder\Elements\Setting\EmbedType;
 use Sitefactory\SFPageBuilder\Elements\Setting\ListType;
 use Sitefactory\SFPageBuilder\Elements\Setting\Setting;
 
@@ -47,6 +48,8 @@ final class EditorSchema
             'idPattern'     => TemplateChecker::ID_VALUE,
             'colorPattern'  => ColorType::PATTERN,
             'url'           => ['pattern' => SafeUrl::PATTERN, 'maxLength' => SafeUrl::MAX_LENGTH],
+            'media'         => ['pattern' => MediaUrl::PATTERN, 'sameSite' => MediaUrl::SAME_SITE],
+            'embed'         => ['pattern' => EmbedType::PATTERN, 'providers' => EmbedType::PROVIDERS],
             'richText'      => [
                 // A list of pairs, because PHP would write a tag without attributes and an empty object alike.
                 'allowed'    => array_map(

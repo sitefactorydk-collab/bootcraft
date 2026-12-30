@@ -774,6 +774,31 @@ fieldset.sfpb-setting .sfpb-label {
   border-inline-start: 3px solid var(--sfpb-line);
 }
 
+.sfpb-media .sfpb-actions {
+  margin: 4px 0;
+}
+
+.sfpb-thumbnail {
+  display: block;
+  max-width: 100%;
+  max-height: 140px;
+  border: 1px solid var(--sfpb-line);
+  /* Shows where an image is transparent. */
+  background: repeating-conic-gradient(#e5e7eb 0 25%, #fff 0 50%) 0 0 / 16px 16px;
+}
+
+.sfpb-files {
+  width: min(1200px, 95vw);
+  max-width: none;
+}
+
+.sfpb-files iframe {
+  display: block;
+  width: 100%;
+  height: 65vh;
+  border: 1px solid var(--sfpb-line);
+}
+
 @media (max-width: 900px) {
   .sfpb-main {
     grid-template-columns: 180px minmax(0, 1fr) 260px;

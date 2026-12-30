@@ -41,7 +41,7 @@ This is the overview. See [PLAN.md](PLAN.md) for the detailed milestones and cur
 - [ ] About 25 elements
 - [x] Spacing, text, background, border, shadow and visibility for every element, with values per screen size
 - [x] Global colours and fonts
-- [ ] Joomla media manager
+- [x] Images, galleries, videos and background images, with the Joomla media manager
 - [x] Search for elements, layers, copy and paste, writing on the page, and keyboard shortcuts
 - [x] Undo and redo
 - [ ] Revisions
@@ -103,7 +103,7 @@ A small page looks like this:
 
 ```text
 packages/          Code shared by every CMS
-  elements/        Element definitions, page format, validation and JSON Schema
+  elements/        Element definitions with their CSS and JavaScript, page format, validation and JSON Schema
   renderer/        PHP renderer with no CMS code
   editor/          Visual editor in TypeScript, with GrapesJS as its canvas
   mcp/             MCP server for AI apps: protocol, tools, sign-in, and the guide for making elements
@@ -145,6 +145,16 @@ Select an element and open **Style** on the right: spacing, text, background, bo
 **Colours and fonts** at the top holds the global colours and fonts of the website. Add for example a colour "Brand", and choose it for texts and backgrounds. If you change it later, it changes on every page at once, also on published ones. This needs the permission **Edit Colours and Fonts**. At first, only Super Users have it.
 
 If you hide an element on some screens, it is also hidden in the preview. You find it under **Layers**.
+
+### Images and videos
+
+**Image**, **Gallery** and **Video** are in the list of elements. **Choose image** opens Joomla's media manager. Users who may not open it can type the address of a file instead. Always fill in the **Alternative text**, unless the image is only decoration.
+
+Every element can also have a background image, under **Style > Background**.
+
+Videos can be files of the website, or on YouTube or Vimeo. Paste the address of the video, and visitors see a notice first. **Nothing is loaded from YouTube or Vimeo until they press the button**, and the answer is not stored. Mention these providers in your privacy policy.
+
+Joomla does not accept captions (`.vtt`) by itself. To upload them, add `vtt` under **Content > Media > Options** to the allowed extensions and to the document extensions. If your website sends a Content Security Policy, it must allow frames from `www.youtube-nocookie.com` and `player.vimeo.com`.
 
 ### Copying, closing and the keyboard
 

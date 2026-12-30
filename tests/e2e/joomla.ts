@@ -315,7 +315,7 @@ export async function looks(container: Locator): Promise<{ look: object; box: nu
       'letter-spacing', 'text-transform',
     ]; // prettier-ignore
 
-    return [...root.querySelectorAll('*:not(script)')].map((item) => {
+    return [...root.querySelectorAll('*:not(script, track)')].map((item) => {
       const { x, y, width, height } = item.getBoundingClientRect();
       const style = view.getComputedStyle(item);
 

@@ -5,11 +5,12 @@
  */
 
 import { h, uniqueId } from './dom';
-import type { Translate } from './host';
+import type { MediaLibrary, Translate } from './host';
+import { embedControl, mediaControl } from './media-control';
 import { defaults } from './page';
 import type { RichText } from './rich-text';
 import { richTextControl } from './rich-text-control';
-import type { Design, Group, Link, Props, Schema, Setting } from './schema';
+import type { Design, Group, Link, MediaFile, Props, Schema, Setting } from './schema';
 import { GLOBAL } from './styles';
 import { applies, byName } from './template';
 
@@ -30,6 +31,8 @@ export interface Tools {
   texts?: Map<string, TextControl> | undefined;
   /** The global colours and fonts to choose from. */
   design?: Design | undefined;
+  /** The files of the website. */
+  media?: MediaLibrary | undefined;
 }
 
 type Change = (value: unknown) => void;
@@ -156,6 +159,15 @@ function field(
       return link(label, value as Link, onChange, tools, describedBy);
     case 'color':
       return color(label, String(value), onChange, tools, describedBy);
+    case 'image':
+    case 'file': {
+      const kind = setting.accept ?? 'image';
+      const sameSite = setting.type === 'file' || setting.sameSite === true;
+
+      return mediaControl(kind, label, value as MediaFile, onChange, tools, sameSite, describedBy);
+    }
+    case 'embed':
+      return embedControl(label, String(value), onChange, tools, describedBy);
     case 'richText':
       return richTextControl(setting, label, String(value), onChange, tools, describedBy);
     default:
@@ -638,15 +650,15 @@ export function firstControl(container: HTMLElement): HTMLElement | undefined {
   });
 }
 
-function labelled(label: string, input: HTMLElement): HTMLElement {
+export function labelled(label: string, input: HTMLElement): HTMLElement {
   return h('div', { class: 'sfpb-field' }, h('label', { class: 'sfpb-label', for: input.id }, label), input);
 }
 
-function errorText(): HTMLElement {
+export function errorText(): HTMLElement {
   return h('p', { class: 'sfpb-error', id: uniqueId(), hidden: true });
 }
 
-function showError(input: HTMLElement, error: HTMLElement, message: string): void {
+export function showError(input: HTMLElement, error: HTMLElement, message: string): void {
   input.setAttribute('aria-invalid', String(message !== ''));
   error.textContent = message;
   error.hidden = message === '';

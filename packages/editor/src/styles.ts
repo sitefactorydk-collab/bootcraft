@@ -4,6 +4,8 @@
  * @license    GPL-2.0-or-later
  */
 
+import type { ResolveMedia } from './media';
+import { asStored, cssAddress, isSafeMedia } from './media';
 import type { Page, PageNode } from './page';
 import { isUnavailable } from './page';
 import type { Definition, Elements, Schema, Style, Styles, StyleValue, TemplateNode } from './schema';
@@ -74,7 +76,7 @@ function styledTag(node: TemplateNode): TemplateNode | undefined {
  * The CSS for all styles on the page. It must be exactly what StyleRenderer.php makes; tests/editor/styles.test.ts
  * compares them.
  */
-export function pageCss(page: Page, elements: Elements): string {
+export function pageCss(page: Page, elements: Elements, resolveMedia: ResolveMedia = asStored): string {
   const { breakpoints, widths, styles } = elements.schema;
   const rules = new Map(breakpoints.map((breakpoint) => [breakpoint, { upwards: '', only: '' }]));
 
@@ -94,9 +96,14 @@ export function pageCss(page: Page, elements: Elements): string {
           const own = values[style.name]?.[breakpoint];
 
           if (style.outer === true) {
-            only += declaration(style, valueAt(values[style.name], breakpoint, breakpoints));
+            only += declaration(
+              elements.schema,
+              style,
+              valueAt(values[style.name], breakpoint, breakpoints),
+              resolveMedia,
+            );
           } else {
-            here += declaration(style, own);
+            here += declaration(elements.schema, style, own, resolveMedia);
           }
         }
 
@@ -127,20 +134,36 @@ function media(condition: string, rules: string): string {
   return condition === '' || rules === '' ? rules : `@media ${condition}{${rules}}`;
 }
 
-function declaration({ type, css }: Style, value: StyleValue | undefined): string {
-  if (value === undefined || value === '') {
+function declaration(
+  schema: Schema,
+  { type, css }: Style,
+  value: StyleValue | undefined,
+  resolveMedia: ResolveMedia,
+): string {
+  // An address that is not allowed stays in its field, but not even the preview loads it.
+  if (value === undefined || value === '' || (type === 'image' && !isSafeMedia(String(value), schema))) {
     return '';
   }
 
   const text =
     typeof css === 'object'
       ? (css[String(value)] ?? '')
-      : css.replace(
-          '{value}',
-          type === 'color' ? colorCss(String(value)) : type === 'font' ? fontCss(String(value)) : String(value),
-        );
+      : css.replace('{value}', () => cssValue(type, String(value), resolveMedia));
 
   return text === '' ? '' : `${text};`;
+}
+
+function cssValue(type: Style['type'], value: string, resolveMedia: ResolveMedia): string {
+  switch (type) {
+    case 'color':
+      return colorCss(value);
+    case 'font':
+      return fontCss(value);
+    case 'image':
+      return cssAddress(resolveMedia(value));
+    default:
+      return value;
+  }
 }
 
 /** Adds what the styles need to work. A border, for example, is only seen if it has a line. */

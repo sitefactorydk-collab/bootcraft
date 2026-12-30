@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace Sitefactory\SFPageBuilder\Renderer;
 
+use Sitefactory\SFPageBuilder\Elements\MediaUrl;
 use Sitefactory\SFPageBuilder\Elements\RichText;
 use Sitefactory\SFPageBuilder\Elements\SafeUrl;
 use Sitefactory\SFPageBuilder\Elements\Setting\ColorType;
@@ -25,7 +26,8 @@ final class ElementContext
     public function __construct(
         public readonly string $id,
         private readonly LinkResolver $links,
-        private readonly PageIds $pageIds
+        private readonly PageIds $pageIds,
+        private readonly MediaResolver $media = new PlainMedia()
     ) {
     }
 
@@ -53,6 +55,17 @@ final class ElementContext
         $url = $url !== '' && SafeUrl::isSafe($url) ? $this->links->resolve($url) : '';
 
         return SafeUrl::isSafe($url) ? $url : '';
+    }
+
+    /**
+     * The address of an image or file as visitors get it, not escaped: the "src" of the setting. It is empty if the
+     * address is not safe.
+     */
+    public function mediaUrl(string $address): string
+    {
+        $address = $address !== '' && MediaUrl::isSafe($address) ? $this->media->resolveMedia($address) : '';
+
+        return MediaUrl::isSafe($address) ? $address : '';
     }
 
     /**

@@ -1,0 +1,31 @@
+{
+    "expected": [
+        "/root/0/children/0/props/image invalid_value"
+    ],
+    "schemaRejects": true,
+    "page": {
+        "schemaVersion": 2,
+        "root": [
+            {
+                "id": "a",
+                "type": "section",
+                "version": 1,
+                "props": {},
+                "children": [
+                    {
+                        "id": "b",
+                        "type": "image",
+                        "version": 1,
+                        "props": {
+                            "image": {
+                                "src": "images/a.jpg",
+                                "onload": "alert(1)"
+                            }
+                        },
+                        "children": []
+                    }
+                ]
+            }
+        ]
+    }
+}
