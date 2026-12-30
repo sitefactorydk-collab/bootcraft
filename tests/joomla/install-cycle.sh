@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 #
 # Installs, updates and uninstalls the package on a new, real Joomla site and checks every step.
-# In between, pages.php tests the pages themselves, design.php their styles, media.php images and videos, ai.php tests
-# AI access, addons.php tests add-ons, and elements.php tests elements that are made on the website.
+# In between, pages.php tests the pages themselves, design.php their styles, media.php images and videos, html.php raw
+# HTML, ai.php tests AI access, addons.php tests add-ons, and elements.php tests elements that are made on the website.
 #
 # Usage:   tests/joomla/install-cycle.sh <joomla-version> [browser ...]
 # Example: tests/joomla/install-cycle.sh 6.2.2 chromium firefox
@@ -179,6 +179,7 @@ check_screen 'No pages have been created yet'
 php "$REPO/tests/joomla/pages.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" || fail 'pages'
 php "$REPO/tests/joomla/design.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" || fail 'styles'
 php "$REPO/tests/joomla/media.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" || fail 'media'
+php "$REPO/tests/joomla/html.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" || fail 'raw HTML'
 php "$REPO/tests/joomla/ai.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" || fail 'AI access'
 php "$REPO/tests/joomla/addons.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" "$FAQ_ZIP" || fail 'add-ons'
 php "$REPO/tests/joomla/elements.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" || fail 'custom elements'

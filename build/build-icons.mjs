@@ -46,8 +46,12 @@ for (const line of readFileSync(new URL('build/icons.txt', root), 'utf8').split(
         title,
         words,
         paths: shapes.map(([, tag, text]) => {
-            const attributes = Object.fromEntries([...text.matchAll(/([\w-]+)="([^"]*)"/g)].map(([, key, value]) => [key, value]));
-            const others = Object.keys(attributes).filter((key) => !['d', 'cx', 'cy', 'r', 'rx', 'ry', 'fill-rule'].includes(key));
+            const attributes = Object.fromEntries(
+                [...text.matchAll(/([\w-]+)="([^"]*)"/g)].map(([, key, value]) => [key, value]),
+            );
+            const others = Object.keys(attributes).filter(
+                (key) => !['d', 'cx', 'cy', 'r', 'rx', 'ry', 'fill-rule'].includes(key),
+            );
             const d = pathOf(tag, attributes);
 
             if (others.length > 0 || !/^[MmLlHhVvCcSsQqTtAaZz0-9 .,-]+$/.test(d)) {
