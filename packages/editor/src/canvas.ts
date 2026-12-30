@@ -109,11 +109,13 @@ export function startCanvas(
       // and the frames that GrapesJS draws around elements have to follow.
       const { head } = editor.Canvas.getDocument() as Document;
       head.append(head.ownerDocument.importNode(fragment(styles.head), true));
-      head.querySelectorAll('link').forEach((link) => link.addEventListener('load', () => editor.refresh()));
+      const sheets = [...head.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')];
+      sheets.forEach((link) => link.addEventListener('load', () => editor.refresh()));
 
       // Tab moves through links on the page, which is of no use here. The settings panel is the way for keyboards.
       editor.Canvas.getFrameEl().tabIndex = -1;
-      resolve(editor);
+      // Until then, everything moves, and a click could miss what it was meant for.
+      void loaded(sheets).then(() => resolve(editor));
     });
   });
 }
@@ -225,6 +227,24 @@ export function fit(editor: Editor, container: HTMLElement): void {
   frame.set({ width: `${width}px`, height: `${Math.floor(clientHeight / scale)}px` });
   editor.Canvas.fitViewport({ zoom: scale * 100 });
   editor.refresh();
+}
+
+/** GrapesJS ignores clicks for 350 ms after the preview has got another size. */
+export const SETTLE_TIME = 400;
+
+/** How long to wait for style sheets in ms. One that does not answer must not block the editor. */
+const MAX_WAIT = 5000;
+
+function loaded(sheets: HTMLLinkElement[]): Promise<unknown> {
+  const all = sheets.map(
+    (sheet) =>
+      new Promise((resolve) => {
+        sheet.addEventListener('load', resolve);
+        sheet.addEventListener('error', resolve);
+      }),
+  );
+
+  return Promise.race([Promise.all(all), new Promise((resolve) => setTimeout(resolve, MAX_WAIT))]);
 }
 
 function fragment(html: string): DocumentFragment {

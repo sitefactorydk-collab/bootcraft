@@ -273,6 +273,25 @@ test('shortcuts work once, also in the preview', async ({ administration, page }
   await both('B', 'A');
 });
 
+test('the editor waits for the style sheets of the preview', async ({ administration, page }) => {
+  const editor = await administration.createPage(title);
+  await page.route('**/*.css*', async (route) => {
+    if (route.request().frame() !== page.mainFrame()) {
+      await new Promise((resolve) => setTimeout(resolve, 1_000));
+    }
+
+    await route.continue();
+  });
+  await editor.load(content(node('s1', 'section', {}, [heading('h1', 'A'), heading('h2', 'B')])));
+  const place = () => editor.canvas.getByRole('heading').first().boundingBox();
+  const before = await place();
+  // The first click counts, although it comes at once.
+  await editor.canvas.getByRole('heading').first().click();
+  await expect(editor.panel.getByLabel('Text', { exact: true })).toHaveValue('A', { timeout: 1_000 });
+  await page.waitForTimeout(1_500);
+  expect(await place()).toEqual(before);
+});
+
 test('copy to another page', async ({ administration, page }) => {
   let editor = await administration.createPage(title);
   await editor.load(content(node('s1', 'section', {}, [heading('h1', 'Copy me')])));

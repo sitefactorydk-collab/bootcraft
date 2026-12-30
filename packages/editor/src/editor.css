@@ -225,6 +225,11 @@
   background: none;
 }
 
+/* The preview would grow into its size, and a click in this moment could miss. */
+.sfpb-canvas :is(.gjs-frame, .gjs-frame-wrapper, .gjs-cv-canvas__frames) {
+  transition: none;
+}
+
 .sfpb-empty {
   position: absolute;
   inset-inline: 0;

@@ -39,6 +39,10 @@ Any element can be dropped onto empty space, and gets a section. In 0.8, only se
 - In the layers, the element with the focus is also the selected one. So all shortcuts work there.
 - F6 goes to the next area. The preview is not one of them: everything in it can be reached through the layers.
 
+## Opening
+
+The editor can be used once the style sheets of the preview are there (after 5 seconds at the latest) and GrapesJS reacts to clicks. Before, the page moved under the mouse, and the first click could get lost.
+
 ## Not included
 
 - Selecting several elements at once.

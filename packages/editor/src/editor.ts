@@ -8,7 +8,7 @@ import type { Component, Editor } from 'grapesjs';
 import type { Content } from './adapter';
 import { childrenOf, contentOf, isElement, toComponent, toNode, toPage } from './adapter';
 import type { Device } from './canvas';
-import { DEVICES, fit, isOnPage, move, rootUnderPointer, show, startCanvas } from './canvas';
+import { DEVICES, fit, isOnPage, move, rootUnderPointer, SETTLE_TIME, show, startCanvas } from './canvas';
 import { isAllowed, redraw, spotsOf } from './canvas-element';
 import { canCopy, copy, copyOf, paste } from './clipboard';
 import type { TextControl } from './controls';
@@ -180,6 +180,7 @@ class Shell implements PageEditor {
     this.renderPanel();
     this.tree.render();
     this.showState();
+    await new Promise((resolve) => setTimeout(resolve, SETTLE_TIME));
     this.container.inert = false;
   }
 

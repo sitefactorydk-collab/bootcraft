@@ -21,7 +21,7 @@ Use: `Not started`, `In progress`, `Blocked` or `Done`.
 | 2.0a AI access: pages (MCP server) | Done | 0.6.0 | 30 December 2026 |
 | 2.0b AI access: new elements | Done | 0.8.1 | 30 December 2026 |
 | 2.0c Add-ons as Joomla plugins | Done | 0.7.1 | 30 December 2026 |
-| 2.1 Editor interface | Not started | | |
+| 2.1 Editor interface | In progress: only the [test with a new user](docs/user-tests/2.1-first-page.md) is open | 0.9.4 | |
 | 2.2 Styling and responsive design | Not started | | |
 | 2.3 Content elements | Not started | | |
 | 2.4 Interactive elements | Not started | | |
@@ -198,7 +198,7 @@ If the project holds copies of `PLAN.md` or `README.md`, replace them with the n
 
 ### 2.1 Editor interface
 
-**Build:** our own layout, element panel with search, layer tree, settings panel, undo/redo, copy and paste, keyboard shortcuts, and a warning about unsaved changes.
+**Build:** our own layout, element panel with search, layer tree, settings panel, undo/redo, copy and paste, writing directly on the page, keyboard shortcuts, and a warning about unsaved changes.
 
 **Done when:** a new user can build a simple page without help, and all main actions work by keyboard.
 
@@ -373,4 +373,6 @@ Add ideas here instead of extending the current milestone.
 - Definitions: say which setting names an entry of a list. Now it is always the first text, such as the year in a timeline.
 - Custom elements: show line by line what a change changes.
 - AI access: let an AI choose images from the media manager (needs 2.3), and let it see a picture of a page.
+- Editor: select several elements at once, hide the panels for more space, and icons for elements.
+- Editor: write texts of lists directly on the page, for example the questions of the FAQ.
 - Links to other pages that do not depend on Joomla's addresses, for import, export and WordPress (3.3, 5.2).

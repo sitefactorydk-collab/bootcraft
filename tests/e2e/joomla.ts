@@ -129,6 +129,8 @@ export class Editor {
   }
 
   async isReady(): Promise<void> {
+    // Before the editor starts, it is not inert either.
+    await expect(this.page.locator('#sfpb-editor.sfpb')).toBeAttached();
     await expect(this.page.locator('#sfpb-editor')).not.toHaveAttribute('inert');
     await expect(this.wrapper).toBeVisible();
   }
