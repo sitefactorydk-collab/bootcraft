@@ -1,0 +1,69 @@
+{
+    "type": "slide",
+    "version": 1,
+    "title": "Slide",
+    "description": "One slide of a carousel. It can hold any content, and a background image under Style. The first one is shown at the beginning.",
+    "group": "layout",
+    "children": ["row", "@content"],
+    "styles": [
+        "paddingTop",
+        "paddingEnd",
+        "paddingBottom",
+        "paddingStart",
+        "@typography",
+        "@background",
+        "@border",
+        "@shadow"
+    ],
+    "settings": {
+        "title": {
+            "type": "text",
+            "title": "Name",
+            "description": "Tells this slide from the others. It is not shown, but screen readers say it.",
+            "maxLength": 200,
+            "default": "Slide",
+            "example": "Our café in summer"
+        },
+        "align": {
+            "type": "choice",
+            "title": "Vertical alignment",
+            "description": "Where the content sits if the slide is higher than it.",
+            "control": "buttons",
+            "options": [
+                { "value": "start", "title": "Top" },
+                { "value": "center", "title": "Middle" },
+                { "value": "end", "title": "Bottom" }
+            ],
+            "default": "center"
+        }
+    },
+    "template": {
+        "tag": "div",
+        "classes": ["carousel-item", { "class": "active", "if": { "current": true } }],
+        "attributes": { "role": "group", "aria-label": { "setting": "title" } },
+        "content": [
+            {
+                "tag": "div",
+                "classes": ["sfpb-slide", { "setting": "align", "class": "align-items-{value}" }],
+                "styles": true,
+                "content": [
+                    {
+                        "tag": "div",
+                        "classes": ["sfpb-slide-content"],
+                        "content": [{ "slot": "children" }]
+                    }
+                ]
+            }
+        ]
+    },
+    "label": {
+        "tag": "button",
+        "classes": [{ "class": "active", "if": { "current": true } }],
+        "attributes": {
+            "data-bs-target": { "target": "carousel", "of": "parent" },
+            "data-bs-slide-to": { "place": true },
+            "aria-label": { "setting": "title" },
+            "aria-current": { "current": { "true": "true", "false": "" } }
+        }
+    }
+}

@@ -1,0 +1,33 @@
+.sfpb-modal {
+  display: inline-block;
+}
+
+.sfpb-modal > .modal .modal-title {
+  margin: 0;
+}
+
+/* Without JavaScript, the content stands below the button. */
+@media (scripting: none) {
+  .sfpb-modal {
+    display: block;
+  }
+
+  .sfpb-modal > .modal {
+    display: block;
+    position: static;
+    height: auto;
+    overflow: visible;
+    opacity: 1;
+  }
+
+  .sfpb-modal > .btn,
+  .sfpb-modal > .modal .btn-close {
+    display: none;
+  }
+
+  .sfpb-modal > .modal .modal-dialog {
+    height: auto;
+    margin: 0 0 1rem;
+    transform: none;
+  }
+}

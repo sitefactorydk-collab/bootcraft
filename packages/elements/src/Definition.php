@@ -30,6 +30,12 @@ final class Definition
      */
     public const GROUP_LAYOUT = 'layout';
 
+    /** The scripts of Bootstrap 5.3 that an element can ask for. */
+    public const BOOTSTRAP = [
+        'alert', 'button', 'carousel', 'collapse', 'dropdown', 'modal', 'offcanvas', 'popover', 'scrollspy', 'tab',
+        'toast',
+    ];
+
     private const NAME = '[a-z][a-z0-9]*(?:-[a-z0-9]+)*';
 
     /**
@@ -44,8 +50,11 @@ final class Definition
      * @param array<string, mixed>    $template
      * @param string[]                $styles     Names of CSS files that the element needs.
      * @param string[]                $scripts    Names of JavaScript files that the element needs.
+     * @param string[]                $bootstrap  Names of the scripts of Bootstrap that it needs, such as "collapse".
      * @param string[]                $looks      Names of the styles that it can have.
      * @param array<int, Migration>   $migrations
+     * @param array<string, mixed>|null $label    What the element around it shows of this one in another place, such as
+     *                                            the tab of a panel.
      */
     private function __construct(
         public readonly string $type,
@@ -59,8 +68,10 @@ final class Definition
         public readonly array $template,
         public readonly array $styles,
         public readonly array $scripts,
+        public readonly array $bootstrap,
         public readonly array $looks,
-        private readonly array $migrations
+        private readonly array $migrations,
+        public readonly ?array $label
     ) {
     }
 
@@ -85,7 +96,7 @@ final class Definition
             $data,
             'the definition',
             ['type', 'version', 'title', 'description', 'group', 'children', 'settings', 'template'],
-            ['groups', 'assets', 'migrations', 'styles']
+            ['groups', 'assets', 'migrations', 'styles', 'label']
         );
 
         Shape::matching($data['type'], self::TYPE, 'type');
@@ -118,9 +129,9 @@ final class Definition
             throw new InvalidDefinition('groups has a group without settings');
         }
 
-        $assets = Shape::object($data['assets'] ?? [], 'assets', [], ['styles', 'scripts']);
+        $assets = Shape::object($data['assets'] ?? [], 'assets', [], ['styles', 'scripts', 'bootstrap']);
 
-        TemplateChecker::check($data['template'], $settings, $data['children'] !== []);
+        TemplateChecker::check($data['template'], $settings, $data['children'] !== [], $data['label'] ?? null);
 
         return new self(
             $data['type'],
@@ -134,10 +145,12 @@ final class Definition
             $data['template'],
             self::files($assets['styles'] ?? [], 'css', 'assets/styles'),
             self::files($assets['scripts'] ?? [], 'js', 'assets/scripts'),
+            self::bootstrap($assets['bootstrap'] ?? []),
             isset($data['styles'])
                 ? Styles::builtIn()->named($data['styles'], 'styles')
                 : array_keys(Styles::builtIn()->all),
-            Migration::listFromArray($data['migrations'] ?? [], $data['version'])
+            Migration::listFromArray($data['migrations'] ?? [], $data['version']),
+            $data['label'] ?? null
         );
     }
 
@@ -167,6 +180,23 @@ final class Definition
     {
         foreach (Shape::list($names, $where) as $name) {
             Shape::matching($name, "/^[a-z0-9]+(?:[._-][a-z0-9]+)*\\.$extension\$/D", "$where: every file name");
+        }
+
+        return $names;
+    }
+
+    /**
+     * Where the scripts of Bootstrap come from is a matter of the CMS: Joomla has its own.
+     *
+     * @return string[]
+     */
+    private static function bootstrap(mixed $names): array
+    {
+        foreach (Shape::list($names, 'assets/bootstrap') as $name) {
+            if (!in_array($name, self::BOOTSTRAP, true)) {
+                throw new InvalidDefinition('every entry in assets/bootstrap must be one of: '
+                    . implode(', ', self::BOOTSTRAP));
+            }
         }
 
         return $names;

@@ -73,7 +73,8 @@ final class TemplateChecker
     private const INTERACTIVE = ['a', 'button', 'label', 'input', 'details', 'video'];
 
     /** The names "data-gjs-" and "data-sfpb-" belong to the editor. */
-    private const ATTRIBUTE = '/^(title|lang|dir|role|aria-[a-z]+|data-(?!gjs-|sfpb-)[a-z][a-z0-9]*(-[a-z0-9]+)*)$/D';
+    private const ATTRIBUTE = '/^(title|lang|dir|role|tabindex|aria-[a-z]+'
+        . '|data-(?!gjs-|sfpb-)[a-z][a-z0-9]*(-[a-z0-9]+)*)$/D';
 
     /** Attributes that only some tags have. */
     private const TAG_ATTRIBUTES = [
@@ -120,7 +121,19 @@ final class TemplateChecker
 
     private const UNITS = ['px', 'rem', 'em', '%', 'vh', 'vw', 'ms', 's', 'deg', 'fr'];
 
+    /** What a slot can hold: the elements inside this one, or their labels. */
+    private const SLOTS = ['children', 'labels'];
+
+    /** Tags that can hold the labels of the elements inside. */
+    private const LABEL_PARENTS = ['div', 'nav', 'ul', 'ol'];
+
     private int $slots = 0;
+
+    /** Where the labels are. With a choice of tags, the same place is checked more than once. */
+    private ?string $labels = null;
+
+    /** Whether the check is in the label now, and not in the template. */
+    private bool $isLabel = false;
 
     /** Where the template is inside a loop. Every loop adds its place. */
     private string $loop = '';
@@ -137,23 +150,37 @@ final class TemplateChecker
     /**
      * @param array<string, Setting> $settings The settings that can be used at the current place.
      */
-    private function __construct(private array $settings)
+    private function __construct(private array $settings, private readonly bool $hasLabel)
     {
     }
 
     /**
      * @param array<string, Setting> $settings
      */
-    public static function check(mixed $template, array $settings, bool $hasChildren): void
+    public static function check(mixed $template, array $settings, bool $hasChildren, mixed $label = null): void
     {
-        $checker = new self($settings);
+        $checker = new self($settings, $label !== null);
 
         if (!is_array($template) || !array_key_exists('tag', $template)) {
             throw new InvalidDefinition('template must be one tag that contains everything else');
         }
 
         $checker->node($template, 'template', null, false);
+
+        if ($label !== null) {
+            if (!is_array($label) || !array_key_exists('tag', $label)) {
+                throw new InvalidDefinition('label must be one tag that contains everything else');
+            }
+
+            $checker->isLabel = true;
+            $checker->node($label, 'label', null, false);
+        }
+
         $checker->checkReferences();
+
+        if ($checker->labels !== null && !$hasChildren) {
+            throw new InvalidDefinition('template has a slot for labels, but the element cannot have children');
+        }
 
         if ($checker->slots !== ($hasChildren ? 1 : 0)) {
             throw new InvalidDefinition($hasChildren
@@ -191,7 +218,7 @@ final class TemplateChecker
         }
 
         if (array_key_exists('if', $node)) {
-            Condition::check($node['if'], $this->settings, "$where/if", $this->loop !== '');
+            Condition::check($node['if'], $this->settings, "$where/if", $this->loop !== '', $this->hasLabel);
         }
 
         $this->tablePart($node, $where, $parentTag);
@@ -226,6 +253,12 @@ final class TemplateChecker
             return;
         }
 
+        if (($node['slot'] ?? null) === 'labels') {
+            $this->labels($node, $where, $parentTag, $isInteractive);
+
+            return;
+        }
+
         // Others learn from the message below what is possible, and that must not be raw HTML.
         if (array_key_exists('html', $node) && self::hasHtml($this->settings)) {
             Shape::object($node, $where, ['html'], ['if']);
@@ -238,12 +271,13 @@ final class TemplateChecker
             Shape::object($node, $where, ['slot']);
             $this->slots++;
 
-            if ($this->loop !== '') {
-                throw new InvalidDefinition("$where: the children can only be shown once, so not in a loop");
+            if ($this->loop !== '' || $this->isLabel) {
+                throw new InvalidDefinition("$where: the children can only be shown once, so not in a loop or a label");
             }
         } else {
             throw new InvalidDefinition(
-                "$where must have one of: tag, text, richText, icon, each, or slot with \"children\""
+                "$where must have one of: tag, text, richText, icon, each, or slot with one of: "
+                . implode(', ', self::SLOTS)
             );
         }
 
@@ -253,6 +287,27 @@ final class TemplateChecker
                 . implode(', ', self::CONTAINERS)
             );
         }
+    }
+
+    /**
+     * The place for the labels of the elements inside, for example the tabs above their panels.
+     *
+     * @param array<string, mixed> $node
+     */
+    private function labels(array $node, string $where, ?string $parentTag, bool $isInteractive): void
+    {
+        Shape::object($node, $where, ['slot']);
+
+        if ($this->loop !== '' || $this->isLabel || ($this->labels ?? $where) !== $where) {
+            throw new InvalidDefinition("$where: the labels can only be shown once, so not in a loop or a label");
+        }
+
+        if ($isInteractive || !in_array($parentTag, self::LABEL_PARENTS, true)) {
+            throw new InvalidDefinition("$where must be directly inside one of these tags, and not inside a link or"
+                . ' button: ' . implode(', ', self::LABEL_PARENTS));
+        }
+
+        $this->labels = $where;
     }
 
     /**
@@ -481,7 +536,7 @@ final class TemplateChecker
         $entry = Shape::object($entry, $where, [], ['setting', 'class', 'map', 'if', 'omitBase']);
 
         if (array_key_exists('if', $entry)) {
-            Condition::check($entry['if'], $this->settings, "$where/if", $this->loop !== '');
+            Condition::check($entry['if'], $this->settings, "$where/if", $this->loop !== '', $this->hasLabel);
         }
 
         if (array_key_exists('class', $entry) === array_key_exists('map', $entry)) {
@@ -566,9 +621,32 @@ final class TemplateChecker
         }
 
         $takesId = in_array($name, self::ID_ATTRIBUTES, true);
+        $isData  = str_starts_with($name, 'data-');
 
-        if (is_array($value) && array_key_exists('id', $value) && ($takesId || str_starts_with($name, 'data-'))) {
-            $this->id($name, Shape::object($value, $where, ['id'])['id'], $where);
+        if (is_array($value) && array_key_exists('id', $value) && ($takesId || $isData)) {
+            $value = Shape::object($value, $where, ['id'], ['if']);
+
+            if (array_key_exists('if', $value)) {
+                Condition::check($value['if'], $this->settings, "$where/if", $this->loop !== '', $this->hasLabel);
+            }
+
+            $this->id($name, $value['id'], $where);
+
+            return;
+        }
+
+        if (is_array($value) && array_key_exists('target', $value) && $isData) {
+            $this->target($name, $value, $where);
+
+            return;
+        }
+
+        if ($value === ['place' => true] && $isData && $this->hasLabel) {
+            return;
+        }
+
+        if (is_array($value) && array_key_exists('current', $value) && !$takesId) {
+            $this->current(Shape::object($value, $where, ['current'])['current'], $where);
 
             return;
         }
@@ -582,6 +660,10 @@ final class TemplateChecker
 
         if ($takesId) {
             throw new InvalidDefinition("$where must be {\"id\": …} with a name that a tag has");
+        }
+
+        if ($name === 'tabindex' && !in_array($value, ['0', '-1'], true)) {
+            throw new InvalidDefinition("$where must be \"0\" or \"-1\", so that the order stays that of the page");
         }
 
         if ($name === 'scope' && !in_array($value, ['col', 'row'], true)) {
@@ -611,6 +693,42 @@ final class TemplateChecker
 
         if ($hasMap) {
             $this->map($value['map'], $setting, "$where/map");
+        }
+    }
+
+    /**
+     * An id as Bootstrap wants it, with "#" in front. It can also be one of the element around this one.
+     *
+     * @param array<string, mixed> $value
+     */
+    private function target(string $attribute, array $value, string $where): void
+    {
+        $value = Shape::object($value, $where, ['target'], ['of']);
+
+        if (!array_key_exists('of', $value)) {
+            $this->id($attribute, $value['target'], $where);
+
+            return;
+        }
+
+        // Which element that will be is not known here.
+        if ($value['of'] !== 'parent') {
+            throw new InvalidDefinition("$where/of can only be \"parent\"");
+        }
+
+        Shape::matching($value['target'], self::ID_NAME, "$where/target");
+    }
+
+    /**
+     * One text for the element that is shown first, and one for the others.
+     */
+    private function current(mixed $map, string $where): void
+    {
+        $map = Shape::object($map, "$where/current", ['true', 'false']);
+
+        if (!$this->hasLabel || !is_string($map['true']) || !is_string($map['false'])) {
+            throw new InvalidDefinition("$where/current is only possible in an element with a label, and needs a text"
+                . ' for true and for false');
         }
     }
 

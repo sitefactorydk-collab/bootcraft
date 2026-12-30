@@ -24,7 +24,7 @@ import type {
 } from './schema';
 import { colorCss, StyleClasses } from './styles';
 
-/** Where the elements inside this one go: in front of the anchor. */
+/** Where the elements inside this one go, or their labels: in front of the anchor. */
 export interface Slot {
   parent: Element;
   anchor: Comment;
@@ -41,8 +41,20 @@ export interface Spot {
 export interface Rendered {
   element: Element;
   slot: Slot | null;
+  labels: Slot | null;
   spots: Spot[];
 }
+
+/** Where an element is. Elements that are not available do not count, because visitors do not get them. */
+export interface Place {
+  /** The id of the element around it. */
+  parent: string | null;
+  position: number;
+  /** For visitors, the first of several tabs or slides. In the editor, the one that somebody works on. */
+  isCurrent: boolean;
+}
+
+export const FIRST: Place = { parent: null, position: 0, isCurrent: true };
 
 const BASE = 'base';
 
@@ -54,6 +66,7 @@ interface Scope {
   loop: string;
   /** The position in the innermost loop, from 0. */
   position: number;
+  place: Place;
 }
 
 /**
@@ -75,22 +88,48 @@ export class TemplateRenderer {
    * @param id The id of the element.
    * @returns null if visitors would not see anything of this element.
    */
-  render(document: Document, definition: Definition, props: Props, id: string, styles?: Styles): Rendered | null {
+  render(
+    document: Document,
+    definition: Definition,
+    props: Props,
+    id: string,
+    styles?: Styles,
+    place = FIRST,
+  ): Rendered | null {
     const classes = new StyleClasses(this.schema, definition, id, styles);
     const run = new Run(document, this.schema, this.richText, id, classes, this.resolveMedia, this.raw);
-    const [element] = run.node(definition.template, {
-      settings: byName(definition.settings),
-      props,
-      loop: '',
-      position: 0,
-    });
+    const [element] = run.node(definition.template, scopeOf(definition, props, place));
 
-    return element === undefined ? null : { element: element as Element, slot: run.slot, spots: run.spots };
+    return element === undefined
+      ? null
+      : { element: element as Element, slot: run.slot, labels: run.labels, spots: run.spots };
+  }
+
+  /** What the element around this one shows of it in another place, or null if there is nothing. */
+  label(document: Document, definition: Definition, props: Props, id: string, place: Place): Element | null {
+    if (definition.label === undefined) {
+      return null;
+    }
+
+    const classes = new StyleClasses(this.schema, definition, id);
+    const run = new Run(document, this.schema, this.richText, id, classes, this.resolveMedia, this.raw);
+    const [element] = run.node(definition.label, scopeOf(definition, props, place));
+
+    return (element as Element | undefined) ?? null;
   }
 }
 
+const scopeOf = (definition: Definition, props: Props, place: Place): Scope => ({
+  settings: byName(definition.settings),
+  props,
+  loop: '',
+  position: 0,
+  place,
+});
+
 class Run {
   slot: Slot | null = null;
+  labels: Slot | null = null;
   readonly spots: Spot[] = [];
 
   constructor(
@@ -104,7 +143,7 @@ class Run {
   ) {}
 
   node(node: TemplateNode, scope: Scope, parent?: Element): Node[] {
-    if (node.if !== undefined && !applies(node.if, scope.settings, scope.props, this.richText, scope.position)) {
+    if (node.if !== undefined && !this.applies(node.if, scope)) {
       return [];
     }
 
@@ -142,7 +181,7 @@ class Run {
 
     if (node.slot !== undefined) {
       const anchor = this.document.createComment('');
-      this.slot = { parent: parent as Element, anchor };
+      this[node.slot === 'labels' ? 'labels' : 'slot'] = { parent: parent as Element, anchor };
 
       return [anchor];
     }
@@ -151,7 +190,13 @@ class Run {
       const settings = new Map([...scope.settings, ...byName(scope.settings.get(node.each)?.item?.settings ?? [])]);
 
       return (scope.props[node.each] as Props[]).flatMap((item, i) => {
-        const inside = { settings, props: { ...scope.props, ...item }, loop: `${scope.loop}-${i}`, position: i };
+        const inside = {
+          settings,
+          props: { ...scope.props, ...item },
+          loop: `${scope.loop}-${i}`,
+          position: i,
+          place: scope.place,
+        };
 
         return (node.content ?? []).flatMap((child) => this.node(child, inside, parent));
       });
@@ -159,6 +204,10 @@ class Run {
 
     // Without its file, nobody would see more than a broken image.
     return node.source !== undefined && this.address(node.source, scope) === '' ? [] : [this.tag(node, scope)];
+  }
+
+  private applies(condition: Condition | Condition[], { settings, props, position, place }: Scope): boolean {
+    return applies(condition, settings, props, this.richText, position, place);
   }
 
   /** Entries of lists are left out: they have no setting of their own that could be changed. */
@@ -248,8 +297,22 @@ class Run {
       return value;
     }
 
+    const { place } = scope;
+
     if ('id' in value) {
-      return `sfpb-${this.id}-${value.id}${scope.loop}`;
+      return value.if !== undefined && !this.applies(value.if, scope) ? '' : idOf(this.id, value.id) + scope.loop;
+    }
+
+    if ('target' in value) {
+      return `#${value.of === undefined ? idOf(this.id, value.target) + scope.loop : idOf(place.parent ?? '', value.target)}`;
+    }
+
+    if ('place' in value) {
+      return String(place.position);
+    }
+
+    if ('current' in value) {
+      return value.current[place.isCurrent ? 'true' : 'false'];
     }
 
     const setting = scope.props[value.setting];
@@ -297,7 +360,7 @@ class Run {
       return [entry];
     }
 
-    if (entry.if !== undefined && !applies(entry.if, scope.settings, scope.props, this.richText, scope.position)) {
+    if (entry.if !== undefined && !this.applies(entry.if, scope)) {
       return [];
     }
 
@@ -325,6 +388,8 @@ class Run {
   }
 }
 
+const idOf = (element: string, name: string) => `sfpb-${element}-${name}`;
+
 export function byName(settings: Setting[]): Map<string, Setting> {
   return new Map(settings.map((setting) => [setting.name, setting]));
 }
@@ -336,8 +401,9 @@ export function applies(
   props: Props,
   richText: RichText,
   position = 0,
+  place = FIRST,
 ): boolean {
-  return [condition].flat().every((single) => singleApplies(single, settings, props, richText, position));
+  return [condition].flat().every((single) => singleApplies(single, settings, props, richText, position, place));
 }
 
 function singleApplies(
@@ -346,9 +412,14 @@ function singleApplies(
   props: Props,
   richText: RichText,
   position: number,
+  place: Place,
 ): boolean {
   if ('any' in condition) {
-    return condition.any.some((single) => applies(single, settings, props, richText, position));
+    return condition.any.some((single) => applies(single, settings, props, richText, position, place));
+  }
+
+  if ('current' in condition) {
+    return place.isCurrent === condition.current;
   }
 
   if ('position' in condition) {

@@ -1,0 +1,33 @@
+{
+    "type": "accordion",
+    "version": 1,
+    "title": "Accordion",
+    "description": "Titles that open and close what is below them, for example questions with answers. It contains only accordion items.",
+    "group": "content",
+    "children": ["accordion-item"],
+    "assets": { "styles": ["accordion.css"], "bootstrap": ["collapse"] },
+    "settings": {
+        "onlyOne": {
+            "type": "boolean",
+            "title": "Only one open",
+            "description": "Opening an item closes the others. Leave it off if visitors may want to compare.",
+            "default": false
+        },
+        "flush": {
+            "type": "boolean",
+            "title": "Without a frame",
+            "description": "Leaves out the border around the accordion and its rounded corners.",
+            "default": false
+        }
+    },
+    "template": {
+        "tag": "div",
+        "classes": [
+            "accordion",
+            "sfpb-accordion",
+            { "setting": "flush", "map": { "true": "accordion-flush", "false": "" } }
+        ],
+        "attributes": { "id": { "id": "group", "if": { "setting": "onlyOne" } } },
+        "content": [{ "slot": "children" }]
+    }
+}

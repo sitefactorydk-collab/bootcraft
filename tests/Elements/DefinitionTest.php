@@ -25,6 +25,7 @@ final class DefinitionTest extends TestCase
             [
                 'section', 'row', 'column', 'heading', 'text', 'button', 'image', 'gallery', 'video', 'html', 'icon',
                 'list', 'divider', 'spacer', 'quote', 'card', 'alert', 'badge', 'table', 'button-group',
+                'accordion', 'accordion-item', 'tabs', 'tab', 'carousel', 'slide', 'modal', 'progress', 'counter',
             ],
             array_keys($all)
         );
@@ -127,6 +128,33 @@ final class DefinitionTest extends TestCase
             ],
             'template: position alone' => [[...$content, 'if'], ['position' => 'first'], 'only possible in a loop'],
             'template: no icon'        => [$content, ['icon' => 'title'], 'type that cannot be used'],
+            'label: only a text'       => [['label'], ['text' => 'title'], 'label must be one tag'],
+            'label: with the children' => [
+                ['label'], ['tag' => 'div', 'content' => [['slot' => 'children']]], 'not in a loop or a label',
+            ],
+            'template: current alone'  => [[...$content, 'if'], ['current' => true], 'in an element with a label'],
+            'template: place alone'    => [
+                ['template', 'attributes', 'data-bs-slide-to'], ['place' => true], 'needs: setting',
+            ],
+            'template: labels twice'   => [
+                ['template', 'content', 2, 'content'],
+                [['slot' => 'children'], ['slot' => 'labels'], ['tag' => 'ul', 'content' => [['slot' => 'labels']]]],
+                'the labels can only be shown once',
+            ],
+            'template: labels in p'    => [
+                $content, ['tag' => 'p', 'content' => [['slot' => 'labels']]], 'directly inside one of',
+            ],
+            'template: no such target' => [
+                ['template', 'attributes', 'data-bs-target'], ['target' => 'panel'], 'no tag in the same loop',
+            ],
+            'template: bad target'     => [
+                ['template', 'attributes', 'data-bs-target'], ['target' => 'a b', 'of' => 'parent'], 'is not valid',
+            ],
+            'template: bad relation'   => [
+                ['template', 'attributes', 'data-bs-target'], ['target' => 'a', 'of' => 'page'], 'can only be "parent"',
+            ],
+            'template: tabindex'       => [['template', 'attributes', 'tabindex'], '3', 'must be "0" or "-1"'],
+            'assets: bootstrap'        => [['assets'], ['bootstrap' => ['../x']], 'must be one of: alert'],
             'setting: no table'        => [
                 ['settings', 'tone'],
                 [
@@ -148,6 +176,30 @@ final class DefinitionTest extends TestCase
     public function testTheExampleItselfIsValid(): void
     {
         self::assertSame('example/notice', Definition::fromArray(self::example())->type);
+    }
+
+    public function testAnElementNamesTheScriptsOfBootstrapThatItNeeds(): void
+    {
+        $all = Registry::builtIn()->all();
+
+        foreach ($all as $definition) {
+            $html = json_encode([$definition->template, $definition->label], JSON_UNESCAPED_SLASHES);
+            preg_match_all('/"data-bs-(toggle|slide)":"(\w+)"/', (string) $html, $matches, PREG_SET_ORDER);
+
+            $needed = array_map(
+                static fn (array $match): string => $match[1] === 'slide' ? 'carousel' : $match[2],
+                $matches
+            );
+            // A part such as a tab never stands alone, so the element around it can ask for the script.
+            $around = array_filter($all, static fn (Definition $one): bool
+                => in_array($definition->type, $one->children, true));
+            $named  = array_merge(...array_map(
+                static fn (Definition $one): array => $one->bootstrap,
+                array_values([$definition, ...array_values($around)])
+            ));
+
+            self::assertSame([], array_diff($needed, $named), $definition->type);
+        }
     }
 
     public function testAddOnsCannotReplaceExistingElements(): void

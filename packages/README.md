@@ -49,7 +49,7 @@ For add-ons, the CMS can also give an `OutputProvider`, which finds their PHP, a
 $html = (new PageRenderer($registry, $links, $outputs, $onError))->render($page);
 ```
 
-`$page->types()` lists the elements that visitors see. The `styles` and `scripts` of their definitions are the names of the files that the CMS has to load.
+`$page->types()` lists the elements that visitors see. The `styles` and `scripts` of their definitions are the names of the files that the CMS has to load. `bootstrap` holds the names of Bootstrap's scripts, such as `collapse`. The CMS brings those itself: Joomla has them already, and WordPress does not.
 
 ## AI access
 

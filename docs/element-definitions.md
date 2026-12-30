@@ -23,7 +23,8 @@ A mistake in a definition is refused with a message that says where it is.
 | `migrations` | Needed from version 2. |
 | `groups` | Optional: groups in the settings panel, in order: `{"design": {"title": "Design"}}`. |
 | `styles` | Optional: which [styles](#styles) the element can have, for example `["@spacing", "shadow"]`. By default, all of them. |
-| `assets` | Optional: CSS and JavaScript files that the element needs: `{"styles": ["faq.css"], "scripts": ["faq.js"]}`. Only names. In Joomla, they are in the folders `css` and `js` of the add-on's media folder, and are loaded only on pages with the element. |
+| `assets` | Optional: CSS and JavaScript files that the element needs: `{"styles": ["faq.css"], "scripts": ["faq.js"]}`. Only names. In Joomla, they are in the folders `css` and `js` of the add-on's media folder, and are loaded only on pages with the element. `"bootstrap": ["collapse"]` asks for scripts of Bootstrap: `alert`, `button`, `carousel`, `collapse`, `dropdown`, `modal`, `offcanvas`, `popover`, `scrollspy`, `tab` or `toast`. In Joomla, they are Joomla's own. |
+| `label` | Optional: what the element around it shows of this one, see [Labels](#labels). |
 
 AI apps choose elements and settings by their `description` and learn from `example`. Say what something is for, not only what it is.
 
@@ -91,6 +92,7 @@ A template is one tag that contains everything else.
 | `{"icon": "symbol"}` | An icon, in the size and colour of the text around it. Screen readers skip it, so add a text if it says something. |
 | `{"html": "code"}` | An `html` setting, not escaped |
 | `{"slot": "children"}` | The elements inside this one |
+| `{"slot": "labels"}` | Their labels, see [Labels](#labels). Directly inside `div`, `nav`, `ul` or `ol`. |
 | `{"each": "questions", "content": []}` | Repeats the content for every entry of a list. Inside, the settings of the entry can be used, and those around it. If both have the same name, the entry comes first. |
 | `"if": {"setting": "title"}` | Only if the setting is not empty or is on. Also `"is": value` and `"isNot": value`. In a list of conditions, all must apply. In `{"any": [a, b]}`, one of them is enough. In a loop, `{"position": "first"}` is true for the first entry, and `{"position": "later"}` for all others. |
 
@@ -122,7 +124,34 @@ On `img`, `loading` is possible, on `video` `preload`, on `th` `scope` with `col
 
 Images, videos and captions without an address are left out, together with their tag.
 
+`tabindex` can be `"0"` or `"-1"`. An id can have a condition: `{"id": "title", "if": {"setting": "title"}}`.
+
+For the scripts of Bootstrap, `data-*` can also be `{"target": "panel"}`, which is the id with `#` in front. `{"target": "group", "of": "parent"}` is an id of the element around this one. Whether it exists there is not checked.
+
 An empty attribute is left out, except `alt`. `button` always gets `type="button"`. Names starting with `data-gjs-` and `data-sfpb-` belong to the editor.
+
+### Labels
+
+Some elements show a part of themselves in another place: the tab stands above all panels, and not in its own. For that, an element has a second template, `label`. It uses the same settings and ids:
+
+```json
+"label": {
+    "tag": "button",
+    "classes": ["nav-link", { "class": "active", "if": { "current": true } }],
+    "attributes": { "data-bs-toggle": "tab", "data-bs-target": { "target": "panel" } },
+    "content": [{ "text": "title" }]
+}
+```
+
+The element around it says where the labels go, with `{"slot": "labels"}`. In an element with a label, these are also possible, in both templates:
+
+| Entry | Meaning |
+|---|---|
+| `"if": {"current": true}` | Only for the one that is shown first. `false` is for all others. In the editor, it is the one that somebody works on. |
+| `{"current": {"true": "true", "false": "false"}}` | The same for the value of an attribute, such as `aria-selected` |
+| `{"place": true}` | Its place among the elements next to it, from 0, for `data-*` |
+
+See `tabs.json` and `tab.json`.
 
 ### Settings in CSS
 
@@ -184,7 +213,7 @@ The editor preview (`packages/editor/src/template.ts`) must give the same HTML a
 - Elements next to each other are separated by one line break. An element that renders nothing is left out completely.
 - The classes of the styles come after those of the template: `sfpb-style-<id>` on the tag that gets them, and `sfpb-outer-<id>` on the outermost one.
 - `class` comes first, then `type="button"`, then `attributes` in their order, then `style`, `href`, `target` and `rel`.
-- Nothing separates what a loop repeats.
+- Nothing separates what a loop repeats, or labels.
 - Ids are `sfpb-<id of the element>-<name>`, followed by the position in every loop around it: `sfpb-a1b2c3-answer-0-2`.
 - `src`, `width`, `height` and `poster` come last.
 - The address of a file goes through `MediaResolver` in PHP and `MediaLibrary.url()` in the editor.

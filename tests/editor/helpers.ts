@@ -8,7 +8,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import type { Component, Editor } from 'grapesjs';
 import { startCanvas } from '../../packages/editor/src/canvas';
-import { PLACEHOLDER, SLOT } from '../../packages/editor/src/canvas-element';
+import { LABEL, OPEN, PLACEHOLDER, SLOT } from '../../packages/editor/src/canvas-element';
 import { RAW } from '../../packages/editor/src/raw-html';
 import type { Translate } from '../../packages/editor/src/index';
 import { TEXTS } from '../../packages/editor/src/index';
@@ -19,7 +19,10 @@ import { Elements } from '../../packages/editor/src/schema';
 const PAGES = 'tests/fixtures/pages';
 
 export function php<T>(task: string, input: unknown = null): T {
-  const output = execFileSync('php', ['tests/editor/php.php', task], { input: JSON.stringify(input) });
+  const output = execFileSync('php', ['tests/editor/php.php', task], {
+    input: JSON.stringify(input),
+    maxBuffer: 64 * 1024 * 1024,
+  });
 
   return JSON.parse(output.toString()) as T;
 }
@@ -76,7 +79,13 @@ export function previewHtml(editor: Editor): string {
   }
 
   for (const element of copy.querySelectorAll('[data-gjs-type]')) {
-    ['id', 'draggable', 'data-gjs-type', 'data-gjs-highlightable'].forEach((name) => element.removeAttribute(name));
+    ['draggable', 'data-gjs-type', 'data-gjs-highlightable'].forEach((name) => element.removeAttribute(name));
+
+    // Those of templates begin with "sfpb-". All others are from GrapesJS.
+    if (!element.id.startsWith('sfpb-')) {
+      element.removeAttribute('id');
+    }
+
     element.classList.remove('gjs-selected');
 
     if (element.classList.length === 0) {
@@ -91,7 +100,9 @@ export function previewHtml(editor: Editor): string {
     frame.replaceWith(inside.content);
   }
 
-  copy.querySelectorAll(`[${SLOT}]`).forEach((slot) => slot.removeAttribute(SLOT));
+  for (const name of [SLOT, LABEL, OPEN]) {
+    copy.querySelectorAll(`[${name}]`).forEach((element) => element.removeAttribute(name));
+  }
 
   return normalised(copy.innerHTML);
 }

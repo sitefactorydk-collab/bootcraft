@@ -9,7 +9,7 @@ import type { Content } from './adapter';
 import { childrenOf, contentOf, isElement, toComponent, toNode, toPage } from './adapter';
 import type { Device } from './canvas';
 import { DEVICES, fit, isOnPage, move, rootUnderPointer, setCss, SETTLE_TIME, show, startCanvas } from './canvas';
-import { isAllowed, redraw, spotsOf } from './canvas-element';
+import { isAllowed, LABEL, redraw, reveal, spotsOf } from './canvas-element';
 import { copy, copyOf, paste, whyNotCopy } from './clipboard';
 import type { TextControl, Tools } from './controls';
 import { firstControl, settingsForm } from './controls';
@@ -390,6 +390,8 @@ class Shell implements PageEditor {
       this.stopWriting();
     }
 
+    reveal(this.selected, this.wrapper);
+    this.editor.refresh();
     this.renderPanel();
     this.tree.render();
   }
@@ -428,6 +430,20 @@ class Shell implements PageEditor {
     });
     frame.addEventListener('keydown', onKey);
     frame.addEventListener('dblclick', (event) => this.writeAt(event.target as Element));
+    // A tab belongs to its panel, not to the element that shows it.
+    frame.addEventListener(
+      'click',
+      (event) => {
+        const label = (event.target as Element).closest(`[${LABEL}]`);
+
+        if (label !== null) {
+          event.preventDefault();
+          event.stopPropagation();
+          this.select(this.find(label.getAttribute(LABEL)));
+        }
+      },
+      true,
+    );
     // Before GrapesJS selects something else.
     frame.addEventListener(
       'mousedown',
@@ -960,9 +976,14 @@ class Shell implements PageEditor {
       let place = this.placeFor(type);
       let whole = node;
 
-      if (place === null && !this.elements.allows('section', type)) {
-        whole = createNode('row', this.elements, {}, [node]);
-        place = this.placeFor('row');
+      // Without a row, a column can only come with one, and a tab only with tabs.
+      while (
+        place === null &&
+        !this.elements.allows('section', whole.type) &&
+        !this.elements.allows(null, whole.type)
+      ) {
+        whole = createNode(this.elements.parentFor(whole.type), this.elements, {}, [whole]);
+        place = this.placeFor(whole.type);
       }
 
       added = this.insert(
@@ -978,15 +999,9 @@ class Shell implements PageEditor {
 
   /** The element with what it needs around it to stand on the page itself. */
   private wrapped(node: PageNode): PageNode {
-    if (this.elements.allows(null, node.type)) {
-      return node;
-    }
-
-    const isInSection = this.elements.allows('section', node.type);
-
-    return createNode('section', this.elements, {}, [
-      isInSection ? node : createNode('row', this.elements, {}, [node]),
-    ]);
+    return this.elements.allows(null, node.type)
+      ? node
+      : this.wrapped(createNode(this.elements.parentFor(node.type), this.elements, {}, [node]));
   }
 
   /** Looks for an element that was added together with others around it. */
@@ -1054,20 +1069,21 @@ class Shell implements PageEditor {
   }
 
   private selectId(id: string | null): void {
-    const find = (parent: Component): Component | undefined => {
-      for (const child of childrenOf(parent)) {
-        const found = contentOf(child).id === id ? child : find(child);
-
-        if (found !== undefined) {
-          return found;
-        }
-      }
-
-      return undefined;
-    };
-
-    this.select(find(this.wrapper));
+    this.select(this.find(id));
     this.panelHeading()?.focus();
+  }
+
+  /** The element with this id. */
+  private find(id: string | null, parent = this.wrapper): Component | undefined {
+    for (const child of childrenOf(parent)) {
+      const found = contentOf(child).id === id ? child : this.find(id, child);
+
+      if (found !== undefined) {
+        return found;
+      }
+    }
+
+    return undefined;
   }
 
   private select(component: Component | undefined): void {

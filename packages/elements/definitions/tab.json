@@ -1,0 +1,70 @@
+{
+    "type": "tab",
+    "version": 1,
+    "title": "Tab",
+    "description": "One tab with its panel. It can hold any content. The first one is shown at the beginning.",
+    "group": "layout",
+    "children": ["row", "@content"],
+    "styles": [
+        "paddingTop",
+        "paddingEnd",
+        "paddingBottom",
+        "paddingStart",
+        "@typography",
+        "@background",
+        "@border",
+        "@shadow"
+    ],
+    "settings": {
+        "title": {
+            "type": "text",
+            "title": "Title",
+            "description": "The text on the tab. One or two words are best.",
+            "maxLength": 200,
+            "default": "Tab",
+            "example": "Opening hours"
+        },
+        "icon": {
+            "type": "icon",
+            "title": "Icon",
+            "description": "Stands in front of the title. It can be empty.",
+            "default": ""
+        }
+    },
+    "template": {
+        "tag": "div",
+        "classes": [
+            "tab-pane",
+            "fade",
+            { "class": "show", "if": { "current": true } },
+            { "class": "active", "if": { "current": true } }
+        ],
+        "attributes": {
+            "id": { "id": "panel" },
+            "role": "tabpanel",
+            "aria-labelledby": { "id": "tab" },
+            "tabindex": "0"
+        },
+        "content": [{ "slot": "children" }]
+    },
+    "label": {
+        "tag": "li",
+        "classes": ["nav-item"],
+        "attributes": { "role": "presentation" },
+        "content": [
+            {
+                "tag": "button",
+                "classes": ["nav-link", { "class": "active", "if": { "current": true } }],
+                "attributes": {
+                    "id": { "id": "tab" },
+                    "role": "tab",
+                    "data-bs-toggle": "tab",
+                    "data-bs-target": { "target": "panel" },
+                    "aria-controls": { "id": "panel" },
+                    "aria-selected": { "current": { "true": "true", "false": "false" } }
+                },
+                "content": [{ "icon": "icon" }, { "tag": "span", "content": [{ "text": "title" }] }]
+            }
+        ]
+    }
+}

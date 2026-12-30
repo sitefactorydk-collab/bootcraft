@@ -110,7 +110,7 @@ final class EditorSchema
             'settings'    => $this->settings($definition->settings, "$definition->type.settings"),
             'styles'      => $definition->looks,
             'template'    => $definition->template,
-        ];
+        ] + ($definition->label === null ? [] : ['label' => $definition->label]);
     }
 
     /**

@@ -28,7 +28,8 @@ use Sitefactory\SFPageBuilder\Elements\Setting\TextType;
 /**
  * The "if" of templates and settings: {"setting": "title"}, or with "is" or "isNot" and a value. In a list
  * of conditions, all must apply. In {"any": [...]}, one of them is enough. In a loop, {"position": "first"} is true for
- * the first entry, and {"position": "later"} for all others.
+ * the first entry, and {"position": "later"} for all others. In an element with a label, {"current": true} is true for
+ * the one that is shown first, and {"current": false} for the others next to it.
  */
 final class Condition
 {
@@ -45,25 +46,36 @@ final class Condition
     /**
      * @param array<string, Setting> $settings The settings that it may ask for.
      * @param bool                   $isInLoop Whether it may ask for the position in a loop.
+     * @param bool                   $hasLabel Whether it may ask if the element is the current one.
      */
-    public static function check(mixed $condition, array $settings, string $where, bool $isInLoop = false): void
-    {
+    public static function check(
+        mixed $condition,
+        array $settings,
+        string $where,
+        bool $isInLoop = false,
+        bool $hasLabel = false
+    ): void {
         if (is_array($condition) && $condition !== [] && array_is_list($condition)) {
             foreach ($condition as $i => $single) {
-                self::checkSingle($single, $settings, "$where/$i", $isInLoop);
+                self::checkSingle($single, $settings, "$where/$i", $isInLoop, $hasLabel);
             }
 
             return;
         }
 
-        self::checkSingle($condition, $settings, $where, $isInLoop);
+        self::checkSingle($condition, $settings, $where, $isInLoop, $hasLabel);
     }
 
     /**
      * @param array<string, Setting> $settings
      */
-    private static function checkSingle(mixed $condition, array $settings, string $where, bool $isInLoop): void
-    {
+    private static function checkSingle(
+        mixed $condition,
+        array $settings,
+        string $where,
+        bool $isInLoop,
+        bool $hasLabel
+    ): void {
         if (is_array($condition) && array_key_exists('any', $condition)) {
             $any = Shape::list(Shape::object($condition, $where, ['any'])['any'], "$where/any");
 
@@ -72,7 +84,7 @@ final class Condition
             }
 
             foreach ($any as $i => $single) {
-                self::check($single, $settings, "$where/any/$i", $isInLoop);
+                self::check($single, $settings, "$where/any/$i", $isInLoop, $hasLabel);
             }
 
             return;
@@ -84,6 +96,15 @@ final class Condition
             if (!$isInLoop || !in_array($position, self::POSITIONS, true)) {
                 throw new InvalidDefinition("$where/position is only possible in a loop of a template, and must be"
                     . ' one of: ' . implode(', ', self::POSITIONS));
+            }
+
+            return;
+        }
+
+        if (is_array($condition) && array_key_exists('current', $condition)) {
+            if (!$hasLabel || !is_bool(Shape::object($condition, $where, ['current'])['current'])) {
+                throw new InvalidDefinition("$where/current is only possible in an element with a label, and must be"
+                    . ' true or false');
             }
 
             return;

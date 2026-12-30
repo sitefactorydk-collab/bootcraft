@@ -25,7 +25,7 @@ Use: `Not started`, `In progress`, `Blocked` or `Done`.
 | 2.2 Styling and responsive design | Done | 0.10.0 | 30 December 2026 |
 | 2.3a Images, videos and media manager | Done | 0.11.1 | 30 December 2026 |
 | 2.3b Other content elements | Done | 0.12.0 | 30 December 2026 |
-| 2.4 Interactive elements | Not started | | |
+| 2.4 Interactive elements | In progress | 0.13.0 | |
 | 2.5 Revisions, saved sections and templates | Not started | | |
 | 2.6 Public beta | Not started | | |
 | **Phase 3: Joomla integration** | | | |
@@ -384,6 +384,13 @@ Add ideas here instead of extending the current milestone.
 - Definitions: say which setting names an entry of a list. Now it is always the first text, such as the year in a timeline.
 - Custom elements: show line by line what a change changes.
 - AI access: let an AI choose images from the media manager, and let it see a picture of a page.
+- Accordion: one heading level for all items, and data for search engines (FAQPage).
+- Tabs: tabs beside the panels, an accordion instead on small screens, and links that open a certain tab.
+- Carousel: several slides next to each other.
+- Modal: other buttons and links that open it.
+- Alert: a button to close it.
+- Editor: write the titles of tabs and accordion items directly on the page.
+- Preview: Cassiopeia loses its link colour in `component.php`, which the preview uses. So links are black there and blue on the page.
 - Raw HTML: a warning before a page with new raw HTML from an AI app is published.
 - Raw HTML: colours for the code, and a check for tags that are not closed.
 - Icons: all of Bootstrap Icons, own SVG files, and icons in buttons.

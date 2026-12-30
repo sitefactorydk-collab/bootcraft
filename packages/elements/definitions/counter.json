@@ -1,0 +1,64 @@
+{
+    "type": "counter",
+    "version": 1,
+    "title": "Counter",
+    "description": "A large number with a few words below it, for example 25 years of experience. It can count up when visitors reach it. Without a number, nothing is shown.",
+    "group": "content",
+    "children": [],
+    "assets": { "styles": ["counter.css"], "scripts": ["counter.js"] },
+    "settings": {
+        "number": {
+            "type": "text",
+            "title": "Number",
+            "description": "Exactly as visitors should see it, also with signs and words: 1,250+ or 4.9 out of 5. The first number in it counts up.",
+            "maxLength": 60,
+            "default": "",
+            "example": "1,250+"
+        },
+        "label": {
+            "type": "text",
+            "title": "Label",
+            "description": "Says what the number means.",
+            "maxLength": 200,
+            "default": "",
+            "example": "happy customers"
+        },
+        "align": {
+            "type": "choice",
+            "title": "Alignment",
+            "description": "Text alignment. A value applies from its screen size upwards.",
+            "responsive": true,
+            "control": "buttons",
+            "options": [
+                { "value": "start", "title": "Start" },
+                { "value": "center", "title": "Centre" },
+                { "value": "end", "title": "End" }
+            ],
+            "default": { "base": "center" }
+        },
+        "animate": {
+            "type": "boolean",
+            "title": "Count up",
+            "description": "Counts from 0 to the number when it comes into view. People who have asked their device for less motion see the number at once.",
+            "default": true
+        }
+    },
+    "template": {
+        "tag": "div",
+        "if": { "setting": "number" },
+        "classes": ["sfpb-counter", { "setting": "align", "class": "text{infix}-{value}", "omitBase": "start" }],
+        "content": [
+            {
+                "tag": "p",
+                "classes": ["sfpb-counter-number"],
+                "attributes": { "data-count": { "setting": "animate", "map": { "true": "up", "false": "" } } },
+                "content": [{ "text": "number" }]
+            },
+            {
+                "tag": "p",
+                "if": { "setting": "label" },
+                "content": [{ "text": "label" }]
+            }
+        ]
+    }
+}

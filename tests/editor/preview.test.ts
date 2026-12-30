@@ -45,6 +45,7 @@ describe('the preview has the same HTML as the public page', () => {
               code: '<i>Code</i>',
               content: '<p>Text</p>',
               label: 'Label',
+              number: '1,250+',
               title: 'Title',
               divider: true,
               style: 'outline',
@@ -147,7 +148,5 @@ function around(node: PageNode): PageNode[] {
     return [node];
   }
 
-  const parent = elements.allows('section', node.type) ? 'section' : 'row';
-
-  return around(createNode(parent, elements, {}, [node]));
+  return around(createNode(elements.parentFor(node.type), elements, {}, [node]));
 }

@@ -111,6 +111,11 @@ final class AddOns implements OutputProvider
             $this->useCustom($assets, $type, $withScripts);
             $definition = $this->registry->get($type);
 
+            foreach ($withScripts ? $definition->bootstrap ?? [] : [] as $name) {
+                // Joomla's own copy. If a template needs another version, it registers that one under this name.
+                $assets->useScript("bootstrap.$name");
+            }
+
             foreach ($definition === null ? [] : $this->files($definition) as [$kind, $file, $path]) {
                 if (!is_file($path) || ($kind === 'js' && !$withScripts)) {
                     continue;

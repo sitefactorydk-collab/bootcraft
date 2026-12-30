@@ -61,16 +61,26 @@ export function createNode(type: string, elements: Elements, props: Props = {}, 
 }
 
 /**
- * A new element as the user gets it. A row without columns would be of no use, so it comes with two.
+ * A new element as the user gets it. A row without columns, or tabs without a tab, would be of no use. So an element that
+ * can contain only one kind of others comes with two of them.
  */
 export function createForUser(type: string, elements: Elements): PageNode {
-  if (type !== 'row') {
+  const part = elements.partOf(type);
+
+  if (part === undefined) {
     return createNode(type, elements);
   }
 
-  const column = () => createNode('column', elements, { span: { base: 12, md: 6 } });
+  const title = elements.get(part)?.settings.find((setting) => setting.type === 'text' && setting.default !== '');
+  const parts = [1, 2].map((number) =>
+    createNode(part, elements, {
+      ...(part === 'column' ? { span: { base: 12, md: 6 } } : {}),
+      // "Tab 1" and "Tab 2", because two with the same name could not be told apart.
+      ...(title === undefined ? {} : { [title.name]: `${String(title.default)} ${number}` }),
+    }),
+  );
 
-  return createNode('row', elements, {}, [column(), column()]);
+  return createNode(type, elements, {}, parts);
 }
 
 /**

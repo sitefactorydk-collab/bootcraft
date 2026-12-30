@@ -39,7 +39,7 @@ This is the overview. See [PLAN.md](PLAN.md) for the detailed milestones and cur
 - [x] New elements made by AI, with approval, import and export
 - [x] Add-ons as Joomla plugins
 - [x] Icon, list, divider, spacer, quote, card, alert, badge, table, button group and raw HTML
-- [ ] About 25 elements
+- [x] Accordion, tabs, carousel, modal, progress bar and counter
 - [x] Spacing, text, background, border, shadow and visibility for every element, with values per screen size
 - [x] Global colours and fonts
 - [x] Images, galleries, videos and background images, with the Joomla media manager
@@ -156,6 +156,14 @@ Every element can also have a background image, under **Style > Background**.
 Videos can be files of the website, or on YouTube or Vimeo. Paste the address of the video, and visitors see a notice first. **Nothing is loaded from YouTube or Vimeo until they press the button**, and the answer is not stored. Mention these providers in your privacy policy.
 
 Joomla does not accept captions (`.vtt`) by itself. To upload them, open **Content > Media > Options**, and add `vtt` to **Allowed Extensions** and **Legal Document Extensions**, and `text/vtt` to **Legal MIME Types**. If your website sends a Content Security Policy, it must allow frames from `www.youtube-nocookie.com` and `player.vimeo.com`.
+
+### Accordion, tabs, carousel and modal
+
+Add **Accordion**, **Tabs** or **Carousel**, and you get two items to begin with. Select one of them to put other elements inside. **Accordion item**, **Tab** and **Slide** in the list of elements add more.
+
+In the preview, press a tab, a dot of the carousel, a title of the accordion or the button of a modal to see and change what is inside. **Layers** shows everything at once. What you open there is not saved: visitors always begin with the first tab and the first slide, and an accordion item is only open if you switch on **Open at the beginning**.
+
+Slides only move by themselves if you switch it on, and visitors can stop them. These elements use the Bootstrap scripts that come with Joomla. If your template loads its own copy of Bootstrap's scripts as well, accordions may not close any more. Ask its maker to use Joomla's copy.
 
 ### Raw HTML
 

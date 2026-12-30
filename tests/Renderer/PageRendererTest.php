@@ -183,6 +183,49 @@ final class PageRendererTest extends TestCase
         self::assertStringNotContainsString('href', $render('javascript:alert(1)'));
     }
 
+    /**
+     * Ids that point to another element cannot be checked in a definition, because it does not know the other one.
+     */
+    public function testEverythingThatPointsToAnIdFindsIt(): void
+    {
+        $registry = Registry::builtIn();
+        $json     = (string) file_get_contents(dirname(__DIR__) . '/fixtures/pages/interactive.json');
+        $html     = (new PageRenderer($registry))->render((new PageReader($registry))->read($json));
+
+        preg_match_all('/ id="([^"]+)"/', $html, $ids);
+        preg_match_all('/ (?:data-bs-target|data-bs-parent)="#([^"]+)"/', $html, $targets);
+        preg_match_all('/ aria-(?:controls|labelledby)="([^"]+)"/', $html, $names);
+
+        self::assertSame(array_unique($ids[1]), $ids[1]);
+        self::assertGreaterThan(15, count($targets[1]) + count($names[1]));
+        // This accordion lets several items be open, so they have no group.
+        self::assertSame(
+            ['sfpb-b1-group'],
+            array_values(array_unique(array_diff([...$targets[1], ...$names[1]], $ids[1])))
+        );
+    }
+
+    public function testTheFirstElementThatVisitorsGetIsTheCurrentOne(): void
+    {
+        $registry = Registry::builtIn();
+        $slide    = static fn (string $id, string $type = 'slide'): array
+            => ['id' => $id, 'type' => $type, 'version' => 1, 'props' => ['title' => $id], 'children' => []];
+        $newer    = ['version' => 99] + $slide('gone');
+        $page     = (new PageReader($registry))->readStored((string) json_encode(['schemaVersion' => 2, 'root' => [[
+            'id' => 's', 'type' => 'section', 'version' => 1, 'props' => [], 'children' => [[
+                'id' => 'c', 'type' => 'carousel', 'version' => 1, 'props' => [],
+                'children' => [$newer, $slide('one'), $slide('two')],
+            ]],
+        ]]]));
+        $html     = (new PageRenderer($registry))->render($page);
+
+        self::assertStringNotContainsString('gone', $html);
+        self::assertStringContainsString('<div class="carousel-item active" role="group" aria-label="one">', $html);
+        self::assertStringContainsString('data-bs-slide-to="0" aria-label="one" aria-current="true"', $html);
+        self::assertStringContainsString('data-bs-slide-to="1" aria-label="two"></button>', $html);
+        self::assertSame(1, substr_count($html, 'carousel-item active'));
+    }
+
     public function testElementsOfMissingAddOnsAreLeftOut(): void
     {
         $json = '{"schemaVersion":1,"root":[{"id":"s","type":"section","version":1,"props":{},"children":['

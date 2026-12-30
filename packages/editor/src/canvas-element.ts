@@ -9,14 +9,19 @@ import type { Content } from './adapter';
 import { childrenOf, COMPONENT_TYPE, contentOf, isElement } from './adapter';
 import type { ResolveMedia } from './media';
 import type { Elements } from './schema';
-import type { Rendered, Slot, Spot } from './template';
-import { TemplateRenderer } from './template';
+import type { Place, Rendered, Slot, Spot } from './template';
+import { FIRST, TemplateRenderer } from './template';
 import type { Translate } from './host';
 
 /** Marks what only the editor shows. Visitors never get it. */
 export const PLACEHOLDER = 'data-sfpb-placeholder';
 /** Marks the place inside an element where other elements go. */
 export const SLOT = 'data-sfpb-slot';
+
+/** Marks the label of an element, such as the tab of a panel, and holds the id of the element. */
+export const LABEL = 'data-sfpb-label';
+/** Marks elements in which something is selected, so that a closed item or window is open. */
+export const OPEN = 'data-sfpb-open';
 
 /** The parts of the GrapesJS component view that are used here. */
 interface View {
@@ -25,12 +30,15 @@ interface View {
   modelOpt: { temporary?: boolean };
   rendered: Rendered | null;
   slot: Slot | null;
+  labels: Slot | null;
+  place: Place | undefined;
   spots: Spot[];
   childrenView?: unknown;
   reset(): void;
   renderChildren(): void;
   renderAttributes(): void;
   arrange(): void;
+  showLabels(): void;
   postRender(): void;
   listenTo(target: unknown, events: string, callback: (...values: never[]) => void): void;
 }
@@ -72,6 +80,58 @@ export function redraw(component: Component): void {
   (component.getView() as unknown as View | undefined)?.reset();
 }
 
+/** For every element with several tabs or slides, the one that somebody worked on last. */
+const current = new WeakMap<Component, Component>();
+
+/** The elements in which something is selected. */
+const opened = new WeakSet<Component>();
+
+const viewOf = (component: Component) => component.getView() as unknown as View | undefined;
+
+function placeOf(component: Component): Place {
+  const parent = component.parent();
+
+  if (parent === undefined) {
+    return FIRST;
+  }
+
+  const all = childrenOf(parent).filter((child) => contentOf(child).unavailable === null);
+  const chosen = current.get(parent);
+
+  return {
+    parent: isElement(parent) ? contentOf(parent).id : null,
+    position: Math.max(0, all.indexOf(component)),
+    isCurrent: component === (chosen !== undefined && all.includes(chosen) ? chosen : all[0]),
+  };
+}
+
+/**
+ * Shows an element that visitors do not see at the beginning, because it is in another tab, a closed item or a window.
+ * Nothing of this is saved. What was opened before is closed again, but tabs and slides stay.
+ */
+export function reveal(component: Component | undefined, wrapper: Component): void {
+  const chain = component === undefined ? [] : [component, ...component.parents()].filter(isElement);
+
+  for (const element of wrapper.getEl()?.querySelectorAll(`[${OPEN}]`) ?? []) {
+    element.removeAttribute(OPEN);
+  }
+
+  wrapper.onAll((inner) => void opened.delete(inner));
+
+  // From the outside to the inside, because the outer ones are drawn again together with what is inside.
+  for (const element of chain.reverse()) {
+    const parent = element.parent() as Component;
+    opened.add(element);
+
+    if (current.get(parent) !== element && contentOf(element).unavailable === null) {
+      current.set(parent, element);
+      viewOf(parent)?.showLabels?.();
+    }
+
+    element.getEl()?.setAttribute(OPEN, '');
+  }
+}
+
 /** The type of the element, or null for the page itself. */
 function typeOf(component: Component | undefined): string | null {
   return isElement(component) ? contentOf(component).type : null;
@@ -100,10 +160,25 @@ export function registerElement(
   const render = (view: View): Rendered | null => {
     const { id, type, props, styles, unavailable } = contentOf(view.model);
     const definition = elements.get(type);
+    view.place = placeOf(view.model);
 
     return unavailable !== null || definition === undefined
       ? null
-      : templates.render(document, definition, props, id, styles);
+      : templates.render(document, definition, props, id, styles, view.place);
+  };
+
+  const labelOf = (component: Component): Element | null => {
+    const { id, type, props, unavailable } = contentOf(component);
+    const definition = elements.get(type);
+
+    if (unavailable !== null || definition === undefined) {
+      return null;
+    }
+
+    const label = templates.label(document, definition, props, id, placeOf(component));
+    label?.setAttribute(LABEL, id);
+
+    return label;
   };
 
   editor.Components.addType(COMPONENT_TYPE, {
@@ -160,6 +235,11 @@ export function registerElement(
           // The preview already shows what somebody writes there, and the cursor must stay.
           if (options?.writing !== true && !isOnlyStyle) {
             this.reset();
+            const parent = this.model.parent();
+
+            if (isElement(parent)) {
+              viewOf(parent)?.showLabels();
+            }
           }
         });
       },
@@ -169,9 +249,13 @@ export function registerElement(
         this.el.replaceChildren(...(this.rendered?.element.childNodes ?? []));
         this.slot = this.rendered?.slot ?? null;
 
+        this.labels = this.rendered?.labels ?? null;
+
         // The element itself was made by GrapesJS, so the one from the template is only its model.
-        if (this.slot !== null && this.slot.parent === this.rendered?.element) {
-          this.slot.parent = this.el;
+        for (const slot of [this.slot, this.labels]) {
+          if (slot !== null && slot.parent === this.rendered?.element) {
+            slot.parent = this.el;
+          }
         }
 
         this.spots = (this.rendered?.spots ?? []).map((spot) => ({
@@ -196,6 +280,7 @@ export function registerElement(
           this.renderChildren();
         }
 
+        this.el.toggleAttribute(OPEN, opened.has(this.model));
         this.postRender();
 
         return this;
@@ -246,6 +331,34 @@ export function registerElement(
           this.slot.anchor,
           views.filter((el) => el !== undefined),
         );
+        this.showLabels();
+      },
+
+      /** Draws the labels of the elements inside, and those elements again whose place is another one now. */
+      showLabels(this: View) {
+        if (this.labels === null) {
+          return;
+        }
+
+        const { parent: el, anchor } = this.labels;
+        const children = childrenOf(this.model);
+
+        for (const child of children) {
+          const view = viewOf(child);
+          const { position, isCurrent } = placeOf(child);
+
+          if (view?.place !== undefined && (view.place.position !== position || view.place.isCurrent !== isCurrent)) {
+            view.reset();
+          }
+        }
+
+        el.querySelectorAll(`:scope > [${LABEL}]`).forEach((label) => label.remove());
+
+        for (const label of children.map(labelOf)) {
+          if (label !== null) {
+            el.insertBefore(label, anchor);
+          }
+        }
       },
     } as never,
   });

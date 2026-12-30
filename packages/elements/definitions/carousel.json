@@ -1,0 +1,149 @@
+{
+    "type": "carousel",
+    "version": 1,
+    "title": "Carousel",
+    "description": "Slides in the same place, of which visitors see one at a time. It contains only slides. Many visitors never see more than the first slide, so put what matters most there. Do not put a carousel into another one.",
+    "group": "content",
+    "children": ["slide"],
+    "groups": { "texts": { "title": "Texts for the buttons" } },
+    "assets": { "styles": ["carousel.css"], "scripts": ["carousel.js"], "bootstrap": ["carousel"] },
+    "settings": {
+        "name": {
+            "type": "text",
+            "title": "Name",
+            "description": "Says what the slides show, for people who cannot see them.",
+            "maxLength": 200,
+            "default": "Slides",
+            "example": "Photos of our café"
+        },
+        "height": {
+            "type": "integer",
+            "title": "Height",
+            "description": "The height of the slides in pixels. Slides with more content become higher. With 0, every slide is as high as its content.",
+            "responsive": true,
+            "min": 0,
+            "max": 1000,
+            "default": { "base": 0 },
+            "example": { "base": 300, "md": 450 }
+        },
+        "fade": {
+            "type": "boolean",
+            "title": "Fade",
+            "description": "The slides fade into each other instead of moving sideways.",
+            "default": false
+        },
+        "autoplay": {
+            "type": "boolean",
+            "title": "Move by itself",
+            "description": "Shows the next slide after some seconds. Visitors get a button to stop it, and it does not start for people who have asked their device for less motion.",
+            "default": false
+        },
+        "seconds": {
+            "type": "integer",
+            "title": "Seconds for each slide",
+            "description": "Long enough to read everything on a slide.",
+            "if": { "setting": "autoplay" },
+            "min": 3,
+            "max": 60,
+            "default": 7
+        },
+        "previousLabel": {
+            "type": "text",
+            "title": "Previous slide",
+            "description": "The name of the button that goes back.",
+            "group": "texts",
+            "maxLength": 100,
+            "default": "Previous slide"
+        },
+        "nextLabel": {
+            "type": "text",
+            "title": "Next slide",
+            "description": "The name of the button that goes on.",
+            "group": "texts",
+            "maxLength": 100,
+            "default": "Next slide"
+        },
+        "stopLabel": {
+            "type": "text",
+            "title": "Stop",
+            "description": "The name of the button that stops the slides.",
+            "group": "texts",
+            "maxLength": 100,
+            "default": "Stop moving slides",
+            "if": { "setting": "autoplay" }
+        },
+        "startLabel": {
+            "type": "text",
+            "title": "Start",
+            "description": "The name of the button that starts the slides again.",
+            "group": "texts",
+            "maxLength": 100,
+            "default": "Start moving slides",
+            "if": { "setting": "autoplay" }
+        }
+    },
+    "template": {
+        "tag": "div",
+        "classes": [
+            "carousel",
+            "slide",
+            "sfpb-carousel",
+            { "setting": "fade", "map": { "true": "carousel-fade", "false": "" } }
+        ],
+        "attributes": {
+            "id": { "id": "carousel" },
+            "role": "group",
+            "aria-label": { "setting": "name" },
+            "data-autoplay": { "setting": "autoplay", "map": { "true": "on", "false": "" } },
+            "data-seconds": { "setting": "seconds" }
+        },
+        "variables": { "--sfpb-carousel-height": { "setting": "height", "unit": "px" } },
+        "content": [
+            {
+                "tag": "div",
+                "classes": ["carousel-inner"],
+                "attributes": { "aria-live": "polite" },
+                "content": [{ "slot": "children" }]
+            },
+            {
+                "tag": "div",
+                "classes": ["sfpb-carousel-controls"],
+                "content": [
+                    {
+                        "tag": "button",
+                        "if": { "setting": "autoplay" },
+                        "classes": ["sfpb-carousel-button", "sfpb-carousel-play"],
+                        "attributes": {
+                            "aria-label": { "setting": "startLabel" },
+                            "data-start": { "setting": "startLabel" },
+                            "data-stop": { "setting": "stopLabel" }
+                        }
+                    },
+                    {
+                        "tag": "button",
+                        "classes": ["sfpb-carousel-button", "sfpb-carousel-previous"],
+                        "attributes": {
+                            "data-bs-target": { "target": "carousel" },
+                            "data-bs-slide": "prev",
+                            "aria-label": { "setting": "previousLabel" }
+                        }
+                    },
+                    {
+                        "tag": "div",
+                        "classes": ["carousel-indicators"],
+                        "content": [{ "slot": "labels" }]
+                    },
+                    {
+                        "tag": "button",
+                        "classes": ["sfpb-carousel-button", "sfpb-carousel-next"],
+                        "attributes": {
+                            "data-bs-target": { "target": "carousel" },
+                            "data-bs-slide": "next",
+                            "aria-label": { "setting": "nextLabel" }
+                        }
+                    }
+                ]
+            }
+        ]
+    }
+}

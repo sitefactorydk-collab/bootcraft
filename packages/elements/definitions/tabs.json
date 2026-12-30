@@ -1,0 +1,60 @@
+{
+    "type": "tabs",
+    "version": 1,
+    "title": "Tabs",
+    "description": "Several panels in the same place, of which visitors see one at a time. It contains only tabs. For content that everybody should read, use sections or an accordion instead.",
+    "group": "content",
+    "children": ["tab"],
+    "groups": { "texts": { "title": "Texts for screen readers" } },
+    "assets": { "styles": ["icon.css", "tabs.css"], "bootstrap": ["tab"] },
+    "settings": {
+        "look": {
+            "type": "choice",
+            "title": "Look",
+            "description": "How the tabs above the panels look.",
+            "control": "buttons",
+            "options": [
+                { "value": "tabs", "title": "Tabs" },
+                { "value": "pills", "title": "Buttons" },
+                { "value": "underline", "title": "Underlined" }
+            ],
+            "default": "tabs"
+        },
+        "justified": {
+            "type": "boolean",
+            "title": "Use the full width",
+            "description": "All tabs get the same width and together fill the line.",
+            "default": false
+        },
+        "name": {
+            "type": "text",
+            "title": "Name",
+            "description": "Says what the tabs are about, for people who cannot see them.",
+            "group": "texts",
+            "maxLength": 200,
+            "default": "",
+            "example": "Our services"
+        }
+    },
+    "template": {
+        "tag": "div",
+        "classes": ["sfpb-tabs"],
+        "content": [
+            {
+                "tag": "ul",
+                "classes": [
+                    "nav",
+                    { "setting": "look", "class": "nav-{value}" },
+                    { "setting": "justified", "map": { "true": "nav-justified", "false": "" } }
+                ],
+                "attributes": { "role": "tablist", "aria-label": { "setting": "name" } },
+                "content": [{ "slot": "labels" }]
+            },
+            {
+                "tag": "div",
+                "classes": ["tab-content"],
+                "content": [{ "slot": "children" }]
+            }
+        ]
+    }
+}

@@ -181,10 +181,10 @@ final class ToolsTest extends TestCase
         foreach ($this->call('list_elements', ['types' => $types])['elements'] as $element) {
             $example = [$element['example']];
 
-            foreach (['column' => 'row', 'row' => 'section', '*' => 'section'] as $inside => $parent) {
-                if ($inside === $example[0]['type'] || ($inside === '*' && $example[0]['type'] !== 'section')) {
-                    $example = [['type' => $parent, 'children' => $example]];
-                }
+            $parents = ['column' => 'row', 'accordion-item' => 'accordion', 'tab' => 'tabs', 'slide' => 'carousel'];
+
+            while ($example[0]['type'] !== 'section') {
+                $example = [['type' => $parents[$example[0]['type']] ?? 'section', 'children' => $example]];
             }
 
             self::assertArrayHasKey('html', $this->call('preview_page', ['elements' => $example], $access));

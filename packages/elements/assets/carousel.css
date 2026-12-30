@@ -1,0 +1,182 @@
+.sfpb-carousel {
+  --sfpb-carousel-now: var(--sfpb-carousel-height, 0);
+
+  margin-bottom: 1rem;
+}
+
+.sfpb-carousel .sfpb-slide {
+  display: flex;
+  min-height: var(--sfpb-carousel-now);
+}
+
+/* Room for the shadows and outlines at the edge, which the slides would cut off. */
+.sfpb-carousel .sfpb-slide-content {
+  width: 100%;
+  min-width: 0;
+  padding: 0.25rem;
+}
+
+.sfpb-carousel .sfpb-slide-content > :last-child {
+  margin-bottom: 0;
+}
+
+/* The buttons stand below the slides, where they are easy to see on every image. */
+.sfpb-carousel-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.carousel-inner:empty + .sfpb-carousel-controls {
+  display: none;
+}
+
+.sfpb-carousel-button {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 1px solid currentcolor;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+}
+
+.sfpb-carousel-button:hover {
+  box-shadow: inset 0 0 0 1px currentcolor;
+}
+
+.sfpb-carousel-button:focus-visible,
+.sfpb-carousel .carousel-indicators [data-bs-target]:focus-visible {
+  outline: 3px solid currentcolor;
+  outline-offset: 2px;
+}
+
+.sfpb-carousel-button::before {
+  width: 0.625rem;
+  height: 0.625rem;
+  content: '';
+}
+
+.sfpb-carousel-previous::before,
+.sfpb-carousel-next::before {
+  border: solid currentcolor;
+  border-width: 2px 2px 0 0;
+}
+
+.sfpb-carousel-previous::before {
+  margin-left: 0.25rem;
+  transform: rotate(-135deg);
+}
+
+.sfpb-carousel-next::before {
+  margin-right: 0.25rem;
+  transform: rotate(45deg);
+}
+
+/* Arrows that point the right way in every reading direction. */
+.sfpb-carousel-controls:dir(rtl) :is(.sfpb-carousel-previous, .sfpb-carousel-next) {
+  scale: -1 1;
+}
+
+/* A triangle to start, and two bars to stop. */
+.sfpb-carousel-play::before {
+  width: 0;
+  height: 0;
+  margin-left: 0.1875rem;
+  border: solid transparent;
+  border-width: 0.4375rem 0 0.4375rem 0.6875rem;
+  border-left-color: currentcolor;
+}
+
+.sfpb-carousel-play.is-moving::before {
+  width: 0.6875rem;
+  height: 0.75rem;
+  margin: 0;
+  border: solid currentcolor;
+  border-width: 0 0.1875rem;
+}
+
+/* Bootstrap puts thin white lines on the slides. These are dots, large enough for a finger. */
+.sfpb-carousel .carousel-indicators {
+  position: static;
+  flex-wrap: wrap;
+  margin: 0;
+}
+
+.sfpb-carousel .carousel-indicators [data-bs-target] {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  text-indent: 0;
+  opacity: 1;
+}
+
+.sfpb-carousel .carousel-indicators [data-bs-target]::before {
+  box-sizing: border-box;
+  width: 0.75rem;
+  height: 0.75rem;
+  border: 2px solid currentcolor;
+  border-radius: 50%;
+  content: '';
+}
+
+.sfpb-carousel .carousel-indicators .active::before {
+  background: currentcolor;
+}
+
+@media (min-width: 576px) {
+  .sfpb-carousel {
+    --sfpb-carousel-now: var(--sfpb-carousel-height-sm, 0);
+  }
+}
+
+@media (min-width: 768px) {
+  .sfpb-carousel {
+    --sfpb-carousel-now: var(--sfpb-carousel-height-md, 0);
+  }
+}
+
+@media (min-width: 992px) {
+  .sfpb-carousel {
+    --sfpb-carousel-now: var(--sfpb-carousel-height-lg, 0);
+  }
+}
+
+@media (min-width: 1200px) {
+  .sfpb-carousel {
+    --sfpb-carousel-now: var(--sfpb-carousel-height-xl, 0);
+  }
+}
+
+@media (min-width: 1400px) {
+  .sfpb-carousel {
+    --sfpb-carousel-now: var(--sfpb-carousel-height-xxl, 0);
+  }
+}
+
+/* Without JavaScript, all slides stand below each other. */
+@media (scripting: none) {
+  .sfpb-carousel .carousel-item {
+    display: block;
+    float: none;
+    margin: 0 0 1rem;
+    opacity: 1;
+  }
+
+  .sfpb-carousel-controls {
+    display: none;
+  }
+}

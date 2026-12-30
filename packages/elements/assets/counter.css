@@ -1,0 +1,14 @@
+.sfpb-counter {
+  margin-bottom: 1rem;
+}
+
+.sfpb-counter p {
+  margin: 0;
+}
+
+.sfpb-counter .sfpb-counter-number {
+  font-size: 2.75em;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}

@@ -17,9 +17,9 @@ interface Actions {
 /** All elements that can be added, in groups, with a search. */
 export function elementList(elements: Elements, translate: Translate, actions: Actions): HTMLElement[] {
   const groups = [
-    { title: translate('layoutElements'), has: ({ group }: Definition) => group === 'layout' },
-    { title: translate('contentElements'), has: ({ group, type }: Definition) => group !== 'layout' && !isExtra(type) },
-    { title: translate('moreElements'), has: ({ group, type }: Definition) => group !== 'layout' && isExtra(type) },
+    { title: translate('layoutElements'), has: ({ type }: Definition) => elements.isLayout(type) },
+    { title: translate('contentElements'), has: ({ type }: Definition) => !elements.isLayout(type) && !isExtra(type) },
+    { title: translate('moreElements'), has: ({ type }: Definition) => !elements.isLayout(type) && isExtra(type) },
   ].map(({ title, has }) => {
     const items = elements
       .all()

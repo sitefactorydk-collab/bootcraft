@@ -24,6 +24,7 @@ final class Scope
      * @param string                 $loop      The positions in the loops around, such as "-0-2".
      * @param StyleClasses|null      $styles    Null if the element has no styles.
      * @param int                    $position  The position in the innermost loop, from 0.
+     * @param Place                  $place     Where the element is.
      */
     public function __construct(
         public readonly array $settings,
@@ -31,7 +32,8 @@ final class Scope
         private readonly string $elementId,
         private readonly string $loop = '',
         public readonly ?StyleClasses $styles = null,
-        public readonly int $position = 0
+        public readonly int $position = 0,
+        public readonly Place $place = new Place()
     ) {
     }
 
@@ -46,7 +48,8 @@ final class Scope
             $props + $this->props,
             $this->elementId,
             "$this->loop-$position",
-            position: $position
+            position: $position,
+            place: $this->place
         );
     }
 
@@ -55,6 +58,14 @@ final class Scope
      */
     public function id(string $name): string
     {
-        return "sfpb-$this->elementId-$name$this->loop";
+        return self::idOf($this->elementId, $name) . $this->loop;
+    }
+
+    /**
+     * An id in the HTML of another element. It cannot be in a loop there.
+     */
+    public static function idOf(string $elementId, string $name): string
+    {
+        return "sfpb-$elementId-$name";
     }
 }

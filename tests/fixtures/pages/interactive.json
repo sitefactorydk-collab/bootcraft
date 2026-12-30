@@ -1,0 +1,371 @@
+{
+    "schemaVersion": 2,
+    "root": [
+        {
+            "id": "s1",
+            "type": "section",
+            "version": 1,
+            "props": {},
+            "children": [
+                {
+                    "id": "a1",
+                    "type": "accordion",
+                    "version": 1,
+                    "props": {
+                        "onlyOne": true
+                    },
+                    "children": [
+                        {
+                            "id": "a2",
+                            "type": "accordion-item",
+                            "version": 1,
+                            "props": {
+                                "title": "Do you deliver on <Saturdays>?",
+                                "open": true
+                            },
+                            "styles": {
+                                "backgroundColor": {
+                                    "base": "#eeeeee"
+                                }
+                            },
+                            "children": [
+                                {
+                                    "id": "a3",
+                                    "type": "text",
+                                    "version": 1,
+                                    "props": {
+                                        "content": "<p>Yes.</p>"
+                                    },
+                                    "children": []
+                                },
+                                {
+                                    "id": "a4",
+                                    "type": "row",
+                                    "version": 1,
+                                    "props": {},
+                                    "children": [
+                                        {
+                                            "id": "a5",
+                                            "type": "column",
+                                            "version": 1,
+                                            "props": {
+                                                "span": {
+                                                    "base": 12,
+                                                    "md": 6
+                                                }
+                                            },
+                                            "children": [
+                                                {
+                                                    "id": "a6",
+                                                    "type": "text",
+                                                    "version": 1,
+                                                    "props": {
+                                                        "content": "<p>Left</p>"
+                                                    },
+                                                    "children": []
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "id": "a7",
+                            "type": "accordion-item",
+                            "version": 1,
+                            "props": {
+                                "title": "Closed item",
+                                "level": 4
+                            },
+                            "children": [
+                                {
+                                    "id": "a8",
+                                    "type": "text",
+                                    "version": 1,
+                                    "props": {
+                                        "content": "<p>Hidden at first.</p>"
+                                    },
+                                    "children": []
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "id": "b1",
+                    "type": "accordion",
+                    "version": 1,
+                    "props": {
+                        "flush": true
+                    },
+                    "children": [
+                        {
+                            "id": "b2",
+                            "type": "accordion-item",
+                            "version": 1,
+                            "props": {},
+                            "children": []
+                        }
+                    ]
+                },
+                {
+                    "id": "t1",
+                    "type": "tabs",
+                    "version": 1,
+                    "props": {
+                        "look": "pills",
+                        "justified": true,
+                        "name": "Our \"services\""
+                    },
+                    "children": [
+                        {
+                            "id": "t2",
+                            "type": "tab",
+                            "version": 1,
+                            "props": {
+                                "title": "Repairs & more",
+                                "icon": "tools"
+                            },
+                            "children": [
+                                {
+                                    "id": "t3",
+                                    "type": "text",
+                                    "version": 1,
+                                    "props": {
+                                        "content": "<p>Repairs</p>"
+                                    },
+                                    "children": []
+                                }
+                            ]
+                        },
+                        {
+                            "id": "t4",
+                            "type": "tab",
+                            "version": 1,
+                            "props": {
+                                "title": "Hire"
+                            },
+                            "styles": {
+                                "paddingTop": {
+                                    "base": 8
+                                }
+                            },
+                            "children": [
+                                {
+                                    "id": "u1",
+                                    "type": "tabs",
+                                    "version": 1,
+                                    "props": {},
+                                    "children": [
+                                        {
+                                            "id": "u2",
+                                            "type": "tab",
+                                            "version": 1,
+                                            "props": {
+                                                "title": "Bikes"
+                                            },
+                                            "children": [
+                                                {
+                                                    "id": "u3",
+                                                    "type": "text",
+                                                    "version": 1,
+                                                    "props": {
+                                                        "content": "<p>Bikes</p>"
+                                                    },
+                                                    "children": []
+                                                }
+                                            ]
+                                        },
+                                        {
+                                            "id": "u4",
+                                            "type": "tab",
+                                            "version": 1,
+                                            "props": {
+                                                "title": "Boats"
+                                            },
+                                            "children": [
+                                                {
+                                                    "id": "u5",
+                                                    "type": "text",
+                                                    "version": 1,
+                                                    "props": {
+                                                        "content": "<p>Boats</p>"
+                                                    },
+                                                    "children": []
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "id": "c1",
+                    "type": "carousel",
+                    "version": 1,
+                    "props": {
+                        "name": "Photos",
+                        "height": {
+                            "base": 120,
+                            "md": 240
+                        },
+                        "fade": true,
+                        "autoplay": true,
+                        "seconds": 5
+                    },
+                    "children": [
+                        {
+                            "id": "c2",
+                            "type": "slide",
+                            "version": 1,
+                            "props": {
+                                "title": "Summer",
+                                "align": "end"
+                            },
+                            "styles": {
+                                "backgroundColor": {
+                                    "base": "#dddddd"
+                                }
+                            },
+                            "children": [
+                                {
+                                    "id": "c3",
+                                    "type": "heading",
+                                    "version": 1,
+                                    "props": {
+                                        "text": "Summer",
+                                        "level": 3
+                                    },
+                                    "children": []
+                                }
+                            ]
+                        },
+                        {
+                            "id": "c4",
+                            "type": "slide",
+                            "version": 1,
+                            "props": {
+                                "title": "Winter"
+                            },
+                            "children": [
+                                {
+                                    "id": "c5",
+                                    "type": "heading",
+                                    "version": 1,
+                                    "props": {
+                                        "text": "Winter",
+                                        "level": 3
+                                    },
+                                    "children": []
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "id": "c6",
+                    "type": "carousel",
+                    "version": 1,
+                    "props": {},
+                    "children": []
+                },
+                {
+                    "id": "m1",
+                    "type": "modal",
+                    "version": 1,
+                    "props": {
+                        "label": "Ingredients",
+                        "style": "outline",
+                        "size": "small",
+                        "title": "What is <in> it",
+                        "width": "large",
+                        "centered": true
+                    },
+                    "styles": {
+                        "marginTop": {
+                            "base": 16
+                        }
+                    },
+                    "children": [
+                        {
+                            "id": "m2",
+                            "type": "text",
+                            "version": 1,
+                            "props": {
+                                "content": "<p>Flour and water.</p>"
+                            },
+                            "children": []
+                        }
+                    ]
+                },
+                {
+                    "id": "m3",
+                    "type": "modal",
+                    "version": 1,
+                    "props": {
+                        "label": "",
+                        "title": ""
+                    },
+                    "children": []
+                },
+                {
+                    "id": "p1",
+                    "type": "progress",
+                    "version": 1,
+                    "props": {
+                        "label": "Roof",
+                        "value": 72,
+                        "color": "success",
+                        "size": "large",
+                        "striped": true
+                    },
+                    "children": []
+                },
+                {
+                    "id": "p2",
+                    "type": "progress",
+                    "version": 1,
+                    "props": {
+                        "value": 0,
+                        "showValue": false
+                    },
+                    "children": []
+                },
+                {
+                    "id": "n1",
+                    "type": "counter",
+                    "version": 1,
+                    "props": {
+                        "number": "1,250+",
+                        "label": "customers",
+                        "align": {
+                            "base": "start",
+                            "lg": "end"
+                        }
+                    },
+                    "children": []
+                },
+                {
+                    "id": "n2",
+                    "type": "counter",
+                    "version": 1,
+                    "props": {
+                        "number": "24/7",
+                        "animate": false
+                    },
+                    "children": []
+                },
+                {
+                    "id": "n3",
+                    "type": "counter",
+                    "version": 1,
+                    "props": {},
+                    "children": []
+                }
+            ]
+        }
+    ]
+}

@@ -1,0 +1,111 @@
+{
+    "type": "progress",
+    "version": 1,
+    "title": "Progress bar",
+    "description": "A bar that shows how much of something is reached, in percent, for example of a donation goal.",
+    "group": "content",
+    "children": [],
+    "assets": { "styles": ["progress.css"] },
+    "settings": {
+        "label": {
+            "type": "text",
+            "title": "Label",
+            "description": "Says what the bar is about. It stands above the bar.",
+            "maxLength": 200,
+            "default": "Progress",
+            "example": "Donations for the new roof"
+        },
+        "value": {
+            "type": "integer",
+            "title": "Percent",
+            "description": "How much is reached, from 0 to 100.",
+            "control": "slider",
+            "min": 0,
+            "max": 100,
+            "default": 50,
+            "example": 72
+        },
+        "showValue": {
+            "type": "boolean",
+            "title": "Show the number",
+            "description": "Shows the percentage at the end of the line above the bar.",
+            "default": true
+        },
+        "color": {
+            "type": "choice",
+            "title": "Colour",
+            "description": "The colour's role on the site. The template decides the actual colour.",
+            "options": [
+                { "value": "primary", "title": "Primary" },
+                { "value": "secondary", "title": "Secondary" },
+                { "value": "success", "title": "Success" },
+                { "value": "danger", "title": "Danger" },
+                { "value": "warning", "title": "Warning" },
+                { "value": "info", "title": "Info" },
+                { "value": "light", "title": "Light" },
+                { "value": "dark", "title": "Dark" }
+            ],
+            "default": "primary"
+        },
+        "size": {
+            "type": "choice",
+            "title": "Height",
+            "description": "The height of the bar.",
+            "control": "buttons",
+            "options": [
+                { "value": "small", "title": "Small" },
+                { "value": "medium", "title": "Medium" },
+                { "value": "large", "title": "Large" }
+            ],
+            "default": "medium"
+        },
+        "striped": {
+            "type": "boolean",
+            "title": "Stripes",
+            "description": "Puts stripes over the colour. They do not move.",
+            "default": false
+        }
+    },
+    "template": {
+        "tag": "div",
+        "classes": ["sfpb-progress"],
+        "variables": { "--sfpb-progress": { "setting": "value", "unit": "%" } },
+        "content": [
+            {
+                "tag": "div",
+                "classes": ["d-flex", "justify-content-between", "mb-1"],
+                "attributes": { "aria-hidden": "true" },
+                "content": [
+                    { "tag": "span", "content": [{ "text": "label" }] },
+                    {
+                        "tag": "span",
+                        "if": { "setting": "showValue" },
+                        "classes": ["sfpb-progress-value"],
+                        "content": [{ "text": "value" }]
+                    }
+                ]
+            },
+            {
+                "tag": "div",
+                "classes": ["progress", { "setting": "size", "class": "sfpb-progress-{value}" }],
+                "attributes": {
+                    "role": "progressbar",
+                    "aria-label": { "setting": "label" },
+                    "aria-valuenow": { "setting": "value" },
+                    "aria-valuemin": "0",
+                    "aria-valuemax": "100"
+                },
+                "content": [
+                    {
+                        "tag": "div",
+                        "classes": [
+                            "progress-bar",
+                            { "setting": "color", "class": "bg-{value}" },
+                            { "setting": "striped", "map": { "true": "progress-bar-striped", "false": "" } }
+                        ]
+                    }
+                ]
+            }
+        ]
+    }
+}

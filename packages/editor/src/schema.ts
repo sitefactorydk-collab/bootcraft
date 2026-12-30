@@ -48,6 +48,8 @@ export interface Definition {
   /** The names of the styles that it can have. */
   styles: string[];
   template: TemplateNode;
+  /** What the element around it shows of this one in another place, such as the tab of a panel. */
+  label?: TemplateNode;
 }
 
 export interface Icon {
@@ -151,6 +153,7 @@ export interface Setting {
 export type Condition =
   | { setting: string; is?: unknown; isNot?: unknown }
   | { position: 'first' | 'later' }
+  | { current: boolean }
   | { any: (Condition | Condition[])[] };
 
 export type ClassEntry =
@@ -163,7 +166,14 @@ export type ClassEntry =
       omitBase?: unknown;
     };
 
-export type AttributeValue = string | true | { id: string } | { setting: string; map?: Record<string, string> };
+export type AttributeValue =
+  | string
+  | true
+  | { id: string; if?: Condition | Condition[] }
+  | { target: string; of?: 'parent' }
+  | { place: true }
+  | { current: Record<'true' | 'false', string> }
+  | { setting: string; map?: Record<string, string> };
 
 /** See docs/element-definitions.md. PHP has checked every template before it gets here. */
 export interface TemplateNode {
@@ -174,7 +184,7 @@ export interface TemplateNode {
   icon?: string;
   /** The setting with raw HTML. */
   html?: string;
-  slot?: string;
+  slot?: 'children' | 'labels';
   tag?: string | { setting: string; map: Record<string, string> };
   link?: string;
   /** The setting with the file of an image, a video or its captions. */
@@ -206,6 +216,8 @@ export type Props = Record<string, unknown>;
 /** Finds definitions, and answers what may go where. */
 export class Elements {
   private readonly byType: Map<string, Definition>;
+  /** Sections and what they are divided into, from the outside to the inside. */
+  private readonly layout: string[];
 
   /**
    * @param unavailable The ids of the elements that the server cannot use as they were saved.
@@ -224,7 +236,35 @@ export class Elements {
       layout.push(...(all.get(type)?.children ?? []).filter((child) => all.has(child) && !layout.includes(child)));
     }
 
-    this.byType = new Map([...layout, ...all.keys()].map((type) => [type, all.get(type) as Definition]));
+    this.layout = layout;
+    // Parts of an element, such as the items of an accordion, come right after it.
+    const others = [...all.values()].flatMap(({ type, group, children }) =>
+      group === 'layout' ? [] : [type, ...children.filter((child) => all.has(child) && !layout.includes(child))],
+    );
+    this.byType = new Map([...layout, ...others, ...all.keys()].map((type) => [type, all.get(type) as Definition]));
+  }
+
+  /** Whether it is a section or something that divides one. */
+  isLayout(type: string): boolean {
+    return this.layout.includes(type);
+  }
+
+  /** The only type that an element can contain, or undefined if there is a choice. */
+  partOf(type: string): string | undefined {
+    const { children = [] } = this.get(type) ?? {};
+
+    return children.length === 1 && this.byType.has(children[0] as string) ? children[0] : undefined;
+  }
+
+  /**
+   * What an element needs around it to come closer to the top level of the page: a tab needs tabs, and those a section.
+   */
+  parentFor(type: string): string {
+    if (this.allows('section', type)) {
+      return 'section';
+    }
+
+    return this.all().find((definition) => definition.children.includes(type))?.type ?? 'section';
   }
 
   get(type: string): Definition | undefined {

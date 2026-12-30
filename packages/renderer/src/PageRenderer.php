@@ -51,7 +51,7 @@ final class PageRenderer
 
     public function render(Page $page): string
     {
-        return $this->nodes($page->root, new PageIds());
+        return $this->nodes($page->root, new PageIds())[0];
     }
 
     /**
@@ -66,29 +66,45 @@ final class PageRenderer
     /**
      * Elements are separated by a line break. Browsers show it as a space, which keeps two buttons apart.
      *
-     * @param Node[] $nodes
+     * @param Node[]      $nodes
+     * @param string|null $parent The id of the element around them.
+     *
+     * @return array{string, string} The elements, and their labels.
      */
-    private function nodes(array $nodes, PageIds $ids): string
+    private function nodes(array $nodes, PageIds $ids, ?string $parent = null): array
     {
-        $html = [];
+        $html     = [];
+        $labels   = '';
+        $position = 0;
 
         foreach ($nodes as $node) {
             $definition = $node->unavailable === null ? $this->registry->get($node->type) : null;
 
             if ($definition !== null) {
-                $html[] = $this->element($definition, $node, $this->nodes($node->children, $ids), $ids);
+                $inside = $this->nodes($node->children, $ids, $node->id);
+                $place  = new Place($parent, $position++);
+
+                [$html[], $label] = $this->element($definition, $node, $inside, $ids, $place);
+                $labels          .= $label;
             }
         }
 
-        return implode("\n", array_filter($html, static fn (string $part): bool => $part !== ''));
+        return [implode("\n", array_filter($html, static fn (string $part): bool => $part !== '')), $labels];
     }
 
     /**
      * The PHP of an add-on can fail in any way. The rest of the page, and the element itself, must not depend on it.
+     *
+     * @param array{string, string} $inside The elements inside, and their labels.
+     *
+     * @return array{string, string} The element and its label.
      */
-    private function element(Definition $definition, Node $node, string $children, PageIds $ids): string
+    private function element(Definition $definition, Node $node, array $inside, PageIds $ids, Place $place): array
     {
         $styles = StyleClasses::of($definition, $node);
+        $render = fn (array $props): string
+            => $this->templates->render($definition, $props, $inside[0], $node->id, $styles, $place, $inside[1]);
+        $label  = fn (array $props): string => $this->templates->label($definition, $props, $node->id, $place);
 
         try {
             $output = $this->outputs?->getOutput($node->type);
@@ -96,9 +112,8 @@ final class PageRenderer
             if ($output !== null) {
                 $context = new ElementContext($node->id, $this->links, $ids, $this->media);
                 $props   = $output->prepare($node->props, $context) + $node->props;
-                $html    = $this->templates->render($definition, $props, $children, $node->id, $styles);
 
-                return $output->finish($html, $props, $context);
+                return [$output->finish($render($props), $props, $context), $label($props)];
             }
         } catch (Throwable $e) {
             if ($this->onError !== null) {
@@ -106,6 +121,6 @@ final class PageRenderer
             }
         }
 
-        return $this->templates->render($definition, $node->props, $children, $node->id, $styles);
+        return [$render($node->props), $label($node->props)];
     }
 }

@@ -1,0 +1,184 @@
+{
+    "type": "modal",
+    "version": 1,
+    "title": "Modal",
+    "description": "A button that opens a window in front of the page, for example with details or terms. The window can hold any content. Without a label for the button, nothing opens it. Do not put a modal into another one.",
+    "group": "content",
+    "children": ["row", "@content"],
+    "styles": ["@spacing", "@visibility"],
+    "groups": { "window": { "title": "Window" } },
+    "assets": { "styles": ["modal.css"], "scripts": ["modal.js"], "bootstrap": ["modal"] },
+    "settings": {
+        "label": {
+            "type": "text",
+            "title": "Label",
+            "description": "The text on the button. It should say what opens.",
+            "maxLength": 200,
+            "default": "Open",
+            "example": "Show the ingredients"
+        },
+        "color": {
+            "type": "choice",
+            "title": "Colour",
+            "description": "The colour's role on the site. The template decides the actual colour.",
+            "options": [
+                { "value": "primary", "title": "Primary" },
+                { "value": "secondary", "title": "Secondary" },
+                { "value": "success", "title": "Success" },
+                { "value": "danger", "title": "Danger" },
+                { "value": "warning", "title": "Warning" },
+                { "value": "info", "title": "Info" },
+                { "value": "light", "title": "Light" },
+                { "value": "dark", "title": "Dark" }
+            ],
+            "default": "primary"
+        },
+        "style": {
+            "type": "choice",
+            "title": "Style",
+            "description": "Solid fills the button. Outline shows only a border; in the colours warning, info and light it is hard to read on a light background.",
+            "control": "buttons",
+            "options": [{ "value": "solid", "title": "Solid" }, { "value": "outline", "title": "Outline" }],
+            "default": "solid"
+        },
+        "size": {
+            "type": "choice",
+            "title": "Size",
+            "description": "The size of the button.",
+            "control": "buttons",
+            "options": [
+                { "value": "small", "title": "Small" },
+                { "value": "medium", "title": "Medium" },
+                { "value": "large", "title": "Large" }
+            ],
+            "default": "medium"
+        },
+        "title": {
+            "type": "text",
+            "title": "Title",
+            "description": "Stands at the top of the window. If it is empty, screen readers use the text of the button.",
+            "group": "window",
+            "maxLength": 300,
+            "default": "",
+            "example": "Ingredients"
+        },
+        "width": {
+            "type": "choice",
+            "title": "Width",
+            "description": "How wide the window can become. On small screens, it always uses nearly the whole width.",
+            "group": "window",
+            "options": [
+                { "value": "small", "title": "Small" },
+                { "value": "medium", "title": "Medium" },
+                { "value": "large", "title": "Large" },
+                { "value": "extraLarge", "title": "Extra large" }
+            ],
+            "default": "medium"
+        },
+        "centered": {
+            "type": "boolean",
+            "title": "In the middle",
+            "description": "Shows the window in the middle of the screen instead of near the top.",
+            "group": "window",
+            "default": false
+        },
+        "closeLabel": {
+            "type": "text",
+            "title": "Close",
+            "description": "The name of the button that closes the window.",
+            "group": "window",
+            "maxLength": 100,
+            "default": "Close"
+        }
+    },
+    "template": {
+        "tag": "div",
+        "classes": ["sfpb-modal"],
+        "content": [
+            {
+                "tag": "button",
+                "if": { "setting": "label" },
+                "classes": [
+                    "btn",
+                    { "setting": "color", "class": "btn-{value}", "if": { "setting": "style", "is": "solid" } },
+                    {
+                        "setting": "color",
+                        "class": "btn-outline-{value}",
+                        "if": { "setting": "style", "is": "outline" }
+                    },
+                    { "setting": "size", "map": { "small": "btn-sm", "medium": "", "large": "btn-lg" } }
+                ],
+                "attributes": {
+                    "data-bs-toggle": "modal",
+                    "data-bs-target": { "target": "window" },
+                    "aria-haspopup": "dialog"
+                },
+                "content": [{ "text": "label" }]
+            },
+            {
+                "tag": "div",
+                "classes": ["modal", "fade"],
+                "attributes": {
+                    "id": { "id": "window" },
+                    "tabindex": "-1",
+                    "aria-labelledby": { "id": "title", "if": { "setting": "title" } },
+                    "aria-label": { "setting": "label" },
+                    "aria-hidden": "true"
+                },
+                "content": [
+                    {
+                        "tag": "div",
+                        "classes": [
+                            "modal-dialog",
+                            "modal-dialog-scrollable",
+                            {
+                                "setting": "width",
+                                "map": {
+                                    "small": "modal-sm",
+                                    "medium": "",
+                                    "large": "modal-lg",
+                                    "extraLarge": "modal-xl"
+                                }
+                            },
+                            { "setting": "centered", "map": { "true": "modal-dialog-centered", "false": "" } }
+                        ],
+                        "content": [
+                            {
+                                "tag": "div",
+                                "classes": ["modal-content"],
+                                "content": [
+                                    {
+                                        "tag": "div",
+                                        "classes": ["modal-header"],
+                                        "content": [
+                                            {
+                                                "tag": "h2",
+                                                "if": { "setting": "title" },
+                                                "classes": ["modal-title", "h5"],
+                                                "attributes": { "id": { "id": "title" } },
+                                                "content": [{ "text": "title" }]
+                                            },
+                                            {
+                                                "tag": "button",
+                                                "classes": ["btn-close"],
+                                                "attributes": {
+                                                    "data-bs-dismiss": "modal",
+                                                    "aria-label": { "setting": "closeLabel" }
+                                                }
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "tag": "div",
+                                        "classes": ["modal-body"],
+                                        "content": [{ "slot": "children" }]
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    }
+}

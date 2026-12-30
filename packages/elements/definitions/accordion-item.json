@@ -1,0 +1,93 @@
+{
+    "type": "accordion-item",
+    "version": 1,
+    "title": "Accordion item",
+    "description": "One title of an accordion with everything that it opens. It can hold any content.",
+    "group": "layout",
+    "children": ["row", "@content"],
+    "styles": [
+        "paddingTop",
+        "paddingEnd",
+        "paddingBottom",
+        "paddingStart",
+        "@typography",
+        "@background",
+        "@border",
+        "@shadow"
+    ],
+    "settings": {
+        "title": {
+            "type": "text",
+            "title": "Title",
+            "description": "What visitors press to open the item. It should say what is inside.",
+            "maxLength": 300,
+            "default": "Item",
+            "example": "Do you deliver on Saturdays?"
+        },
+        "level": {
+            "type": "choice",
+            "title": "Heading level",
+            "description": "The place of the title in the page's outline: 2 for main parts, 3 for parts within those. It does not change the size.",
+            "options": [
+                { "value": 2, "title": "Heading 2" },
+                { "value": 3, "title": "Heading 3" },
+                { "value": 4, "title": "Heading 4" },
+                { "value": 5, "title": "Heading 5" },
+                { "value": 6, "title": "Heading 6" }
+            ],
+            "default": 3
+        },
+        "open": {
+            "type": "boolean",
+            "title": "Open at the beginning",
+            "description": "Visitors see the content of this item at once.",
+            "default": false
+        }
+    },
+    "template": {
+        "tag": "div",
+        "classes": ["accordion-item"],
+        "content": [
+            {
+                "tag": { "setting": "level", "map": { "2": "h2", "3": "h3", "4": "h4", "5": "h5", "6": "h6" } },
+                "classes": ["accordion-header"],
+                "content": [
+                    {
+                        "tag": "button",
+                        "classes": [
+                            "accordion-button",
+                            { "setting": "open", "map": { "true": "", "false": "collapsed" } }
+                        ],
+                        "attributes": {
+                            "data-bs-toggle": "collapse",
+                            "data-bs-target": { "target": "panel" },
+                            "aria-expanded": { "setting": "open", "map": { "true": "true", "false": "false" } },
+                            "aria-controls": { "id": "panel" }
+                        },
+                        "content": [{ "text": "title" }]
+                    }
+                ]
+            },
+            {
+                "tag": "div",
+                "classes": [
+                    "accordion-collapse",
+                    "collapse",
+                    { "setting": "open", "map": { "true": "show", "false": "" } }
+                ],
+                "attributes": {
+                    "id": { "id": "panel" },
+                    "data-bs-parent": { "target": "group", "of": "parent" }
+                },
+                "content": [
+                    {
+                        "tag": "div",
+                        "classes": ["accordion-body"],
+                        "styles": true,
+                        "content": [{ "slot": "children" }]
+                    }
+                ]
+            }
+        ]
+    }
+}

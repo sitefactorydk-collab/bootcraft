@@ -42,23 +42,39 @@ final class TemplateRenderer
      * @param string               $children The rendered children.
      * @param string               $id       The id of the element.
      * @param StyleClasses|null    $styles   Null if the element has no styles.
+     * @param string               $labels   The rendered labels of the children.
      */
     public function render(
         Definition $definition,
         array $props,
         string $children,
         string $id,
-        ?StyleClasses $styles = null
+        ?StyleClasses $styles = null,
+        Place $place = new Place(),
+        string $labels = ''
     ): string {
-        $scope = new Scope($definition->settings, $props, $id, styles: $styles);
+        $scope = new Scope($definition->settings, $props, $id, styles: $styles, place: $place);
 
-        return $this->node($definition->template, $scope, $children, true);
+        return $this->node($definition->template, $scope, ['children' => $children, 'labels' => $labels], true);
     }
 
     /**
-     * @param array<string, mixed> $node
+     * What the element around this one shows of it in another place, or an empty text if there is nothing.
+     *
+     * @param array<string, mixed> $props All settings of the element.
      */
-    private function node(array $node, Scope $scope, string $children, bool $isOutermost = false): string
+    public function label(Definition $definition, array $props, string $id, Place $place): string
+    {
+        return $definition->label === null
+            ? ''
+            : $this->node($definition->label, new Scope($definition->settings, $props, $id, place: $place), []);
+    }
+
+    /**
+     * @param array<string, mixed>  $node
+     * @param array<string, string> $slots
+     */
+    private function node(array $node, Scope $scope, array $slots, bool $isOutermost = false): string
     {
         if (isset($node['if']) && !self::applies($node['if'], $scope)) {
             return '';
@@ -86,11 +102,11 @@ final class TemplateRenderer
         }
 
         if (isset($node['slot'])) {
-            return $children;
+            return $slots[$node['slot']];
         }
 
         if (isset($node['each'])) {
-            return $this->each($node, $scope, $children);
+            return $this->each($node, $scope, $slots);
         }
 
         $tag = $node['tag'];
@@ -110,34 +126,36 @@ final class TemplateRenderer
             return $html;
         }
 
-        return $html . $this->content($node['content'] ?? [], $scope, $children) . "</$tag>";
+        return $html . $this->content($node['content'] ?? [], $scope, $slots) . "</$tag>";
     }
 
     /**
      * @param list<array<string, mixed>> $content
+     * @param array<string, string>      $slots
      */
-    private function content(array $content, Scope $scope, string $children): string
+    private function content(array $content, Scope $scope, array $slots): string
     {
         $html = '';
 
         foreach ($content as $child) {
-            $html .= $this->node($child, $scope, $children);
+            $html .= $this->node($child, $scope, $slots);
         }
 
         return $html;
     }
 
     /**
-     * @param array<string, mixed> $node
+     * @param array<string, mixed>  $node
+     * @param array<string, string> $slots
      */
-    private function each(array $node, Scope $scope, string $children): string
+    private function each(array $node, Scope $scope, array $slots): string
     {
         $list = $scope->settings[$node['each']]->type;
         assert($list instanceof ListType);
         $html = '';
 
         foreach (array_values($scope->props[$node['each']]) as $i => $item) {
-            $html .= $this->content($node['content'], $scope->inside($list->settings, $item, $i), $children);
+            $html .= $this->content($node['content'], $scope->inside($list->settings, $item, $i), $slots);
         }
 
         return $html;
@@ -199,7 +217,21 @@ final class TemplateRenderer
         }
 
         if (isset($value['id'])) {
-            return $scope->id($value['id']);
+            return isset($value['if']) && !self::applies($value['if'], $scope) ? '' : $scope->id($value['id']);
+        }
+
+        if (isset($value['target'])) {
+            return '#' . (isset($value['of'])
+                ? Scope::idOf((string) $scope->place->parent, $value['target'])
+                : $scope->id($value['target']));
+        }
+
+        if (isset($value['place'])) {
+            return (string) $scope->place->position;
+        }
+
+        if (isset($value['current'])) {
+            return $value['current'][$scope->place->isCurrent() ? 'true' : 'false'];
         }
 
         $setting = $scope->props[$value['setting']];
@@ -385,6 +417,10 @@ final class TemplateRenderer
 
         if (isset($condition['position'])) {
             return ($scope->position === 0) === ($condition['position'] === 'first');
+        }
+
+        if (isset($condition['current'])) {
+            return $scope->place->isCurrent() === $condition['current'];
         }
 
         $value = $scope->props[$condition['setting']];

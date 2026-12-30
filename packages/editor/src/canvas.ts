@@ -7,7 +7,7 @@
 import type { Component, Editor } from 'grapesjs';
 import grapesjs from 'grapesjs';
 import { childrenOf, COMPONENT_TYPE, contentOf, toComponent, toComponents } from './adapter';
-import { arrangeRoot, isAllowed, PLACEHOLDER, registerElement, SLOT } from './canvas-element';
+import { arrangeRoot, isAllowed, LABEL, OPEN, PLACEHOLDER, registerElement, SLOT } from './canvas-element';
 import type { CanvasStyles, Translate } from './host';
 import type { ResolveMedia } from './media';
 import { asStored } from './media';
@@ -25,7 +25,11 @@ export type Device = keyof typeof DEVICES;
 
 /**
  * What only the editor shows: places that are still empty, and elements that visitors do not see. Buttons, fields
- * and videos inside an element do nothing here, so a click on them selects the element.
+ * and videos inside an element do nothing here, so a click on them selects the element. Labels are the exception: a
+ * click on one selects the element that it belongs to.
+ *
+ * Items and windows of Bootstrap are closed at the beginning. While something in them is selected, they are open, and
+ * a window stands in the page, so that nothing is behind it.
  */
 const CANVAS_CSS = `
   [data-gjs-type="wrapper"] { min-height: 90vh; }
@@ -37,6 +41,15 @@ const CANVAS_CSS = `
   [${WRITING}] { outline: 2px solid #0b6b61 !important; outline-offset: 3px; cursor: text; }
   [${WRITING}='text'] { white-space: pre-wrap; }
   [data-gjs-type="${COMPONENT_TYPE}"] :is(button, input, label, summary, img, video, iframe) { pointer-events: none; }
+  [data-gjs-type="${COMPONENT_TYPE}"] [${LABEL}], [data-gjs-type="${COMPONENT_TYPE}"] [${LABEL}] button {
+    pointer-events: auto;
+  }
+  [${OPEN}] > .collapse { display: block; }
+  .fade, .carousel-item { transition: none !important; }
+  [${OPEN}]:has(> .modal) { display: block; }
+  [${OPEN}] > .modal { display: block; position: static; height: auto; overflow: visible; opacity: 1; }
+  [${OPEN}] > .modal > .modal-dialog { height: auto; min-height: 0; margin-block: 1rem; transform: none; }
+  [${OPEN}] > .modal .modal-content { max-height: none; }
   iframe[${RAW}] { display: block; width: 100%; border: 0; }
   [${PLACEHOLDER}] {
     display: inline-block; padding: .5rem .75rem; border: 1px dashed #6b7280;

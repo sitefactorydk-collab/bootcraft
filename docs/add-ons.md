@@ -366,6 +366,8 @@ Administrators see all of these in the page list. A mistake that only happens on
 
 **Languages.** The texts in the JSON file are English. Put translations into `language/da-DK/plg_sfpagebuilder_hours.ini`, and add `<folder>language</folder>` to the files in the manifest. The keys are described under [Translations](element-definitions.md#translations): here, `COM_SFPAGEBUILDER_ELEMENT_EXAMPLE_HOURS_TITLE`.
 
+**Scripts of Bootstrap.** `"assets": { "bootstrap": ["collapse"] }` loads Joomla's own copy, on pages with your element only. Never bring a second copy: both would react to every click.
+
 **Style sheets of the template.** The template of a website can replace your files, as with every Joomla extension: `media/templates/site/cassiopeia/css/plg_sfpagebuilder_hours/hours.css`.
 
 **Accessibility.** Pages should meet WCAG 2.2 AA. Use a real `button` for everything that can be pressed, give every field a `label`, and test your element with the keyboard.
