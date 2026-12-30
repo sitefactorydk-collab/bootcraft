@@ -147,8 +147,8 @@ final class ElementToolsTest extends TestCase
 
     public function testElementsInsideEachOther(): void
     {
-        $text = ['name' => 'title', 'type' => 'text', 'title' => 'Title', 'description' => 'The title.', 'maxLength' => 50,
-            'default' => 'Tab'];
+        $text = ['name' => 'title', 'type' => 'text', 'title' => 'Title', 'description' => 'The title.',
+            'maxLength' => 50, 'default' => 'Tab'];
         $this->call('create_custom_element', [
             'name' => 'tab', 'title' => 'Tab', 'description' => 'One tab.', 'group' => 'layout',
             'children' => ['@content'], 'settings' => [$text], 'template' => ['tag' => 'details',
