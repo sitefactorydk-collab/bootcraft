@@ -132,7 +132,7 @@ test('an accordion opened in a hurry still has only one open item', async ({ adm
   await editor.load(pageOf(accordion({ onlyOne: true })));
   await page.goto(address(page));
   // The second one while the first one is still moving.
-  await page.getByRole('button', { name: 'First' }).evaluate((first) => {
+  await page.getByRole('button', { name: 'First' }).evaluate((first: HTMLElement) => {
     first.click();
     setTimeout(() => document.querySelectorAll<HTMLElement>('.accordion-button')[1]?.click(), 100);
   });
@@ -246,6 +246,8 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
 
     // It also opens and closes a second time, and with the mouse.
     await opener.click();
+    // Bootstrap does not close it while it is still opening.
+    await expect(dialog).toBeFocused();
     await dialog.getByRole('button', { name: 'Close' }).click();
     await expect(dialog).toBeHidden();
   });
