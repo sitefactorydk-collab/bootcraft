@@ -15,6 +15,8 @@
 
 Decision 0006 says that they are off. They were not: GrapesJS merges its defaults into an empty list. Its Ctrl+Z, Delete and single letters worked in the preview from version 0.4 to 0.8.1. They are now removed after the start, and a test checks it.
 
+It also moved the whole preview with the space key, unless a text field had the focus. This is off as well.
+
 This is what decision 0008 asked to look at. The layer tree, undo, and copy and paste do not work against GrapesJS. They stand beside it and use only our format. **GrapesJS stays.**
 
 ## Copy and paste

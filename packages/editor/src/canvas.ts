@@ -90,6 +90,10 @@ export function startCanvas(
   return new Promise((resolve) => {
     editor.onReady(() => {
       const wrapper = editor.getWrapper() as Component;
+      // The space key would move the whole preview, also when it is pressed on a button of the editor. In the text of
+      // a link, no space could be written.
+      document.removeEventListener('keypress', editor.Canvas.getCanvasView().onKeyPress);
+
       const accepts = (source: Component, target: Component) => isAllowed(source, target, elements);
 
       for (const event of ['mousemove', 'dragover'] as const) {

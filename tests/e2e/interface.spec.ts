@@ -155,6 +155,23 @@ test('write on the page and format the text there', async ({ administration, pag
     ),
   ]);
 
+  // Also in a link. GrapesJS would take the space key there, and move the preview.
+  await editor.canvas.getByRole('heading').click();
+  const place = await editor.wrapper.boundingBox();
+  await editor.item('Button').focus();
+  await keyboard.press('Space');
+  await keyboard.type('Go');
+  await editor.canvas.getByText('Go').dblclick();
+  await keyboard.press('ControlOrMeta+a');
+  await keyboard.type('Go to the shop');
+  await keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Desktop' }).press('Space');
+  await expect(editor.canvas.locator('.btn')).toHaveText('Go to the shop');
+  expect(await editor.wrapper.boundingBox()).toEqual(place);
+  await page.getByRole('button', { name: 'Undo' }).focus();
+  await expect(editor.panel.getByLabel('Label')).toHaveValue('Go to the shop');
+  await editor.panel.getByRole('button', { name: 'Delete' }).press('Enter');
+
   // The mouse can select text, and a click elsewhere ends the writing.
   await text.first().dblclick({ position: { x: 10, y: 10 } });
   await title1.click();
