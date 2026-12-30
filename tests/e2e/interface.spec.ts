@@ -191,8 +191,10 @@ test('build a page with the mouse, starting with any element', async ({ administ
   });
 
   await test.step('a column cannot stand alone', async () => {
+    await editor.canvas.getByRole('heading').click();
     await editor.drag(editor.item('Column'), editor.canvas.getByRole('heading'));
     await expect(editor.message).toHaveText('Column was not added. Let go where a line shows its new place.');
+    await expect(editor.panel.getByRole('heading', { name: 'Heading', level: 2 })).toBeVisible();
   });
 
   await test.step('undo and redo with the buttons', async () => {

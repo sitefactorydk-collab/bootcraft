@@ -159,6 +159,8 @@ class Shell implements PageEditor {
     this.editor.on('block:drag:stop', (component: Component | undefined) => {
       // GrapesJS gives null or undefined if nothing was dropped.
       if (component == null) {
+        // GrapesJS has cleared the selection.
+        this.select(this.selectedBefore);
         this.tell(translate('notDropped', this.draggedTitle));
       } else {
         this.dropped(component);
@@ -827,10 +829,12 @@ class Shell implements PageEditor {
   }
 
   private draggedTitle = '';
+  private selectedBefore: Component | undefined;
 
   private startDrag(type: string, event: DragEvent): void {
     this.stopWriting();
     this.draggedTitle = this.titleOf(type);
+    this.selectedBefore = this.selected;
     // Firefox needs some data. GrapesJS uses the block instead.
     event.dataTransfer?.setData('text', type);
 
