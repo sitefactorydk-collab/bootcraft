@@ -64,6 +64,8 @@ The page format stays version 2.
 - The buttons of the carousel stand below the slides. On them, as in Bootstrap, white arrows could not be seen on a light image.
 - A counter stores the number as visitors read it, such as `1,250+`. Only the digits count, so it does not matter how a language writes numbers.
 
+- **The list of tabs is a `div`, not a `ul`.** The menu module of Joomla 5.4 takes every list with the class `nav` for a menu, and adds places where the Tab key stops.
+
 ## Limits
 
 - A carousel inside a carousel and a modal inside a modal do not work, because Bootstrap does not support them. The descriptions say so.

@@ -67,7 +67,7 @@ describe('tabs in the preview', () => {
     expect(shownPanels()).toEqual(['sfpb-one-panel']);
     isLikePublicPage();
 
-    click(label('two').querySelector('button') as Element);
+    click(label('two'));
     expect(heading()).toBe('Tab');
     expect(shownPanels()).toEqual(['sfpb-two-panel']);
     expect(all('.nav-link.active').map(({ textContent }) => textContent)).toEqual(['Two']);
@@ -97,7 +97,7 @@ describe('tabs in the preview', () => {
 
   it('follow every change of the title and the order', async () => {
     await open(tabs());
-    click(label('two').querySelector('button') as Element);
+    click(label('two'));
     const input = [...container.querySelectorAll('label')].find((one) => one.textContent === 'Title')
       ?.control as HTMLInputElement;
     input.value = 'New name';

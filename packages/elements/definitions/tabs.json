@@ -41,7 +41,7 @@
         "classes": ["sfpb-tabs"],
         "content": [
             {
-                "tag": "ul",
+                "tag": "div",
                 "classes": [
                     "nav",
                     { "setting": "look", "class": "nav-{value}" },

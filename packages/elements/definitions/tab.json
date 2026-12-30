@@ -48,23 +48,16 @@
         "content": [{ "slot": "children" }]
     },
     "label": {
-        "tag": "li",
-        "classes": ["nav-item"],
-        "attributes": { "role": "presentation" },
-        "content": [
-            {
-                "tag": "button",
-                "classes": ["nav-link", { "class": "active", "if": { "current": true } }],
-                "attributes": {
-                    "id": { "id": "tab" },
-                    "role": "tab",
-                    "data-bs-toggle": "tab",
-                    "data-bs-target": { "target": "panel" },
-                    "aria-controls": { "id": "panel" },
-                    "aria-selected": { "current": { "true": "true", "false": "false" } }
-                },
-                "content": [{ "icon": "icon" }, { "tag": "span", "content": [{ "text": "title" }] }]
-            }
-        ]
+        "tag": "button",
+        "classes": ["nav-link", { "class": "active", "if": { "current": true } }],
+        "attributes": {
+            "id": { "id": "tab" },
+            "role": "tab",
+            "data-bs-toggle": "tab",
+            "data-bs-target": { "target": "panel" },
+            "aria-controls": { "id": "panel" },
+            "aria-selected": { "current": { "true": "true", "false": "false" } }
+        },
+        "content": [{ "icon": "icon" }, { "text": "title" }]
     }
 }
