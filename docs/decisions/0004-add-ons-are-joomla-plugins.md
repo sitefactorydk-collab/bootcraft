@@ -5,7 +5,7 @@
 
 ## Context
 
-The project owner wants add-ons to be installable as plugins, as with SP Page Builder. His own plugin "Example FAQ" serves as the example of what an add-on must be able to do.
+The project owner wants add-ons to be installable as plugins, as with SP Page Builder. A FAQ serves as the example of what an add-on must be able to do.
 
 ## Decision
 

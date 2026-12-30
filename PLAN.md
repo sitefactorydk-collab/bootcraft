@@ -181,7 +181,7 @@ If the project holds copies of `PLAN.md` or `README.md`, replace them with the n
 
 **Needs:** 1.5. It can be done before 2.0b.
 
-**Why:** anyone must be able to make an add-on and install it as a normal Joomla plugin, as with SP Page Builder. The project owner's plugin "Example FAQ" is the example. See [decision 0004](docs/decisions/0004-add-ons-are-joomla-plugins.md).
+**Why:** anyone must be able to make an add-on and install it as a normal Joomla plugin, as with SP Page Builder. A FAQ is the example. See [decision 0004](docs/decisions/0004-add-ons-are-joomla-plugins.md).
 
 **Build:**
 - The plugin group `sfpagebuilder`: each plugin brings one or more elements.

@@ -19,7 +19,9 @@ return new class () implements ServiceProviderInterface {
     {
         $container->set(
             PluginInterface::class,
-            static fn (): PluginInterface => new Examplefaq((array) PluginHelper::getPlugin('sfpagebuilder', 'examplefaq'))
+            static fn (): PluginInterface => new Examplefaq(
+                (array) PluginHelper::getPlugin('sfpagebuilder', 'examplefaq')
+            )
         );
     }
 };

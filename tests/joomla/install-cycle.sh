@@ -27,7 +27,7 @@ PORT="${PORT:-8090}"
 
 # The version that the update starts from. It is built from this commit.
 OLD_VERSION='0.7.1'
-OLD_COMMIT='08582d5781f67c4a92a248ea5ca8d43da934c9e1'
+OLD_COMMIT='47ce601509f79cb9ee2a759dbb19f9d5bfba0264'
 
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 WORK="$(mktemp -d)"
