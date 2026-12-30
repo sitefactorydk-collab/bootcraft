@@ -12,12 +12,21 @@ import { richTextControl } from './rich-text-control';
 import type { Group, Link, Props, Schema, Setting } from './schema';
 import { applies, byName } from './template';
 
+/** What the preview needs from the control of a text, so that both show the same while somebody writes there. */
+export interface TextControl {
+  show(value: string): void;
+  /** Formatted text: the buttons of the control now work in this part of the preview. null: no longer. */
+  writeIn?(area: HTMLElement | null): void;
+}
+
 export interface Tools {
   schema: Schema;
   richText: RichText;
   translate: Translate;
   /** Tells screen readers and everyone else what has just happened. */
   announce(message: string): void;
+  /** The controls of all texts that are not in a list, by the name of their setting. */
+  texts?: Map<string, TextControl> | undefined;
 }
 
 type Change = (value: unknown) => void;
@@ -50,7 +59,10 @@ export function settingsForm(
       onChange(setting.name, value);
     };
 
-    return { setting, element: settingControl(setting, current[setting.name], change, tools) };
+    const element = settingControl(setting, current[setting.name], change, tools);
+    element.dataset.setting = setting.name;
+
+    return { setting, element };
   });
   const rowsOf = (group?: string) => rows.filter(({ setting }) => setting.group === group);
   const sections = groups.map(({ name, title }, i) => {
@@ -145,9 +157,9 @@ function field(
     case 'color':
       return color(label, String(value), onChange, tools, describedBy);
     case 'richText':
-      return richTextControl(label, String(value), onChange, tools, describedBy);
+      return richTextControl(setting, label, String(value), onChange, tools, describedBy);
     default:
-      return text(setting, label, String(value), onChange, describedBy);
+      return text(setting, label, String(value), onChange, tools, describedBy);
   }
 }
 
@@ -184,7 +196,14 @@ function optionalField(setting: Setting, label: string, value: unknown, onChange
   );
 }
 
-function text(setting: Setting, label: string, value: string, onChange: Change, describedBy?: string): HTMLElement {
+function text(
+  setting: Setting,
+  label: string,
+  value: string,
+  onChange: Change,
+  tools: Tools,
+  describedBy?: string,
+): HTMLElement {
   const input = h('input', {
     type: 'text',
     id: uniqueId(),
@@ -193,6 +212,11 @@ function text(setting: Setting, label: string, value: string, onChange: Change, 
     input: () => onChange(input.value),
   });
   input.value = value;
+  tools.texts?.set(setting.name, {
+    show: (next) => {
+      input.value = next;
+    },
+  });
 
   return labelled(label, input);
 }
@@ -454,7 +478,7 @@ function list(setting: Setting, value: Props[], onChange: Change, tools: Tools, 
           action(translate('duplicate'), () => insert(entries.indexOf(made) + 1, structuredClone(made.value))),
           action(translate('delete'), () => remove(made)),
         ),
-        ...settingsForm(settings, [], props, change, tools),
+        ...settingsForm(settings, [], props, change, { ...tools, texts: undefined }),
       ),
     };
 

@@ -33,7 +33,9 @@ export class Administration {
   }
 
   async openPage(title: string): Promise<Editor> {
-    await this.page.goto(`${ADMIN}?option=com_sfpagebuilder`);
+    // The list shows only the first 20 pages.
+    const search = new URLSearchParams({ option: 'com_sfpagebuilder', 'filter[search]': title });
+    await this.page.goto(`${ADMIN}?${search.toString()}`);
     await this.page.getByRole('link', { name: title, exact: true }).click();
     await this.press(this.page.getByRole('button', { name: 'Edit page content' }));
 
@@ -109,14 +111,20 @@ export class Editor {
   readonly canvas: FrameLocator;
   readonly wrapper: Locator;
   readonly panel: Locator;
+  /** Whether the page is saved. */
   readonly status: Locator;
+  /** What has just happened. */
+  readonly message: Locator;
+  readonly tree: Locator;
   readonly text: Locator;
 
   constructor(readonly page: Page) {
     this.canvas = page.frameLocator('iframe[title="Page preview"]');
     this.wrapper = this.canvas.locator('[data-gjs-type="wrapper"]');
     this.panel = page.getByRole('region', { name: 'Settings' });
-    this.status = page.getByRole('status');
+    this.status = page.locator('.sfpb-status');
+    this.message = page.locator('.sfpb-message');
+    this.tree = page.getByRole('tree', { name: 'Layers' });
     this.text = this.panel.getByRole('textbox', { name: 'Text' });
   }
 

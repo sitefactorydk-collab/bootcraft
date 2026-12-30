@@ -5,17 +5,30 @@
  */
 
 import type { Component, Editor } from 'grapesjs';
-import { childrenOf, contentOf, isElement, toComponent, toPage } from './adapter';
+import type { Content } from './adapter';
+import { childrenOf, contentOf, isElement, toComponent, toNode, toPage } from './adapter';
 import type { Device } from './canvas';
-import { DEVICES, fit, show, startCanvas } from './canvas';
+import { DEVICES, fit, isOnPage, move, rootUnderPointer, show, startCanvas } from './canvas';
+import { isAllowed, redraw, spotsOf } from './canvas-element';
+import { canCopy, copy, copyOf, paste } from './clipboard';
+import type { TextControl } from './controls';
 import { firstControl, settingsForm } from './controls';
+import { ask } from './dialog';
 import { h } from './dom';
+import { elementList } from './element-list';
+import { History } from './history';
 import type { Host, Problem } from './host';
+import { LayerTree } from './layer-tree';
 import type { Page, PageNode } from './page';
-import { createForUser, createNode, isSame } from './page';
+import { createForUser, createNode, isSamePage } from './page';
 import { parse, RichText } from './rich-text';
-import type { Schema } from './schema';
+import type { Schema, Setting } from './schema';
 import { Elements } from './schema';
+import type { Action } from './shortcuts';
+import { actionFor, ariaKeys, keysFor, LISTED } from './shortcuts';
+import { tabs } from './tabs';
+import type { Spot } from './template';
+import { closeSpot, openSpot, setCursorAtEnd, writePlainText } from './writing';
 
 export interface PageEditor {
   /** The page as it would be saved now. */
@@ -23,8 +36,11 @@ export interface PageEditor {
   save(): Promise<void>;
 }
 
+/** How long a message about what has just happened stays. */
+const MESSAGE_TIME = 6000;
+
 /**
- * The full-screen editor: elements on the left, the page in the middle, settings on the right.
+ * The full-screen editor: elements and layers on the left, the page in the middle, settings on the right.
  *
  * The option "unavailable" holds the ids of elements that the server cannot use as they were saved.
  */
@@ -46,9 +62,15 @@ class Shell implements PageEditor {
 
   private readonly canvas = h('div', { class: 'sfpb-canvas' });
   private readonly emptyHint: HTMLElement;
+  private readonly history: History;
+  private readonly tree: LayerTree;
   private readonly status = h('p', { class: 'sfpb-status', role: 'status' });
+  private readonly message = h('p', { class: 'sfpb-message', role: 'status' });
   private readonly alert = h('div', { class: 'sfpb-alert', role: 'alert' });
   private readonly saveButton: HTMLButtonElement;
+  private readonly undoButton: HTMLButtonElement;
+  private readonly redoButton: HTMLButtonElement;
+  private readonly side: HTMLElement;
   private readonly panel: HTMLElement;
 
   constructor(
@@ -60,12 +82,47 @@ class Shell implements PageEditor {
   ) {
     this.richText = new RichText(elements.schema);
     this.emptyHint = h('p', { class: 'sfpb-empty', hidden: true }, host.translate('emptyPage'));
-    this.saveButton = h(
-      'button',
-      { type: 'button', class: 'sfpb-primary', click: () => void this.save() },
-      host.translate('save'),
-    );
+    this.history = new History(saved);
+    this.saveButton = this.button('save', { class: 'sfpb-primary' });
+    this.undoButton = this.button('undo');
+    this.redoButton = this.button('redo');
     this.panel = h('div', { class: 'sfpb-panel' });
+    this.tree = new LayerTree(host.translate('layers'), {
+      root: () => this.wrapper,
+      selected: () => this.selected,
+      label: (component) => this.labelOf(component),
+      select: (component) => this.select(component),
+      open: (component) => {
+        this.select(component);
+        this.focusSettings();
+      },
+      canMove: (component, parent) => isAllowed(component, parent, elements),
+      move: (component, parent, at) => {
+        const isLater = component.parent() === parent && component.index() < at;
+        this.act(() => move(component, parent, isLater ? at - 1 : at));
+        this.select(component);
+      },
+    });
+    this.side = h(
+      'section',
+      { class: 'sfpb-side', 'aria-label': host.translate('elements') },
+      ...tabs(host.translate('elements'), [
+        {
+          title: host.translate('elements'),
+          content: elementList(elements, host.translate, {
+            add: (type) => this.add(type),
+            startDrag: (type, event) => this.startDrag(type, event),
+            // Nothing was dropped if there is no effect, for example after Escape.
+            endDrag: (event) => this.editor.Blocks.endDrag(event.dataTransfer?.dropEffect === 'none'),
+          }),
+        },
+        {
+          title: host.translate('layers'),
+          content: [h('p', { class: 'sfpb-help' }, host.translate('layersHelp')), this.tree.element],
+          onShow: () => this.selected && this.tree.render(),
+        },
+      ]),
+    );
   }
 
   async start(): Promise<void> {
@@ -80,8 +137,14 @@ class Shell implements PageEditor {
       h(
         'div',
         { class: 'sfpb-main' },
-        h('section', { class: 'sfpb-side', 'aria-label': translate('elements') }, ...this.elementList()),
-        h('main', { class: 'sfpb-stage', 'aria-label': translate('canvas') }, this.canvas, this.emptyHint),
+        this.side,
+        h(
+          'main',
+          { class: 'sfpb-stage', 'aria-label': translate('canvas') },
+          this.canvas,
+          this.emptyHint,
+          this.message,
+        ),
         h('section', { class: 'sfpb-side', 'aria-label': translate('settings') }, this.panel),
       ),
     );
@@ -89,10 +152,19 @@ class Shell implements PageEditor {
     const styles = await this.host.canvasStyles();
     this.editor = await startCanvas(this.canvas, this.saved, this.elements, styles, translate);
 
-    this.editor.on('component:selected component:deselected', () => this.renderPanel());
+    this.addCommands();
+    this.editor.on('component:selected component:deselected', () => this.selectionChanged());
     this.editor.on('component:add component:remove', () => this.changed());
-    // The panel shows where the element is, and that has changed.
-    this.editor.on('component:drag:end', () => this.renderPanel());
+    this.editor.on('component:drag:end', () => this.dropped());
+    this.editor.on('block:drag:stop', (component: Component | undefined) => {
+      // GrapesJS gives null or undefined if nothing was dropped.
+      if (component == null) {
+        this.tell(translate('notDropped', this.draggedTitle));
+      } else {
+        this.dropped(component);
+      }
+    });
+    this.listen();
     new ResizeObserver(() => fit(this.editor, this.canvas)).observe(this.canvas);
     addEventListener('beforeunload', (event) => {
       if (this.isChanged()) {
@@ -101,8 +173,11 @@ class Shell implements PageEditor {
     });
 
     fit(this.editor, this.canvas);
+    // What the canvas makes of the page is where the history starts.
+    this.history.replace(this.getPage());
     this.renderPanel();
-    this.changed();
+    this.tree.render();
+    this.showState();
     this.container.inert = false;
   }
 
@@ -111,17 +186,23 @@ class Shell implements PageEditor {
   }
 
   async save(): Promise<void> {
+    await this.store();
+  }
+
+  /** @returns Whether everything is saved now. */
+  private async store(): Promise<boolean> {
     if (this.isSaving) {
-      return;
+      return false;
     }
 
     const { translate } = this.host;
+    this.commit();
     const sent = this.getPage();
 
     this.isSaving = true;
     this.saveButton.setAttribute('aria-disabled', 'true');
     this.alert.replaceChildren();
-    this.status.textContent = translate('saving');
+    this.showStatus(translate('saving'));
 
     const result = await this.host.save(sent);
 
@@ -129,22 +210,28 @@ class Shell implements PageEditor {
     this.saveButton.removeAttribute('aria-disabled');
 
     if (!result.ok) {
-      this.status.textContent = translate('notSaved');
+      this.showStatus(translate('notSaved'));
       this.showProblems(result.message, result.problems, sent);
 
-      return;
+      return false;
     }
 
     this.saved = result.page;
 
     // The site may have removed formatting. Show that, unless the user has gone on working in the meantime.
-    if (!isSame(result.page, sent) && isSame(this.getPage(), sent)) {
+    if (!isSamePage(result.page, sent) && isSamePage(this.getPage(), sent)) {
+      this.stopWriting();
       show(this.editor, result.page, this.elements);
+      this.history.replace(this.getPage());
       this.renderPanel();
+      this.tree.render();
       this.alert.replaceChildren(h('p', {}, translate('saveChanged')));
     }
 
-    this.status.textContent = translate(this.isChanged() ? 'unsaved' : 'saved');
+    const isSaved = !this.isChanged();
+    this.showStatus(translate(isSaved ? 'saved' : 'unsaved'));
+
+    return isSaved;
   }
 
   private get wrapper(): Component {
@@ -158,35 +245,510 @@ class Shell implements PageEditor {
   }
 
   private isChanged(): boolean {
-    return !isSame(this.getPage(), this.saved);
+    return !isSamePage(this.getPage(), this.saved);
   }
 
   private pendingChange = 0;
+  private changeKey: string | null = null;
 
-  private changed(): void {
-    // Several events belong to one change, and comparing a large page takes a moment.
+  /**
+   * Something is different now. Several events belong to one change, and comparing a large page takes a moment, so the
+   * rest follows a little later.
+   *
+   * @param key See History.record().
+   */
+  private changed(key: string | null = null): void {
+    this.changeKey = key;
     clearTimeout(this.pendingChange);
-    this.pendingChange = window.setTimeout(() => {
-      this.emptyHint.hidden = childrenOf(this.wrapper).length > 0;
+    this.pendingChange = window.setTimeout(() => this.commit(), 100);
+  }
 
-      if (!this.isSaving) {
-        const isChanged = this.isChanged();
-        const { translate } = this.host;
+  /** Puts everything that has changed until now into the history. */
+  private commit(): void {
+    clearTimeout(this.pendingChange);
+    this.pendingChange = 0;
+    this.wrapLoose();
 
-        if (isChanged) {
-          this.status.textContent = translate('unsaved');
-        } else if (this.status.textContent === translate('unsaved')) {
-          this.status.textContent = '';
-        }
+    if (this.history.record(this.getPage(), this.changeKey)) {
+      this.tree.render();
+      this.showState();
+    }
+
+    this.changeKey = null;
+  }
+
+  /** Does something that is one step in the history. */
+  private act(change: () => void): void {
+    this.stopWriting();
+    this.commit();
+    change();
+    this.changeKey = null;
+    this.commit();
+    this.editor.refresh();
+  }
+
+  private showState(): void {
+    const { translate } = this.host;
+
+    this.emptyHint.hidden = childrenOf(this.wrapper).length > 0;
+    this.undoButton.setAttribute('aria-disabled', String(!this.history.canUndo));
+    this.redoButton.setAttribute('aria-disabled', String(!this.history.canRedo));
+
+    if (!this.isSaving) {
+      const isChanged = this.isChanged();
+
+      if (isChanged || this.status.textContent === translate('unsaved')) {
+        this.showStatus(isChanged ? translate('unsaved') : '');
       }
-    }, 100);
+    }
+  }
+
+  /** Whether the page is saved. */
+  private showStatus(text: string): void {
+    // Screen readers would read it again.
+    if (this.status.textContent !== text) {
+      this.status.textContent = text;
+    }
+  }
+
+  private messageTimer = 0;
+
+  /** Tells what has just happened. */
+  private tell(text: string): void {
+    clearTimeout(this.messageTimer);
+    this.message.textContent = text;
+    this.messageTimer = window.setTimeout(() => (this.message.textContent = ''), MESSAGE_TIME);
+  }
+
+  /**
+   * Puts a section around everything that stands on the page without one, because it was dropped there.
+   *
+   * @param near The section that the mouse was over. Near its edge, GrapesJS takes the page itself instead.
+   */
+  private wrapLoose(near?: Component): void {
+    for (const component of childrenOf(this.wrapper)) {
+      const { type, unavailable } = contentOf(component);
+
+      if (unavailable !== null || this.elements.allows(null, type)) {
+        continue;
+      }
+
+      const at = component.index();
+
+      if (near !== undefined && near !== component && this.canContain(near, type)) {
+        move(component, near, near.index() < at ? childrenOf(near).length : 0);
+
+        continue;
+      }
+
+      const isSelected = this.selected === component;
+      const node = this.wrapped(toNode(component));
+      component.remove();
+      const inner = this.innermost(this.insert(node, { parent: this.wrapper, at }), type);
+
+      if (isSelected) {
+        this.select(inner);
+      }
+    }
+  }
+
+  private dropped(component?: Component): void {
+    if (component !== undefined && this.selected !== component) {
+      this.editor.select(component);
+    }
+
+    this.wrapLoose(rootUnderPointer(this.editor));
+    // The panel shows where the element is, and that has changed.
+    this.commit();
+    this.renderPanel();
+  }
+
+  private selectionChanged(): void {
+    if (this.writing !== null && this.selected !== this.writing.component) {
+      this.stopWriting();
+    }
+
+    this.renderPanel();
+    this.tree.render();
+  }
+
+  /** The buttons on the selected element in the preview. */
+  private addCommands(): void {
+    for (const action of ['selectParent', 'duplicate', 'delete'] as const) {
+      this.editor.Commands.add(`sfpb:${action}`, { run: () => this.run(action) });
+    }
+  }
+
+  private listen(): void {
+    const frame = this.editor.Canvas.getDocument() as Document;
+    const onKey = (event: KeyboardEvent) => {
+      // A dialog has its own keys, and an editor that was taken off the page has none.
+      if (event.defaultPrevented || !this.container.isConnected || this.container.querySelector('dialog') !== null) {
+        return;
+      }
+
+      const action = actionFor(event);
+
+      if (action !== null) {
+        event.preventDefault();
+        this.run(action);
+      } else if (this.writing !== null && event.key === 'Escape' && event.view === frame.defaultView) {
+        event.preventDefault();
+        this.stopWriting();
+      }
+    };
+
+    document.addEventListener('keydown', (event) => {
+      // GrapesJS repeats every key from the preview here.
+      if (!this.canvas.contains(event.target as Node)) {
+        onKey(event);
+      }
+    });
+    frame.addEventListener('keydown', onKey);
+    frame.addEventListener('dblclick', (event) => this.writeAt(event.target as Element));
+    // Before GrapesJS selects something else.
+    frame.addEventListener(
+      'mousedown',
+      (event) => {
+        if (this.writing?.area.contains(event.target as Node) === false) {
+          this.stopWriting();
+        }
+      },
+      true,
+    );
+    // The text buttons in the panel work on the text in the preview.
+    this.container.addEventListener('focusin', (event) => {
+      const target = event.target as Element;
+
+      if (!this.canvas.contains(target) && target.closest('.sfpb-text-tools, .sfpb-link') === null) {
+        this.stopWriting();
+      }
+    });
+  }
+
+  private run(action: Action): void {
+    // A button of the panel is a new one afterwards, and must keep the focus.
+    const focused = (document.activeElement as HTMLElement | null)?.closest<HTMLElement>('.sfpb-panel [data-action]');
+    const actions: Record<Action, () => void> = {
+      save: () => void this.save(),
+      undo: () => this.goTo('undo'),
+      redo: () => this.goTo('redo'),
+      copy: () => this.copy(),
+      cut: () => this.copy() && this.remove(),
+      paste: () => this.paste(),
+      duplicate: () => this.duplicate(),
+      delete: () => this.remove(),
+      moveUp: () => this.moveBy(-1),
+      moveDown: () => this.moveBy(1),
+      selectParent: () => this.selectParent(),
+      write: () => this.write(),
+      nextArea: () => this.nextArea(),
+      shortcuts: () => void this.showShortcuts(),
+    };
+
+    actions[action]();
+
+    if (focused != null && !focused.isConnected) {
+      const again = this.panel.querySelector<HTMLElement>(`[data-action="${focused.dataset.action}"]`);
+      (action === 'delete' ? this.panelHeading() : (again ?? this.panelHeading()))?.focus();
+    }
+  }
+
+  private goTo(direction: 'undo' | 'redo'): void {
+    const { translate } = this.host;
+    const writing = this.writing;
+    const focused = document.activeElement as HTMLElement | null;
+    const setting = focused?.closest<HTMLElement>('.sfpb-panel [data-setting]')?.dataset.setting;
+    const wasInPanel = this.panel.contains(focused);
+
+    this.stopWriting();
+    this.commit();
+    const page = this.history[direction]();
+
+    if (page === null) {
+      this.tell(translate(direction === 'undo' ? 'nothingToUndo' : 'nothingToRedo'));
+
+      return;
+    }
+
+    const before = this.selected;
+    const changed = show(this.editor, page, this.elements);
+    clearTimeout(this.pendingChange);
+
+    // Show what is different now.
+    const selected = changed ?? (before !== undefined && isOnPage(this.editor, before) ? before : undefined);
+
+    if (this.selected === selected) {
+      this.renderPanel();
+    } else {
+      this.select(selected);
+    }
+
+    this.tree.render();
+    this.showState();
+    this.editor.refresh();
+    this.tell(translate(direction === 'undo' ? 'undone' : 'redone'));
+
+    if (writing !== null && selected === writing.component) {
+      this.write();
+    } else if (wasInPanel) {
+      const row = this.panel.querySelector<HTMLElement>(`[data-setting="${setting}"]`);
+      ((row && firstControl(row)) ?? this.panelHeading())?.focus();
+    }
+  }
+
+  private copy(): boolean {
+    const component = this.selected;
+
+    if (component === undefined) {
+      return false;
+    }
+
+    this.stopWriting();
+    const node = toNode(component);
+
+    if (!canCopy(node, this.elements)) {
+      this.tell(this.host.translate('cannotCopy'));
+
+      return false;
+    }
+
+    copy(node);
+    this.tell(this.host.translate('copied', this.titleOf(node.type)));
+
+    return true;
+  }
+
+  private paste(): void {
+    const node = paste(this.elements);
+
+    if (node === null) {
+      this.tell(this.host.translate('cannotPaste'));
+
+      return;
+    }
+
+    this.put(node);
+  }
+
+  private duplicate(): void {
+    const component = this.selected;
+
+    if (component === undefined) {
+      return;
+    }
+
+    this.stopWriting();
+    const node = toNode(component);
+
+    if (!canCopy(node, this.elements)) {
+      this.tell(this.host.translate('cannotCopy'));
+
+      return;
+    }
+
+    const place = { parent: component.parent() as Component, at: component.index() + 1 };
+    let added: Component | undefined;
+    this.act(() => (added = this.insert(copyOf(node), place)));
+    this.select(added);
+    this.tell(this.host.translate('addedElement', this.titleOf(node.type)));
+  }
+
+  private remove(): void {
+    const component = this.selected;
+
+    if (component === undefined) {
+      return;
+    }
+
+    const parent = component.parent();
+    this.act(() => component.remove());
+    this.select(isElement(parent) ? parent : undefined);
+    this.tell(this.host.translate('deletedElement', this.titleOf(contentOf(component).type)));
+  }
+
+  private moveBy(by: number): void {
+    const component = this.selected;
+    const parent = component?.parent();
+    const at = (component?.index() ?? 0) + by;
+
+    if (component !== undefined && parent !== undefined && at >= 0 && at < childrenOf(parent).length) {
+      this.act(() => move(component, parent, at));
+      this.select(component);
+      this.renderPanel();
+    }
+  }
+
+  private selectParent(): void {
+    const parent = this.selected?.parent();
+
+    if (parent !== undefined) {
+      this.select(isElement(parent) ? parent : undefined);
+    }
+  }
+
+  /** The keyboard goes from the elements or layers to the settings, and then to the bar at the top. */
+  private nextArea(): void {
+    const areas = [this.side, this.panel, this.container.querySelector('.sfpb-bar') as HTMLElement];
+    const at = areas.findIndex((area) => area.contains(document.activeElement));
+    const next = areas[(at + 1) % areas.length] as HTMLElement;
+    const target =
+      next === this.panel
+        ? this.panelHeading()
+        : next === this.side
+          ? next.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')
+          : next.querySelector<HTMLElement>('button');
+    target?.focus();
+  }
+
+  private async showShortcuts(): Promise<void> {
+    const { translate } = this.host;
+    const names = (action: Action) => translate(action);
+    const list = LISTED.map((action) =>
+      h('div', {}, h('dt', {}, names(action)), h('dd', {}, h('kbd', {}, keysFor(action, translate)))),
+    );
+
+    await ask(
+      this.container,
+      translate('shortcuts'),
+      [h('p', { class: 'sfpb-help' }, translate('shortcutsHelp')), h('dl', { class: 'sfpb-keys' }, ...list)],
+      [{ text: translate('close'), value: true, isPrimary: true }],
+    );
+  }
+
+  /** The element in whose text somebody writes in the preview. */
+  private writing: { component: Component; setting: string; area: HTMLElement } | null = null;
+
+  /** The controls of the texts of the selected element. */
+  private texts = new Map<string, TextControl>();
+
+  /** A double-click. */
+  private writeAt(target: Element): void {
+    const component = this.selected;
+
+    // It is a double-click on a word that is already being written.
+    if (component === undefined || this.writing !== null || !component.getEl()?.contains(target)) {
+      return;
+    }
+
+    const spots = spotsOf(component);
+    const spot = spots.find(({ parent }) => parent.contains(target)) ?? (spots.length === 1 ? spots[0] : undefined);
+
+    // There is nothing to write in yet, or it is in a list.
+    if (spot === undefined || !this.startWriting(component, spot)) {
+      this.focusSettings();
+    }
+  }
+
+  /** With the keyboard, the cursor starts at the end. */
+  private write(): void {
+    const component = this.selected;
+    const spot = component && spotsOf(component)[0];
+
+    if (component === undefined) {
+      return;
+    }
+
+    if (spot !== undefined && this.startWriting(component, spot)) {
+      setCursorAtEnd((this.writing as unknown as { area: HTMLElement }).area);
+    } else {
+      this.focusSettings();
+    }
+  }
+
+  private startWriting(component: Component, spot: Spot): boolean {
+    const setting = this.elements
+      .get(contentOf(component).type)
+      ?.settings.find(({ name }) => name === spot.setting) as Setting;
+    const control = this.texts.get(spot.setting);
+    const area = control === undefined ? null : openSpot(spot);
+
+    if (control === undefined || area === null) {
+      return false;
+    }
+
+    this.writing = { component, setting: setting.name, area };
+
+    if (spot.kind === 'richText') {
+      control.writeIn?.(area);
+    } else {
+      const change = (text: string) => {
+        this.setSetting(component, setting.name, text);
+        control.show(text);
+      };
+      writePlainText(area, setting.maxLength ?? Infinity, change, () => this.stopWriting());
+    }
+
+    this.editor.Canvas.getWindow().focus();
+    area.focus();
+
+    return true;
+  }
+
+  private stopWriting(): void {
+    if (this.writing === null) {
+      return;
+    }
+
+    const { component, setting } = this.writing;
+    const control = this.texts.get(setting);
+    this.writing = null;
+    this.commit();
+    closeSpot();
+
+    if (isOnPage(this.editor, component)) {
+      redraw(component);
+      control?.show(String(contentOf(component).props[setting]));
+    }
+
+    control?.writeIn?.(null);
+    this.editor.refresh();
+  }
+
+  private setSetting(component: Component, name: string, value: unknown): void {
+    const { id } = contentOf(component);
+    const key = `${id}/${name}`;
+
+    if (this.pendingChange !== 0 && this.changeKey !== key) {
+      this.commit();
+    }
+
+    const content = contentOf(component);
+    const node: Content = { ...content, props: { ...content.props, [name]: value } };
+    const writing = this.writing?.component === component && this.writing.setting === name;
+    component.set({ node } as never, { writing } as never);
+    this.editor.refresh({ tools: true });
+    this.changed(key);
+  }
+
+  /** A button for something that also has a shortcut. */
+  private button(action: Action, attributes: Record<string, string> = {}, text = this.host.translate(action)) {
+    return h(
+      'button',
+      {
+        type: 'button',
+        title: `${this.host.translate(action)} (${keysFor(action, this.host.translate)})`,
+        'aria-keyshortcuts': ariaKeys(action),
+        'data-action': action,
+        click: (event: MouseEvent) => {
+          // Safari does not do that by itself.
+          (event.currentTarget as HTMLElement).focus();
+          this.run(action);
+        },
+        ...attributes,
+      },
+      text,
+    );
   }
 
   private bar(): HTMLElement {
     const { host } = this;
     const { translate } = host;
-    const leave = (go: () => void) => () => {
-      if (!this.isChanged() || confirm(translate('confirmClose'))) {
+    const leave = (go: () => void) => async () => {
+      this.stopWriting();
+
+      if (await this.mayLeave()) {
+        // The browser would ask again.
         this.saved = this.getPage();
         go();
       }
@@ -197,8 +759,10 @@ class Shell implements PageEditor {
       'header',
       { class: 'sfpb-bar' },
       h('h1', {}, translate('editor')),
+      h('div', { class: 'sfpb-history' }, this.undoButton, this.redoButton),
       this.devices(),
       this.status,
+      this.button('shortcuts'),
       host.viewUrl === undefined
         ? null
         : h('a', { href: host.viewUrl, target: '_blank', rel: 'noopener' }, translate('viewPage')),
@@ -214,6 +778,29 @@ class Shell implements PageEditor {
       ),
       this.saveButton,
     );
+  }
+
+  /** Asks what to do with changes that are not saved. */
+  private async mayLeave(): Promise<boolean> {
+    const { translate } = this.host;
+
+    if (!this.isChanged()) {
+      return true;
+    }
+
+    const answer = await ask<'save' | 'discard' | 'stay'>(
+      this.container,
+      translate('unsavedTitle'),
+      [h('p', {}, translate('unsavedQuestion'))],
+      [
+        { text: translate('save'), value: 'save', isPrimary: true },
+        { text: translate('discard'), value: 'discard' },
+        { text: translate('keepEditing'), value: 'stay' },
+      ],
+    );
+
+    // If the page cannot be saved, the editor stays open and says why.
+    return answer === 'discard' || (answer === 'save' && (await this.store()));
   }
 
   private devices(): HTMLElement {
@@ -238,49 +825,11 @@ class Shell implements PageEditor {
     return h('div', { class: 'sfpb-devices', role: 'group', 'aria-label': translate('device') }, ...buttons);
   }
 
-  private elementList(): HTMLElement[] {
-    const { translate } = this.host;
-
-    return [
-      h('h2', {}, translate('elements')),
-      h('p', { class: 'sfpb-help' }, translate('elementsHelp')),
-      h(
-        'ul',
-        { class: 'sfpb-elements' },
-        ...this.elements.all().map(({ type, title, description }) => {
-          const add = () => this.add(type);
-
-          // Not a button, because Firefox does not let buttons be dragged.
-          const item = h(
-            'div',
-            {
-              role: 'button',
-              tabindex: 0,
-              draggable: 'true',
-              title: description,
-              'aria-label': translate('addElement', title),
-              'data-type': type,
-              click: add,
-              keydown: (event: KeyboardEvent) => {
-                if (event.key === 'Enter' || event.key === ' ') {
-                  event.preventDefault();
-                  add();
-                }
-              },
-              dragstart: (event: DragEvent) => this.startDrag(type, event),
-              // Nothing was dropped if there is no effect, for example after Escape.
-              dragend: (event: DragEvent) => this.editor.Blocks.endDrag(event.dataTransfer?.dropEffect === 'none'),
-            },
-            title,
-          );
-
-          return h('li', {}, item);
-        }),
-      ),
-    ];
-  }
+  private draggedTitle = '';
 
   private startDrag(type: string, event: DragEvent): void {
+    this.stopWriting();
+    this.draggedTitle = this.titleOf(type);
     // Firefox needs some data. GrapesJS uses the block instead.
     event.dataTransfer?.setData('text', type);
 
@@ -291,33 +840,60 @@ class Shell implements PageEditor {
     this.editor.Blocks.startDrag(block, event);
   }
 
-  /**
-   * Adds a new element next to or inside the selected one. What it needs around it is added too.
-   */
   private add(type: string): void {
-    let node = createForUser(type, this.elements);
-    let place = this.placeFor(node.type);
+    this.put(createForUser(type, this.elements));
+    this.focusSettings();
+  }
 
-    if (place === null && !this.elements.allows('section', type)) {
-      node = createNode('row', this.elements, {}, [node]);
-      place = this.placeFor('row');
-    }
+  /**
+   * Puts an element next to or inside the selected one. What it needs around it is added too.
+   */
+  private put(node: PageNode): void {
+    const { type } = node;
+    let added: Component | undefined;
 
-    if (place === null) {
-      node = createNode('section', this.elements, {}, [node]);
-      place = { parent: this.wrapper, at: childrenOf(this.wrapper).length };
-    }
+    this.act(() => {
+      let place = this.placeFor(type);
+      let whole = node;
 
-    let added = this.insert(node, place);
+      if (place === null && !this.elements.allows('section', type)) {
+        whole = createNode('row', this.elements, {}, [node]);
+        place = this.placeFor('row');
+      }
+
+      added = this.insert(
+        place === null ? this.wrapped(whole) : whole,
+        place ?? { parent: this.wrapper, at: childrenOf(this.wrapper).length },
+      );
+    });
 
     // The user asked for this element, not for the section or row that came along.
-    while (contentOf(added).type !== type) {
-      added = childrenOf(added)[0] as Component;
+    this.select(this.innermost(added as unknown as Component, type));
+    this.tell(this.host.translate('addedElement', this.titleOf(type)));
+  }
+
+  /** The element with what it needs around it to stand on the page itself. */
+  private wrapped(node: PageNode): PageNode {
+    if (this.elements.allows(null, node.type)) {
+      return node;
     }
 
-    this.select(added);
-    (firstControl(this.panel) ?? this.panelHeading())?.focus();
-    this.status.textContent = this.host.translate('addedElement', this.titleOf(type));
+    const isInSection = this.elements.allows('section', node.type);
+
+    return createNode('section', this.elements, {}, [
+      isInSection ? node : createNode('row', this.elements, {}, [node]),
+    ]);
+  }
+
+  /** Looks for an element that was added together with others around it. */
+  private innermost(component: Component, type: string): Component {
+    let found = component;
+
+    while (contentOf(found).type !== type) {
+      found = childrenOf(found)[0] as Component;
+    }
+
+    return found;
   }
 
   private insert(node: PageNode, { parent, at }: Place): Component {
@@ -399,6 +975,10 @@ class Shell implements PageEditor {
     return this.elements.get(type)?.title ?? type;
   }
 
+  private focusSettings(): void {
+    (firstControl(this.panel) ?? this.panelHeading())?.focus();
+  }
+
   private panelHeading(): HTMLElement | null {
     return this.panel.querySelector('h2');
   }
@@ -410,11 +990,13 @@ class Shell implements PageEditor {
   private renderPanel(): void {
     const component = this.selected;
     const { translate } = this.host;
+    this.texts = new Map();
 
     if (component === undefined) {
       this.panel.replaceChildren(
         h('h2', { tabindex: -1 }, translate('page')),
         h('p', { class: 'sfpb-help' }, translate('selectElement')),
+        h('div', { class: 'sfpb-actions' }, this.button('paste')),
         ...this.contentList(this.wrapper),
       );
 
@@ -447,19 +1029,13 @@ class Shell implements PageEditor {
     const openGroups = this.openGroups.get(type) ?? new Map<string, boolean>();
     this.openGroups.set(type, openGroups);
 
-    const change = (name: string, value: unknown) => {
-      const content = contentOf(component);
-      component.set({ node: { ...content, props: { ...content.props, [name]: value } } } as never);
-      this.editor.refresh({ tools: true });
-      this.changed();
-    };
+    const change = (name: string, value: unknown) => this.setSetting(component, name, value);
     const tools = {
       schema: this.elements.schema,
       richText: this.richText,
       translate: this.host.translate,
-      announce: (message: string) => {
-        this.status.textContent = message;
-      },
+      announce: (message: string) => this.tell(message),
+      texts: this.texts,
     };
 
     return settingsForm(settings, groups, props, change, tools, openGroups);
@@ -483,38 +1059,18 @@ class Shell implements PageEditor {
   }
 
   private actions(component: Component): HTMLElement {
-    const { translate } = this.host;
-    const parent = component.parent() as Component;
     const index = component.index();
-    const move = (by: number) => () => {
-      if (index + by < 0 || index + by >= childrenOf(parent).length) {
-        return;
-      }
-
-      // "temporary" tells GrapesJS that the element comes back, so that it keeps it selected.
-      parent.components().remove(component, { temporary: true } as never);
-      parent.components().add(component, { at: index + by });
-      this.renderPanel();
-      this.panel.querySelector<HTMLElement>(`[data-move="${by}"]`)?.focus();
-      this.editor.refresh();
-    };
-    const mover = (by: number, text: string) => {
-      const isEnd = index + by < 0 || index + by >= childrenOf(parent).length;
-
-      return h('button', { type: 'button', 'data-move': by, 'aria-disabled': String(isEnd), click: move(by) }, text);
-    };
-    const remove = () => {
-      component.remove();
-      this.go(isElement(parent) ? parent : undefined);
-      this.status.textContent = translate('deletedElement', this.titleOf(contentOf(component).type));
-    };
+    const { length } = childrenOf(component.parent() as Component);
 
     return h(
       'div',
       { class: 'sfpb-actions' },
-      mover(-1, translate('moveUp')),
-      mover(1, translate('moveDown')),
-      h('button', { type: 'button', click: remove }, translate('delete')),
+      this.button('moveUp', { 'aria-disabled': String(index === 0) }),
+      this.button('moveDown', { 'aria-disabled': String(index === length - 1) }),
+      this.button('duplicate'),
+      this.button('copy'),
+      this.button('paste'),
+      this.button('delete'),
     );
   }
 

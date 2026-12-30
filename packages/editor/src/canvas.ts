@@ -6,11 +6,13 @@
 
 import type { Component, Editor } from 'grapesjs';
 import grapesjs from 'grapesjs';
-import { COMPONENT_TYPE, toComponents } from './adapter';
+import { childrenOf, COMPONENT_TYPE, contentOf, toComponent, toComponents } from './adapter';
 import { arrangeRoot, isAllowed, PLACEHOLDER, registerElement, SLOT } from './canvas-element';
 import type { CanvasStyles, Translate } from './host';
-import type { Page } from './page';
+import type { Page, PageNode } from './page';
+import { isSame } from './page';
 import { escape } from './rich-text';
+import { WRITING } from './writing';
 import type { Elements } from './schema';
 
 /** Width of the preview in px. Bootstrap's sizes begin at 576, 768, 992, 1200 and 1400. */
@@ -25,6 +27,12 @@ export type Device = keyof typeof DEVICES;
 const CANVAS_CSS = `
   [data-gjs-type="wrapper"] { min-height: 90vh; }
   [${SLOT}]:empty { min-height: 4rem; outline: 1px dashed #6b7280; outline-offset: -2px; }
+  [${SLOT}]:empty::before {
+    content: attr(${SLOT}); display: grid; place-items: center; min-height: 4rem;
+    background: #f3f4f6; color: #374151; font: 14px/1.4 system-ui, sans-serif;
+  }
+  [${WRITING}] { outline: 2px solid #0b6b61 !important; outline-offset: 3px; cursor: text; }
+  [${WRITING}='text'] { white-space: pre-wrap; }
   [data-gjs-type="${COMPONENT_TYPE}"] :is(button, input, label, summary) { pointer-events: none; }
   [${PLACEHOLDER}] {
     display: inline-block; padding: .5rem .75rem; border: 1px dashed #6b7280;
@@ -80,6 +88,10 @@ export function startCanvas(
       const wrapper = editor.getWrapper() as Component;
       const accepts = (source: Component, target: Component) => isAllowed(source, target, elements);
 
+      for (const event of ['mousemove', 'dragover'] as const) {
+        editor.Canvas.getDocument()?.addEventListener(event, ({ target }) => (underPointer = target as Node), true);
+      }
+
       wrapper.set({ droppable: accepts, hoverable: false, selectable: false, highlightable: false } as never);
       wrapper.components().on('add remove reset', () => arrangeRoot(wrapper));
 
@@ -102,9 +114,95 @@ export function startCanvas(
   });
 }
 
-/** Replaces the whole page in the canvas. */
-export function show(editor: Editor, page: Page, elements: Elements): void {
-  (editor.getWrapper() as Component).components().reset(toComponents(page, elements) as never);
+/**
+ * Shows another state of the page. Only what is different is drawn again, so that nothing flickers or scrolls.
+ *
+ * @returns The first element that has changed or is new.
+ */
+export function show(editor: Editor, page: Page, elements: Elements): Component | undefined {
+  const wrapper = editor.getWrapper() as Component;
+  let changed: Component | undefined;
+
+  if (childrenOf(wrapper).length === 0) {
+    wrapper.components().reset(toComponents(page, elements) as never);
+
+    return childrenOf(wrapper)[0];
+  }
+
+  const update = (component: Component, node: PageNode): void => {
+    const { unavailable } = contentOf(component);
+
+    // It is kept as it is, so it cannot be different.
+    if (unavailable !== null) {
+      return;
+    }
+
+    const { children, ...rest } = node;
+    const { props, version } = contentOf(component);
+
+    if (version !== node.version || (props !== node.props && !isSame(props, node.props))) {
+      changed ??= component;
+      component.set({ node: { ...rest, unavailable: null } } as never);
+    }
+
+    updateAll(component, children);
+  };
+
+  const updateAll = (parent: Component, nodes: PageNode[]): void => {
+    const wanted = new Map(nodes.map((node) => [node.id, node.type]));
+    const existing = new Map<string, Component>();
+
+    for (const child of childrenOf(parent)) {
+      const { id, type } = contentOf(child);
+
+      if (wanted.get(id) === type && !existing.has(id)) {
+        existing.set(id, child);
+      } else {
+        child.remove();
+      }
+    }
+
+    nodes.forEach((node, at) => {
+      const component = existing.get(node.id);
+
+      if (component === undefined) {
+        const [added] = parent.append(toComponent(node, elements) as never, { at });
+        changed ??= added;
+
+        return;
+      }
+
+      if (component.index() !== at) {
+        move(component, parent, at);
+        changed ??= component;
+      }
+
+      update(component, node);
+    });
+  };
+
+  updateAll(wrapper, page.root);
+
+  return changed;
+}
+
+let underPointer: Node | null = null;
+
+/** The element at the top level of the page that the mouse was over last. */
+export function rootUnderPointer(editor: Editor): Component | undefined {
+  return childrenOf(editor.getWrapper() as Component).find((child) => child.getEl()?.contains(underPointer) === true);
+}
+
+/** Moves an element. "at" is its place after it has been taken away. */
+export function move(component: Component, parent: Component, at: number): void {
+  // "temporary" tells GrapesJS that the element comes back, so that it keeps it selected.
+  (component.parent() as Component).components().remove(component, { temporary: true } as never);
+  parent.components().add(component, { at });
+}
+
+/** Whether the element is still somewhere on the page. */
+export function isOnPage(editor: Editor, component: Component): boolean {
+  return component.parents().includes(editor.getWrapper() as Component);
 }
 
 /**

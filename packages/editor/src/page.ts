@@ -78,6 +78,26 @@ export function isSame(a: unknown, b: unknown): boolean {
   return JSON.stringify(sorted(a)) === JSON.stringify(sorted(b));
 }
 
+/** The same for whole pages, but fast: what did not change is usually the same object. */
+export function isSamePage(a: Page, b: Page): boolean {
+  return a === b || (a.schemaVersion === b.schemaVersion && isSameList(a.root, b.root));
+}
+
+function isSameList(a: PageNode[], b: PageNode[]): boolean {
+  return a === b || (a.length === b.length && a.every((node, i) => isSameNode(node, b[i] as PageNode)));
+}
+
+function isSameNode(a: PageNode, b: PageNode): boolean {
+  return (
+    a === b ||
+    (a.id === b.id &&
+      a.type === b.type &&
+      a.version === b.version &&
+      (a.props === b.props || isSame(a.props, b.props)) &&
+      isSameList(a.children, b.children))
+  );
+}
+
 function sorted(value: unknown): unknown {
   if (Array.isArray(value)) {
     return value.map(sorted);

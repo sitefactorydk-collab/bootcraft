@@ -211,21 +211,6 @@ test('nothing is lost when the user is logged out', async ({ administration, pag
   expect(trouble.splice(0).filter((line) => !line.includes('403'))).toEqual([]);
 });
 
-test('closing asks before changes are lost', async ({ administration, page: tab }) => {
-  const editor = await administration.createPage(title);
-  await editor.item('Section').click();
-
-  const questions: string[] = [];
-  tab.on('dialog', (dialog) => {
-    questions.push(dialog.message());
-    void (questions.length === 1 ? dialog.dismiss() : dialog.accept());
-  });
-  await tab.getByRole('button', { name: 'Close', exact: true }).click();
-  await expect(editor.wrapper).toBeVisible();
-  await editor.close();
-  expect(questions).toEqual(Array(2).fill('You have changes that are not saved. Close anyway?'));
-});
-
 function element(
   id: string,
   type: string,

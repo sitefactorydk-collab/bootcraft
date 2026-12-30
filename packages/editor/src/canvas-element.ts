@@ -7,7 +7,7 @@
 import type { Component, Editor } from 'grapesjs';
 import { childrenOf, COMPONENT_TYPE, contentOf, isElement } from './adapter';
 import type { Elements } from './schema';
-import type { Rendered, Slot } from './template';
+import type { Rendered, Slot, Spot } from './template';
 import { TemplateRenderer } from './template';
 import type { Translate } from './host';
 
@@ -23,13 +23,14 @@ interface View {
   modelOpt: { temporary?: boolean };
   rendered: Rendered | null;
   slot: Slot | null;
+  spots: Spot[];
   childrenView?: unknown;
   reset(): void;
   renderChildren(): void;
   renderAttributes(): void;
   arrange(): void;
   postRender(): void;
-  listenTo(target: unknown, events: string, callback: () => void): void;
+  listenTo(target: unknown, events: string, callback: (...values: never[]) => void): void;
 }
 
 interface ViewClass {
@@ -47,7 +48,26 @@ export function isAllowed(source: Component, target: Component, elements: Elemen
   const { type, unavailable } = contentOf(source);
 
   // Where an element that is not available may stand is not known. The server accepts the kind of place it had.
-  return unavailable === null ? elements.allows(typeOf(target), type) : typeOf(target) === typeOf(source.parent());
+  if (unavailable !== null) {
+    return typeOf(target) === typeOf(source.parent());
+  }
+
+  // The editor puts a section around what is dropped onto the page itself. A column could then leave its row by
+  // accident, so it may only start an empty page.
+  return (
+    elements.allows(typeOf(target), type) ||
+    (!isElement(target) && (elements.allows('section', type) || childrenOf(target).length === 0))
+  );
+}
+
+/** The places in the preview that show the text of a setting. */
+export function spotsOf(component: Component): Spot[] {
+  return (component.getView() as unknown as View | undefined)?.spots ?? [];
+}
+
+/** Draws the element again, without anything that writing in the preview has left there. */
+export function redraw(component: Component): void {
+  (component.getView() as unknown as View | undefined)?.reset();
 }
 
 /** The type of the element, or null for the page itself. */
@@ -92,9 +112,16 @@ export function registerElement(editor: Editor, elements: Elements, translate: T
             translate('move'),
             'M8 1l3 3H9v3h3V5l3 3-3 3V9H9v3h2l-3 3-3-3h2V9H4v2L1 8l3-3v2h3V4H5z',
           ),
+          button('parent', 'sfpb:selectParent', translate('selectParent'), 'M8 2l5 5h-3v6H6V7H3z'),
+          button(
+            'duplicate',
+            'sfpb:duplicate',
+            translate('duplicate'),
+            'M2 2h9v2H4v7H2zM5 5h9v9H5zM9 7v2H7v1h2v2h1v-2h2V9h-2V7z',
+          ),
           button(
             'delete',
-            'tlb-delete',
+            'sfpb:delete',
             translate('delete'),
             'M6 1h4l1 1h3v2H2V2h3zM3 5h10l-1 10H4zM6 7v6h1V7zM9 7v6h1V7z',
           ),
@@ -110,7 +137,12 @@ export function registerElement(editor: Editor, elements: Elements, translate: T
       },
 
       init(this: View) {
-        this.listenTo(this.model, 'change:node', () => this.reset());
+        this.listenTo(this.model, 'change:node', (_model: unknown, _node: unknown, options?: { writing?: boolean }) => {
+          // The preview already shows what somebody writes there, and the cursor must stay.
+          if (options?.writing !== true) {
+            this.reset();
+          }
+        });
       },
 
       render(this: View) {
@@ -123,6 +155,11 @@ export function registerElement(editor: Editor, elements: Elements, translate: T
           this.slot.parent = this.el;
         }
 
+        this.spots = (this.rendered?.spots ?? []).map((spot) => ({
+          ...spot,
+          parent: spot.parent === this.rendered?.element ? this.el : spot.parent,
+        }));
+
         this.renderAttributes();
 
         if (this.modelOpt.temporary) {
@@ -133,7 +170,10 @@ export function registerElement(editor: Editor, elements: Elements, translate: T
           this.el.setAttribute(PLACEHOLDER, '');
           this.el.textContent = placeholderText(this.model, elements, translate);
         } else if (this.slot !== null) {
-          this.slot.parent.setAttribute(SLOT, '');
+          this.slot.parent.setAttribute(
+            SLOT,
+            translate('emptyPlace', elements.get(contentOf(this.model).type)?.title ?? ''),
+          );
           this.renderChildren();
         }
 

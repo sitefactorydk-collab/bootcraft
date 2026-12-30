@@ -8,9 +8,10 @@ import grapesjs from 'grapesjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Host, SaveResult } from '../../packages/editor/src/index';
 import { createEditor } from '../../packages/editor/src/index';
+import { toComponent } from '../../packages/editor/src/adapter';
 import type { Page, PageNode } from '../../packages/editor/src/page';
 import { createNode } from '../../packages/editor/src/page';
-import { elements, php, translate } from './helpers';
+import { elements, php, samplePages, translate } from './helpers';
 
 let container: HTMLElement;
 let answer: (page: Page) => SaveResult;
@@ -54,7 +55,31 @@ beforeEach(() => {
   document.body.replaceChildren(container);
   answer = (page) => ({ ok: true, page });
   save.mockClear();
+  localStorage.clear();
 });
+
+/** Presses keys such as "Ctrl+Shift+Z" where the focus is. */
+function press(keys: string, target: Element | null = document.activeElement): void {
+  const parts = keys.split('+');
+  const key = parts.pop() as string;
+  const has = (name: string) => parts.includes(name);
+  const options = { key, ctrlKey: has('Ctrl'), shiftKey: has('Shift'), altKey: has('Alt') };
+  target?.dispatchEvent(new KeyboardEvent('keydown', { ...options, bubbles: true, cancelable: true }));
+}
+
+const outline = (nodes: PageNode[]): unknown[] =>
+  nodes.map(({ type, props, children }) =>
+    children.length > 0 ? { [type]: outline(children) } : (props.text ?? props.label ?? type),
+  );
+const heading = (text: string) => createNode('heading', elements, { text });
+const section = (...children: PageNode[]) => createNode('section', elements, {}, children);
+const idsOf = (nodes: PageNode[]): string[] => nodes.flatMap(({ id, children }) => [id, ...idsOf(children)]);
+const treeItem = (name: string) =>
+  [...container.querySelectorAll<HTMLElement>('[role="treeitem"]')].find(
+    (item) => item.querySelector('.sfpb-layer-name')?.textContent === name,
+  ) as HTMLElement;
+const canvasEditor = () => grapesjs.editors.at(-1) as (typeof grapesjs.editors)[number];
+const pause = (time: number) => new Promise((resolve) => setTimeout(resolve, time));
 
 describe('the editor', () => {
   it('builds a page that the server accepts, without a mouse', async () => {
@@ -150,7 +175,7 @@ describe('the editor', () => {
       button('Add Step').click();
       type(document.activeElement as HTMLInputElement, 'Write');
       expect(summaries()).toEqual(['1. Plan', '1. Call', '2. Write']);
-      expect(get('.sfpb-status').textContent).toBe('Step added');
+      expect(get('.sfpb-message').textContent).toBe('Step added');
 
       const steps = () => (props().phases as { steps: { label: string }[] }[])[0]?.steps.map(({ label }) => label);
       const up = buttonIn(inPanel('.sfpb-item').at(-1), 'Move up');
@@ -258,5 +283,329 @@ describe('the editor', () => {
     await editor.save();
     expect(text()).toBe('Filtered');
     expect(get('.sfpb-alert').textContent).toContain('removed formatting');
+  });
+
+  describe('undo and redo', () => {
+    it('takes back every kind of change, and brings it back', async () => {
+      const editor = await open(section(heading('A'), heading('B')));
+      const states = [editor.getPage()];
+      const step = (change: () => void) => {
+        change();
+        press('Ctrl+/', null);
+        states.push(editor.getPage());
+      };
+
+      expect(get('[data-action="undo"]').getAttribute('aria-disabled')).toBe('true');
+      button('Section').click();
+      button('Heading: A').click();
+      step(() => type(control('Text'), 'A1'));
+      step(() => type(control('Level'), '3'));
+      step(() => button('Move down').click());
+      step(() => button('Duplicate').click());
+      step(() => button('Delete').click());
+      step(() => get('[data-type="column"]').click());
+
+      expect(new Set(states.map((state) => JSON.stringify(state))).size).toBe(states.length - 1);
+
+      for (const state of states.slice(0, -1).reverse()) {
+        get('[data-action="undo"]').click();
+        expect(editor.getPage()).toEqual(state);
+      }
+
+      expect(get('[data-action="undo"]').getAttribute('aria-disabled')).toBe('true');
+
+      for (const state of states.slice(1)) {
+        press('Ctrl+Shift+Z');
+        expect(editor.getPage()).toEqual(state);
+      }
+    });
+
+    it('takes back a whole word, also inside the field, and keeps the focus there', async () => {
+      const editor = await open(section(heading('')));
+      const text = () => editor.getPage().root[0]?.children[0]?.props.text;
+
+      button('Section').click();
+      button('Heading').click();
+      control('Text').focus();
+
+      for (const typed of ['H', 'He', 'Hel']) {
+        type(control('Text'), typed);
+        await pause(120);
+      }
+
+      type(control('Level'), '0');
+      control('Text').focus();
+      press('Ctrl+z');
+      expect(editor.getPage().root[0]?.children[0]?.props).toMatchObject({ text: 'Hel', level: 2 });
+      control('Text').focus();
+      press('Ctrl+z');
+      expect(text()).toBe('');
+      expect(control<HTMLInputElement>('Text').value).toBe('');
+      expect(document.activeElement).toBe(control('Text'));
+      press('Ctrl+y');
+      expect(text()).toBe('Hel');
+    });
+
+    it('draws only what is different', async () => {
+      await open(section(heading('A'), heading('B')));
+      const view = () => canvasEditor().getWrapper()?.getEl() as HTMLElement;
+      const [, b] = view().querySelectorAll('h2');
+
+      button('Section').click();
+      button('Heading: A').click();
+      type(control('Text'), 'A1');
+      press('Ctrl+z');
+      expect(view().querySelectorAll('h2')[0]?.textContent).toBe('A');
+      expect(view().querySelectorAll('h2')[1]).toBe(b);
+    });
+
+    it('works for all sample pages', async () => {
+      for (const { page } of samplePages().filter((sample) => sample.page.root.length > 0)) {
+        container = document.createElement('div');
+        document.body.replaceChildren(container);
+        const editor = await open(...page.root);
+        const before = editor.getPage();
+        get('[data-type="section"]').click();
+        get('.sfpb-panel [data-action="delete"]').click();
+        canvasEditor().select(canvasEditor().getWrapper()?.components().at(0));
+        get('.sfpb-panel [data-action="delete"]').click();
+        press('Ctrl+z');
+        expect(editor.getPage()).toEqual(before);
+      }
+    });
+  });
+
+  describe('copy and paste', () => {
+    it('gives everything new ids, also on another page', async () => {
+      const first = await open(section(heading('A')));
+      const [original] = first.getPage().root;
+      button('Section').click();
+      press('Ctrl+c', document.body);
+      expect(get('.sfpb-message').textContent).toBe('Section copied');
+
+      container = document.createElement('div');
+      document.body.replaceChildren(container);
+      const second = await open(section(heading('X')));
+      press('Ctrl+v', document.body);
+      press('Ctrl+v', document.body);
+      const { root } = second.getPage();
+      expect(outline(root)).toEqual([{ section: ['X'] }, { section: ['A'] }, { section: ['A'] }]);
+      const ids = idsOf([original as PageNode, ...root]);
+      expect(new Set(ids).size).toBe(ids.length);
+      expect(php('save', [JSON.stringify(second.getPage())])).toEqual([JSON.stringify(second.getPage())]);
+    });
+
+    it('puts elements only where they may be', async () => {
+      const column = createNode('column', elements, {}, [heading('A')]);
+      const editor = await open(section(createNode('row', elements, {}, [column])), section(heading('B')));
+
+      button('Section').click();
+      button('Row').click();
+      button('Column').click();
+      press('Ctrl+c', document.body);
+      treeItem('Heading: B').querySelector<HTMLElement>('.sfpb-layer')?.click();
+      press('Ctrl+v', document.body);
+      expect(outline(editor.getPage().root)).toEqual([
+        { section: [{ row: [{ column: ['A'] }] }] },
+        { section: ['B', { row: [{ column: ['A'] }] }] },
+      ]);
+    });
+
+    it('refuses what does not belong here', async () => {
+      const editor = await open(section(heading('A')));
+      const before = editor.getPage();
+
+      for (const text of ['', '{', '7', '{"type":"gone/away","version":1,"props":{},"children":[]}']) {
+        localStorage.setItem('sfpb-clipboard', text);
+        press('Ctrl+v', document.body);
+        expect(get('.sfpb-message').textContent).toBe('There is nothing to paste that fits here.');
+      }
+
+      const old = { ...heading('A'), version: 0 };
+      const wrong = section(section());
+
+      for (const node of [old, section(old), wrong]) {
+        localStorage.setItem('sfpb-clipboard', JSON.stringify(node));
+        press('Ctrl+v', document.body);
+      }
+
+      expect(editor.getPage()).toEqual(before);
+    });
+
+    it('does not copy elements of a missing add-on, but undo brings them back', async () => {
+      const missing = { id: 'm1', type: 'gone/away', version: 3, props: { deep: { a: [] } }, children: [] };
+      const editor = await open(section(missing, heading('A')));
+      const before = editor.getPage();
+
+      button('Section').click();
+      button('Duplicate').click();
+      expect(editor.getPage()).toEqual(before);
+      press('Ctrl+x', document.body);
+      expect(editor.getPage()).toEqual(before);
+      expect(get('.sfpb-message').textContent).toContain('cannot be copied');
+      button('Delete').click();
+      expect(editor.getPage().root).toEqual([]);
+      press('Ctrl+z', document.body);
+      expect(editor.getPage()).toEqual(before);
+    });
+  });
+
+  it('leaves the keys alone while somebody types', async () => {
+    const editor = await open(section(heading('A')));
+    const before = editor.getPage();
+    button('Section').click();
+    button('Heading: A').click();
+
+    for (const keys of ['Delete', 'Backspace', 'Ctrl+x', 'Ctrl+d', 'Alt+ArrowUp', 'Escape']) {
+      press(keys, control('Text'));
+    }
+
+    expect(editor.getPage()).toEqual(before);
+    expect(get('h2[tabindex]').textContent).toBe('Heading');
+    press('Ctrl+s', control('Text'));
+    expect(save).toHaveBeenCalledOnce();
+    press('Escape', document.body);
+    expect(get('h2[tabindex]').textContent).toBe('Section');
+    press('Delete', document.body);
+    expect(editor.getPage().root).toEqual([]);
+  });
+
+  it('finds elements', async () => {
+    await open();
+    const search = control<HTMLInputElement>('Search');
+    const found = () =>
+      [...container.querySelectorAll<HTMLElement>('.sfpb-elements li')]
+        .filter((item) => item.closest('[hidden]') === null)
+        .map((item) => item.querySelector('strong')?.textContent);
+
+    expect(found()).toEqual(expect.arrayContaining(['Section', 'Row', 'Column', 'Heading', 'Text', 'Button']));
+    type(search, 'HÉAD');
+    expect(found()).toContain('Heading');
+    expect(found()).not.toContain('Row');
+    type(search, 'nothing like this');
+    expect(found()).toEqual([]);
+    expect(get('.sfpb-side').textContent).toContain('No element found.');
+    press('Escape', search);
+    expect(search.value).toBe('');
+    expect(found()).toContain('Row');
+  });
+
+  describe('the layers', () => {
+    it('are a tree for the keyboard', async () => {
+      const editor = await open(section(heading('A'), heading('B')), section(heading('C')));
+      const [, layers] = container.querySelectorAll<HTMLElement>('[role="tab"]');
+      get('[role="tab"]').focus();
+      press('ArrowRight');
+      expect(document.activeElement).toBe(layers);
+      const focused = () => document.activeElement?.querySelector('.sfpb-layer-name')?.textContent;
+
+      treeItem('Section').focus();
+      press('ArrowDown');
+      press('ArrowDown');
+      expect(focused()).toBe('Heading: B');
+      expect(get('h2[tabindex]').textContent).toBe('Heading');
+      expect(container.querySelectorAll('[role="treeitem"][aria-selected="true"]')).toHaveLength(1);
+      press('Alt+ArrowUp');
+      expect(outline(editor.getPage().root)[0]).toEqual({ section: ['B', 'A'] });
+      expect(focused()).toBe('Heading: B');
+      press('ArrowLeft');
+      expect(focused()).toBe('Section');
+      press('ArrowLeft');
+      expect(document.activeElement?.getAttribute('aria-expanded')).toBe('false');
+      press('ArrowDown');
+      press('ArrowDown');
+      expect(focused()).toBe('Heading: C');
+      press('Home');
+      press('ArrowRight');
+      press('ArrowRight');
+      expect(focused()).toBe('Heading: B');
+      press('Delete');
+      expect(focused()).toBe('Section');
+      expect(outline(editor.getPage().root)[0]).toEqual({ section: ['A'] });
+      press('End');
+      press('Enter');
+      expect(document.activeElement).toBe(control('Text'));
+    });
+  });
+
+  it('puts a section around what is dropped onto the page itself', async () => {
+    const editor = await open(section(heading('A')));
+    canvasEditor()
+      .getWrapper()
+      ?.append(toComponent(heading('B'), elements) as never, { at: 0 });
+    await editor.save();
+    expect(outline(editor.getPage().root)).toEqual([{ section: ['B'] }, { section: ['A'] }]);
+  });
+
+  it('writes on the page', async () => {
+    const editor = await open(section(heading('A')));
+    const text = () => editor.getPage().root[0]?.children[0]?.props.text;
+    const h2 = () => canvasEditor().getWrapper()?.getEl()?.querySelector('h2') as HTMLElement;
+
+    button('Section').click();
+    button('Heading: A').click();
+    h2().dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+    expect(h2().hasAttribute('contenteditable')).toBe(true);
+    const area = h2();
+    area.textContent = 'A\u00a0b <i>';
+    area.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(text()).toBe('A b <i>');
+    expect(h2()).toBe(area);
+    expect(control<HTMLInputElement>('Text').value).toBe('A b <i>');
+    area.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    expect(h2().hasAttribute('contenteditable')).toBe(false);
+    expect(h2().textContent).toBe('A b <i>');
+    press('Ctrl+z', document.body);
+    expect(text()).toBe('A');
+  });
+
+  describe('closing', () => {
+    const close = async (answer: string | null) => {
+      button('Close').click();
+      await pause(0);
+      const dialog = container.querySelector('dialog');
+
+      if (answer !== null) {
+        [...(dialog?.querySelectorAll('button') ?? [])].find((item) => item.textContent === answer)?.click();
+        await pause(0);
+      }
+
+      return dialog;
+    };
+
+    beforeEach(() => vi.mocked(host.close).mockClear());
+
+    it('does not ask if nothing has changed, also after undo', async () => {
+      await open(section(heading('A')));
+      button('Section').click();
+      button('Duplicate').click();
+      press('Ctrl+z', document.body);
+      expect(await close(null)).toBeNull();
+      expect(host.close).toHaveBeenCalledOnce();
+    });
+
+    it('can save, discard or go on', async () => {
+      const editor = await open(section(heading('A')));
+      button('Section').click();
+      button('Duplicate').click();
+      await close('Keep editing');
+      expect(host.close).not.toHaveBeenCalled();
+
+      answer = () => ({ ok: false, message: 'No', problems: [] });
+      await close('Save');
+      expect(host.close).not.toHaveBeenCalled();
+      expect(get('.sfpb-alert').textContent).toContain('No');
+
+      answer = (page) => ({ ok: true, page });
+      await close('Save');
+      expect(save).toHaveBeenLastCalledWith(editor.getPage());
+      expect(host.close).toHaveBeenCalledOnce();
+
+      button('Duplicate').click();
+      save.mockClear();
+      await close('Discard changes');
+      expect(save).not.toHaveBeenCalled();
+      expect(host.close).toHaveBeenCalledTimes(2);
+    });
   });
 });

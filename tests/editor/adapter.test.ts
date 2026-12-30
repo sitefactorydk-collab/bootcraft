@@ -106,7 +106,9 @@ describe('between GrapesJS and our page format', () => {
 
     expect(contentOf(columnPart).type).toBe('column');
     expect(isAllowed(sectionPart, wrapper, elements)).toBe(true);
-    expect(isAllowed(textPart, wrapper, elements)).toBe(false);
+    // The editor puts a section around it. A column needs a row, and must not leave it by accident.
+    expect(isAllowed(textPart, wrapper, elements)).toBe(true);
+    expect(isAllowed(columnPart, wrapper, elements)).toBe(false);
     expect(isAllowed(textPart, rowPart, elements)).toBe(false);
     expect(isAllowed(textPart, columnPart, elements)).toBe(true);
     expect(isAllowed(rowPart, columnPart, elements)).toBe(true);

@@ -23,9 +23,18 @@ export interface Slot {
   anchor: Comment;
 }
 
+/** Where the text of a setting is, so that people can write there. */
+export interface Spot {
+  setting: string;
+  kind: 'text' | 'richText';
+  parent: Element;
+  nodes: Node[];
+}
+
 export interface Rendered {
   element: Element;
   slot: Slot | null;
+  spots: Spot[];
 }
 
 const BASE = 'base';
@@ -57,12 +66,13 @@ export class TemplateRenderer {
     const run = new Run(document, this.schema, this.richText, id);
     const [element] = run.node(definition.template, { settings: byName(definition.settings), props, loop: '' });
 
-    return element === undefined ? null : { element: element as Element, slot: run.slot };
+    return element === undefined ? null : { element: element as Element, slot: run.slot, spots: run.spots };
   }
 }
 
 class Run {
   slot: Slot | null = null;
+  readonly spots: Spot[] = [];
 
   constructor(
     private readonly document: Document,
@@ -77,13 +87,21 @@ class Run {
     }
 
     if (node.text !== undefined) {
-      return [this.document.createTextNode(String(scope.props[node.text]))];
+      return this.spot('text', node.text, scope, parent, [
+        this.document.createTextNode(String(scope.props[node.text])),
+      ]);
     }
 
     if (node.richText !== undefined) {
       const body = parse(this.richText.clean(String(scope.props[node.richText])));
 
-      return [...body.childNodes].map((child) => this.document.importNode(child, true));
+      return this.spot(
+        'richText',
+        node.richText,
+        scope,
+        parent,
+        [...body.childNodes].map((child) => this.document.importNode(child, true)),
+      );
     }
 
     if (node.slot !== undefined) {
@@ -104,6 +122,15 @@ class Run {
     }
 
     return [this.tag(node, scope)];
+  }
+
+  /** Entries of lists are left out: they have no setting of their own that could be changed. */
+  private spot(kind: Spot['kind'], setting: string, scope: Scope, parent: Element | undefined, nodes: Node[]): Node[] {
+    if (scope.loop === '' && parent !== undefined) {
+      this.spots.push({ setting, kind, parent, nodes });
+    }
+
+    return nodes;
   }
 
   private tag(node: TemplateNode, scope: Scope): Element {

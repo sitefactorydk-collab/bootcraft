@@ -5,6 +5,7 @@
  */
 
 import type { Tools } from './controls';
+import type { Setting } from './schema';
 import { h, uniqueId } from './dom';
 import { escape, fromClipboard } from './rich-text';
 
@@ -15,50 +16,62 @@ const BLOCKS = 'p, h2, h3, h4, h5, h6, ul, ol, blockquote, pre';
  * anywhere. The value only changes when the user changes something.
  */
 export function richTextControl(
+  setting: Setting,
   label: string,
   value: string,
   onChange: (value: string) => void,
-  { richText, translate }: Tools,
+  { richText, translate, texts }: Tools,
   describedBy?: string,
 ): HTMLElement {
   const id = uniqueId();
   let selection: Range | null = null;
 
-  const area = h('div', {
+  const own = h('div', {
     class: 'sfpb-text-area',
     contenteditable: 'true',
     role: 'textbox',
     'aria-multiline': 'true',
     'aria-labelledby': id,
     'aria-describedby': describedBy,
-    input: () => changed(),
-    keyup: () => showState(),
-    mouseup: () => showState(),
-    focus: () => start(),
-    paste: (event: ClipboardEvent) => {
+  });
+  own.innerHTML = richText.clean(value);
+
+  /** Where the user writes: here, or in the preview. That is another document. */
+  let area: HTMLElement = own;
+  listen(own);
+
+  function listen(target: HTMLElement): void {
+    target.addEventListener('input', () => changed());
+    target.addEventListener('keyup', () => showState());
+    target.addEventListener('mouseup', () => showState());
+    target.addEventListener('focus', () => start());
+    target.addEventListener('paste', (event) => {
       event.preventDefault();
       const html = event.clipboardData?.getData('text/html') ?? '';
       const plain = event.clipboardData?.getData('text/plain') ?? '';
 
       if (html !== '') {
-        document.execCommand('insertHTML', false, richText.clean(fromClipboard(html)));
+        command('insertHTML', richText.clean(fromClipboard(html)));
       } else {
-        document.execCommand('insertText', false, plain);
+        command('insertText', plain);
       }
-    },
-    drop: (event: DragEvent) => event.preventDefault(),
-    click: (event: MouseEvent) => event.preventDefault(),
-  });
-  area.innerHTML = richText.clean(value);
+    });
+    target.addEventListener('drop', (event) => event.preventDefault());
+    target.addEventListener('click', (event) => event.preventDefault());
+  }
+
+  function command(name: string, argument?: string): void {
+    area.ownerDocument.execCommand(name, false, argument);
+  }
 
   /** Without this, browsers put the first line outside of a paragraph. */
   function start(): void {
-    document.execCommand('defaultParagraphSeparator', false, 'p');
+    command('defaultParagraphSeparator', 'p');
 
     if (area.childNodes.length === 0) {
       const paragraph = h('p', {}, h('br'));
       area.append(paragraph);
-      getSelection()?.collapse(paragraph, 0);
+      area.ownerDocument.getSelection()?.collapse(paragraph, 0);
     }
   }
 
@@ -67,26 +80,26 @@ export function richTextControl(
     showState();
   }
 
-  function run(command: string, argument?: string): void {
+  function run(name: string, argument?: string): void {
     area.focus();
-    document.execCommand(command, false, argument);
+    command(name, argument);
     changed();
   }
 
-  function toggleList(command: string): void {
-    const isOn = document.queryCommandState(command);
+  function toggleList(name: string): void {
+    const isOn = area.ownerDocument.queryCommandState(name);
 
     area.focus();
 
     if (isOn) {
-      document.execCommand(command);
+      command(name);
       run('formatBlock', '<p>');
 
       return;
     }
 
     const typed = textBeforeCursor(area);
-    document.execCommand(command);
+    command(name);
 
     // Chrome leaves the new list inside its old paragraph, and moves the cursor to the start of the line.
     area.querySelectorAll(':scope > p > :is(ul, ol)').forEach((list) => list.parentElement?.replaceWith(list));
@@ -102,9 +115,9 @@ export function richTextControl(
     area.focus();
 
     // A heading or quote cannot be part of a list item here.
-    for (const command of ['insertUnorderedList', 'insertOrderedList']) {
-      if (document.queryCommandState(command)) {
-        document.execCommand(command);
+    for (const name of ['insertUnorderedList', 'insertOrderedList']) {
+      if (area.ownerDocument.queryCommandState(name)) {
+        command(name);
       }
     }
 
@@ -157,6 +170,7 @@ export function richTextControl(
     },
     translate('link'),
   );
+  const note = h('p', { class: 'sfpb-help', hidden: true }, translate('writingOnPage'));
   const linkForm = h(
     'div',
     { class: 'sfpb-link', hidden: true, keydown: onLinkKey },
@@ -180,7 +194,7 @@ export function richTextControl(
 
   function currentLink(): HTMLAnchorElement | null {
     const node = selection?.commonAncestorContainer;
-    const element = node instanceof Element ? node : node?.parentElement;
+    const element = node?.nodeType === Node.ELEMENT_NODE ? (node as Element) : node?.parentElement;
 
     return element?.closest('a') ?? null;
   }
@@ -200,7 +214,7 @@ export function richTextControl(
 
   /** The selection is lost when the address field gets the focus. */
   function remember(): void {
-    const current = getSelection();
+    const current = area.ownerDocument.getSelection();
 
     if (current !== null && current.rangeCount > 0 && area.contains(current.anchorNode)) {
       selection = current.getRangeAt(0).cloneRange();
@@ -211,7 +225,7 @@ export function richTextControl(
     area.focus();
 
     if (selection !== null) {
-      const range = document.createRange();
+      const range = area.ownerDocument.createRange();
       const link = currentLink();
 
       if (link !== null) {
@@ -221,8 +235,8 @@ export function richTextControl(
         range.setEnd(selection.endContainer, selection.endOffset);
       }
 
-      getSelection()?.removeAllRanges();
-      getSelection()?.addRange(range);
+      area.ownerDocument.getSelection()?.removeAllRanges();
+      area.ownerDocument.getSelection()?.addRange(range);
     }
   }
 
@@ -240,9 +254,9 @@ export function richTextControl(
     restore();
 
     if (link === null && selection?.collapsed !== false) {
-      document.execCommand('insertHTML', false, `<a href="${escape(address)}">${escape(address)}</a>`);
+      command('insertHTML', `<a href="${escape(address)}">${escape(address)}</a>`);
     } else if (link === null) {
-      document.execCommand('createLink', false, address);
+      command('createLink', address);
     }
 
     // A selection over several paragraphs gives several links.
@@ -263,19 +277,36 @@ export function richTextControl(
 
   function removeLink(): void {
     restore();
-    document.execCommand('unlink');
+    command('unlink');
     showLink(false);
     changed();
   }
 
   function showState(): void {
     for (const { button, command } of actions) {
-      button.setAttribute('aria-pressed', String(document.queryCommandState(command)));
+      button.setAttribute('aria-pressed', String(area.ownerDocument.queryCommandState(command)));
     }
 
-    const block = document.queryCommandValue('formatBlock').toLowerCase();
+    const block = area.ownerDocument.queryCommandValue('formatBlock').toLowerCase();
     style.value = [...style.options].some((option) => option.value === block) ? block : 'p';
   }
+
+  texts?.set(setting.name, {
+    show: (next) => {
+      own.innerHTML = richText.clean(next);
+    },
+    writeIn: (target) => {
+      selection = null;
+      showLink(false);
+      area = target ?? own;
+      own.hidden = target !== null;
+      note.hidden = target === null;
+
+      if (target !== null) {
+        listen(target);
+      }
+    },
+  });
 
   return h(
     'div',
@@ -289,7 +320,8 @@ export function richTextControl(
       linkButton,
     ),
     linkForm,
-    area,
+    note,
+    own,
   );
 }
 
@@ -297,7 +329,8 @@ export function richTextControl(
  * Makes the top level a list of blocks: loose text gets a paragraph, and a list that is inside a paragraph comes out.
  */
 function inParagraphs(area: HTMLElement): HTMLElement {
-  const copy = area.cloneNode(true) as HTMLElement;
+  // The preview is another window, whose nodes "instanceof" does not know.
+  const copy = document.importNode(area, true);
   let paragraph: HTMLElement | null = null;
 
   const add = (node: Node): void => {
@@ -338,13 +371,13 @@ function icon(text: string): HTMLElement {
 
 /** How much text there is before the cursor. 0 if the cursor is at the start of a line, or if text is selected. */
 function textBeforeCursor(area: HTMLElement): number {
-  const { anchorNode, anchorOffset, isCollapsed } = getSelection() as Selection;
+  const { anchorNode, anchorOffset, isCollapsed } = area.ownerDocument.getSelection() as Selection;
 
-  if (!isCollapsed || anchorOffset === 0 || !(anchorNode instanceof Text)) {
+  if (!isCollapsed || anchorOffset === 0 || anchorNode?.nodeType !== Node.TEXT_NODE) {
     return 0;
   }
 
-  const range = document.createRange();
+  const range = area.ownerDocument.createRange();
   range.setStart(area, 0);
   range.setEnd(anchorNode, anchorOffset);
 
@@ -352,14 +385,14 @@ function textBeforeCursor(area: HTMLElement): number {
 }
 
 function setCursor(area: HTMLElement, position: number): void {
-  const texts = document.createTreeWalker(area, NodeFilter.SHOW_TEXT);
+  const texts = area.ownerDocument.createTreeWalker(area, NodeFilter.SHOW_TEXT);
   let before = 0;
 
   while (texts.nextNode() !== null) {
     const text = texts.currentNode as Text;
 
     if (before + text.length >= position) {
-      getSelection()?.collapse(text, position - before);
+      area.ownerDocument.getSelection()?.collapse(text, position - before);
 
       return;
     }
