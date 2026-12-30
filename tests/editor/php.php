@@ -15,10 +15,12 @@
 
 declare(strict_types=1);
 
+use Sitefactory\SFPageBuilder\Elements\CustomElement;
 use Sitefactory\SFPageBuilder\Elements\EditorSchema;
 use Sitefactory\SFPageBuilder\Elements\PageReader;
 use Sitefactory\SFPageBuilder\Elements\Registry;
 use Sitefactory\SFPageBuilder\Elements\RichText;
+use Sitefactory\SFPageBuilder\Mcp\ElementTools;
 use Sitefactory\SFPageBuilder\Renderer\PageRenderer;
 
 require __DIR__ . '/../../vendor/autoload.php';
@@ -26,6 +28,11 @@ require __DIR__ . '/../../vendor/autoload.php';
 $registry = Registry::builtIn();
 $registry->addDirectory(__DIR__ . '/../fixtures/addon');
 $registry->addDirectory(__DIR__ . '/../../examples/joomla/plg_sfpagebuilder_examplefaq/elements');
+
+// The example that AI assistants learn from.
+preg_match('/```json\n(.*?)```/s', ElementTools::guide(), $match);
+$example = json_decode($match[1], false, 64, JSON_THROW_ON_ERROR);
+$registry->add(CustomElement::make($example->name, $example, $example->css, '')->definition);
 
 $task   = $argv[1] ?? '';
 $reader = new PageReader($registry);

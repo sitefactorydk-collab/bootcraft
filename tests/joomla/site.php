@@ -80,6 +80,24 @@ final class Browser
     }
 
     /**
+     * Sends a form with a file.
+     *
+     * @param array<string, string|int> $fields
+     */
+    public function upload(string $path, array $fields, string $name, string $content): string
+    {
+        $file = (string) tempnam(sys_get_temp_dir(), 'sfpb');
+        file_put_contents($file, $content);
+        curl_setopt_array($this->curl, [
+            CURLOPT_POST => true, CURLOPT_POSTFIELDS => $fields + [$name => new CURLFile($file, '', 'element.json')],
+        ]);
+        $html = $this->send($path);
+        unlink($file);
+
+        return $html;
+    }
+
+    /**
      * The address that an answer leads to, without going there.
      *
      * @param array<string, mixed>|null $fields Sends a form if given.

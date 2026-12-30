@@ -18,6 +18,7 @@ use Joomla\CMS\Pagination\Pagination;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 use Joomla\Registry\Registry;
+use Sitefactory\SFPageBuilder\Administrator\Element\ElementRepository;
 use Sitefactory\SFPageBuilder\Administrator\Extension\SFPageBuilderComponent;
 use Sitefactory\SFPageBuilder\Administrator\Model\PagesModel;
 
@@ -131,6 +132,12 @@ class HtmlView extends BaseHtmlView
             $toolbar->delete('pages.delete', 'JTOOLBAR_DELETE_FROM_TRASH')
                 ->message('JGLOBAL_CONFIRM_DELETE')
                 ->listCheck(true);
+        }
+
+        if (ElementRepository::admits($this->getCurrentUser())) {
+            $toolbar->linkButton('elements', 'COM_SFPAGEBUILDER_ELEMENTS')
+                ->url(Route::_('index.php?option=com_sfpagebuilder&view=elements'))
+                ->icon('icon-cubes');
         }
 
         if ($this->getCurrentUser()->authorise('ai.connect', 'com_sfpagebuilder')) {

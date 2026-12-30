@@ -22,8 +22,8 @@ final class PackageTest extends TestCase
     private const VERSION = '9.8.7';
 
     private const SHARED = [
-        'elements/definitions', 'elements/src', 'elements/src/Setting', 'mcp/src', 'mcp/src/Http', 'mcp/src/OAuth',
-        'renderer/src',
+        'elements/definitions', 'elements/src', 'elements/src/Setting', 'mcp/resources', 'mcp/src', 'mcp/src/Http',
+        'mcp/src/OAuth', 'renderer/src',
     ];
 
     private static string $directory;

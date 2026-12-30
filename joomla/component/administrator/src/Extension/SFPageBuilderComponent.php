@@ -13,6 +13,7 @@ use Joomla\CMS\Component\Router\RouterServiceTrait;
 use Joomla\CMS\Extension\MVCComponent;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Log\Log;
+use Joomla\Database\DatabaseInterface;
 use Sitefactory\SFPageBuilder\Administrator\AddOn\AddOns;
 use Sitefactory\SFPageBuilder\Elements\PageReader;
 use Sitefactory\SFPageBuilder\Elements\Registry;
@@ -33,7 +34,10 @@ class SFPageBuilderComponent extends MVCComponent implements RouterServiceInterf
 
     public function getAddOns(): AddOns
     {
-        return $this->addOns ??= new AddOns(Factory::getApplication());
+        return $this->addOns ??= new AddOns(
+            Factory::getApplication(),
+            Factory::getContainer()->get(DatabaseInterface::class)
+        );
     }
 
     public function getElements(): Registry

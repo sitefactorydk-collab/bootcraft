@@ -55,7 +55,7 @@ function sharedFiles(): array
 {
     $files = [];
 
-    foreach (['elements/definitions', 'elements/src', 'mcp/src', 'renderer/src'] as $folder) {
+    foreach (['elements/definitions', 'elements/src', 'mcp/resources', 'mcp/src', 'renderer/src'] as $folder) {
         foreach (listFiles(ROOT . "/packages/$folder") as $path) {
             $files["administrator/packages/$folder/$path"] = ROOT . "/packages/$folder/$path";
         }
@@ -73,7 +73,7 @@ function editorFiles(): array
 {
     $files = [];
 
-    foreach (['js/editor.min.js', 'css/editor.min.css', 'licenses.txt'] as $path) {
+    foreach (['js/editor.min.js', 'js/element-preview.min.js', 'css/editor.min.css', 'licenses.txt'] as $path) {
         $file = ROOT . "/dist/media/$path";
 
         if (!is_file($file)) {

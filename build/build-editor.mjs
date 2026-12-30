@@ -15,7 +15,11 @@ mkdirSync(target, { recursive: true });
 
 await build({
     absWorkingDir: root,
-    entryPoints: { 'js/editor.min': 'joomla/editor/main.ts', 'css/editor.min': 'packages/editor/src/editor.css' },
+    entryPoints: {
+        'js/editor.min': 'joomla/editor/main.ts',
+        'js/element-preview.min': 'joomla/editor/element-preview.ts',
+        'css/editor.min': 'packages/editor/src/editor.css',
+    },
     outdir: 'dist/media',
     bundle: true,
     minify: true,

@@ -32,7 +32,7 @@ CREATE TABLE IF NOT EXISTS `#__sfpagebuilder_connections` (
   `client` char(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
   `name` varchar(100) NOT NULL DEFAULT '',
   `host` varchar(255) NOT NULL DEFAULT '',
-  `access` varchar(20) NOT NULL,
+  `access` varchar(50) NOT NULL,
   `created` int unsigned NOT NULL,
   `last_used` int unsigned NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
@@ -49,4 +49,20 @@ CREATE TABLE IF NOT EXISTS `#__sfpagebuilder_keys` (
   PRIMARY KEY (`fingerprint`),
   KEY `idx_connection_id` (`connection_id`),
   KEY `idx_expires` (`expires`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 DEFAULT COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `#__sfpagebuilder_elements` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `type` varchar(80) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  `approved` mediumtext NULL,
+  `draft` mediumtext NULL,
+  `revision` char(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  `created` datetime NOT NULL,
+  `created_by` int unsigned NOT NULL DEFAULT 0,
+  `modified` datetime NOT NULL,
+  `modified_by` int unsigned NOT NULL DEFAULT 0,
+  `approved_time` datetime NULL DEFAULT NULL,
+  `approved_by` int unsigned NOT NULL DEFAULT 0,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `idx_type` (`type`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 DEFAULT COLLATE=utf8mb4_unicode_ci;

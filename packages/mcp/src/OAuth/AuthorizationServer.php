@@ -57,7 +57,7 @@ final class AuthorizationServer
             'resource'                 => $this->addresses->server(),
             'resource_name'            => $name,
             'authorization_servers'    => [$this->addresses->base],
-            'scopes_supported'         => Access::LEVELS,
+            'scopes_supported'         => Access::SCOPES,
             'bearer_methods_supported' => ['header'],
         ]);
     }
@@ -69,7 +69,7 @@ final class AuthorizationServer
             'authorization_endpoint'                         => $this->addresses->authorize(),
             'token_endpoint'                                 => $this->addresses->token(),
             'registration_endpoint'                          => $this->addresses->register(),
-            'scopes_supported'                               => Access::LEVELS,
+            'scopes_supported'                               => Access::SCOPES,
             'response_types_supported'                       => ['code'],
             'response_modes_supported'                       => ['query'],
             'grant_types_supported'                          => ['authorization_code', 'refresh_token'],
@@ -153,7 +153,7 @@ final class AuthorizationServer
      */
     public function approve(Authorization $request, int $userId, string $access): string
     {
-        if (!in_array($access, Access::LEVELS, true)) {
+        if (!Access::isValid($access)) {
             throw new Refused('Choose what the app may do.');
         }
 

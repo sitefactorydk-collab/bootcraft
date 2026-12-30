@@ -143,7 +143,7 @@ final class Server
             'server/discover' => self::result($id, $common + $cache + [
                 'supportedVersions' => [...self::CURRENT, ...self::OLDER],
                 'capabilities'      => ['tools' => new stdClass()],
-                'instructions'      => Tools::instructions(),
+                'instructions'      => $this->tools->instructions(),
             ]),
             'tools/list'      => self::result($id, $common + $cache + ['tools' => $this->tools->all()]),
             'tools/call'      => $this->call($id, $params, $common),
@@ -160,7 +160,7 @@ final class Server
                 'protocolVersion' => in_array($asked, self::OLDER, true) ? $asked : self::OLDER[0],
                 'capabilities'    => ['tools' => new stdClass()],
                 'serverInfo'      => $this->info(),
-                'instructions'    => Tools::instructions(),
+                'instructions'    => $this->tools->instructions(),
             ]),
             'ping'       => self::result($id, new stdClass()),
             'tools/list' => self::result($id, ['tools' => $this->tools->all()]),

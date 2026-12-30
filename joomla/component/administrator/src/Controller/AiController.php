@@ -15,7 +15,9 @@ use Joomla\CMS\MVC\Controller\BaseController;
 use Joomla\CMS\Router\Route;
 use Joomla\Database\DatabaseInterface;
 use Sitefactory\SFPageBuilder\Administrator\Ai\Gate;
+use Sitefactory\SFPageBuilder\Administrator\Element\ElementRepository;
 use Sitefactory\SFPageBuilder\Administrator\Model\AiModel;
+use Sitefactory\SFPageBuilder\Mcp\Access;
 use Sitefactory\SFPageBuilder\Mcp\OAuth\Authorization;
 use Sitefactory\SFPageBuilder\Mcp\OAuth\AuthorizationServer;
 use Sitefactory\SFPageBuilder\Mcp\OAuth\Client;
@@ -37,10 +39,18 @@ class AiController extends BaseController
     {
         $this->checkToken();
 
-        $this->answer(fn (AuthorizationServer $server, Authorization $request): string => $server->approve(
+        $user   = $this->app->getIdentity();
+        $access = $this->input->post->getString('access', '');
+
+        // The screen only offers this to users who may make elements. It is checked again on every request.
+        if ($this->input->post->getBool('elements') && $user->authorise(ElementRepository::CREATE, $this->option)) {
+            $access .= ' ' . Access::ELEMENTS;
+        }
+
+        $this->answer(static fn (AuthorizationServer $server, Authorization $request): string => $server->approve(
             $request,
-            (int) $this->app->getIdentity()->id,
-            $this->input->post->getString('access', '')
+            (int) $user->id,
+            $access
         ));
     }
 

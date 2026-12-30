@@ -18,6 +18,7 @@ use Joomla\CMS\User\UserFactoryInterface;
 use Joomla\Database\DatabaseInterface;
 use Sitefactory\SFPageBuilder\Administrator\Ai\Gate;
 use Sitefactory\SFPageBuilder\Administrator\Ai\SitePages;
+use Sitefactory\SFPageBuilder\Administrator\Element\ElementRepository;
 use Sitefactory\SFPageBuilder\Administrator\Extension\SFPageBuilderComponent;
 use Sitefactory\SFPageBuilder\Mcp\Http\Request;
 use Sitefactory\SFPageBuilder\Mcp\Http\Response;
@@ -76,7 +77,10 @@ class AiController extends BaseController
             $component = $this->app->bootComponent('com_sfpagebuilder');
             $pages     = new SitePages($component->getMVCFactory(), $user);
             $renderer  = $component->getRenderer(new SiteLinks());
-            $tools     = new Tools($component->getElements(), $pages, $connection->access, $renderer);
+            $elements  = $user->authorise(ElementRepository::CREATE, 'com_sfpagebuilder')
+                ? new ElementRepository(Factory::getContainer()->get(DatabaseInterface::class), $user)
+                : null;
+            $tools     = new Tools($component->getElements(), $pages, $connection->access, $renderer, $elements);
 
             return (new Server($tools, Text::_('COM_SFPAGEBUILDER'), self::version()))->handle($request);
         });

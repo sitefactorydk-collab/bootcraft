@@ -15,6 +15,13 @@
             "uri": "com_sfpagebuilder/editor.min.js",
             "dependencies": ["core"],
             "attributes": { "defer": true }
+        },
+        {
+            "name": "com_sfpagebuilder.element-preview",
+            "type": "script",
+            "uri": "com_sfpagebuilder/element-preview.min.js",
+            "dependencies": ["core"],
+            "attributes": { "defer": true }
         }
     ]
 }

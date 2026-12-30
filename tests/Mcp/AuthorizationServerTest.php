@@ -243,6 +243,24 @@ final class AuthorizationServerTest extends TestCase
     /**
      * @return array{array<string, mixed>, string} The keys, and the id of the app.
      */
+    public function testMakingElementsIsAnAddition(): void
+    {
+        [$keys] = $this->connect(Access::DRAFT . ' ' . Access::ELEMENTS);
+        self::assertSame('pages:read pages:draft elements:draft', $keys['scope']);
+
+        foreach (['', Access::ELEMENTS, Access::DRAFT . ' ', Access::DRAFT . ' pages:publish', 'all'] as $wrong) {
+            try {
+                $this->approve($wrong);
+                self::fail("\"$wrong\" was accepted");
+            } catch (Refused $e) {
+                self::assertStringContainsString('Choose what', $e->getMessage());
+            }
+        }
+
+        self::assertFalse(Access::allows(Access::PUBLISH, Access::ELEMENTS));
+        self::assertFalse(Access::allows(Access::DRAFT . ' ' . Access::ELEMENTS, Access::PUBLISH));
+    }
+
     private function connect(string $access = Access::DRAFT): array
     {
         [$code, $id] = $this->approve($access);

@@ -17,7 +17,7 @@ final class Connection
 {
     /**
      * @param string $client A fingerprint of the id of the app.
-     * @param string $access One of Access::LEVELS.
+     * @param string $access What Access::isValid() accepts.
      */
     public function __construct(
         public readonly int $id,

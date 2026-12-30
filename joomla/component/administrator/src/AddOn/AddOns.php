@@ -12,11 +12,14 @@ use Joomla\CMS\Application\CMSApplicationInterface;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\CMS\WebAsset\WebAssetManager;
+use Joomla\Database\DatabaseInterface;
+use Sitefactory\SFPageBuilder\Administrator\Element\ElementRepository;
+use Sitefactory\SFPageBuilder\Elements\CustomElement;
 use Sitefactory\SFPageBuilder\Elements\Definition;
 use Sitefactory\SFPageBuilder\Elements\InvalidDefinition;
-use Sitefactory\SFPageBuilder\Elements\Node;
 use Sitefactory\SFPageBuilder\Elements\Page;
 use Sitefactory\SFPageBuilder\Elements\Registry;
+use Sitefactory\SFPageBuilder\Elements\Samples;
 use Sitefactory\SFPageBuilder\Renderer\ElementOutput;
 use Sitefactory\SFPageBuilder\Renderer\OutputProvider;
 use Sitefactory\SFPageBuilder\Renderer\PageRenderer;
@@ -25,8 +28,9 @@ use Throwable;
 defined('_JEXEC') or die;
 
 /**
- * The elements of this site: our own, and those of the enabled plugins in the group "sfpagebuilder". docs/add-ons.md
- * describes such a plugin. Its own PHP only runs when one of its elements is shown.
+ * The elements of this site: our own, those of the enabled plugins in the group "sfpagebuilder", and those that were
+ * made on the website and approved. docs/add-ons.md describes such a plugin. Its own PHP only runs when one of its
+ * elements is shown.
  */
 final class AddOns implements OutputProvider
 {
@@ -37,18 +41,31 @@ final class AddOns implements OutputProvider
     /** @var array<string, string> Type of an element => name of the plugin that brings it. */
     private array $owners = [];
 
+    /** @var array<string, CustomElement> Approved elements that were made on the website. */
+    private array $custom = [];
+
     /** @var list<string> Problems with the files of add-ons, not escaped. */
     private array $problems = [];
 
     /** @var array<string, OutputProvider|Throwable|null> Name of the plugin => itself, or why it cannot be started. */
     private array $plugins = [];
 
-    public function __construct(private readonly CMSApplicationInterface $app)
+    public function __construct(private readonly CMSApplicationInterface $app, DatabaseInterface $db)
     {
         $this->registry = Registry::builtIn();
 
         foreach (self::names() as $name) {
             $this->read($name);
+        }
+
+        foreach (ElementRepository::approved($db) as $type => $json) {
+            try {
+                $element = CustomElement::fromJson($json);
+                $this->registry->add($element->definition);
+                $this->custom[$type] = $element;
+            } catch (InvalidDefinition $e) {
+                $this->problems[] = Text::sprintf('COM_SFPAGEBUILDER_ELEMENT_PROBLEM', $type, $e->getMessage());
+            }
         }
     }
 
@@ -91,6 +108,7 @@ final class AddOns implements OutputProvider
     public function useFiles(WebAssetManager $assets, array $types, bool $withScripts = true): void
     {
         foreach ($types as $type) {
+            $this->useCustom($assets, $type, $withScripts);
             $definition = $this->registry->get($type);
 
             foreach ($definition === null ? [] : $this->files($definition) as [$kind, $file, $path]) {
@@ -108,6 +126,25 @@ final class AddOns implements OutputProvider
                     $assets->registerAndUseScript($name, $address, $options, ['defer' => true]);
                 }
             }
+        }
+    }
+
+    /**
+     * Elements that were made on the website have no files. What they contain was checked when it was read, so it
+     * cannot end the tag around it.
+     */
+    private function useCustom(WebAssetManager $assets, string $type, bool $withScripts): void
+    {
+        $element = $this->custom[$type] ?? null;
+        $name    = ['name' => "sfpagebuilder.$type"];
+
+        if (($element->style ?? '') !== '') {
+            $assets->addInlineStyle($element->style, $name);
+        }
+
+        if (($element->script ?? '') !== '' && $withScripts) {
+            // A module runs when the page is complete, and keeps its names to itself.
+            $assets->addInlineScript($element->script, $name, ['type' => 'module']);
         }
     }
 
@@ -140,14 +177,7 @@ final class AddOns implements OutputProvider
         });
 
         foreach (array_keys($this->owners) as $type) {
-            $definition = $this->registry->get($type);
-            $props      = [];
-
-            foreach ($definition->settings as $name => $setting) {
-                $props[$name] = $setting->normalise($setting->example ?? $setting->default);
-            }
-
-            $renderer->render(new Page([new Node('test', $type, $definition->version, $props, [])]));
+            $renderer->render(new Page([Samples::example($this->registry->get($type))]));
         }
 
         return [...$this->problems, ...$problems];

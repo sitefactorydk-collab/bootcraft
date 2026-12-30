@@ -82,7 +82,12 @@ $date   = static fn (int $time): string => HTMLHelper::_('date', '@' . $time, Te
                     <?php if ($this->seesAll) : ?>
                         <td><?php echo $this->escape($connection->user ?? ''); ?></td>
                     <?php endif; ?>
-                    <td><?php echo Text::_($levels[$connection->access] ?? ''); ?></td>
+                    <td>
+                        <?php echo Text::_($levels[Access::level($connection->access)] ?? ''); ?>
+                        <?php if (Access::allows($connection->access, Access::ELEMENTS)) : ?>
+                            <div><?php echo Text::_('COM_SFPAGEBUILDER_AI_ACCESS_ELEMENTS'); ?></div>
+                        <?php endif; ?>
+                    </td>
                     <td><?php echo $date((int) $connection->created); ?></td>
                     <td>
                         <?php echo $connection->last_used

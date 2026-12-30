@@ -13,6 +13,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\BaseController;
 use Joomla\CMS\Router\Route;
 use Sitefactory\SFPageBuilder\Administrator\Ai\Gate;
+use Sitefactory\SFPageBuilder\Administrator\Element\ElementRepository;
 
 defined('_JEXEC') or die;
 
@@ -55,6 +56,13 @@ class DisplayController extends BaseController
         // Without AI access, the screen still opens and says how to switch it on.
         if ($this->input->getCmd('view') === 'ai' && !Gate::admits($this->app->getIdentity())) {
             throw new NotAllowed(Text::_('COM_SFPAGEBUILDER_AI_NOT_ALLOWED'), 403);
+        }
+
+        if (
+            in_array($this->input->getCmd('view'), ['element', 'elements'], true)
+            && !ElementRepository::admits($this->app->getIdentity())
+        ) {
+            throw new NotAllowed(Text::_('COM_SFPAGEBUILDER_ELEMENTS_NOT_ALLOWED'), 403);
         }
 
         return parent::display($cachable, $urlparams);

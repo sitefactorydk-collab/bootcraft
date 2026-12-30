@@ -40,6 +40,14 @@ final class PageRenderer
         $this->onError   = $onError;
     }
 
+    /**
+     * The same for other elements.
+     */
+    public function with(Registry $registry): self
+    {
+        return new self($registry, $this->links, $this->outputs, $this->onError);
+    }
+
     public function render(Page $page): string
     {
         return $this->nodes($page->root, new PageIds());

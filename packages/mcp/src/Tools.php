@@ -10,7 +10,9 @@ declare(strict_types=1);
 
 namespace Sitefactory\SFPageBuilder\Mcp;
 
+use Sitefactory\SFPageBuilder\Elements\CustomElement;
 use Sitefactory\SFPageBuilder\Elements\Definition;
+use Sitefactory\SFPageBuilder\Elements\InvalidDefinition;
 use Sitefactory\SFPageBuilder\Elements\InvalidPage;
 use Sitefactory\SFPageBuilder\Elements\JsonSchema;
 use Sitefactory\SFPageBuilder\Elements\Page;
@@ -37,29 +39,40 @@ final class Tools
 
     private readonly PageRenderer $renderer;
 
+    private readonly ?ElementTools $elements;
+
     /**
      * @param PageRenderer|null $renderer The one for visitors, with the addresses of the site and the PHP of add-ons.
+     * @param ElementStore|null $elements Null if the user may not make elements.
      */
     public function __construct(
         private readonly Registry $registry,
         private readonly PageStore $pages,
         private readonly string $access,
-        ?PageRenderer $renderer = null
+        ?PageRenderer $renderer = null,
+        ?ElementStore $elements = null
     ) {
         $this->renderer = $renderer ?? new PageRenderer($registry);
+        $this->elements = $elements === null ? null : new ElementTools($registry, $elements, $this->renderer);
     }
 
     /**
      * For the assistant, before it uses any tool.
      */
-    public static function instructions(): string
+    public function instructions(): string
     {
+        $canMakeElements = $this->elements !== null && Access::allows($this->access, Access::ELEMENTS);
+
         return 'Builds the pages of a website from elements such as sections, rows, columns, headings and buttons.'
             . ' Start with list_elements to see which elements exist, then ask it for the settings of those you need.'
             . ' A page is a list of sections, and everything else goes inside a section. For columns next to each'
             . ' other, put columns in a row. The website adds its own header, footer, fonts and colours.'
             . ' To change a page, read it with get_page first and send its "revision" back.'
-            . ' New pages are not visible to visitors until somebody publishes them. ' . self::NOTICE;
+            . ' New pages are not visible to visitors until somebody publishes them. '
+            . ($canMakeElements
+                ? 'If no element fits, you can make a new one. Start with get_element_guide. '
+                : '')
+            . self::NOTICE;
     }
 
     /**
@@ -79,7 +92,7 @@ final class Tools
                     'description' => $tool['description'],
                     'inputSchema' => self::schema($tool['properties'], $tool['required'] ?? []),
                     'annotations' => [
-                        'readOnlyHint'    => $tool['access'] === Access::READ,
+                        'readOnlyHint'    => $tool['readOnly'] ?? $tool['access'] === Access::READ,
                         'destructiveHint' => $tool['destructive'] ?? false,
                         'openWorldHint'   => false,
                     ],
@@ -116,9 +129,14 @@ final class Tools
                 'change_page'     => $this->change($arguments),
                 'edit_elements'   => $this->edit($arguments),
                 'set_page_status' => $this->setStatus($arguments),
+                default           => $this->elements->call($name, $arguments),
             };
         } catch (InvalidPage $e) {
-            throw new Refused(self::explain($e->problems));
+            throw new Refused(self::withHint(self::explain($e->problems)));
+        } catch (Refused $e) {
+            throw new Refused(self::withHint($e->getMessage()));
+        } catch (InvalidDefinition $e) {
+            throw new Refused("The element has a mistake, so nothing was done. {$e->getMessage()}.");
         }
     }
 
@@ -129,6 +147,16 @@ final class Tools
     {
         return "The page has mistakes, so nothing was done. /root/0 is the first section, and so on.\n"
             . implode("\n", array_map('strval', $problems));
+    }
+
+    /**
+     * The website may have found the mistake, and it does not know what the assistant has just done.
+     */
+    private static function withHint(string $reason): string
+    {
+        return $reason . (str_contains($reason, 'no element of type ' . CustomElement::VENDOR . '/')
+            ? "\nIf you have just made this element, the user has to approve it first."
+            : '');
     }
 
     /**
@@ -270,7 +298,7 @@ final class Tools
                 'required'    => ['id', 'status'],
                 'destructive' => true,
             ],
-        ];
+        ] + ($this->elements?->definitions() ?? []);
     }
 
     /**
@@ -309,7 +337,7 @@ final class Tools
      */
     private static function schema(array $properties, array $required): array
     {
-        return ['type' => 'object', 'properties' => $properties]
+        return ['type' => 'object', 'properties' => $properties === [] ? new stdClass() : $properties]
             + ($required === [] ? [] : ['required' => $required])
             + ['additionalProperties' => false];
     }
@@ -333,7 +361,11 @@ final class Tools
             }
         }
 
-        return ['topLevel' => Page::ROOT, 'elements' => $elements];
+        $isCustom = static fn (array $element): bool
+            => str_starts_with($element['type'], CustomElement::VENDOR . '/');
+        $notice   = array_filter($elements, $isCustom) === [] ? [] : ['notice' => ElementTools::NOTICE];
+
+        return $notice + ['topLevel' => Page::ROOT, 'elements' => $elements];
     }
 
     /**
@@ -508,10 +540,12 @@ final class Tools
     {
         if (!Access::allows($this->access, $access)) {
             throw new Refused(match ($access) {
-                Access::PUBLISH => 'The user has not allowed you to publish. The user can publish the page on the'
+                Access::PUBLISH  => 'The user has not allowed you to publish. The user can publish the page on the'
                     . ' website, or connect you again and allow it.',
-                default         => 'The user has only allowed you to read pages. To allow more, the user has to connect'
-                    . ' you again.',
+                Access::ELEMENTS => 'The user has not allowed you to make elements. To allow it, the user has to'
+                    . ' connect you again.',
+                default          => 'The user has only allowed you to read pages. To allow more, the user has to'
+                    . ' connect you again.',
             });
         }
     }

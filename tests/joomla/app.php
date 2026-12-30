@@ -180,12 +180,13 @@ function question(string $html): array
  *
  * @return array<string, mixed> The keys.
  */
-function connect(App $app, Browser $browser, string $access): array
+function connect(App $app, Browser $browser, string $access, bool $makesElements = false): array
 {
     global $address;
 
     $html = $browser->get(substr($app->start(), strlen($address) + 1));
-    $url  = $browser->locationOf(AI_VIEW, question($html) + ['task' => 'ai.allow', 'access' => $access]);
+    $url  = $browser->locationOf(AI_VIEW, question($html) + ['task' => 'ai.allow', 'access' => $access]
+        + ($makesElements ? ['elements' => 1] : []));
 
     return str_starts_with($url, CALLBACK) ? $app->finish($url) : ['error' => $url];
 }

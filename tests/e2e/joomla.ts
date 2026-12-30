@@ -245,8 +245,12 @@ async function box(locator: Locator): Promise<Box> {
   return found as unknown as Box;
 }
 
-/** Firefox reports this if the page transitions of Joomla 6's administration start while no window is visible. */
-const HARMLESS = /Skipped ViewTransition due to document being hidden/;
+/**
+ * Firefox reports the first if the page transitions of Joomla 6's administration start while no window is visible.
+ * Chromium reports the second when Playwright looks into the preview of a draft, which does not run scripts.
+ */
+const HARMLESS =
+  /Skipped ViewTransition due to document being hidden|Blocked script execution in 'about:srcdoc' because the document's frame is sandboxed/;
 
 /**
  * Every test starts logged in, and fails if the browser reports an error or loads something from another server.

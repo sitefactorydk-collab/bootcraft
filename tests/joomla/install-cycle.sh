@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 #
 # Installs, updates and uninstalls the package on a new, real Joomla site and checks every step.
-# In between, pages.php tests the pages themselves, ai.php tests AI access, and addons.php tests add-ons.
+# In between, pages.php tests the pages themselves, ai.php tests AI access, addons.php tests
+# add-ons, and elements.php tests elements that are made on the website.
 #
 # Usage:   tests/joomla/install-cycle.sh <joomla-version> [browser ...]
 # Example: tests/joomla/install-cycle.sh 6.2.2 chromium firefox
@@ -25,8 +26,8 @@ DB_NAME="${DB_NAME:-sfpb_test}"
 PORT="${PORT:-8090}"
 
 # The version that the update starts from. It is built from this commit.
-OLD_VERSION='0.6.0'
-OLD_COMMIT='80480a1962bc131e6135171bace527ad52e7d73c'
+OLD_VERSION='0.7.1'
+OLD_COMMIT='08582d5781f67c4a92a248ea5ca8d43da934c9e1'
 
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 WORK="$(mktemp -d)"
@@ -178,6 +179,7 @@ check_screen 'No pages have been created yet'
 php "$REPO/tests/joomla/pages.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" || fail 'pages'
 php "$REPO/tests/joomla/ai.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" || fail 'AI access'
 php "$REPO/tests/joomla/addons.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" "$FAQ_ZIP" || fail 'add-ons'
+php "$REPO/tests/joomla/elements.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" || fail 'custom elements'
 
 echo 'Reinstall and downgrade'
 PAGES="$(sql 'SELECT COUNT(*), MD5(GROUP_CONCAT(MD5(content) ORDER BY id)) FROM t_sfpagebuilder_pages')"

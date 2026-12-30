@@ -11,6 +11,7 @@ defined('_JEXEC') or die;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
+use Sitefactory\SFPageBuilder\Administrator\Element\ElementRepository;
 use Sitefactory\SFPageBuilder\Mcp\Access;
 
 /** @var \Sitefactory\SFPageBuilder\Administrator\View\Ai\HtmlView $this */
@@ -83,6 +84,24 @@ $levels = [
                         </div>
                     <?php endforeach; ?>
                 </fieldset>
+                <?php if ($this->getCurrentUser()->authorise(ElementRepository::CREATE, 'com_sfpagebuilder')) : ?>
+                    <div class="form-check mb-4">
+                        <input
+                            class="form-check-input"
+                            type="checkbox"
+                            name="elements"
+                            id="access-elements"
+                            value="1"
+                            aria-describedby="access-elements-help"
+                        >
+                        <label class="form-check-label" for="access-elements">
+                            <?php echo Text::_('COM_SFPAGEBUILDER_AI_ACCESS_ELEMENTS'); ?>
+                        </label>
+                        <div class="form-text" id="access-elements-help">
+                            <?php echo Text::_('COM_SFPAGEBUILDER_AI_ACCESS_ELEMENTS_DESC'); ?>
+                        </div>
+                    </div>
+                <?php endif; ?>
                 <input type="hidden" name="request" value="<?php echo $this->escape($this->rawRequest); ?>">
                 <?php echo HTMLHelper::_('form.token'); ?>
                 <button class="btn btn-primary" type="submit" name="task" value="ai.allow">

@@ -14,6 +14,21 @@
             title="COM_SFPAGEBUILDER_ACTION_AI_CONNECT"
             description="COM_SFPAGEBUILDER_ACTION_AI_CONNECT_DESC"
         />
+        <action
+            name="element.create"
+            title="COM_SFPAGEBUILDER_ACTION_ELEMENT_CREATE"
+            description="COM_SFPAGEBUILDER_ACTION_ELEMENT_CREATE_DESC"
+        />
+        <action
+            name="element.approve"
+            title="COM_SFPAGEBUILDER_ACTION_ELEMENT_APPROVE"
+            description="COM_SFPAGEBUILDER_ACTION_ELEMENT_APPROVE_DESC"
+        />
+        <action
+            name="custom.code"
+            title="COM_SFPAGEBUILDER_ACTION_CUSTOM_CODE"
+            description="COM_SFPAGEBUILDER_ACTION_CUSTOM_CODE_DESC"
+        />
     </section>
     <section name="page">
         <action name="core.delete" title="JACTION_DELETE"/>

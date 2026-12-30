@@ -57,6 +57,17 @@ final class Registry
     }
 
     /**
+     * The same elements, with this one added, or in the place of the one with its type. For trying it out.
+     */
+    public function with(Definition $definition): self
+    {
+        $changed = clone $this;
+        $changed->definitions[$definition->type] = $definition;
+
+        return $changed;
+    }
+
+    /**
      * Adds every element in a folder: one JSON file for each.
      *
      * @param null|callable(InvalidDefinition): void $onProblem Gets the mistakes. The elements without one are added.
@@ -69,6 +80,12 @@ final class Registry
         foreach (self::filesIn($directory) as $file) {
             try {
                 $definition = Definition::fromFile("$directory/$file");
+
+                if (str_starts_with($definition->type, CustomElement::VENDOR . '/')) {
+                    throw new InvalidDefinition("$definition->type: the vendor name " . CustomElement::VENDOR
+                        . ' is reserved for elements that are made on the website');
+                }
+
                 $extended->add($definition);
             } catch (InvalidDefinition $e) {
                 $onProblem === null ? throw $e : $onProblem($e);
