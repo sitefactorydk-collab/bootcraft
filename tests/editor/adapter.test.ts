@@ -96,6 +96,14 @@ describe('between GrapesJS and our page format', () => {
     ]);
   });
 
+  it('GrapesJS has no shortcuts and no undo of its own', async () => {
+    const [sample] = samplePages();
+    const editor = await openCanvas(sample?.page as Page);
+    editor.getWrapper()?.components().at(0).remove();
+    expect(editor.Keymaps.getAll()).toEqual({});
+    expect(editor.UndoManager.hasUndo()).toBe(false);
+  });
+
   it('elements only go where the page format allows them', async () => {
     const row = createForUser('row', elements);
     const section = createNode('section', elements, {}, [row, text('<p>A</p>'), missing]);

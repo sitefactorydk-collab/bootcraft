@@ -66,7 +66,6 @@ export function startCanvas(
     showOffsets: false,
     multipleSelection: false,
     panels: { defaults: [] },
-    keymaps: { defaults: {} },
     blockManager: custom,
     layerManager: custom,
     selectorManager: custom,
@@ -82,6 +81,11 @@ export function startCanvas(
     },
     i18n: { messagesAdd: { en: { canvas: { frameTitle: translate('canvas') } } }, locale: 'en', detectLocale: false },
   });
+
+  // GrapesJS merges its default shortcuts into every setting, so they cannot be left out there. Its undo would go
+  // around our history.
+  editor.Keymaps.removeAll();
+  editor.UndoManager.stop();
 
   return new Promise((resolve) => {
     editor.onReady(() => {

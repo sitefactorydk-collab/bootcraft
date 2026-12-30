@@ -42,7 +42,9 @@ This is the overview. See [PLAN.md](PLAN.md) for the detailed milestones and cur
 - [ ] Responsive controls
 - [ ] Global colours and fonts
 - [ ] Joomla media manager
-- [ ] Undo/redo and revisions
+- [x] Search for elements, layers, copy and paste, writing on the page, and keyboard shortcuts
+- [x] Undo and redo
+- [ ] Revisions
 - [ ] Saved sections
 
 ### 3. Joomla integration
@@ -119,6 +121,7 @@ docs/
   element-definitions.md  Everything that an element can contain
   decisions/       Records of major technical decisions
   handovers/       Summary of each finished milestone
+  user-tests/      Tasks for people who try the editor
 project.json       Display name and version
 PLAN.md            Milestones and current status
 THIRD_PARTY.md     Dependencies and their licences
@@ -129,10 +132,26 @@ THIRD_PARTY.md     Dependencies and their licences
 There is no release yet. To try the current development version on a test site, build the ZIP as described below and install it in Joomla under **System > Install > Extensions**.
 
 1. Create a page under **Components > SF Page Builder**, enter a title and choose **Edit page content**.
-2. Drag elements onto the page, or press them. Change the selected element on the right, then save.
+2. Drag elements onto the page, or press them. Change the selected element on the right, then save. Double-click a text to write directly on the page.
 3. Create a menu item of the type **SF Page Builder > Page** and select the page.
 
-Everything also works with the keyboard: the panel on the right lists what is on the page and moves elements up and down.
+**Layers** on the left shows everything on the page as a tree. Drag elements there to move them.
+
+Copied elements can also be pasted into other pages of the same website. If you close the editor with changes that are not saved, it asks what to do with them.
+
+Everything also works with the keyboard. **Keyboard shortcuts** at the top lists the keys. The most important ones:
+
+| Keys | |
+|---|---|
+| Ctrl+Z, Ctrl+Shift+Z | Undo, redo |
+| Ctrl+C, Ctrl+X, Ctrl+V, Ctrl+D | Copy, cut, paste, duplicate the selected element |
+| Alt+Up, Alt+Down | Move it |
+| Esc | Select the element around it |
+| F2 | Write in it |
+| F6 | Go to the next area of the editor |
+| Ctrl+S | Save |
+
+On a Mac, use ⌘ instead of Ctrl.
 
 Pages need the CSS of Bootstrap 5. By default, it is only loaded if your template does not include it. You can change this under **Options**.
 

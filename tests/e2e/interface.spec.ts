@@ -230,6 +230,47 @@ test('build a page with the mouse, starting with any element', async ({ administ
   });
 });
 
+test('shortcuts work once, also in the preview', async ({ administration, page }) => {
+  const editor = await administration.createPage(title);
+  await editor.load(content(node('s1', 'section', {}, [heading('h1', 'A'), heading('h2', 'B')])));
+  await showLayers(editor);
+  const headings = editor.canvas.getByRole('heading');
+  const names = editor.tree.locator('.sfpb-layer-name');
+  const both = async (...texts: string[]): Promise<void> => {
+    await expect(headings).toHaveText(texts);
+    await expect(names).toHaveText(['Section', ...texts.map((text) => `Heading: ${text}`)]);
+  };
+
+  await headings.first().click();
+
+  for (const [keys, ...texts] of [
+    ['ControlOrMeta+d', 'A', 'A', 'B'],
+    ['ControlOrMeta+z', 'A', 'B'],
+    ['ControlOrMeta+Shift+z', 'A', 'A', 'B'],
+    ['Delete', 'A', 'B'],
+    ['ControlOrMeta+z', 'A', 'A', 'B'],
+    ['ControlOrMeta+z', 'A', 'B'],
+  ] as const) {
+    await page.keyboard.press(keys);
+    await both(...texts);
+  }
+
+  // GrapesJS would use these letters to select other elements.
+  await headings.first().click();
+
+  for (const letter of 'swad') {
+    await page.keyboard.press(letter);
+  }
+
+  await expect(editor.panel.getByLabel('Text', { exact: true })).toHaveValue('A');
+  await page.keyboard.press('Alt+ArrowDown');
+  await both('B', 'A');
+  await page.keyboard.press('ControlOrMeta+x');
+  await both('B');
+  await page.keyboard.press('ControlOrMeta+v');
+  await both('B', 'A');
+});
+
 test('copy to another page', async ({ administration, page }) => {
   let editor = await administration.createPage(title);
   await editor.load(content(node('s1', 'section', {}, [heading('h1', 'Copy me')])));
