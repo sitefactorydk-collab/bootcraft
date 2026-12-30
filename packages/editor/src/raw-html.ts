@@ -4,7 +4,7 @@
  * @license    GPL-2.0-or-later
  */
 
-/** Marks the frame that shows raw HTML in the preview. */
+/** Marks the frame that shows raw HTML in the preview, and holds the HTML. */
 export const RAW = 'data-sfpb-html';
 
 /** A page that is as high as its frame could otherwise grow without end. */
@@ -28,23 +28,38 @@ export interface RawContext {
  *
  * "sandbox" without "allow-scripts" is what protects: no script runs, whether in a tag, an attribute or an address. It
  * also blocks forms and new windows. "allow-same-origin" only lets the editor measure the content. The two must
- * never be allowed together. The policy makes sure that nothing is loaded from other websites.
+ * never be allowed together.
+ *
+ * The policy makes sure that nothing is loaded from other websites. The frame is empty until it applies: Firefox reads
+ * ahead, and would load images that stand in the same page before it has seen the policy.
  */
 export function rawFrame(document: Document, code: string, id: string, context: RawContext): HTMLIFrameElement {
   const frame = document.createElement('iframe');
 
-  frame.setAttribute(RAW, '');
+  frame.setAttribute(RAW, cleaned(code));
   frame.setAttribute('sandbox', 'allow-same-origin');
   frame.setAttribute('title', context.title);
   frame.setAttribute('tabindex', '-1');
-  frame.srcdoc = content(code, context.head);
+  frame.srcdoc = emptyPage(context.head);
   frame.style.height = `${heights.get(id) ?? 0}px`;
   frame.addEventListener('load', () => loaded(frame, id, context.nothing));
 
   return frame;
 }
 
-function content(code: string, head: string): string {
+/** What the policy does not cover, such as contacting another server in advance, is taken out. */
+function cleaned(code: string): string {
+  // Nothing in a template element is loaded or run.
+  const template = document.createElement('template');
+  template.innerHTML = code;
+  template.content
+    .querySelectorAll('meta, base, link:not([rel="stylesheet" i])')
+    .forEach((element) => element.remove());
+
+  return template.innerHTML;
+}
+
+function emptyPage(head: string): string {
   const own = location.origin;
   const policy = [
     "default-src 'none'",
@@ -56,19 +71,12 @@ function content(code: string, head: string): string {
     `base-uri ${own}`,
     "form-action 'none'",
   ].join('; ');
-  // Nothing in a template element is loaded or run.
-  const template = document.createElement('template');
-  template.innerHTML = code;
-  // The policy does not cover everything that these can do, such as contacting another server in advance.
-  template.content
-    .querySelectorAll('meta, base, link:not([rel="stylesheet" i])')
-    .forEach((element) => element.remove());
 
   return (
     `<!DOCTYPE html><html><head><meta http-equiv="Content-Security-Policy" content="${policy}">${head}` +
     '<style>html,body{height:auto!important;min-height:0!important;margin:0!important;padding:0!important;' +
     'background:none!important;overflow:hidden!important}body{display:flow-root!important}</style>' +
-    `</head><body>${template.innerHTML}</body></html>`
+    '</head><body></body></html>'
   );
 }
 
@@ -79,6 +87,8 @@ function loaded(frame: HTMLIFrameElement, id: string, nothing: string): void {
     return;
   }
 
+  // Also after the element was moved, because the frame then starts again.
+  body.innerHTML = frame.getAttribute(RAW) ?? '';
   adoptLook(frame);
 
   if (body.getBoundingClientRect().height < 1) {

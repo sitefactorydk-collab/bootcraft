@@ -86,8 +86,9 @@ export function previewHtml(editor: Editor): string {
 
   // Raw HTML is in a frame, where it cannot do any harm.
   for (const frame of copy.querySelectorAll<HTMLIFrameElement>(`iframe[${RAW}]`)) {
-    const inside = new DOMParser().parseFromString(frame.srcdoc, 'text/html').body;
-    frame.replaceWith(...inside.childNodes);
+    const inside = document.createElement('template');
+    inside.innerHTML = frame.getAttribute(RAW) ?? '';
+    frame.replaceWith(inside.content);
   }
 
   copy.querySelectorAll(`[${SLOT}]`).forEach((slot) => slot.removeAttribute(SLOT));

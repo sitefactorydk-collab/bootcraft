@@ -22,10 +22,10 @@ const visit = (page: Page) =>
 
 /** The sample page, with pictures that every new Joomla site has. */
 const sample = () =>
-  readFileSync(new URL('../fixtures/pages/blocks.json', import.meta.url), 'utf8').replace(
-    /images\/\w+\.jpg/g,
-    'images/sampledata/cassiopeia/nasa1-400.jpg',
-  );
+  readFileSync(new URL('../fixtures/pages/blocks.json', import.meta.url), 'utf8')
+    .replace(/images\/\w+\.jpg/g, 'images/sampledata/cassiopeia/nasa1-400.jpg')
+    // Their real size, so that nothing depends on whether they are loaded already.
+    .replace(/"(width|height)": \d+/g, (all, name: string) => (/: (1200|800)$/.test(all) ? `"${name}": 400` : all));
 
 test('the same look in the preview and on the public page at every screen size', async ({ administration, page }) => {
   const editor = await administration.createPage(title);
@@ -118,12 +118,19 @@ test('a table is typed and pasted into the grid', async ({ administration, page 
   await editor.panel.getByRole('button', { name: 'Delete column' }).click();
   await expect(cell(1, 3)).toHaveCount(0);
 
-  // As a spreadsheet copies cells.
-  await cell(2, 1).evaluate((input) => {
-    const data = new DataTransfer();
-    data.setData('text/plain', 'Monday\t9 to 17\nSaturday\t10 to 14\nSunday\tClosed\n');
-    input.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
+  // As a spreadsheet copies cells. Only a real copy works in every browser.
+  await cell(1, 1).focus();
+  await page.keyboard.press('ControlOrMeta+a');
+  await page.evaluate(() => {
+    const copy = (event: ClipboardEvent) => {
+      event.clipboardData?.setData('text/plain', 'Monday\t9 to 17\nSaturday\t10 to 14\nSunday\tClosed\n');
+      event.preventDefault();
+    };
+    document.addEventListener('copy', copy, { once: true });
   });
+  await page.keyboard.press('ControlOrMeta+c');
+  await cell(2, 1).focus();
+  await page.keyboard.press('ControlOrMeta+v');
   await expect(cell(4, 2)).toHaveValue('Closed');
   await editor.panel.getByLabel('Caption').fill('Opening hours');
   await expect(editor.canvas.locator('tbody tr')).toHaveCount(3);

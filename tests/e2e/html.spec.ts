@@ -60,6 +60,8 @@ const attack = (other: string) => `
   <p id="harmless" style="color: rgb(1, 2, 3)">Harmless text</p>`;
 
 test('raw HTML can do nothing in the editor', async ({ administration, page, trouble }) => {
+  test.slow();
+
   // Browsers also report requests that they have blocked. This server knows what has really arrived.
   const contacts: string[] = [];
   const server = createServer((request, response) => {
@@ -75,6 +77,15 @@ test('raw HTML can do nothing in the editor', async ({ administration, page, tro
     await editor.load(pageOf(node('html', { code: attack(other), askFirst: false })));
 
     const inside = editor.canvas.frameLocator('iframe[data-sfpb-html]');
+
+    // Several times, because a request that is faster than the policy would only be seen now and then.
+    for (let i = 0; i < 5; i++) {
+      await expect(inside.locator('#harmless')).toHaveCSS('color', 'rgb(1, 2, 3)');
+      expect(contacts).toEqual([]);
+      await page.reload();
+      await editor.isReady();
+    }
+
     await expect(inside.locator('#harmless')).toHaveCSS('color', 'rgb(1, 2, 3)');
     await editor.canvas.locator('.sfpb-html').click();
     await page.waitForTimeout(1_000);

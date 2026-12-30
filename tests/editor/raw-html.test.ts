@@ -40,14 +40,14 @@ describe('the frame for raw HTML', () => {
     '<LINK REL="dns-prefetch" HREF="//example.com">',
     '<div><p><link rel=prefetch href="//example.com"></p></div>',
   ])('leaves out what a policy does not cover: %s', (code) => {
-    expect(read(frameOf(code)).documentElement.outerHTML).not.toContain('example.com');
+    expect(frameOf(code).getAttribute(RAW)).not.toContain('example.com');
   });
 
-  it('cannot be left by code that closes tags', () => {
-    const page = read(frameOf('</body></html></iframe>"><b>A</b></template><i>B</i>'));
+  it('is empty until the policy applies, because browsers read ahead', () => {
+    const frame = frameOf('</body></html></iframe>"><b>A</b></template><i>B</i>');
 
-    expect(page.head.firstElementChild?.getAttribute('http-equiv')).toBe('Content-Security-Policy');
-    expect(page.body.innerHTML).toBe('"&gt;<b>A</b><i>B</i>');
+    expect(read(frame).body.innerHTML).toBe('');
+    expect(frame.getAttribute(RAW)).toBe('"&gt;<b>A</b><i>B</i>');
   });
 });
 

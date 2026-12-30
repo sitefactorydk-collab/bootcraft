@@ -30,7 +30,7 @@ Somebody without the permission can edit the rest of the page, and move, style o
 ### The preview
 
 - The HTML is only shown in a frame with `sandbox="allow-same-origin"`. Without `allow-scripts`, no script runs, whether in a tag, an attribute or an address. `allow-same-origin` only lets the editor measure the height. **Never allow both together.**
-- A Content Security Policy blocks everything from other websites. `meta`, `base` and `link` are taken out, except style sheets, because the policy does not cover all they can do.
+- A Content Security Policy blocks everything from other websites. `meta`, `base` and `link` are taken out, except style sheets, because the policy does not cover all they can do. The frame gets the HTML only after it is loaded: Firefox reads ahead, and sometimes loaded an image before the policy of the same page applied. A test found it.
 - So the preview differs from the page if the HTML has scripts or loads something. This is the only exception from the rule that both must be the same.
 
 ### Visitors
