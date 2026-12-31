@@ -98,6 +98,16 @@ test('raw HTML can do nothing in the editor', async ({ administration, page, tro
     await expect(editor.panel.getByRole('heading', { name: 'Raw HTML' })).toBeVisible();
     expect(contacts).toEqual([]);
 
+    // The preview of a version shows what visitors would get, in a frame with the same limits.
+    await page.getByRole('button', { name: 'Versions' }).click();
+    const version = page.getByRole('dialog').frameLocator('iframe[title="Preview"]');
+    await expect(version.locator('#harmless')).toHaveCSS('color', 'rgb(1, 2, 3)');
+    await page.waitForTimeout(1_000);
+    expect(await page.evaluate(() => (window as unknown as { attacked?: string }).attacked)).toBeUndefined();
+    await expect(page).not.toHaveTitle('attacked');
+    expect(contacts).toEqual([]);
+    await page.keyboard.press('Escape');
+
     // On the page itself, the same text does what it says. Otherwise, this test would prove nothing.
     await visit(page);
     await expect.poll(() => contacts).toContain('/a.js');
