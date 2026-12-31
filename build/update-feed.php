@@ -24,15 +24,14 @@ function isUpdateAddress(string $address): bool
 /**
  * The entry in the manifest of the package. Joomla remembers the address when it installs the package.
  */
-function updateServers(string $address, string $name): string
+function updateServers(string $address): string
 {
     if ($address === '') {
         return '';
     }
 
     return sprintf(
-        '<updateservers><server type="extension" priority="1" name="%s">%s</server></updateservers>',
-        htmlspecialchars($name, ENT_XML1 | ENT_QUOTES),
+        '<updateservers><server type="extension" priority="2" name="Sitefactory.dk">%s</server></updateservers>',
         htmlspecialchars($address, ENT_XML1 | ENT_QUOTES)
     );
 }
@@ -68,7 +67,8 @@ function updateFeed(string $package, string $download, string $name, string $ver
     $add($add($update, 'downloads'), 'downloadurl', $download, ['type' => 'full', 'format' => 'zip']);
     // There is no <tags> on purpose: by default, Joomla hides everything that is marked as a beta.
     $add($update, 'sha512', (string) hash_file('sha512', $package));
-    $add($update, 'maintainer', 'Sitefactory');
+    $add($update, 'maintainer', 'Sitefactory.dk');
+    $add($update, 'maintainerurl', 'https://www.sitefactory.dk');
     // Joomla 5.4 and all of 6. script.php in the package checks the lowest versions again.
     $add($update, 'targetplatform', '', ['name' => 'joomla', 'version' => '(5\.4|6\.)']);
     $add($update, 'php_minimum', '8.1');

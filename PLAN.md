@@ -29,7 +29,7 @@ Use: `Not started`, `In progress`, `Blocked` or `Done`.
 | 2.5 Revisions, saved sections and templates | Done | 0.14.1 | 31 December 2026 |
 | 2.6a Beta: name, updates and security | In progress | | |
 | 2.6b Beta: guide, languages and accessibility | Not started | | |
-| 2.6c Beta: review, release and testers | Not started | | |
+| 2.6c Beta: release and test | Not started | | |
 | **Phase 3: Joomla integration** | | | |
 | 3.1 Articles | Not started | | |
 | 3.2 Module and custom fields | Not started | | |
@@ -242,13 +242,13 @@ If the project holds copies of `PLAN.md` or `README.md`, replace them with the n
 
 ### 2.6a Beta: name, updates and security
 
-**Why 2.6 is split:** the name appears in the update file, the guide and every translation, so it comes first. The last part depends on people outside the project.
+**Why 2.6 is split:** the name appears in the update file, the guide and every translation, so it comes first. The release comes last.
 
 **Build:** the final name "Bootcraft" ([decision 0019](docs/decisions/0019-name.md)), also in the technical names, Joomla update server ([decision 0018](docs/decisions/0018-update-server.md)), security contact, the decision about AI access ([decision 0009](docs/decisions/0009-ai-access.md)), and speed and security checks.
 
 **Done when:**
 - The final name is chosen, checked for conflicts and used everywhere.
-- A security contact is published.
+- A security contact is published: security@sitefactory.dk, in [SECURITY.md](SECURITY.md).
 - An update through Joomla works on the development site, from the real address.
 - The decision about Client ID Metadata Documents is made.
 
@@ -263,16 +263,18 @@ If the project holds copies of `PLAN.md` or `README.md`, replace them with the n
 - No text is missing in German or Danish, a test proves it, and a native speaker has read each.
 - The accessibility check has no open serious problems.
 
-### 2.6c Beta: review, release and testers
+### 2.6c Beta: release and test
 
 **Needs:** 2.6b
 
-**Build:** an independent security review, fixes, the release, and a test with people outside the project.
+**Build:** fixes, the release, and a test by the project owner.
+
+**Decided by the project owner on 31 December 2026:** he tests the beta himself, and Claude does the security review ([decision 0020](docs/decisions/0020-security-review-for-the-beta.md)). Before, the plan asked for people outside the project.
 
 **Done when:**
-- Somebody other than the developer has reviewed the security, or the project owner has decided to release without it and the beta says so.
+- The security review has no open serious problems. The release notes say that it was not independent, and that the beta is for test websites only.
 - The beta can be installed and updated through Joomla.
-- Several people outside the project have built a page with it.
+- The project owner has built a page with it, and the result is written down.
 
 ---
 
@@ -429,7 +431,7 @@ Add ideas here instead of extending the current milestone.
 - Keep bold and italic when pasting from Google Docs, which marks them with styles instead of tags.
 - Clean up what Firefox leaves behind in the text editor: spaces that do not break the line, and empty lines after pasting.
 - AI access: register apps with Client ID Metadata Documents, the successor of today's way. Proposed: before 1.0, see decision 0009.
-- AI access: end the connections of a user whose password changes.
+- Before 1.0: a security review by an independent person, and a test with people outside the project. The beta has neither.
 - Custom elements: an editor for them in the administration, and earlier versions.
 - Definitions: say which setting names an entry of a list. Now it is always the first text, such as the year in a timeline.
 - Custom elements: show line by line what a change changes.

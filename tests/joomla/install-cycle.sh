@@ -119,8 +119,9 @@ echo "Joomla $JOOMLA_VERSION on PHP $(php -r 'echo PHP_VERSION;')"
 
 [ -z "$(sql 'SHOW TABLES')" ] || fail "database $DB_NAME must be empty"
 
-php "$REPO/build/build.php" --version="$OLD_VERSION" --output="$WORK/zips" >/dev/null
-php "$REPO/build/build.php" --output="$WORK/zips" >/dev/null
+php "$REPO/build/build.php" --version="$OLD_VERSION" --output="$WORK/zips" --update-server=none >/dev/null
+# Without the real update server, so that tests do not call it.
+php "$REPO/build/build.php" --output="$WORK/zips" --update-server=none >/dev/null
 NEW_VERSION="$(php -r 'echo json_decode(file_get_contents($argv[1]))->version;' "$REPO/project.json")"
 OLD_ZIP="$WORK/zips/pkg_bootcraft-$OLD_VERSION.zip"
 NEW_ZIP="$WORK/zips/pkg_bootcraft-$NEW_VERSION.zip"

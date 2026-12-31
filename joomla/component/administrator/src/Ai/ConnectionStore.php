@@ -25,6 +25,12 @@ final class ConnectionStore implements Connections
 
     private const KEYS = '#__bootcraft_keys';
 
+    /**
+     * A connection belongs to the password that the user had when it was made. With a new password it ends, because
+     * people change it when they fear that somebody else knows the old one.
+     */
+    private const CREDENTIAL = 'CONVERT(SHA2(u.password, 256) USING ascii) COLLATE ascii_bin';
+
     /** The time of the last use is only written this often. */
     private const TOUCH_INTERVAL = 60;
 
@@ -36,7 +42,7 @@ final class ConnectionStore implements Connections
     {
         $row = (object) [
             'user_id' => $userId, 'client' => $client, 'name' => $name, 'host' => $host, 'access' => $access,
-            'created' => $now,
+            'created' => $now, 'credential' => $this->credential($userId),
         ];
         $this->db->insertObject(self::CONNECTIONS, $row);
 
@@ -72,6 +78,8 @@ final class ConnectionStore implements Connections
             ]))
             ->from($db->quoteName(self::KEYS, 'k'))
             ->innerJoin($db->quoteName(self::CONNECTIONS, 'c') . ' ON c.id = k.connection_id')
+            ->innerJoin($db->quoteName('#__users', 'u') . ' ON u.id = c.user_id AND c.credential = '
+                . self::CREDENTIAL)
             ->where($db->quoteName('k.fingerprint') . ' = :fingerprint')
             ->where($db->quoteName('k.kind') . ' = :kind')
             ->bind(':fingerprint', $fingerprint)
@@ -120,6 +128,22 @@ final class ConnectionStore implements Connections
     public function cleanUp(int $now): void
     {
         $db    = $this->db;
+        $valid = $db->createQuery()
+            ->select('1')
+            ->from($db->quoteName('#__users', 'u'))
+            ->where('u.id = ' . $db->quoteName(self::CONNECTIONS . '.user_id'))
+            ->where($db->quoteName(self::CONNECTIONS . '.credential') . ' = ' . self::CREDENTIAL);
+        $query = $db->createQuery()
+            ->delete($db->quoteName(self::CONNECTIONS))
+            ->where("NOT EXISTS ($valid)");
+        $db->setQuery($query)->execute();
+
+        $query = $db->createQuery()
+            ->delete($db->quoteName(self::KEYS))
+            ->where($db->quoteName('connection_id') . ' NOT IN ('
+                . $db->createQuery()->select($db->quoteName('id'))->from($db->quoteName(self::CONNECTIONS)) . ')');
+        $db->setQuery($query)->execute();
+
         $query = $db->createQuery()
             ->delete($db->quoteName(self::KEYS))
             ->where($db->quoteName('expires') . ' <= :now')
@@ -135,5 +159,16 @@ final class ConnectionStore implements Connections
             ->where($db->quoteName('id') . " NOT IN ($keys)")
             ->bind(':before', $before, ParameterType::INTEGER);
         $db->setQuery($query)->execute();
+    }
+
+    private function credential(int $userId): string
+    {
+        $query = $this->db->createQuery()
+            ->select(self::CREDENTIAL)
+            ->from($this->db->quoteName('#__users', 'u'))
+            ->where('u.id = :id')
+            ->bind(':id', $userId, ParameterType::INTEGER);
+
+        return (string) $this->db->setQuery($query)->loadResult();
     }
 }

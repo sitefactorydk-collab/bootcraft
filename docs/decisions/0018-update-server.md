@@ -1,14 +1,15 @@
 # 18. Update server
 
 - **Date:** 31 December 2026
-- **Status:** accepted for the technique. **Open:** the address, which the project owner chooses.
+- **Status:** accepted
 
 ## Decision
 
-- The update server is one XML file, `updates.xml`. No program runs there.
+- The update server is one XML file, `extension.xml`. No program runs there.
+- It is at `https://www.sitefactory.dk/cms-extensions/joomla/pkg_bootcraft/extension.xml`, next to those of the other extensions of Sitefactory. The ZIP is in the same folder, with its version in the name.
 - `build/build.php` writes it together with the ZIP. It holds the SHA-512 checksum of exactly this ZIP. Joomla refuses any other file. A new build of the same version has another checksum, so publish both files of one build.
-- The address is `updateServer` in `project.json`. While it is empty, the package has no update server and no `updates.xml` is made.
-- `downloads` in `project.json` is where the ZIP is published: the releases on GitHub.
+- The address is `updateServer` in `project.json`. If it is empty, the package has no update server and no file is made.
+- `downloads` in `project.json` is the folder of the ZIP. **Upload the ZIP first and then `extension.xml`**, so that Joomla never finds a version that is not there yet.
 - Only https is accepted. The one exception is `127.0.0.1`, for tests.
 
 ## Betas are not marked as betas
@@ -19,7 +20,7 @@ Joomla has a mark for betas (`<tag>beta</tag>`). By default, it then hides the u
 
 ## The address
 
-Every installed copy remembers it. So it should be on a domain that the project owner controls, even if GitHub Pages holds the file. The place can then change without changing the address.
+Every installed copy remembers it, so it must stay. The domain belongs to the project owner.
 
 ## Tests
 
@@ -27,4 +28,4 @@ Every installed copy remembers it. So it should be on a domain that the project 
 
 ## Not included
 
-Signatures. The checksum protects against a changed ZIP, but not against somebody who can change `updates.xml`. Joomla supports signed updates only for itself.
+Signatures. The checksum protects against a changed ZIP, but not against somebody who can change `extension.xml`. Joomla supports signed updates only for itself.

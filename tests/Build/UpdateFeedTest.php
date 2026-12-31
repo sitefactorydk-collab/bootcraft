@@ -19,7 +19,7 @@ use ZipArchive;
  */
 final class UpdateFeedTest extends TestCase
 {
-    private const SERVER = 'https://updates.example.com/updates.xml';
+    private const SERVER = 'https://updates.example.com/pkg/extension.xml';
 
     private string $directory;
 
@@ -41,7 +41,7 @@ final class UpdateFeedTest extends TestCase
         [$exitCode, $output] = $this->build(self::SERVER, 'https://example.com/v{version}/');
         self::assertSame(0, $exitCode, $output);
 
-        $update = (new SimpleXMLElement((string) file_get_contents("$this->directory/updates.xml")))->update;
+        $update = (new SimpleXMLElement((string) file_get_contents("$this->directory/extension.xml")))->update;
         $file   = 'pkg_bootcraft-9.8.7.zip';
 
         self::assertSame('9.8.7', (string) $update->version);
@@ -59,7 +59,7 @@ final class UpdateFeedTest extends TestCase
     public function testTheFeedReachesTheRightJoomlaAndPhpVersions(): void
     {
         $this->build(self::SERVER, 'https://example.com');
-        $update  = (new SimpleXMLElement((string) file_get_contents("$this->directory/updates.xml")))->update;
+        $update  = (new SimpleXMLElement((string) file_get_contents("$this->directory/extension.xml")))->update;
         $pattern = '/^' . $update->targetplatform['version'] . '/';
 
         $versions = ['5.4.0' => 1, '5.4.12' => 1, '6.0.0' => 1, '6.2.2' => 1, '5.3.4' => 0, '7.0.0' => 0];
@@ -76,10 +76,10 @@ final class UpdateFeedTest extends TestCase
 
     public function testWithoutAnAddressThereIsNoUpdateServer(): void
     {
-        [$exitCode, $output] = $this->build('', 'https://example.com');
+        [$exitCode, $output] = $this->build('none', 'https://example.com');
 
         self::assertSame(0, $exitCode, $output);
-        self::assertFileDoesNotExist("$this->directory/updates.xml");
+        self::assertFileDoesNotExist("$this->directory/extension.xml");
         self::assertFalse(isset($this->manifest()->updateservers));
     }
 

@@ -12,8 +12,9 @@
  * The version and display name come from project.json and replace the {{VERSION}} and
  * {{DISPLAY_NAME}} markers in the XML, INI and JSON files. --version is for testing updates.
  *
- * If project.json has an "updateServer", it also writes updates.xml, which must be published at that address.
+ * If project.json has an "updateServer", it also writes the file that must be published at that address.
  * "downloads" is the folder that will hold the ZIP. The options for both are for tests.
+ * "none" builds a package without an update server.
  *
  * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
@@ -147,6 +148,8 @@ try {
     $version = $options['version'] ?? $project['version'];
     $output  = $options['output'] ?? ROOT . '/dist';
     $updates = $options['update-server'] ?? $project['updateServer'];
+    // PHP cannot tell an empty option from a missing one.
+    $updates = $updates === 'none' ? '' : $updates;
     $folder  = str_replace('{version}', $version, $options['downloads'] ?? $project['downloads']);
 
     if (!preg_match('/^\d+\.\d+\.\d+(-[a-z]+\d*)?$/', $version)) {
@@ -168,7 +171,7 @@ try {
     $markers   = [
         '{{VERSION}}'        => $version,
         '{{DISPLAY_NAME}}'   => $project['displayName'],
-        '{{UPDATE_SERVERS}}' => updateServers($updates, $project['displayName']),
+        '{{UPDATE_SERVERS}}' => updateServers($updates),
     ];
     $component = "$output/com_bootcraft.zip";
     $plugin    = "$output/plg_webservices_bootcraft.zip";
@@ -188,13 +191,16 @@ try {
     echo 'Built ', basename($package), ' in ', realpath($output), PHP_EOL;
 
     // An older file would announce another ZIP.
-    @unlink("$output/updates.xml");
+    foreach (glob("$output/*.xml") ?: [] as $old) {
+        unlink($old);
+    }
 
     if ($updates !== '') {
         $download = rtrim($folder, '/') . '/' . basename($package);
-        file_put_contents("$output/updates.xml", updateFeed($package, $download, $project['displayName'], $version));
+        $feed     = basename((string) parse_url($updates, PHP_URL_PATH));
+        file_put_contents("$output/$feed", updateFeed($package, $download, $project['displayName'], $version));
 
-        echo "Built updates.xml for $updates", PHP_EOL;
+        echo "Built $feed for $updates", PHP_EOL;
     }
 
     foreach (glob(ROOT . '/examples/joomla/plg_*', GLOB_ONLYDIR) ?: [] as $source) {
