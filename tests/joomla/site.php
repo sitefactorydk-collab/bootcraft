@@ -80,6 +80,21 @@ final class Browser
     }
 
     /**
+     * Prepares a form that curl_multi_exec() can send together with others.
+     *
+     * @param array<string, mixed> $fields
+     */
+    public function prepare(string $path, array $fields): CurlHandle
+    {
+        curl_setopt_array($this->curl, [
+            CURLOPT_POST => true, CURLOPT_POSTFIELDS => http_build_query($fields),
+            CURLOPT_URL => "$this->address/$path",
+        ]);
+
+        return $this->curl;
+    }
+
+    /**
      * Sends a form with a file.
      *
      * @param array<string, string|int> $fields
@@ -246,10 +261,17 @@ function openEditor(Browser $browser, int $id): string
 /**
  * Saves the content of a page as the editor does.
  *
+ * @param string|null $revision What the user has seen last. By default, it is what is stored now.
+ *
  * @return array{success: bool, message: ?string, data: ?array<string, mixed>}
  */
-function saveContent(Browser $browser, int $id, string $content, ?string $token = null): array
-{
+function saveContent(
+    Browser $browser,
+    int $id,
+    string $content,
+    ?string $token = null,
+    ?string $revision = null
+): array {
     if ($token === null) {
         preg_match('/"token":"([0-9a-f]{32})"/', openEditor($browser, $id), $match);
         $token = $match[1] ?? 'none';
@@ -257,9 +279,39 @@ function saveContent(Browser $browser, int $id, string $content, ?string $token 
 
     $json = $browser->post('administrator/index.php?option=com_sfpagebuilder&format=json', [
         'task' => 'page.saveContent', 'id' => $id, 'content' => $content, $token => 1,
+        'revision' => $revision ?? hash('xxh128', (string) column($id, 'content')),
     ]);
 
     return (json_decode($json, true) ?: []) + ['success' => false, 'message' => $json, 'data' => null];
+}
+
+/**
+ * Calls a task that answers with JSON, as the editor does.
+ *
+ * @param array<string, int|string> $fields
+ *
+ * @return array{success: bool, message: ?string, data: ?array<string, mixed>}
+ */
+function callTask(Browser $browser, string $task, string $token, array $fields = []): array
+{
+    $json = $browser->post(
+        'administrator/index.php?option=com_sfpagebuilder&format=json',
+        ['task' => $task, $token => 1] + $fields
+    );
+
+    return (json_decode($json, true) ?: []) + ['success' => false, 'message' => $json, 'data' => null];
+}
+
+/**
+ * The options of the editor.
+ *
+ * @return array<string, mixed>
+ */
+function editorOptions(string $html): array
+{
+    preg_match('~<script type="application/json" class="joomla-script-options new">(.*?)</script>~s', $html, $match);
+
+    return json_decode($match[1] ?? '', true)['com_sfpagebuilder.editor'] ?? [];
 }
 
 /**

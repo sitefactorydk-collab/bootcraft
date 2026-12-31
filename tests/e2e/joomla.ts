@@ -194,7 +194,13 @@ export class Editor {
       const { Joomla } = window as unknown as { Joomla: { getOptions(name: string): Record<string, string> } };
       const options = Joomla.getOptions('com_sfpagebuilder.editor');
       const body = new FormData();
-      const fields = { task: 'page.saveContent', id: String(options.id), content: json, [String(options.token)]: '1' };
+      const fields = {
+        task: 'page.saveContent',
+        id: String(options.id),
+        content: json,
+        revision: String(options.revision),
+        [String(options.token)]: '1',
+      };
       Object.entries(fields).forEach(([name, value]) => body.set(name, value));
 
       return (await fetch(`${options.formUrl}&format=json`, { method: 'POST', body })).status;

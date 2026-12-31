@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 #
 # Installs, updates and uninstalls the package on a new, real Joomla site and checks every step.
-# In between, pages.php tests the pages themselves, design.php their styles, media.php images and videos, html.php raw
+# In between, pages.php tests the pages themselves, versions.php their versions, two people on one page and saved sections,
+# design.php their styles, media.php images and videos, html.php raw
 # HTML, ai.php tests AI access, addons.php tests add-ons, and elements.php tests elements that are made on the website.
 #
 # Usage:   tests/joomla/install-cycle.sh <joomla-version> [browser ...]
@@ -63,7 +64,8 @@ count_records() {
               + (SELECT COUNT(*) FROM t_assets WHERE name LIKE '%sfpagebuilder%')
               + (SELECT COUNT(*) FROM t_menu WHERE link LIKE '%sfpagebuilder%')
               + (SELECT COUNT(*) FROM t_schemas s LEFT JOIN t_extensions e USING (extension_id)
-                 WHERE e.extension_id IS NULL)"
+                 WHERE e.extension_id IS NULL)
+              + (SELECT COUNT(*) FROM t_history WHERE item_id LIKE '%sfpagebuilder%')"
 }
 
 plugin_enabled() { sql "SELECT enabled FROM t_extensions WHERE type = 'plugin' AND element = 'sfpagebuilder'"; }
@@ -177,6 +179,7 @@ STRUCTURE_AFTER_UPDATE="$(table_structure)"
 check_screen 'No pages have been created yet'
 
 php "$REPO/tests/joomla/pages.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" || fail 'pages'
+php "$REPO/tests/joomla/versions.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" || fail 'versions and the library'
 php "$REPO/tests/joomla/design.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" || fail 'styles'
 php "$REPO/tests/joomla/media.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" || fail 'media'
 php "$REPO/tests/joomla/html.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" || fail 'raw HTML'
@@ -194,6 +197,7 @@ joomla extension:install --path="$OLD_ZIP" >"$WORK/out" 2>&1 || true
 expect 'an older version is refused' "$NEW_VERSION" "$(installed_version pkg_sfpagebuilder)"
 
 echo 'Uninstall'
+[ "$(sql "SELECT COUNT(*) FROM t_history WHERE item_id LIKE '%sfpagebuilder%'")" -gt 0 ] || fail 'there are versions to delete'
 joomla extension:remove "$(sql "SELECT extension_id FROM t_extensions WHERE element = 'pkg_sfpagebuilder'")" >"$WORK/out" \
     || { cat "$WORK/out" >&2; fail 'uninstalls'; }
 expect 'no database records are left' 0 "$(count_records)"

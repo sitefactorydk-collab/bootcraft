@@ -358,6 +358,7 @@ $answer = saveContent($manager, $own, $other, $manager->token(LIST_VIEW));
 check('a permission that is withdrawn counts at once', $manager->status === 403 && column($own, 'content') !== $other
     && $answer['data'] === ['problems' => []], json_encode($answer));
 setRules("com_sfpagebuilder.page.$own", []);
+closePage($manager, $own);
 
 echo "Text filters\n";
 $text = static fn (string $a, string $b): string => page(

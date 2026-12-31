@@ -70,7 +70,32 @@ final class PageHistory
         $limit = (int) ComponentHelper::getParams('com_sfpagebuilder')->get('history_limit', self::DEFAULT_LIMIT);
 
         if ($limit > 0) {
-            $version->deleteOldVersions($limit);
+            $this->deleteOldest($pageId, $limit);
+        }
+    }
+
+    /**
+     * Joomla's own method only looks at the date. Of two versions in the same second, it could delete the newer one.
+     */
+    private function deleteOldest(int $pageId, int $limit): void
+    {
+        $db    = $this->db;
+        $item  = self::item($pageId);
+        $query = $db->createQuery()
+            ->select($db->quoteName('version_id'))
+            ->from($db->quoteName(self::TABLE))
+            ->where($db->quoteName('item_id') . ' = :item')
+            ->where($db->quoteName('keep_forever') . ' = 0')
+            ->order($db->quoteName('save_date') . ' DESC, ' . $db->quoteName('version_id') . ' DESC')
+            ->bind(':item', $item);
+        // Usually, it is one. After the limit was made smaller, the rest follows with the next versions.
+        $old = $db->setQuery($query, $limit, 1000)->loadColumn();
+
+        if ($old !== []) {
+            $query = $db->createQuery()
+                ->delete($db->quoteName(self::TABLE))
+                ->whereIn($db->quoteName('version_id'), $old);
+            $db->setQuery($query)->execute();
         }
     }
 
