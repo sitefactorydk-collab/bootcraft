@@ -431,6 +431,7 @@ Add ideas here instead of extending the current milestone.
 - A `composer.lock` file, so everyone tests with identical tool versions.
 - Separate help texts for people and for AI assistants in element definitions.
 - Import and export of a single page as JSON for developers, now that the settings form has no JSON field.
+- Safari: the preview "Large desktop" does not always follow after "Desktop", see decision 0021.
 - A test in Safari itself, on a Mac and an iPhone. GitHub also offers computers with macOS.
 - Keep bold and italic when pasting from Google Docs, which marks them with styles instead of tags.
 - Clean up what Firefox leaves behind in the text editor: spaces that do not break the line, and empty lines after pasting.

@@ -23,6 +23,8 @@ The project owner has decided on 31 December 2026 that the component is only in 
 
 The project owner has decided on 31 December 2026 that tests with WebKit replace a test in Safari, because nobody has a Mac. WebKit on Linux is the same engine, but not the same program: fonts, videos, form fields and the Tab key can behave differently on a Mac or iPhone. The release notes must say that Safari itself was not tested.
 
+**Known problem:** in WebKit, the preview "Large desktop" can keep the look of "Desktop" if you choose one after the other. The frame has the right width, and `matchMedia` agrees, but the style rules from 1400 px on are not applied. If "Large desktop" is chosen first, they are. A new style sheet in the frame does not help. The public page is right. One test leaves this step out in WebKit.
+
 ## Screen reader
 
 Nobody has tested with one yet. [The tasks are ready](../user-tests/2.6b-screen-reader.md). Automatic checks do not replace this.
