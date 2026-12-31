@@ -70,7 +70,6 @@ test('styles look the same in the preview and on the public page at every screen
   administration,
   page: tab,
   baseURL,
-  browserName,
 }) => {
   const editor = await administration.createPage(title);
   await fillDesign(
@@ -105,11 +104,6 @@ test('styles look the same in the preview and on the public page at every screen
     await site.goto(`${baseURL}/index.php?option=com_bootcraft&view=page&tmpl=component&id=${idOf(tab)}`);
     const visible = await looks(site.locator('.com-bootcraft-page'));
     seen.add(JSON.stringify(visible));
-
-    // A known problem, see decision 0021: the preview of WebKit does not notice the step from "desktop" to "wide".
-    if (browserName === 'webkit' && device === 'wide') {
-      continue;
-    }
 
     await expect(async () => {
       const shown = await looks(editor.wrapper);

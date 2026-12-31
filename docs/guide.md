@@ -255,7 +255,6 @@ The [FAQ](../examples/joomla/plg_bootcraft_examplefaq) is an example. `composer 
 - Texts in lists, tabs and accordion titles can only be written on the right, not on the page.
 - In the preview, links can have another colour than on the page.
 - A carousel inside a carousel, and a modal inside a modal, do not work.
-- In Safari, the preview **Large desktop** can still look like **Desktop**. The page itself is right.
 - The editor is not made for phones.
 
 The plan is in [PLAN.md](../PLAN.md).

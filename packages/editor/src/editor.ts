@@ -8,7 +8,18 @@ import type { Component, Editor } from 'grapesjs';
 import type { Content } from './adapter';
 import { childrenOf, COMPONENT_TYPE, contentOf, isElement, toComponent, toNode, toPage } from './adapter';
 import type { Device } from './canvas';
-import { DEVICES, fit, isOnPage, move, rootUnderPointer, setCss, SETTLE_TIME, show, startCanvas } from './canvas';
+import {
+  applyBreakpoints,
+  DEVICES,
+  fit,
+  isOnPage,
+  move,
+  rootUnderPointer,
+  setCss,
+  SETTLE_TIME,
+  show,
+  startCanvas,
+} from './canvas';
 import { isAllowed, LABEL, redraw, reveal, spotsOf } from './canvas-element';
 import { copy, copyOf, paste, whyNotCopy } from './clipboard';
 import type { TextControl, Tools } from './controls';
@@ -1188,6 +1199,7 @@ class Shell implements PageEditor {
     this.deviceSelect.value = device;
     this.editor.setDevice(device);
     fit(this.editor, this.canvas);
+    applyBreakpoints(this.editor);
     // They say what is hidden at this size.
     this.tree.render();
   }

@@ -57,16 +57,46 @@ const CANVAS_CSS = `
   }
 `;
 
+const isSafari = /AppleWebKit/.test(navigator.userAgent) && !/Chrome|Chromium|jsdom/.test(navigator.userAgent);
+
 /**
  * Safari takes a scrollbar off the width that it compares with breakpoints. The preview of a tablet would show the page
  * as on a phone. So the scrollbar is hidden there. The mouse wheel and the keyboard still scroll.
  *
  * This must be there before the page, because the rule does not reach a scrollbar that exists already.
  */
-const FRAME_CSS =
-  /AppleWebKit/.test(navigator.userAgent) && !/Chrome|Chromium|jsdom/.test(navigator.userAgent)
-    ? '::-webkit-scrollbar { width: 0; height: 0 }'
-    : '';
+const FRAME_CSS = isSafari ? '::-webkit-scrollbar { width: 0; height: 0 }' : '';
+
+/**
+ * After the preview has got another width, Safari does not always apply the rules for it. It does if all style sheets
+ * are switched off and on again. Nobody sees that, because nothing is drawn in between.
+ */
+export function applyBreakpoints(editor: Editor): void {
+  if (!isSafari) {
+    return;
+  }
+
+  const apply = () => {
+    const page = editor.Canvas.getDocument();
+    const root = page?.documentElement;
+
+    if (page == null || root == null) {
+      return;
+    }
+
+    const { scrollTop } = root;
+    const sheets = [...page.styleSheets].filter(({ disabled }) => !disabled);
+    sheets.forEach((sheet) => (sheet.disabled = true));
+    root.getBoundingClientRect();
+    sheets.forEach((sheet) => (sheet.disabled = false));
+    root.scrollTop = scrollTop;
+    editor.refresh();
+  };
+
+  apply();
+  // Once more when the frame has been drawn in its new size.
+  requestAnimationFrame(() => setTimeout(apply));
+}
 
 /**
  * Starts GrapesJS with nothing but its canvas: no panels, no storage, no shortcuts, and no contact with other servers.
