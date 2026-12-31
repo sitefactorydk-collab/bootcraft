@@ -1,16 +1,16 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
 declare(strict_types=1);
 
-namespace Sitefactory\SFPageBuilder\Elements\Setting;
+namespace Sitefactory\Bootcraft\Elements\Setting;
 
-use Sitefactory\SFPageBuilder\Elements\Shape;
+use Sitefactory\Bootcraft\Elements\Shape;
 
 /**
  * A list of entries that all have the same settings, for example questions with answers. An entry can hold lists, too.

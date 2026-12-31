@@ -1,5 +1,5 @@
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
@@ -33,7 +33,7 @@ async function run(places: Map<Comment, HTMLScriptElement>): Promise<void> {
 document.addEventListener('click', ({ target }) => {
   const box =
     target instanceof Element && target.closest('button') !== null
-      ? target.closest<HTMLElement>('.sfpb-html-consent')
+      ? target.closest<HTMLElement>('.bootcraft-html-consent')
       : null;
   const element = box?.parentElement;
 

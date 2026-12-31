@@ -1,5 +1,5 @@
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
@@ -31,8 +31,8 @@ async function fillDesign(page: Page, colours: [string, string][], fonts: string
   await page.getByRole('button', { name: 'Colours and fonts' }).click();
   const dialog = page.getByRole('dialog', { name: 'Colours and fonts' });
 
-  while ((await dialog.locator('.sfpb-item').count()) > 0) {
-    const entry = dialog.locator('.sfpb-item').first();
+  while ((await dialog.locator('.bootcraft-item').count()) > 0) {
+    const entry = dialog.locator('.bootcraft-item').first();
     await entry.evaluate((element: HTMLDetailsElement) => (element.open = true));
     await entry.getByRole('button', { name: 'Delete' }).click();
   }
@@ -40,7 +40,7 @@ async function fillDesign(page: Page, colours: [string, string][], fonts: string
   for (const [name, value] of colours) {
     await dialog.getByRole('button', { name: 'Add Colour' }).click();
     await page.keyboard.type(name);
-    await dialog.locator('.sfpb-item').last().locator('.sfpb-color input[type="text"]').fill(value);
+    await dialog.locator('.bootcraft-item').last().locator('.bootcraft-color input[type="text"]').fill(value);
   }
 
   for (const name of fonts) {
@@ -55,7 +55,7 @@ async function fillDesign(page: Page, colours: [string, string][], fonts: string
 
 async function openGroup(editor: Editor, name: string): Promise<void> {
   const group = editor.panel
-    .locator('details.sfpb-group')
+    .locator('details.bootcraft-group')
     .filter({ has: editor.page.locator('summary', { hasText: name }) });
 
   if ((await group.getAttribute('open')) === null) {
@@ -86,7 +86,7 @@ test('styles look the same in the preview and on the public page at every screen
     const { Joomla } = window as unknown as {
       Joomla: { getOptions(name: string): { design: { design: Record<string, { id: string }[]> } } };
     };
-    const { colors = [], fonts = [] } = Joomla.getOptions('com_sfpagebuilder.editor').design.design;
+    const { colors = [], fonts = [] } = Joomla.getOptions('com_bootcraft.editor').design.design;
 
     return { brand: colors[0]?.id ?? '', light: colors[1]?.id ?? '', headings: fonts[0]?.id ?? '' };
   });
@@ -101,8 +101,8 @@ test('styles look the same in the preview and on the public page at every screen
   for (const [device, width] of SIZES) {
     await editor.preview(device);
     await site.setViewportSize({ width, height: 900 });
-    await site.goto(`${baseURL}/index.php?option=com_sfpagebuilder&view=page&tmpl=component&id=${idOf(tab)}`);
-    const visible = await looks(site.locator('.com-sfpagebuilder-page'));
+    await site.goto(`${baseURL}/index.php?option=com_bootcraft&view=page&tmpl=component&id=${idOf(tab)}`);
+    const visible = await looks(site.locator('.com-bootcraft-page'));
     seen.add(JSON.stringify(visible));
 
     await expect(async () => {
@@ -182,7 +182,7 @@ test('a global colour changes every page that uses it', async ({ administration,
     await openGroup(editor, 'Text');
     await setting(editor, 'textColor').getByRole('combobox').selectOption('Brand');
     await editor.save();
-    addresses.push(`${baseURL}/index.php?option=com_sfpagebuilder&view=page&id=${idOf(page)}`);
+    addresses.push(`${baseURL}/index.php?option=com_bootcraft&view=page&id=${idOf(page)}`);
     await editor.close();
   }
 
@@ -196,8 +196,8 @@ test('a global colour changes every page that uses it', async ({ administration,
   const editor = await administration.openPage(names[0]);
   await page.getByRole('button', { name: 'Colours and fonts' }).click();
   const dialog = page.getByRole('dialog', { name: 'Colours and fonts' });
-  await dialog.locator('.sfpb-item summary').first().click();
-  await dialog.locator('.sfpb-color input[type="text"]').first().fill('#aa0000');
+  await dialog.locator('.bootcraft-item summary').first().click();
+  await dialog.locator('.bootcraft-color input[type="text"]').first().fill('#aa0000');
   await dialog.getByRole('button', { name: 'Save' }).click();
   // In the preview at once, and the page itself has no changes.
   await expect(editor.canvas.getByText('Hello')).toHaveCSS('color', 'rgb(170, 0, 0)');

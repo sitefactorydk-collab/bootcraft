@@ -1,12 +1,12 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
-namespace Sitefactory\SFPageBuilder\Site\Service;
+namespace Sitefactory\Bootcraft\Site\Service;
 
 use Joomla\CMS\Application\CMSApplicationInterface;
 use Joomla\CMS\Categories\CategoryFactoryInterface;
@@ -23,7 +23,7 @@ defined('_JEXEC') or die;
 
 /**
  * Readable addresses. A page with a menu item has the address of that menu item, and any other page has
- * /component/sfpagebuilder/page/5-my-page.
+ * /component/bootcraft/page/5-my-page.
  */
 class Router extends RouterView
 {
@@ -32,7 +32,7 @@ class Router extends RouterView
      *
      * @var string
      */
-    protected $name = 'sfpagebuilder';
+    protected $name = 'bootcraft';
 
     /** @var array<int, string> */
     private array $aliases = [];
@@ -76,7 +76,7 @@ class Router extends RouterView
         }
 
         $item   = $this->menu->getItem($query['Itemid']);
-        $isOurs = $item !== null && $item->component === 'com_sfpagebuilder';
+        $isOurs = $item !== null && $item->component === 'com_bootcraft';
 
         if ($isOurs ? (int) ($item->query['id'] ?? 0) !== (int) $query['id'] : !$wasGiven) {
             unset($query['Itemid']);
@@ -116,7 +116,7 @@ class Router extends RouterView
     {
         $query = $this->db->createQuery()
             ->select($this->db->quoteName('alias'))
-            ->from($this->db->quoteName('#__sfpagebuilder_pages'))
+            ->from($this->db->quoteName('#__bootcraft_pages'))
             ->where($this->db->quoteName('id') . ' = :id')
             ->bind(':id', $id, ParameterType::INTEGER);
 

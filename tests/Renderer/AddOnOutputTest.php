@@ -1,25 +1,25 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
 declare(strict_types=1);
 
-namespace Sitefactory\SFPageBuilder\Tests\Renderer;
+namespace Sitefactory\Bootcraft\Tests\Renderer;
 
 use Error;
 use PHPUnit\Framework\TestCase;
-use Sitefactory\SFPageBuilder\Elements\Node;
-use Sitefactory\SFPageBuilder\Elements\Page;
-use Sitefactory\SFPageBuilder\Elements\Registry;
-use Sitefactory\SFPageBuilder\Renderer\ElementContext;
-use Sitefactory\SFPageBuilder\Renderer\ElementOutput;
-use Sitefactory\SFPageBuilder\Renderer\LinkResolver;
-use Sitefactory\SFPageBuilder\Renderer\OutputProvider;
-use Sitefactory\SFPageBuilder\Renderer\PageRenderer;
+use Sitefactory\Bootcraft\Elements\Node;
+use Sitefactory\Bootcraft\Elements\Page;
+use Sitefactory\Bootcraft\Elements\Registry;
+use Sitefactory\Bootcraft\Renderer\ElementContext;
+use Sitefactory\Bootcraft\Renderer\ElementOutput;
+use Sitefactory\Bootcraft\Renderer\LinkResolver;
+use Sitefactory\Bootcraft\Renderer\OutputProvider;
+use Sitefactory\Bootcraft\Renderer\PageRenderer;
 use Throwable;
 
 /**
@@ -56,15 +56,17 @@ final class AddOnOutputTest extends TestCase
             '<div class="steps" data-steps="all" data-accent="#0b6b61" style="--steps-accent:#0b6b61;'
             . '--steps-columns:1;--steps-columns-sm:1;--steps-columns-md:2;--steps-columns-lg:2;--steps-columns-xl:3;'
             . '--steps-columns-xxl:3;--steps-gap:20px;"><p>20</p>'
-            . '<section aria-labelledby="sfpb-e1-phase-0" style="--steps-tint:#112233;">'
-            . '<h4 id="sfpb-e1-phase-0">A &lt;1&gt;<small>20</small></h4>'
+            . '<section aria-labelledby="bootcraft-e1-phase-0" style="--steps-tint:#112233;">'
+            . '<h4 id="bootcraft-e1-phase-0">A &lt;1&gt;<small>20</small></h4>'
             . '<div id="first">'
-            . '<input type="checkbox" id="sfpb-e1-tick-0-0" checked aria-describedby="sfpb-e1-help-0-0">'
-            . '<label for="sfpb-e1-tick-0-0">One</label></div>'
-            . '<div><input type="checkbox" id="sfpb-e1-tick-0-2" aria-describedby="sfpb-e1-help-0-2">'
-            . '<label for="sfpb-e1-tick-0-2">Two</label><div id="sfpb-e1-help-0-2" hidden><p>Text</p></div></div>'
+            . '<input type="checkbox" id="bootcraft-e1-tick-0-0" checked aria-describedby="bootcraft-e1-help-0-0">'
+            . '<label for="bootcraft-e1-tick-0-0">One</label></div>'
+            . '<div><input type="checkbox" id="bootcraft-e1-tick-0-2" aria-describedby="bootcraft-e1-help-0-2">'
+            . '<label for="bootcraft-e1-tick-0-2">Two</label>'
+            . '<div id="bootcraft-e1-help-0-2" hidden><p>Text</p></div></div>'
             . '</section>'
-            . '<section aria-labelledby="sfpb-e1-phase-1"><h4 id="sfpb-e1-phase-1">B<small>20</small></h4></section>'
+            . '<section aria-labelledby="bootcraft-e1-phase-1">'
+            . '<h4 id="bootcraft-e1-phase-1">B<small>20</small></h4></section>'
             . '<button class="btn" type="button" disabled></button></div>',
             $html
         );
@@ -90,7 +92,7 @@ final class AddOnOutputTest extends TestCase
         self::assertStringNotContainsString('style=', $html);
         self::assertStringNotContainsString(' checked', $html);
         self::assertStringNotContainsString('id=""', $html);
-        self::assertSame(1, substr_count($html, '<h4 id="sfpb-&quot;&gt;&lt;script&gt;'));
+        self::assertSame(1, substr_count($html, '<h4 id="bootcraft-&quot;&gt;&lt;script&gt;'));
     }
 
     public function testAnAddOnCanChangeSettingsAndAddHtml(): void

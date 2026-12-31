@@ -1,20 +1,20 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
 declare(strict_types=1);
 
-namespace Sitefactory\SFPageBuilder\Tests\Elements;
+namespace Sitefactory\Bootcraft\Tests\Elements;
 
 use PHPUnit\Framework\TestCase;
-use Sitefactory\SFPageBuilder\Elements\Design;
-use Sitefactory\SFPageBuilder\Elements\InvalidPage;
-use Sitefactory\SFPageBuilder\Elements\Problem;
-use Sitefactory\SFPageBuilder\Elements\Setting\ListType;
+use Sitefactory\Bootcraft\Elements\Design;
+use Sitefactory\Bootcraft\Elements\InvalidPage;
+use Sitefactory\Bootcraft\Elements\Problem;
+use Sitefactory\Bootcraft\Elements\Setting\ListType;
 
 final class DesignTest extends TestCase
 {
@@ -27,7 +27,8 @@ final class DesignTest extends TestCase
         $design = Design::fromJson((string) json_encode(['colors' => [self::BRAND], 'fonts' => [self::FONT]]));
 
         self::assertSame(
-            ':root{--sfpb-color-brand:#0b6b61;--sfpb-font-headings:"Fira Sans",' . Design::STACKS['serif'] . ';}',
+            ':root{--bootcraft-color-brand:#0b6b61;'
+                . '--bootcraft-font-headings:"Fira Sans",' . Design::STACKS['serif'] . ';}',
             $design->css()
         );
         self::assertSame($design->toJson(), Design::fromJson($design->toJson())->toJson());

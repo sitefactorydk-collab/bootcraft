@@ -1,20 +1,20 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
-namespace Sitefactory\SFPageBuilder\Administrator\View\Elements;
+namespace Sitefactory\Bootcraft\Administrator\View\Elements;
 
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 use Joomla\Database\DatabaseInterface;
-use Sitefactory\SFPageBuilder\Administrator\Element\ElementRepository;
-use Sitefactory\SFPageBuilder\Mcp\ElementRecord;
+use Sitefactory\Bootcraft\Administrator\Element\ElementRepository;
+use Sitefactory\Bootcraft\Mcp\ElementRecord;
 
 defined('_JEXEC') or die;
 
@@ -45,8 +45,8 @@ class HtmlView extends BaseHtmlView
         $this->canImport = $elements->may(ElementRepository::CREATE);
         $this->canDelete = $elements->may(ElementRepository::APPROVE);
 
-        ToolbarHelper::title(Text::_('COM_SFPAGEBUILDER') . ': ' . Text::_('COM_SFPAGEBUILDER_ELEMENTS'), 'cubes');
-        $this->getDocument()->getToolbar()->back('JTOOLBAR_BACK', 'index.php?option=com_sfpagebuilder&view=pages');
+        ToolbarHelper::title(Text::_('COM_BOOTCRAFT') . ': ' . Text::_('COM_BOOTCRAFT_ELEMENTS'), 'cubes');
+        $this->getDocument()->getToolbar()->back('JTOOLBAR_BACK', 'index.php?option=com_bootcraft&view=pages');
 
         parent::display($tpl);
     }

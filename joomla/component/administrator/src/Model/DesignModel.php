@@ -1,12 +1,12 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
-namespace Sitefactory\SFPageBuilder\Administrator\Model;
+namespace Sitefactory\Bootcraft\Administrator\Model;
 
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
@@ -15,9 +15,9 @@ use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\Exception\ExecutionFailureException;
 use Joomla\Database\ParameterType;
-use Sitefactory\SFPageBuilder\Elements\Design;
-use Sitefactory\SFPageBuilder\Elements\InvalidPage;
-use Sitefactory\SFPageBuilder\Mcp\Refused;
+use Sitefactory\Bootcraft\Elements\Design;
+use Sitefactory\Bootcraft\Elements\InvalidPage;
+use Sitefactory\Bootcraft\Mcp\Refused;
 
 defined('_JEXEC') or die;
 
@@ -29,14 +29,14 @@ class DesignModel extends BaseDatabaseModel
     /** Changing them changes published pages, so editing pages is not enough. */
     public const EDIT = 'design.edit';
 
-    private const TABLE = '#__sfpagebuilder_settings';
+    private const TABLE = '#__bootcraft_settings';
 
     private const NAME = 'design';
 
     /**
      * @var string
      */
-    protected $option = 'com_sfpagebuilder';
+    protected $option = 'com_bootcraft';
 
     /**
      * For everybody, also for visitors. Colours that cannot be read must not take the page down with them.
@@ -48,7 +48,7 @@ class DesignModel extends BaseDatabaseModel
         try {
             return $row === null ? Design::empty() : Design::fromJson($row->value);
         } catch (InvalidPage $e) {
-            Log::add("The global colours and fonts are damaged: {$e->getMessage()}", Log::ERROR, 'com_sfpagebuilder');
+            Log::add("The global colours and fonts are damaged: {$e->getMessage()}", Log::ERROR, 'com_bootcraft');
 
             return Design::empty();
         }
@@ -56,7 +56,7 @@ class DesignModel extends BaseDatabaseModel
 
     public function mayChange(): bool
     {
-        return (bool) $this->getCurrentUser()->authorise(self::EDIT, 'com_sfpagebuilder');
+        return (bool) $this->getCurrentUser()->authorise(self::EDIT, 'com_bootcraft');
     }
 
     /**
@@ -84,19 +84,19 @@ class DesignModel extends BaseDatabaseModel
     public function save(string $json, string $revision): array
     {
         if (!$this->mayChange()) {
-            throw new Refused(Text::_('COM_SFPAGEBUILDER_DESIGN_ERROR_NOT_ALLOWED'));
+            throw new Refused(Text::_('COM_BOOTCRAFT_DESIGN_ERROR_NOT_ALLOWED'));
         }
 
         $design = Design::fromJson($json);
 
         if ((self::row($this->getDatabase())->revision ?? '') !== $revision) {
-            throw new Refused(Text::_('COM_SFPAGEBUILDER_DESIGN_ERROR_CHANGED'));
+            throw new Refused(Text::_('COM_BOOTCRAFT_DESIGN_ERROR_CHANGED'));
         }
 
         if ($design->revision() !== $revision) {
             $this->write($design, $revision);
             // Pages that are kept in a cache still have the old colours.
-            $this->cleanCache('com_sfpagebuilder');
+            $this->cleanCache('com_bootcraft');
             $this->cleanCache('page');
         }
 
@@ -119,7 +119,7 @@ class DesignModel extends BaseDatabaseModel
                 $db->insertObject(self::TABLE, $row);
             } catch (ExecutionFailureException) {
                 // Somebody else was faster.
-                throw new Refused(Text::_('COM_SFPAGEBUILDER_DESIGN_ERROR_CHANGED'));
+                throw new Refused(Text::_('COM_BOOTCRAFT_DESIGN_ERROR_CHANGED'));
             }
 
             return;
@@ -143,7 +143,7 @@ class DesignModel extends BaseDatabaseModel
         $db->setQuery($query)->execute();
 
         if ($db->getAffectedRows() !== 1) {
-            throw new Refused(Text::_('COM_SFPAGEBUILDER_DESIGN_ERROR_CHANGED'));
+            throw new Refused(Text::_('COM_BOOTCRAFT_DESIGN_ERROR_CHANGED'));
         }
     }
 

@@ -1,5 +1,5 @@
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
@@ -32,7 +32,7 @@ const node = (type: string, props: object, children: object[] = [], styles?: obj
 const pageOf = (...children: object[]) =>
   JSON.stringify({ schemaVersion: 2, root: [node('section', {}, children, undefined, 's1')] });
 const idOf = (page: Page) => new URL(page.url()).searchParams.get('id');
-const visit = (page: Page) => page.goto(`/index.php?option=com_sfpagebuilder&view=page&id=${idOf(page)}`);
+const visit = (page: Page) => page.goto(`/index.php?option=com_bootcraft&view=page&id=${idOf(page)}`);
 
 /** Chooses a file in Joomla's media manager, in the dialog that is open. */
 async function choose(page: Page, folders: string[], file: string): Promise<void> {
@@ -54,7 +54,7 @@ async function choose(page: Page, folders: string[], file: string): Promise<void
 
 /** Waits until all pictures are there, also those that load late. */
 async function loadPictures(page: Page): Promise<number[]> {
-  const pictures = page.locator('.com-sfpagebuilder-page img');
+  const pictures = page.locator('.com-bootcraft-page img');
 
   for (const one of await pictures.all()) {
     await one.scrollIntoViewIfNeeded();
@@ -72,7 +72,7 @@ test('an image from the media manager reaches the public page', async ({ adminis
   await editor.panel.getByRole('button', { name: 'Choose image' }).click();
   await choose(page, ['sampledata', 'cassiopeia'], 'nasa1-1200.jpg');
   await expect(editor.canvas.locator('figure img')).toHaveJSProperty('naturalWidth', 1200);
-  await expect(editor.panel.locator('.sfpb-thumbnail').first()).toHaveJSProperty('naturalWidth', 1200);
+  await expect(editor.panel.locator('.bootcraft-thumbnail').first()).toHaveJSProperty('naturalWidth', 1200);
   await editor.panel.getByLabel('Alternative text').fill('The earth from above');
   await editor.panel.getByLabel('Caption').fill('Our planet');
 
@@ -132,7 +132,7 @@ test('the same look in the preview and on the public page at every screen size',
     ),
   );
   const visitor = await page.context().newPage();
-  await visitor.goto(`/index.php?option=com_sfpagebuilder&view=page&id=${idOf(page)}&tmpl=component`);
+  await visitor.goto(`/index.php?option=com_bootcraft&view=page&id=${idOf(page)}&tmpl=component`);
 
   for (const [device, width] of [
     ['phone', 375],
@@ -148,7 +148,7 @@ test('the same look in the preview and on the public page at every screen size',
     const shown = editor.canvas.locator('[data-gjs-type="wrapper"]');
 
     await expect(async () => {
-      const [inEditor, onPage] = await Promise.all([looks(shown), looks(visitor.locator('.com-sfpagebuilder-page'))]);
+      const [inEditor, onPage] = await Promise.all([looks(shown), looks(visitor.locator('.com-bootcraft-page'))]);
       expect(inEditor.length).toBe(onPage.length);
       expect(inEditor.map(({ look }) => look)).toEqual(onPage.map(({ look }) => look));
       inEditor.forEach(({ box }, i) =>
@@ -168,15 +168,15 @@ test('a gallery is made in the editor and enlarged with the keyboard', async ({ 
 
   for (const n of [1, 2, 3]) {
     await editor.panel.getByRole('button', { name: 'Add Image' }).click();
-    const entry = editor.panel.locator('.sfpb-item').last();
+    const entry = editor.panel.locator('.bootcraft-item').last();
     await entry.getByRole('button', { name: 'Choose image' }).click();
     // The media manager remembers its folder.
     await choose(page, n === 1 ? ['sampledata', 'cassiopeia'] : [], `nasa${n}-400.jpg`);
     await entry.getByLabel('Alternative text').fill(`Picture ${n}`);
   }
 
-  await expect(editor.canvas.locator('.sfpb-gallery img')).toHaveCount(3);
-  await editor.panel.locator('.sfpb-item').last().getByLabel('Caption').fill('The last one');
+  await expect(editor.canvas.locator('.bootcraft-gallery img')).toHaveCount(3);
+  await editor.panel.locator('.bootcraft-item').last().getByLabel('Caption').fill('The last one');
   await editor.save();
   await visit(page);
   await loadPictures(page);
@@ -292,7 +292,7 @@ test('a background image is chosen under "Style"', async ({ administration, page
   });
 
   await visit(page);
-  const heading = page.locator('.com-sfpagebuilder-page h2');
+  const heading = page.locator('.com-bootcraft-page h2');
   await expect(heading).toHaveCSS('background-image', `url("${address}")`);
   await expect(heading).toHaveCSS('background-size', 'cover');
   await expect(heading).toHaveCSS('background-position', '0% 0%');
@@ -302,7 +302,7 @@ test('a background image is chosen under "Style"', async ({ administration, page
 async function openBackground(editor: Editor): Promise<void> {
   await editor.canvas.locator('h2').click();
   await editor.panel.getByRole('tab', { name: 'Style' }).click();
-  await editor.panel.locator('details.sfpb-group summary', { hasText: 'Background' }).click();
+  await editor.panel.locator('details.bootcraft-group summary', { hasText: 'Background' }).click();
 }
 
 test('pages without these elements do not load their files', async ({ administration, page }) => {
@@ -312,5 +312,5 @@ test('pages without these elements do not load their files', async ({ administra
   page.on('request', (request) => loaded.push(request.url()));
   await visit(page);
   await expect(page.getByRole('heading', { name: 'Only text' })).toBeVisible();
-  expect(loaded.filter((url) => url.includes('/media/com_sfpagebuilder/'))).toEqual([]);
+  expect(loaded.filter((url) => url.includes('/media/com_bootcraft/'))).toEqual([]);
 });

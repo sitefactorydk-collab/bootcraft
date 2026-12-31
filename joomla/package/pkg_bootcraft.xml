@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<extension type="package" method="upgrade">
+    <name>pkg_bootcraft</name>
+    <packagename>bootcraft</packagename>
+    <author>Sitefactory</author>
+    <creationDate>2026-12</creationDate>
+    <copyright>(C) 2026 Sitefactory</copyright>
+    <license>GNU General Public License version 2 or later; see LICENSE</license>
+    <authorUrl>https://github.com/sitefactorydk-collab/sf-page-builder</authorUrl>
+    <version>{{VERSION}}</version>
+    <description>PKG_BOOTCRAFT_XML_DESCRIPTION</description>
+    <blockChildUninstall>true</blockChildUninstall>
+    <scriptfile>script.php</scriptfile>
+    <files folder="packages">
+        <file type="component" id="com_bootcraft">com_bootcraft.zip</file>
+        <file type="plugin" id="bootcraft" group="webservices">plg_webservices_bootcraft.zip</file>
+    </files>
+    <languages folder="language">
+        <language tag="en-GB">en-GB/pkg_bootcraft.sys.ini</language>
+    </languages>
+    <!-- The build script fills this in if project.json has an update server. -->
+    {{UPDATE_SERVERS}}
+</extension>

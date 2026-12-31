@@ -1,5 +1,5 @@
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
@@ -17,15 +17,15 @@ const BASE = 'base';
 
 /** A colour as CSS understands it. A global one is a variable. */
 export function colorCss(value: string): string {
-  return value.startsWith(GLOBAL) ? `var(--sfpb-color-${value.slice(GLOBAL.length)})` : value;
+  return value.startsWith(GLOBAL) ? `var(--bootcraft-color-${value.slice(GLOBAL.length)})` : value;
 }
 
 function fontCss(value: string): string {
-  return `var(--sfpb-font-${value.slice(GLOBAL.length)})`;
+  return `var(--bootcraft-font-${value.slice(GLOBAL.length)})`;
 }
 
-const innerClass = (id: string) => `sfpb-style-${id}`;
-const outerClass = (id: string) => `sfpb-outer-${id}`;
+const innerClass = (id: string) => `bootcraft-style-${id}`;
+const outerClass = (id: string) => `bootcraft-outer-${id}`;
 
 /**
  * The classes that connect an element with its styles. Most styles belong to one tag, which the template can choose. A

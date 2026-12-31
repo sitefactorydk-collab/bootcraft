@@ -1,20 +1,20 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
-namespace Sitefactory\SFPageBuilder\Administrator\Controller;
+namespace Sitefactory\Bootcraft\Administrator\Controller;
 
 use Joomla\CMS\Access\Exception\NotAllowed;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\BaseController;
 use Joomla\CMS\Router\Route;
-use Sitefactory\SFPageBuilder\Administrator\Ai\Gate;
-use Sitefactory\SFPageBuilder\Administrator\Element\ElementRepository;
-use Sitefactory\SFPageBuilder\Administrator\Model\PageModel;
+use Sitefactory\Bootcraft\Administrator\Ai\Gate;
+use Sitefactory\Bootcraft\Administrator\Element\ElementRepository;
+use Sitefactory\Bootcraft\Administrator\Model\PageModel;
 
 defined('_JEXEC') or die;
 
@@ -28,7 +28,7 @@ class DisplayController extends BaseController
      *
      * @var string
      */
-    protected $option = 'com_sfpagebuilder';
+    protected $option = 'com_bootcraft';
 
     /**
      * @var string
@@ -46,10 +46,10 @@ class DisplayController extends BaseController
         // The edit screen only opens through the "edit" and "add" tasks, which check the permissions.
         if (
             $this->input->getCmd('view', $this->default_view) === 'page'
-            && !$this->checkEditId('com_sfpagebuilder.edit.page', $id)
+            && !$this->checkEditId('com_bootcraft.edit.page', $id)
         ) {
             $this->setMessage(Text::sprintf('JLIB_APPLICATION_ERROR_UNHELD_ID', $id), 'error');
-            $this->setRedirect(Route::_('index.php?option=com_sfpagebuilder&view=pages', false));
+            $this->setRedirect(Route::_('index.php?option=com_bootcraft&view=pages', false));
 
             return $this;
         }
@@ -62,7 +62,7 @@ class DisplayController extends BaseController
 
             if ($other !== null) {
                 $this->setMessage(PageController::describeReservation($other), 'warning');
-                $this->setRedirect(Route::_('index.php?option=com_sfpagebuilder&view=pages', false));
+                $this->setRedirect(Route::_('index.php?option=com_bootcraft&view=pages', false));
 
                 return $this;
             }
@@ -70,14 +70,14 @@ class DisplayController extends BaseController
 
         // Without AI access, the screen still opens and says how to switch it on.
         if ($this->input->getCmd('view') === 'ai' && !Gate::admits($this->app->getIdentity())) {
-            throw new NotAllowed(Text::_('COM_SFPAGEBUILDER_AI_NOT_ALLOWED'), 403);
+            throw new NotAllowed(Text::_('COM_BOOTCRAFT_AI_NOT_ALLOWED'), 403);
         }
 
         if (
             in_array($this->input->getCmd('view'), ['element', 'elements'], true)
             && !ElementRepository::admits($this->app->getIdentity())
         ) {
-            throw new NotAllowed(Text::_('COM_SFPAGEBUILDER_ELEMENTS_NOT_ALLOWED'), 403);
+            throw new NotAllowed(Text::_('COM_BOOTCRAFT_ELEMENTS_NOT_ALLOWED'), 403);
         }
 
         return parent::display($cachable, $urlparams);

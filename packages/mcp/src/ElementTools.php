@@ -1,22 +1,22 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
 declare(strict_types=1);
 
-namespace Sitefactory\SFPageBuilder\Mcp;
+namespace Sitefactory\Bootcraft\Mcp;
 
-use Sitefactory\SFPageBuilder\Elements\CustomElement;
-use Sitefactory\SFPageBuilder\Elements\Definition;
-use Sitefactory\SFPageBuilder\Elements\Page;
-use Sitefactory\SFPageBuilder\Elements\PageReader;
-use Sitefactory\SFPageBuilder\Elements\Registry;
-use Sitefactory\SFPageBuilder\Elements\Samples;
-use Sitefactory\SFPageBuilder\Renderer\PageRenderer;
+use Sitefactory\Bootcraft\Elements\CustomElement;
+use Sitefactory\Bootcraft\Elements\Definition;
+use Sitefactory\Bootcraft\Elements\Page;
+use Sitefactory\Bootcraft\Elements\PageReader;
+use Sitefactory\Bootcraft\Elements\Registry;
+use Sitefactory\Bootcraft\Elements\Samples;
+use Sitefactory\Bootcraft\Renderer\PageRenderer;
 use stdClass;
 
 /**
@@ -168,8 +168,8 @@ final class ElementTools
      * @return array<string, mixed>
      *
      * @throws Refused
-     * @throws \Sitefactory\SFPageBuilder\Elements\InvalidDefinition
-     * @throws \Sitefactory\SFPageBuilder\Elements\InvalidPage
+     * @throws \Sitefactory\Bootcraft\Elements\InvalidDefinition
+     * @throws \Sitefactory\Bootcraft\Elements\InvalidPage
      */
     public function call(string $tool, stdClass $arguments): array
     {

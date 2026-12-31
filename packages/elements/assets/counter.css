@@ -1,12 +1,12 @@
-.sfpb-counter {
+.bootcraft-counter {
   margin-bottom: 1rem;
 }
 
-.sfpb-counter p {
+.bootcraft-counter p {
   margin: 0;
 }
 
-.sfpb-counter .sfpb-counter-number {
+.bootcraft-counter .bootcraft-counter-number {
   font-size: 2.75em;
   font-weight: 700;
   font-variant-numeric: tabular-nums;

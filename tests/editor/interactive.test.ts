@@ -1,5 +1,5 @@
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
@@ -27,7 +27,7 @@ const root = () => canvas().getWrapper()?.getEl() as HTMLElement;
 const all = (selector: string) => [...root().querySelectorAll<HTMLElement>(selector)];
 const label = (id: string) => root().querySelector(`[${LABEL}="${id}"]`) as HTMLElement;
 const click = (element: Element) => element.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
-const heading = () => container.querySelector('.sfpb-panel h2')?.textContent;
+const heading = () => container.querySelector('.bootcraft-panel h2')?.textContent;
 const button = (name: string) =>
   [...container.querySelectorAll<HTMLElement>('button')].find((one) => one.textContent === name) as HTMLElement;
 const shownPanels = () => all('.tab-pane.active').map(({ id }) => id);
@@ -64,17 +64,17 @@ describe('tabs in the preview', () => {
   it('begin with the first one, and a click on a tab selects and shows its panel', async () => {
     await open(tabs());
     const before = editor.getPage();
-    expect(shownPanels()).toEqual(['sfpb-one-panel']);
+    expect(shownPanels()).toEqual(['bootcraft-one-panel']);
     isLikePublicPage();
 
     click(label('two'));
     expect(heading()).toBe('Tab');
-    expect(shownPanels()).toEqual(['sfpb-two-panel']);
+    expect(shownPanels()).toEqual(['bootcraft-two-panel']);
     expect(all('.nav-link.active').map(({ textContent }) => textContent)).toEqual(['Two']);
     expect(all('.nav-link').map((one) => one.getAttribute('aria-selected'))).toEqual(['false', 'true']);
     // What the editor shows is not a change of the page.
     expect(editor.getPage()).toEqual(before);
-    expect(container.querySelector('.sfpb-status')?.textContent).toBe('');
+    expect(container.querySelector('.bootcraft-status')?.textContent).toBe('');
   });
 
   it('show what is selected inside, and keep the tab afterwards', async () => {
@@ -85,14 +85,14 @@ describe('tabs in the preview', () => {
         ?.find('*')
         .find((one) => one.get('node')?.id === 'second'),
     );
-    expect(shownPanels()).toEqual(['sfpb-two-panel']);
+    expect(shownPanels()).toEqual(['bootcraft-two-panel']);
     canvas().select(
       canvas()
         .getWrapper()
         ?.find('*')
         .find((one) => one.get('node')?.id === 'other'),
     );
-    expect(shownPanels()).toEqual(['sfpb-two-panel']);
+    expect(shownPanels()).toEqual(['bootcraft-two-panel']);
   });
 
   it('follow every change of the title and the order', async () => {
@@ -110,7 +110,7 @@ describe('tabs in the preview', () => {
 
     button('Delete').click();
     expect(all(`[${LABEL}]`).map((one) => one.textContent)).toEqual(['One']);
-    expect(shownPanels()).toEqual(['sfpb-one-panel']);
+    expect(shownPanels()).toEqual(['bootcraft-one-panel']);
     isLikePublicPage();
 
     button('Undo').click();
@@ -137,9 +137,9 @@ describe('other hidden parts in the preview', () => {
     expect(open_()).toEqual([]);
     select('inside');
     expect(open_()).toContain('accordion-item');
-    expect(open_()).not.toContain('sfpb-modal');
+    expect(open_()).not.toContain('bootcraft-modal');
     select('window');
-    expect(open_()).toContain('sfpb-modal');
+    expect(open_()).toContain('bootcraft-modal');
     expect(open_()).not.toContain('accordion-item');
     isLikePublicPage();
   });
@@ -187,7 +187,7 @@ describe('new elements', () => {
     expect(others).toEqual([]);
     expect(first?.type).toBe('tabs');
     expect(first?.children.map(({ type }) => type)).toEqual(['tab', 'tab']);
-    expect(shownPanels()).toEqual([`sfpb-${first?.children[1]?.id}-panel`]);
+    expect(shownPanels()).toEqual([`bootcraft-${first?.children[1]?.id}-panel`]);
   });
 });
 

@@ -1,14 +1,14 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
 declare(strict_types=1);
 
-namespace Sitefactory\SFPageBuilder\Tests\Architecture;
+namespace Sitefactory\Bootcraft\Tests\Architecture;
 
 use PhpToken;
 use ReflectionClass;
@@ -22,7 +22,7 @@ use ReflectionFunction;
  */
 final class SharedCodeScanner
 {
-    private const CMS_MARKERS = '/joomla|_jexec|\bjpath_|wordpress|\bwp_|\babspath\b|#__|com_sfpagebuilder/i';
+    private const CMS_MARKERS = '/joomla|_jexec|\bjpath_|wordpress|\bwp_|\babspath\b|#__|com_bootcraft/i';
 
     private const BUILT_IN_NAMES = [
         'self', 'static', 'parent', 'true', 'false', 'null', 'mixed', 'never', 'void', 'int', 'float', 'string', 'bool',

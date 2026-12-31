@@ -1,12 +1,12 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
-namespace Sitefactory\SFPageBuilder\Administrator\Controller;
+namespace Sitefactory\Bootcraft\Administrator\Controller;
 
 use Joomla\CMS\Access\Exception\NotAllowed;
 use Joomla\CMS\Factory;
@@ -14,15 +14,15 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\BaseController;
 use Joomla\CMS\Router\Route;
 use Joomla\Database\DatabaseInterface;
-use Sitefactory\SFPageBuilder\Administrator\Ai\Gate;
-use Sitefactory\SFPageBuilder\Administrator\Element\ElementRepository;
-use Sitefactory\SFPageBuilder\Administrator\Model\AiModel;
-use Sitefactory\SFPageBuilder\Administrator\Model\PageModel;
-use Sitefactory\SFPageBuilder\Mcp\Access;
-use Sitefactory\SFPageBuilder\Mcp\OAuth\Authorization;
-use Sitefactory\SFPageBuilder\Mcp\OAuth\AuthorizationServer;
-use Sitefactory\SFPageBuilder\Mcp\OAuth\Client;
-use Sitefactory\SFPageBuilder\Mcp\Refused;
+use Sitefactory\Bootcraft\Administrator\Ai\Gate;
+use Sitefactory\Bootcraft\Administrator\Element\ElementRepository;
+use Sitefactory\Bootcraft\Administrator\Model\AiModel;
+use Sitefactory\Bootcraft\Administrator\Model\PageModel;
+use Sitefactory\Bootcraft\Mcp\Access;
+use Sitefactory\Bootcraft\Mcp\OAuth\Authorization;
+use Sitefactory\Bootcraft\Mcp\OAuth\AuthorizationServer;
+use Sitefactory\Bootcraft\Mcp\OAuth\Client;
+use Sitefactory\Bootcraft\Mcp\Refused;
 
 defined('_JEXEC') or die;
 
@@ -34,7 +34,7 @@ class AiController extends BaseController
     /**
      * @var string
      */
-    protected $option = 'com_sfpagebuilder';
+    protected $option = 'com_bootcraft';
 
     public function allow(): void
     {
@@ -73,17 +73,17 @@ class AiController extends BaseController
         $this->checkToken();
 
         if (!Gate::admits($this->app->getIdentity())) {
-            throw new NotAllowed(Text::_('COM_SFPAGEBUILDER_AI_NOT_ALLOWED'), 403);
+            throw new NotAllowed(Text::_('COM_BOOTCRAFT_AI_NOT_ALLOWED'), 403);
         }
 
         /** @var AiModel $model */
         $model = $this->getModel('Ai', 'Administrator');
 
         if ($model->withdraw($this->input->post->getInt('id', 0))) {
-            $this->setMessage(Text::_('COM_SFPAGEBUILDER_AI_WITHDRAWN'));
+            $this->setMessage(Text::_('COM_BOOTCRAFT_AI_WITHDRAWN'));
         }
 
-        $this->setRedirect(Route::_('index.php?option=com_sfpagebuilder&view=ai', false));
+        $this->setRedirect(Route::_('index.php?option=com_bootcraft&view=ai', false));
     }
 
     /**
@@ -105,7 +105,7 @@ class AiController extends BaseController
     private function answer(callable $answer): void
     {
         if (!Gate::isOn() || !Gate::isSecure() || !Gate::admits($this->app->getIdentity())) {
-            throw new NotAllowed(Text::_('COM_SFPAGEBUILDER_AI_NOT_ALLOWED'), 403);
+            throw new NotAllowed(Text::_('COM_BOOTCRAFT_AI_NOT_ALLOWED'), 403);
         }
 
         try {
@@ -113,7 +113,7 @@ class AiController extends BaseController
             $target = $answer($server, self::readRequest($server, $this->input->post->getString('request', '')));
         } catch (Refused $e) {
             $this->setMessage(htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8'), 'error');
-            $this->setRedirect(Route::_('index.php?option=com_sfpagebuilder&view=ai', false));
+            $this->setRedirect(Route::_('index.php?option=com_bootcraft&view=ai', false));
 
             return;
         }

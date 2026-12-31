@@ -9,27 +9,27 @@
  *        php tests/editor/php.php clean < texts.json    Each formatted text after cleaning.
  *        php tests/editor/php.php save < pages.json     Each page as it is stored.
  *
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
 declare(strict_types=1);
 
-use Sitefactory\SFPageBuilder\Elements\CustomElement;
-use Sitefactory\SFPageBuilder\Elements\EditorSchema;
-use Sitefactory\SFPageBuilder\Elements\Page;
-use Sitefactory\SFPageBuilder\Elements\PageReader;
-use Sitefactory\SFPageBuilder\Elements\Registry;
-use Sitefactory\SFPageBuilder\Elements\RichText;
-use Sitefactory\SFPageBuilder\Mcp\ElementTools;
-use Sitefactory\SFPageBuilder\Renderer\PageRenderer;
+use Sitefactory\Bootcraft\Elements\CustomElement;
+use Sitefactory\Bootcraft\Elements\EditorSchema;
+use Sitefactory\Bootcraft\Elements\Page;
+use Sitefactory\Bootcraft\Elements\PageReader;
+use Sitefactory\Bootcraft\Elements\Registry;
+use Sitefactory\Bootcraft\Elements\RichText;
+use Sitefactory\Bootcraft\Mcp\ElementTools;
+use Sitefactory\Bootcraft\Renderer\PageRenderer;
 
 require __DIR__ . '/../../vendor/autoload.php';
 
 $registry = Registry::builtIn();
 $registry->addDirectory(__DIR__ . '/../fixtures/addon');
-$registry->addDirectory(__DIR__ . '/../../examples/joomla/plg_sfpagebuilder_examplefaq/elements');
+$registry->addDirectory(__DIR__ . '/../../examples/joomla/plg_bootcraft_examplefaq/elements');
 
 // The example that AI assistants learn from.
 preg_match('/```json\n(.*?)```/s', ElementTools::guide(), $match);

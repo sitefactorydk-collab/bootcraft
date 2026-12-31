@@ -1,5 +1,5 @@
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
@@ -28,7 +28,7 @@ export class PagePreview {
     this.frame = h('iframe', { sandbox: 'allow-same-origin', title });
     this.frame.srcdoc = frameContent(styles, `${onlyOwnFiles()}${styles.head}`);
     this.ready = new Promise((resolve) => this.frame.addEventListener('load', () => resolve(), { once: true }));
-    this.element = h('div', { class: 'sfpb-preview' }, this.frame);
+    this.element = h('div', { class: 'bootcraft-preview' }, this.frame);
 
     new ResizeObserver(() => {
       const { clientWidth, clientHeight } = this.element;

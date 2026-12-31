@@ -1,12 +1,12 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
-namespace Sitefactory\SFPageBuilder\Api\Controller;
+namespace Sitefactory\Bootcraft\Api\Controller;
 
 use Joomla\CMS\Extension\ExtensionHelper;
 use Joomla\CMS\Factory;
@@ -16,26 +16,26 @@ use Joomla\CMS\MVC\Controller\BaseController;
 use Joomla\CMS\Uri\Uri;
 use Joomla\CMS\User\UserFactoryInterface;
 use Joomla\Database\DatabaseInterface;
-use Sitefactory\SFPageBuilder\Administrator\Ai\Gate;
-use Sitefactory\SFPageBuilder\Administrator\Ai\SitePages;
-use Sitefactory\SFPageBuilder\Administrator\Element\ElementRepository;
-use Sitefactory\SFPageBuilder\Administrator\Extension\SFPageBuilderComponent;
-use Sitefactory\SFPageBuilder\Administrator\Model\PageModel;
-use Sitefactory\SFPageBuilder\Mcp\Access;
-use Sitefactory\SFPageBuilder\Mcp\Http\Request;
-use Sitefactory\SFPageBuilder\Mcp\Http\Response;
-use Sitefactory\SFPageBuilder\Mcp\OAuth\AuthorizationServer;
-use Sitefactory\SFPageBuilder\Mcp\OAuth\Client;
-use Sitefactory\SFPageBuilder\Mcp\Refused;
-use Sitefactory\SFPageBuilder\Mcp\Server;
-use Sitefactory\SFPageBuilder\Mcp\Tools;
-use Sitefactory\SFPageBuilder\Site\Service\SiteLinks;
+use Sitefactory\Bootcraft\Administrator\Ai\Gate;
+use Sitefactory\Bootcraft\Administrator\Ai\SitePages;
+use Sitefactory\Bootcraft\Administrator\Element\ElementRepository;
+use Sitefactory\Bootcraft\Administrator\Extension\BootcraftComponent;
+use Sitefactory\Bootcraft\Administrator\Model\PageModel;
+use Sitefactory\Bootcraft\Mcp\Access;
+use Sitefactory\Bootcraft\Mcp\Http\Request;
+use Sitefactory\Bootcraft\Mcp\Http\Response;
+use Sitefactory\Bootcraft\Mcp\OAuth\AuthorizationServer;
+use Sitefactory\Bootcraft\Mcp\OAuth\Client;
+use Sitefactory\Bootcraft\Mcp\Refused;
+use Sitefactory\Bootcraft\Mcp\Server;
+use Sitefactory\Bootcraft\Mcp\Tools;
+use Sitefactory\Bootcraft\Site\Service\SiteLinks;
 use Throwable;
 
 defined('_JEXEC') or die;
 
 /**
- * The addresses for AI apps. The plugin "Web Services - SF Page Builder" gives them to Joomla.
+ * The addresses for AI apps. The plugin "Web Services - Bootcraft" gives them to Joomla.
  *
  * Joomla does not check a login here ("public" in the plugin), because apps have their own keys. mcp() checks them.
  */
@@ -44,7 +44,7 @@ class AiController extends BaseController
     /**
      * @var string
      */
-    protected $option = 'com_sfpagebuilder';
+    protected $option = 'com_bootcraft';
 
     /** The parameters of a request to connect. The names are part of OAuth. */
     private const PARAMETERS = [
@@ -75,15 +75,15 @@ class AiController extends BaseController
             $this->app->loadIdentity($user);
             $this->app->getSession()->set('user', $user);
 
-            /** @var SFPageBuilderComponent $component */
-            $component = $this->app->bootComponent('com_sfpagebuilder');
+            /** @var BootcraftComponent $component */
+            $component = $this->app->bootComponent('com_bootcraft');
             $pages     = new SitePages(
                 $component->getMVCFactory(),
                 $user,
                 Access::allows($connection->access, Access::HTML)
             );
             $renderer  = $component->getRenderer(new SiteLinks());
-            $elements  = $user->authorise(ElementRepository::CREATE, 'com_sfpagebuilder')
+            $elements  = $user->authorise(ElementRepository::CREATE, 'com_bootcraft')
                 ? new ElementRepository(Factory::getContainer()->get(DatabaseInterface::class), $user)
                 : null;
             $tools     = new Tools(
@@ -93,17 +93,17 @@ class AiController extends BaseController
                 $renderer,
                 $elements,
                 $component->getDesign(),
-                (bool) $user->authorise(PageModel::HTML, 'com_sfpagebuilder')
+                (bool) $user->authorise(PageModel::HTML, 'com_bootcraft')
             );
 
-            return (new Server($tools, Text::_('COM_SFPAGEBUILDER'), self::version()))->handle($request);
+            return (new Server($tools, Text::_('COM_BOOTCRAFT'), self::version()))->handle($request);
         });
     }
 
     public function resourceMetadata(): void
     {
         $this->respond(fn (AuthorizationServer $server): Response => $server->resourceMetadata(
-            Text::_('COM_SFPAGEBUILDER') . ', ' . $this->app->get('sitename')
+            Text::_('COM_BOOTCRAFT') . ', ' . $this->app->get('sitename')
         ));
     }
 
@@ -161,7 +161,7 @@ class AiController extends BaseController
 
             return new Response(302, '', [
                 'Location'      => Uri::root()
-                    . "administrator/index.php?option=com_sfpagebuilder&view=ai&layout=connect&request=$request",
+                    . "administrator/index.php?option=com_bootcraft&view=ai&layout=connect&request=$request",
                 'Cache-Control' => 'no-store',
             ]);
         });
@@ -185,13 +185,13 @@ class AiController extends BaseController
             $response = Response::json(500, ['error' => $e->getMessage()]);
         } catch (Throwable $e) {
             // The details are for the administrator. They could tell an app too much.
-            Log::addLogger(['text_file' => 'com_sfpagebuilder.php'], Log::ERROR, ['com_sfpagebuilder']);
-            Log::add("AI access: $e", Log::ERROR, 'com_sfpagebuilder');
+            Log::addLogger(['text_file' => 'com_bootcraft.php'], Log::ERROR, ['com_bootcraft']);
+            Log::add("AI access: $e", Log::ERROR, 'com_bootcraft');
             $response = Server::error(
                 500,
                 null,
                 -32603,
-                'Something went wrong on the website. See its log com_sfpagebuilder.php.'
+                'Something went wrong on the website. See its log com_bootcraft.php.'
             );
         }
 
@@ -241,7 +241,7 @@ class AiController extends BaseController
 
     private static function version(): string
     {
-        $record = ExtensionHelper::getExtensionRecord('com_sfpagebuilder', 'component');
+        $record = ExtensionHelper::getExtensionRecord('com_bootcraft', 'component');
 
         return (string) (json_decode($record->manifest_cache ?? '')->version ?? '');
     }

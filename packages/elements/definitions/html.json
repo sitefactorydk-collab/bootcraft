@@ -56,13 +56,13 @@
     "template": {
         "tag": "div",
         "if": { "setting": "code" },
-        "classes": ["sfpb-html"],
+        "classes": ["bootcraft-html"],
         "content": [
             { "html": "code", "if": { "setting": "askFirst", "is": false } },
             {
                 "tag": "div",
                 "if": { "setting": "askFirst" },
-                "classes": ["sfpb-html-consent"],
+                "classes": ["bootcraft-html-consent"],
                 "attributes": { "data-code": { "setting": "code" } },
                 "content": [
                     {

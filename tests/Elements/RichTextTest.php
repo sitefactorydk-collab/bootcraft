@@ -1,17 +1,17 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
 declare(strict_types=1);
 
-namespace Sitefactory\SFPageBuilder\Tests\Elements;
+namespace Sitefactory\Bootcraft\Tests\Elements;
 
 use PHPUnit\Framework\TestCase;
-use Sitefactory\SFPageBuilder\Elements\RichText;
+use Sitefactory\Bootcraft\Elements\RichText;
 
 final class RichTextTest extends TestCase
 {

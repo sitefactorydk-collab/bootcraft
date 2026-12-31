@@ -1,12 +1,12 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
-namespace Sitefactory\SFPageBuilder\Administrator\Page;
+namespace Sitefactory\Bootcraft\Administrator\Page;
 
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
@@ -37,7 +37,7 @@ final class PageHistory
 
     public static function isOn(): bool
     {
-        return (bool) ComponentHelper::getParams('com_sfpagebuilder')->get('save_history', 1);
+        return (bool) ComponentHelper::getParams('com_bootcraft')->get('save_history', 1);
     }
 
     /**
@@ -67,7 +67,7 @@ final class PageHistory
         );
         $version->store();
 
-        $limit = (int) ComponentHelper::getParams('com_sfpagebuilder')->get('history_limit', self::DEFAULT_LIMIT);
+        $limit = (int) ComponentHelper::getParams('com_bootcraft')->get('history_limit', self::DEFAULT_LIMIT);
 
         if ($limit > 0) {
             $this->deleteOldest($pageId, $limit);
@@ -174,6 +174,6 @@ final class PageHistory
 
     private static function item(int $pageId): string
     {
-        return "com_sfpagebuilder.page.$pageId";
+        return "com_bootcraft.page.$pageId";
     }
 }

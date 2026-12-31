@@ -1,18 +1,18 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
 declare(strict_types=1);
 
-namespace Sitefactory\SFPageBuilder\Tests\Build;
+namespace Sitefactory\Bootcraft\Tests\Build;
 
 use PHPUnit\Framework\TestCase;
 use SimpleXMLElement;
-use Sitefactory\SFPageBuilder\Elements\Registry;
+use Sitefactory\Bootcraft\Elements\Registry;
 use ZipArchive;
 
 /**
@@ -37,15 +37,15 @@ final class PackageTest extends TestCase
 
     public static function setUpBeforeClass(): void
     {
-        self::$directory = sys_get_temp_dir() . '/sfpb-' . bin2hex(random_bytes(6));
+        self::$directory = sys_get_temp_dir() . '/bootcraft-' . bin2hex(random_bytes(6));
 
         [$exitCode, $output] = self::build(self::VERSION);
         self::assertSame(0, $exitCode, $output);
 
-        self::$package = self::readZip(self::$directory . '/pkg_sfpagebuilder-' . self::VERSION . '.zip');
+        self::$package = self::readZip(self::$directory . '/pkg_bootcraft-' . self::VERSION . '.zip');
 
         $inner = self::$directory . '/component.zip';
-        file_put_contents($inner, self::$package['packages/com_sfpagebuilder.zip']);
+        file_put_contents($inner, self::$package['packages/com_bootcraft.zip']);
         self::$component = self::readZip($inner);
     }
 
@@ -57,8 +57,8 @@ final class PackageTest extends TestCase
 
     public function testBothManifestsCarryTheBuildVersion(): void
     {
-        self::assertSame(self::VERSION, (string) $this->manifest(self::$package, 'pkg_sfpagebuilder.xml')->version);
-        self::assertSame(self::VERSION, (string) $this->manifest(self::$component, 'sfpagebuilder.xml')->version);
+        self::assertSame(self::VERSION, (string) $this->manifest(self::$package, 'pkg_bootcraft.xml')->version);
+        self::assertSame(self::VERSION, (string) $this->manifest(self::$component, 'bootcraft.xml')->version);
     }
 
     public function testNoMarkersAreLeft(): void
@@ -75,7 +75,7 @@ final class PackageTest extends TestCase
      */
     public function testComponentManifestListsExactlyTheFiles(string $folder): void
     {
-        $manifest = $this->manifest(self::$component, 'sfpagebuilder.xml');
+        $manifest = $this->manifest(self::$component, 'bootcraft.xml');
         $files    = match ($folder) {
             'site'  => $manifest->files,
             'media' => $manifest->media,
@@ -165,7 +165,7 @@ final class PackageTest extends TestCase
 
     public function testDatabaseFilesExistAndGiveTheSameTables(): void
     {
-        $manifest = $this->manifest(self::$component, 'sfpagebuilder.xml');
+        $manifest = $this->manifest(self::$component, 'bootcraft.xml');
         $install  = self::$component['administrator/' . $manifest->install->sql->file];
         $remove   = self::$component['administrator/' . $manifest->uninstall->sql->file];
         $updates  = '';
@@ -188,7 +188,7 @@ final class PackageTest extends TestCase
 
     public function testPackageManifestFilesExist(): void
     {
-        $manifest = $this->manifest(self::$package, 'pkg_sfpagebuilder.xml');
+        $manifest = $this->manifest(self::$package, 'pkg_bootcraft.xml');
 
         self::assertArrayHasKey((string) $manifest->scriptfile, self::$package);
 
@@ -216,28 +216,28 @@ final class PackageTest extends TestCase
             if (str_ends_with($path, '.ini')) {
                 $translated += parse_ini_string($content, false, INI_SCANNER_RAW) ?: [];
             } elseif (preg_match('/\.(php|xml)$/', $path)) {
-                preg_match_all('/\bCOM_SFPAGEBUILDER[A-Z0-9_]*\b/', $content, $matches);
+                preg_match_all('/\bCOM_BOOTCRAFT[A-Z0-9_]*\b/', $content, $matches);
                 $used = array_merge($used, $matches[0]);
             }
         }
 
         // The start of keys that Joomla or our code completes.
         $used = array_diff($used, [
-            'COM_SFPAGEBUILDER_PAGES', 'COM_SFPAGEBUILDER_PROBLEM_', 'COM_SFPAGEBUILDER_EDITOR_',
-            'COM_SFPAGEBUILDER_ELEMENT_', 'COM_SFPAGEBUILDER_ELEMENT_HEADING_SETTINGS_LEVEL_TITLE',
-            'COM_SFPAGEBUILDER_TEMPLATE_',
+            'COM_BOOTCRAFT_PAGES', 'COM_BOOTCRAFT_PROBLEM_', 'COM_BOOTCRAFT_EDITOR_',
+            'COM_BOOTCRAFT_ELEMENT_', 'COM_BOOTCRAFT_ELEMENT_HEADING_SETTINGS_LEVEL_TITLE',
+            'COM_BOOTCRAFT_TEMPLATE_',
         ]);
 
         foreach (['PUBLISHED', 'UNPUBLISHED', 'TRASHED', 'DELETED', 'CHECKED_IN'] as $action) {
             array_push(
                 $used,
-                "COM_SFPAGEBUILDER_PAGES_N_ITEMS_$action",
-                "COM_SFPAGEBUILDER_PAGES_N_ITEMS_{$action}_1"
+                "COM_BOOTCRAFT_PAGES_N_ITEMS_$action",
+                "COM_BOOTCRAFT_PAGES_N_ITEMS_{$action}_1"
             );
         }
 
         foreach (['TITLE', 'CONTENT', 'BUTTON_ADD'] as $part) {
-            $used[] = "COM_SFPAGEBUILDER_PAGES_EMPTYSTATE_$part";
+            $used[] = "COM_BOOTCRAFT_PAGES_EMPTYSTATE_$part";
         }
 
         // Every reason to refuse a page has a message.
@@ -246,7 +246,7 @@ final class PackageTest extends TestCase
         self::assertContains('unknown_type', $codes[1]);
 
         foreach ($codes[1] as $code) {
-            $used[] = 'COM_SFPAGEBUILDER_PROBLEM_' . strtoupper($code);
+            $used[] = 'COM_BOOTCRAFT_PROBLEM_' . strtoupper($code);
         }
 
         self::assertNotEmpty($used);

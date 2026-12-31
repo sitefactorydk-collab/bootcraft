@@ -1,23 +1,23 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
 declare(strict_types=1);
 
-namespace Sitefactory\SFPageBuilder\Tests\Elements;
+namespace Sitefactory\Bootcraft\Tests\Elements;
 
 use PHPUnit\Framework\TestCase;
-use Sitefactory\SFPageBuilder\Elements\Definition;
-use Sitefactory\SFPageBuilder\Elements\InvalidDefinition;
-use Sitefactory\SFPageBuilder\Elements\InvalidPage;
-use Sitefactory\SFPageBuilder\Elements\Page;
-use Sitefactory\SFPageBuilder\Elements\PageReader;
-use Sitefactory\SFPageBuilder\Elements\Registry;
-use Sitefactory\SFPageBuilder\Renderer\PageRenderer;
+use Sitefactory\Bootcraft\Elements\Definition;
+use Sitefactory\Bootcraft\Elements\InvalidDefinition;
+use Sitefactory\Bootcraft\Elements\InvalidPage;
+use Sitefactory\Bootcraft\Elements\Page;
+use Sitefactory\Bootcraft\Elements\PageReader;
+use Sitefactory\Bootcraft\Elements\Registry;
+use Sitefactory\Bootcraft\Renderer\PageRenderer;
 
 /**
  * Who may save raw HTML. Everything here is refused by default, so that a CMS that forgets to ask is safe.
@@ -132,7 +132,7 @@ final class RawHtmlTest extends TestCase
             self::html('h1', ['askFirst' => false]),
         ])));
 
-        self::assertStringContainsString('<div class="sfpb-html">' . self::CODE . '</div>', $html);
+        self::assertStringContainsString('<div class="bootcraft-html">' . self::CODE . '</div>', $html);
     }
 
     public function testNothingOfItIsHtmlBeforeTheVisitorAgrees(): void

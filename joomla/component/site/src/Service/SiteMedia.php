@@ -1,15 +1,15 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
-namespace Sitefactory\SFPageBuilder\Site\Service;
+namespace Sitefactory\Bootcraft\Site\Service;
 
 use Joomla\CMS\Uri\Uri;
-use Sitefactory\SFPageBuilder\Renderer\MediaResolver;
+use Sitefactory\Bootcraft\Renderer\MediaResolver;
 
 defined('_JEXEC') or die;
 

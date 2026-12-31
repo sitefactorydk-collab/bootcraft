@@ -1,14 +1,14 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
 declare(strict_types=1);
 
-namespace Sitefactory\SFPageBuilder\Tests\Component;
+namespace Sitefactory\Bootcraft\Tests\Component;
 
 use FilesystemIterator;
 use PHPUnit\Framework\TestCase;
@@ -38,7 +38,7 @@ final class ExplicitOptionTest extends TestCase
 
             $checked++;
 
-            if (!str_contains((string) file_get_contents($file->getPathname()), "\$option = 'com_sfpagebuilder';")) {
+            if (!str_contains((string) file_get_contents($file->getPathname()), "\$option = 'com_bootcraft';")) {
                 $missing[] = $file->getPathname();
             }
         }

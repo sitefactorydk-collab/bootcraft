@@ -1,5 +1,5 @@
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
@@ -27,12 +27,12 @@ const link = (id: string, label: string) => node(id, 'button', { label, link: { 
 const pageOf = (...children: object[]) =>
   JSON.stringify({ schemaVersion: 2, root: [node('s', 'section', {}, children)] });
 const address = (page: Page) =>
-  `/index.php?option=com_sfpagebuilder&view=page&id=${new URL(page.url()).searchParams.get('id')}`;
+  `/index.php?option=com_bootcraft&view=page&id=${new URL(page.url()).searchParams.get('id')}`;
 /** The names of the scripts that the page has loaded. */
 const scriptsOf = (page: Page) =>
   page.locator('script[src]').evaluateAll((all) =>
     (all as HTMLScriptElement[])
-      .map(({ src }) => /\/(?:com_sfpagebuilder|bootstrap)\/js\/([\w-]+?)(?:\.min)?\.js/.exec(src)?.[1])
+      .map(({ src }) => /\/(?:com_bootcraft|bootstrap)\/js\/([\w-]+?)(?:\.min)?\.js/.exec(src)?.[1])
       .filter((name) => name !== undefined)
       .sort(),
   );
@@ -72,8 +72,8 @@ test('the same look in the preview and on the public page at every screen size',
   await editor.canvas.locator('body').evaluate((body) => {
     const style = body.ownerDocument.createElement('style');
     style.textContent =
-      '[data-sfpb-placeholder], [data-sfpb-slot]::before { display: none !important }' +
-      '[data-sfpb-slot]:empty { min-height: 0 !important }';
+      '[data-bootcraft-placeholder], [data-bootcraft-slot]::before { display: none !important }' +
+      '[data-bootcraft-slot]:empty { min-height: 0 !important }';
     body.ownerDocument.head.append(style);
   });
 
@@ -87,7 +87,7 @@ test('the same look in the preview and on the public page at every screen size',
     await visitor.setViewportSize({ width, height: 900 });
 
     await expect(async () => {
-      const [inEditor, onPage] = await Promise.all([looks(shown), looks(visitor.locator('.com-sfpagebuilder-page'))]);
+      const [inEditor, onPage] = await Promise.all([looks(shown), looks(visitor.locator('.com-bootcraft-page'))]);
       const visible = inEditor.filter(({ look }) => !JSON.stringify(look).includes('nothing to show yet'));
       expect(visible.map(({ look }) => look)).toEqual(onPage.map(({ look }) => look));
       visible.forEach(({ box }, i) => {
@@ -122,7 +122,7 @@ test('scripts are only loaded on pages that need them', async ({ administration,
     expect(await scriptsOf(visitor)).toEqual(scripts);
   }
 
-  await expect(visitor.locator('.com-sfpagebuilder-page')).toBeVisible();
+  await expect(visitor.locator('.com-bootcraft-page')).toBeVisible();
   // None of them runs in the preview.
   expect(await editor.canvas.locator('script[src]').count()).toBe(0);
 });
@@ -303,7 +303,7 @@ test('a counter counts once, and screen readers always get the real number', asy
   );
   const url = address(page);
   await page.goto(url);
-  const number = page.locator('.sfpb-counter-number');
+  const number = page.locator('.bootcraft-counter-number');
   await expect(number).toHaveText('1,250+');
   await number.evaluate((element) => {
     const seen: string[] = [];
@@ -363,12 +363,12 @@ test('the preview shows what is selected, and saves nothing of that', async ({ a
 
   await canvas.locator('.accordion-header', { hasText: 'Second' }).click();
   await expect(canvas.getByText('Answer two')).toBeVisible();
-  await canvas.locator('.sfpb-modal').click();
+  await canvas.locator('.bootcraft-modal').click();
   await expect(canvas.getByText('In the window')).toBeVisible();
   await expect(canvas.getByText('Answer two')).toBeHidden();
   await canvas.getByText('In the window').click();
   await expect(panel.getByRole('heading', { name: 'Text', exact: true })).toBeVisible();
-  await canvas.locator('[data-sfpb-label="c5"]').click();
+  await canvas.locator('[data-bootcraft-label="c5"]').click();
   await expect(canvas.getByText('Slide of winter')).toBeVisible();
   await expect(canvas.getByText('In the window')).toBeHidden();
   await page.getByRole('tab', { name: 'Layers' }).click();

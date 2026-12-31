@@ -3,7 +3,7 @@
 /**
  * An AI app for the tests on a real Joomla site. Needs site.php.
  *
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
@@ -11,8 +11,8 @@
 declare(strict_types=1);
 
 const CALLBACK = 'http://localhost:9999/callback';
-const AI_VIEW = 'administrator/index.php?option=com_sfpagebuilder&view=ai';
-const API = 'api/index.php/v1/sfpagebuilder';
+const AI_VIEW = 'administrator/index.php?option=com_bootcraft&view=ai';
+const API = 'api/index.php/v1/bootcraft';
 
 /**
  * An AI app. It knows only the address that the user has entered.
@@ -194,7 +194,7 @@ function connect(App $app, Browser $browser, string $access, bool $makesElements
 function setAccess(int $value): void
 {
     sql(
-        "UPDATE #__extensions SET params = JSON_SET(params, '$.ai_access', ?) WHERE element = 'com_sfpagebuilder'"
+        "UPDATE #__extensions SET params = JSON_SET(params, '$.ai_access', ?) WHERE element = 'com_bootcraft'"
             . " AND type = 'component'",
         [$value]
     );

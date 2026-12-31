@@ -1,5 +1,5 @@
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
@@ -75,5 +75,5 @@ if (typeof IntersectionObserver !== 'undefined' && !matchMedia('(prefers-reduced
     },
     { threshold: 0.5 },
   );
-  document.querySelectorAll('.sfpb-counter-number[data-count="up"]').forEach((number) => observer.observe(number));
+  document.querySelectorAll('.bootcraft-counter-number[data-count="up"]').forEach((number) => observer.observe(number));
 }

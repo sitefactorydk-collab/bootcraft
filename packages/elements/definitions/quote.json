@@ -67,8 +67,8 @@
         "tag": "figure",
         "if": { "setting": "text" },
         "classes": [
-            "sfpb-quote",
-            { "setting": "look", "map": { "line": "sfpb-quote-line", "plain": "" } },
+            "bootcraft-quote",
+            { "setting": "look", "map": { "line": "bootcraft-quote-line", "plain": "" } },
             { "setting": "align", "class": "text{infix}-{value}", "omitBase": "start" }
         ],
         "content": [
@@ -76,7 +76,7 @@
             {
                 "tag": "figcaption",
                 "if": { "any": [{ "setting": "author" }, { "setting": "source" }] },
-                "classes": ["sfpb-quote-source"],
+                "classes": ["bootcraft-quote-source"],
                 "content": [
                     {
                         "tag": "span",

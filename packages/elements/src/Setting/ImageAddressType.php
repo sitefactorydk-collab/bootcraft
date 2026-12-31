@@ -1,17 +1,17 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
 declare(strict_types=1);
 
-namespace Sitefactory\SFPageBuilder\Elements\Setting;
+namespace Sitefactory\Bootcraft\Elements\Setting;
 
-use Sitefactory\SFPageBuilder\Elements\MediaUrl;
-use Sitefactory\SFPageBuilder\Elements\SafeUrl;
+use Sitefactory\Bootcraft\Elements\MediaUrl;
+use Sitefactory\Bootcraft\Elements\SafeUrl;
 
 /**
  * Only the address of an image, for styles. Their images need no size and no alternative text.

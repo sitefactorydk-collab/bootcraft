@@ -131,14 +131,14 @@
                 [{ "setting": "source", "is": "external" }, { "setting": "embed" }]
             ]
         },
-        "classes": ["sfpb-video"],
+        "classes": ["bootcraft-video"],
         "content": [
             {
                 "tag": "video",
                 "if": { "setting": "source", "is": "file" },
                 "source": "file",
                 "poster": "poster",
-                "classes": ["sfpb-video-frame", { "setting": "ratio", "class": "sfpb-video-{value}" }],
+                "classes": ["bootcraft-video-frame", { "setting": "ratio", "class": "bootcraft-video-{value}" }],
                 "attributes": {
                     "controls": true,
                     "playsinline": true,
@@ -158,21 +158,21 @@
                 "tag": "div",
                 "if": { "setting": "source", "is": "external" },
                 "classes": [
-                    "sfpb-video-frame",
-                    "sfpb-video-consent",
-                    { "setting": "ratio", "class": "sfpb-video-{value}" }
+                    "bootcraft-video-frame",
+                    "bootcraft-video-consent",
+                    { "setting": "ratio", "class": "bootcraft-video-{value}" }
                 ],
                 "attributes": { "data-video": { "setting": "embed" }, "data-title": { "setting": "title" } },
                 "content": [
                     {
                         "tag": "img",
                         "source": "poster",
-                        "classes": ["sfpb-video-poster"],
+                        "classes": ["bootcraft-video-poster"],
                         "attributes": { "alt": "", "loading": "lazy" }
                     },
                     {
                         "tag": "div",
-                        "classes": ["sfpb-video-notice"],
+                        "classes": ["bootcraft-video-notice"],
                         "content": [
                             {
                                 "tag": "p",

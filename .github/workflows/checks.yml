@@ -35,7 +35,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: matrix.php == '8.1'
         with:
-          name: pkg_sfpagebuilder
+          name: pkg_bootcraft
           path: dist/*.zip
           if-no-files-found: error
 
@@ -93,7 +93,7 @@ jobs:
         image: ${{ matrix.database }}
         env:
           MYSQL_ROOT_PASSWORD: root
-          MYSQL_DATABASE: sfpb_test
+          MYSQL_DATABASE: bootcraft_test
         ports:
           - 3306:3306
     steps:
@@ -111,7 +111,7 @@ jobs:
       - name: Wait for the database
         run: |
           for _ in $(seq 60); do
-            if MYSQL_PWD=root mysql -h 127.0.0.1 -u root sfpb_test -e 'SELECT 1' >/dev/null 2>&1; then exit 0; fi
+            if MYSQL_PWD=root mysql -h 127.0.0.1 -u root bootcraft_test -e 'SELECT 1' >/dev/null 2>&1; then exit 0; fi
             sleep 2
           done
           echo 'The database did not start' >&2

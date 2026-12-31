@@ -1,20 +1,20 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
 declare(strict_types=1);
 
-namespace Sitefactory\SFPageBuilder\Tests\Elements;
+namespace Sitefactory\Bootcraft\Tests\Elements;
 
 use PHPUnit\Framework\TestCase;
-use Sitefactory\SFPageBuilder\Elements\Definition;
-use Sitefactory\SFPageBuilder\Elements\InvalidDefinition;
-use Sitefactory\SFPageBuilder\Elements\Setting\EmbedType;
-use Sitefactory\SFPageBuilder\Elements\Setting\ImageType;
+use Sitefactory\Bootcraft\Elements\Definition;
+use Sitefactory\Bootcraft\Elements\InvalidDefinition;
+use Sitefactory\Bootcraft\Elements\Setting\EmbedType;
+use Sitefactory\Bootcraft\Elements\Setting\ImageType;
 
 /**
  * Images, files, videos from elsewhere, and conditions with "any" in definitions.

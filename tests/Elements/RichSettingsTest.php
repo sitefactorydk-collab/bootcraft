@@ -1,24 +1,24 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
 declare(strict_types=1);
 
-namespace Sitefactory\SFPageBuilder\Tests\Elements;
+namespace Sitefactory\Bootcraft\Tests\Elements;
 
 use PHPUnit\Framework\TestCase;
-use Sitefactory\SFPageBuilder\Elements\Definition;
-use Sitefactory\SFPageBuilder\Elements\EditorSchema;
-use Sitefactory\SFPageBuilder\Elements\InvalidDefinition;
-use Sitefactory\SFPageBuilder\Elements\InvalidPage;
-use Sitefactory\SFPageBuilder\Elements\Page;
-use Sitefactory\SFPageBuilder\Elements\PageReader;
-use Sitefactory\SFPageBuilder\Elements\Problem;
-use Sitefactory\SFPageBuilder\Elements\Registry;
+use Sitefactory\Bootcraft\Elements\Definition;
+use Sitefactory\Bootcraft\Elements\EditorSchema;
+use Sitefactory\Bootcraft\Elements\InvalidDefinition;
+use Sitefactory\Bootcraft\Elements\InvalidPage;
+use Sitefactory\Bootcraft\Elements\Page;
+use Sitefactory\Bootcraft\Elements\PageReader;
+use Sitefactory\Bootcraft\Elements\Problem;
+use Sitefactory\Bootcraft\Elements\Registry;
 
 /**
  * Lists, colours, groups, conditions, ids, variables and files, with the example "steps" from an add-on.
@@ -272,7 +272,7 @@ final class RichSettingsTest extends TestCase
 
     public function testAFaultyDefinitionDoesNotStopTheOthers(): void
     {
-        $directory = sys_get_temp_dir() . '/sfpb-' . bin2hex(random_bytes(5));
+        $directory = sys_get_temp_dir() . '/bootcraft-' . bin2hex(random_bytes(5));
         mkdir($directory);
         file_put_contents("$directory/a.json", '{"type": "example/broken"}');
         file_put_contents("$directory/b.json", json_encode(self::example()));

@@ -1,20 +1,20 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
 declare(strict_types=1);
 
-namespace Sitefactory\SFPageBuilder\Tests\Elements;
+namespace Sitefactory\Bootcraft\Tests\Elements;
 
 use PHPUnit\Framework\TestCase;
-use Sitefactory\SFPageBuilder\Elements\Breakpoint;
-use Sitefactory\SFPageBuilder\Elements\JsonSchema;
-use Sitefactory\SFPageBuilder\Elements\Registry;
-use Sitefactory\SFPageBuilder\Elements\Styles;
+use Sitefactory\Bootcraft\Elements\Breakpoint;
+use Sitefactory\Bootcraft\Elements\JsonSchema;
+use Sitefactory\Bootcraft\Elements\Registry;
+use Sitefactory\Bootcraft\Elements\Styles;
 
 /**
  * tests/schema/check.mjs runs the exported schema against all sample pages with a real JSON Schema validator.

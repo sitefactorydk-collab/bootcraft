@@ -1,14 +1,14 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
 declare(strict_types=1);
 
-namespace Sitefactory\SFPageBuilder\Elements;
+namespace Sitefactory\Bootcraft\Elements;
 
 /**
  * Everything about the look of elements that is the same for all of them: spacing, text, background, border, shadow

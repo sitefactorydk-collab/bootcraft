@@ -1,33 +1,33 @@
-.sfpb-spacer {
-  height: var(--sfpb-spacer-height);
+.bootcraft-spacer {
+  height: var(--bootcraft-spacer-height);
 }
 
 @media (min-width: 576px) {
-  .sfpb-spacer {
-    height: var(--sfpb-spacer-height-sm);
+  .bootcraft-spacer {
+    height: var(--bootcraft-spacer-height-sm);
   }
 }
 
 @media (min-width: 768px) {
-  .sfpb-spacer {
-    height: var(--sfpb-spacer-height-md);
+  .bootcraft-spacer {
+    height: var(--bootcraft-spacer-height-md);
   }
 }
 
 @media (min-width: 992px) {
-  .sfpb-spacer {
-    height: var(--sfpb-spacer-height-lg);
+  .bootcraft-spacer {
+    height: var(--bootcraft-spacer-height-lg);
   }
 }
 
 @media (min-width: 1200px) {
-  .sfpb-spacer {
-    height: var(--sfpb-spacer-height-xl);
+  .bootcraft-spacer {
+    height: var(--bootcraft-spacer-height-xl);
   }
 }
 
 @media (min-width: 1400px) {
-  .sfpb-spacer {
-    height: var(--sfpb-spacer-height-xxl);
+  .bootcraft-spacer {
+    height: var(--bootcraft-spacer-height-xxl);
   }
 }

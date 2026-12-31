@@ -6,7 +6,7 @@
  * install-cycle.sh runs this after pages.php, which has made the user "manager". By hand, on a test site only:
  * php tests/joomla/media.php <site directory> <site address> <administrator password>
  *
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
@@ -24,7 +24,7 @@ function mediaOf(string $html): array
 {
     preg_match('~<script type="application/json" class="joomla-script-options new">(.*?)</script>~s', $html, $match);
 
-    return json_decode($match[1] ?? '', true)['com_sfpagebuilder.editor']['media'] ?? [];
+    return json_decode($match[1] ?? '', true)['com_bootcraft.editor']['media'] ?? [];
 }
 
 [$directory, $address, $password] = site($argv);
@@ -38,7 +38,7 @@ $file  = 'images/joomla_black.png';
 $image = static fn (string $src): string => page(element('i1', 'image', ['image' => ['src' => $src], 'alt' => 'Logo']));
 save($admin, 0, ['title' => 'Page with media', 'published' => 1, 'content' => $image($file)]);
 $id   = newest();
-$view = "index.php?option=com_sfpagebuilder&view=page&id=$id";
+$view = "index.php?option=com_bootcraft&view=page&id=$id";
 openEditor($admin, $id);
 
 $answer = saveContent($admin, $id, $image($file));
@@ -48,7 +48,7 @@ $html = $visitor->get($view);
 check('visitors get its address from the top of the website', has($html, " src=\"$path\""), $html);
 $visitor->get($file);
 check('and the file is there', $visitor->status === 200);
-check('with the style sheet of the element', has($html, 'media/com_sfpagebuilder/css/image.css'));
+check('with the style sheet of the element', has($html, 'media/com_bootcraft/css/image.css'));
 check('but not those of others', !has($html, 'gallery.css') && !has($html, 'video.js'));
 
 foreach (['javascript:alert(1)', 'images/a.jpg" onerror="alert(1)', 'data:image/svg+xml,x'] as $attack) {
@@ -76,7 +76,7 @@ $rules = value("SELECT rules FROM #__assets WHERE name = 'com_media'");
 $group = (int) value(
     "SELECT group_id FROM #__user_usergroup_map JOIN #__users ON id = user_id WHERE username = 'manager'"
 );
-setRules('com_sfpagebuilder', ['core.manage' => [$group => 1], 'core.edit' => [$group => 1]]);
+setRules('com_bootcraft', ['core.manage' => [$group => 1], 'core.edit' => [$group => 1]]);
 setRules('com_media', ['core.manage' => [$group => 0]]);
 $manager = new Browser($address);
 $manager->logIn('manager', $password);
@@ -87,6 +87,6 @@ check('but can use an address', $answer['success'], json_encode($answer));
 closePage($manager, $id);
 
 sql("UPDATE #__assets SET rules = ? WHERE name = 'com_media'", [$rules]);
-setRules('com_sfpagebuilder', []);
+setRules('com_bootcraft', []);
 sql('DELETE FROM ' . TABLE . ' WHERE id = ?', [$id]);
 check('', true);

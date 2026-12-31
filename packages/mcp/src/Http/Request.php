@@ -1,14 +1,14 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
 declare(strict_types=1);
 
-namespace Sitefactory\SFPageBuilder\Mcp\Http;
+namespace Sitefactory\Bootcraft\Mcp\Http;
 
 /**
  * An HTTP request, as the CMS received it.

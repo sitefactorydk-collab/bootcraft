@@ -7,7 +7,7 @@
  * install-cycle.sh runs this after ai.php. By hand, on a test site only, because it installs plugins and creates pages:
  * php tests/joomla/addons.php <site directory> <site address> <administrator password> <ZIP of the FAQ>
  *
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
@@ -36,7 +36,7 @@ function guideFiles(string $text): array
  */
 function zip(array $files): string
 {
-    $path = sys_get_temp_dir() . '/sfpb-addon-' . bin2hex(random_bytes(5)) . '.zip';
+    $path = sys_get_temp_dir() . '/bootcraft-addon-' . bin2hex(random_bytes(5)) . '.zip';
     $zip  = new ZipArchive();
     $zip->open($path, ZipArchive::CREATE);
 
@@ -77,7 +77,7 @@ function install(string $zip): void
 function addOnId(string $name): int
 {
     return (int) value('SELECT extension_id FROM #__extensions WHERE folder = ? AND element = ?', [
-        'sfpagebuilder', $name,
+        'bootcraft', $name,
     ]);
 }
 
@@ -103,9 +103,9 @@ function addOn(string $name, array $files): string
         $folders
     ));
 
-    return zip($files + ["$name.xml" => '<?xml version="1.0"?><extension type="plugin" group="sfpagebuilder"'
+    return zip($files + ["$name.xml" => '<?xml version="1.0"?><extension type="plugin" group="bootcraft"'
         . " method=\"upgrade\"><name>$name</name><version>1.0.0</version>"
-        . "<namespace path=\"src\">Test\\Plugin\\SFPageBuilder\\$name</namespace><files>$list</files></extension>"]);
+        . "<namespace path=\"src\">Test\\Plugin\\Bootcraft\\$name</namespace><files>$list</files></extension>"]);
 }
 
 /**
@@ -133,7 +133,7 @@ function provider(string $name): string
         return new class () implements ServiceProviderInterface {
             public function register(Container \$container): void
             {
-                \$container->set(PluginInterface::class, fn () => new \\Test\\Plugin\\SFPageBuilder\\$name\\Main([]));
+                \$container->set(PluginInterface::class, fn () => new \\Test\\Plugin\\Bootcraft\\$name\\Main([]));
             }
         };";
 }
@@ -145,7 +145,7 @@ $admin   = new Browser($address);
 $visitor = new Browser($address);
 $admin->logIn('admin', $password);
 
-$view = static fn (int $id): string => $visitor->get("index.php?option=com_sfpagebuilder&view=page&id=$id");
+$view = static fn (int $id): string => $visitor->get("index.php?option=com_bootcraft&view=page&id=$id");
 /** Makes a published page and gives its id. */
 $make = static function (string $title, string $content) use ($admin): int {
     save($admin, 0, ['title' => $title, 'content' => $content]);
@@ -184,23 +184,24 @@ $body  = '<div class="example-hours" data-highlight="on" style="--example-hours-
     . '<div class="example-hours-day" data-weekday="Su"><dt>Sunday</dt><dd>Closed &lt;b&gt;</dd></div></dl></div>';
 check('visitors see it', $visitor->status === 200 && has($html, $body));
 $hasStyle  = static fn (string $html, string $name): bool => preg_match(
-    "~<link href=\"[^\"]*/media/plg_sfpagebuilder_$name\\.css\\?[^\"]+\"[^>]* rel=\"stylesheet\"~",
+    "~<link href=\"[^\"]*/media/plg_bootcraft_$name\\.css\\?[^\"]+\"[^>]* rel=\"stylesheet\"~",
     $html
 ) === 1;
 $hasScript = static fn (string $html, string $name): bool => preg_match(
-    "~<script src=\"[^\"]*/media/plg_sfpagebuilder_$name\\.js\\?[^\"]+\" defer~",
+    "~<script src=\"[^\"]*/media/plg_bootcraft_$name\\.js\\?[^\"]+\" defer~",
     $html
 ) === 1;
 check('with its style sheet and script', $hasStyle($html, 'hours/css/hours') && $hasScript($html, 'hours/js/hours'));
-check('other pages do not load them', !has($view($plain), 'plg_sfpagebuilder_hours'));
-$canvas = $visitor->get('index.php?option=com_sfpagebuilder&view=canvas&tmpl=component');
+check('other pages do not load them', !has($view($plain), 'plg_bootcraft_hours'));
+$canvas = $visitor->get('index.php?option=com_bootcraft&view=canvas&tmpl=component');
 check('the preview gets the style sheet but not the script', $hasStyle($canvas, 'hours/css/hours')
     && !has($canvas, 'hours.js'));
 
 install(zip($full));
 $html = $view($hours);
 check('the version with PHP adds data for search engines', has($html, $body . '<script type="application/ld+json">'
-    . '{"@context":"https:\/\/schema.org","@type":"LocalBusiness","name":"SFPB test","openingHours":["Mo 09:00-17:00"]}'
+    . '{"@context":"https:\/\/schema.org","@type":"LocalBusiness","name":"BOOTCRAFT test",'
+    . '"openingHours":["Mo 09:00-17:00"]}'
     . '</script>'));
 check('an update keeps it enabled', (int) value(
     'SELECT enabled FROM #__extensions WHERE extension_id = ?',
@@ -208,12 +209,12 @@ check('an update keeps it enabled', (int) value(
 ) === 1);
 
 file_put_contents(
-    "$directory/administrator/language/en-GB/plg_sfpagebuilder_hours.ini",
-    'COM_SFPAGEBUILDER_ELEMENT_EXAMPLE_HOURS_SETTINGS_DAYS_ITEM_TITLE="Translated day"' . "\n"
+    "$directory/administrator/language/en-GB/plg_bootcraft_hours.ini",
+    'COM_BOOTCRAFT_ELEMENT_EXAMPLE_HOURS_SETTINGS_DAYS_ITEM_TITLE="Translated day"' . "\n"
 );
 check('its texts can be translated', has(openEditor($admin, $plain), '"title":"Translated day"'));
 closePage($admin, $plain);
-unlink("$directory/administrator/language/en-GB/plg_sfpagebuilder_hours.ini");
+unlink("$directory/administrator/language/en-GB/plg_bootcraft_hours.ini");
 
 echo "The FAQ\n";
 install($faqZip);
@@ -222,7 +223,7 @@ $question   = static fn (string $question, string $answer, array $more = []): ar
     => ['question' => $question, 'answer' => $answer] + $more;
 $categories = [
     ['title' => 'Before <1>', 'questions' => [
-        $question('Æbler & ål?', '<p>Yes, <a href="/fish">fish</a> and <a href="index.php?option=com_sfpagebuilder&amp;'
+        $question('Æbler & ål?', '<p>Yes, <a href="/fish">fish</a> and <a href="index.php?option=com_bootcraft&amp;'
             . "view=page&amp;id=$plain\">plain</a>.</p><blockquote><p>Really</p></blockquote>"),
         $question('Dogs?', '<p>On a lead.</p>', ['anchor' => 'dog']),
         $question('Hidden?', '<p>Hidden answer</p>', ['visible' => false]),
@@ -248,7 +249,7 @@ $expected = ['aebler-aal', 'dog', 'dog-2', 'faq-24'];
 check('deep links are readable and unique', $anchors[1] === $expected, json_encode($anchors[1]));
 preg_match('~<script type="application/ld\+json">(\{[^<]*"FAQPage"[^<]*)</script>~', $html, $match);
 $data    = json_decode($match[1] ?? '', true)['mainEntity'] ?? [];
-$readable = parse_url($address, PHP_URL_PATH) . "/index.php/component/sfpagebuilder/page/$plain-plain";
+$readable = parse_url($address, PHP_URL_PATH) . "/index.php/component/bootcraft/page/$plain-plain";
 check('search engines get the questions', array_column($data, 'name') === [
     'Æbler & ål?', 'Dogs?', '</script><b>Dogs?',
 ], json_encode($data));
@@ -270,7 +271,7 @@ preg_match_all('/ id="([^"]+)"/', $view($faq), $ids);
 check('two of them on one page share no id', count($ids[1]) > 20 && $ids[1] === array_unique($ids[1]));
 
 echo "AI apps\n";
-$allowed = value("SELECT JSON_EXTRACT(params, '$.ai_access') FROM #__extensions WHERE element = 'com_sfpagebuilder'"
+$allowed = value("SELECT JSON_EXTRACT(params, '$.ai_access') FROM #__extensions WHERE element = 'com_bootcraft'"
     . " AND type = 'component'");
 setAccess(1);
 $app = new App("$address/" . API);
@@ -293,7 +294,7 @@ $stored = (string) column($faq, 'content');
 enable('examplefaq', false);
 $html = $view($faq);
 check('without the add-on, the page still works', $visitor->status === 200 && !has($html, 'examplefaq'));
-$html = $admin->get("administrator/index.php?option=com_sfpagebuilder&task=page.edit&id=$faq");
+$html = $admin->get("administrator/index.php?option=com_bootcraft&task=page.edit&id=$faq");
 check('the administrator is told', has($html, 'uses elements that are not available', 'example/faq'));
 $answer = saveContent($admin, $faq, str_replace(',"children":[]}]}]', ',"children":[]},'
     . json_encode(element('h9', 'heading', ['text' => 'Added'])) . ']}]', $stored));
@@ -305,16 +306,16 @@ check('and the content is back after enabling it', has($html, 'Added</h2>')
     && substr_count($html, 'examplefaq-card"') === 4);
 joomla('extension:remove', (string) addOnId('examplefaq'));
 clearCache();
-check('uninstalling removes its files', !is_dir("$directory/plugins/sfpagebuilder/examplefaq")
-    && !is_dir("$directory/media/plg_sfpagebuilder_examplefaq"));
+check('uninstalling removes its files', !is_dir("$directory/plugins/bootcraft/examplefaq")
+    && !is_dir("$directory/media/plg_bootcraft_examplefaq"));
 $html = $view($faq);
 check('and leaves the page alone', $visitor->status === 200 && has($html, 'Added</h2>') && !has($html, 'examplefaq'));
 install($faqZip);
 check('the content is back after installing it again', substr_count($view($faq), 'examplefaq-card"') === 4);
 
 echo "Faulty add-ons\n";
-$throwing = '<?php namespace Test\Plugin\SFPageBuilder\thrower;
-    use Sitefactory\SFPageBuilder\Renderer\{ElementContext, ElementOutput, OutputProvider};
+$throwing = '<?php namespace Test\Plugin\Bootcraft\thrower;
+    use Sitefactory\Bootcraft\Renderer\{ElementContext, ElementOutput, OutputProvider};
     class Main extends \Joomla\CMS\Plugin\CMSPlugin implements OutputProvider {
         public function getOutput(string $type): ?ElementOutput {
             return new class extends ElementOutput {
@@ -332,7 +333,7 @@ $faulty = [
     'files'   => ['elements/a.json' => definition('test/files', ['assets' => ['scripts' => ['gone.js']]])],
     'syntax'  => [
         'elements/a.json' => definition('test/syntax'), 'services/provider.php' => provider('syntax'),
-        'src/Main.php'    => '<?php namespace Test\Plugin\SFPageBuilder\syntax; class Main {',
+        'src/Main.php'    => '<?php namespace Test\Plugin\Bootcraft\syntax; class Main {',
     ],
     'thrower' => [
         'elements/a.json' => definition('test/thrower'), 'services/provider.php' => provider('thrower'),
@@ -353,7 +354,7 @@ foreach (
         'a type that is taken'    => 'The add-on clash has a mistake: example/faq: this type exists already',
         'a missing vendor name'   => 'The add-on clash has a mistake: heading: the type needs a vendor name',
         'no elements'             => 'The add-on empty has a mistake: it has no folder',
-        'a missing file'          => 'has a mistake: the file media/plg_sfpagebuilder_files/js/gone.js is missing.',
+        'a missing file'          => 'has a mistake: the file media/plg_bootcraft_files/js/gone.js is missing.',
         'PHP with a syntax error' => 'The PHP code of the element test/syntax fails',
     ] as $what => $message
 ) {
@@ -377,7 +378,7 @@ check('their elements are shown as the template makes them', $visitor->status ==
 ) && !has($html, 'gone.js'));
 check('visitors see nothing of the mistakes', !has($html, 'Bad') && !has($html, 'Main.php'));
 check('other pages and elements work', has($view($hours), 'LocalBusiness') && has($view($faq), 'examplefaq-card'));
-$html = $admin->get("administrator/index.php?option=com_sfpagebuilder&task=page.edit&id=$bad");
+$html = $admin->get("administrator/index.php?option=com_bootcraft&task=page.edit&id=$bad");
 check('a mistake that depends on the content is shown at the page', has(
     str_replace('\/', '/', $html),
     'test/thrower fails, so visitors see the element without what this code adds: '
@@ -387,13 +388,13 @@ closePage($admin, $bad);
 saveContent($admin, $bad, page(element('t1', 'test/thrower')));
 closePage($admin, $bad);
 check('PHP that works is used', has($view($bad), '<p>From PHP</p>'));
-setRules('com_sfpagebuilder', ['core.manage' => [6 => 1]]);
+setRules('com_bootcraft', ['core.manage' => [6 => 1]]);
 $manager = new Browser($address);
 $manager->logIn('manager', $password);
 $html = $manager->get(LIST_VIEW);
 check('users who cannot manage plugins are not bothered', $manager->status === 200 && has($html, 'Faulty')
     && !has($html, 'has a mistake'));
-setRules('com_sfpagebuilder', []);
+setRules('com_bootcraft', []);
 
 echo "An add-on that changes without a migration\n";
 saveContent($admin, $bad, page(element('g1', 'test/good', ['text' => 'Saved before']), element('h1', 'heading', [
@@ -404,12 +405,12 @@ $before = (string) column($bad, 'content');
 $other  = ['label' => ['type' => 'boolean', 'title' => 'Other', 'description' => 'Other.', 'default' => true]];
 $change = ['elements/b.json' => definition('test/good', ['settings' => $other, 'template' => ['tag' => 'p']])];
 install(addOn('broken', $change));
-unlink("$directory/plugins/sfpagebuilder/broken/elements/a.json");
+unlink("$directory/plugins/bootcraft/broken/elements/a.json");
 $html = $view($bad);
 check('does not break the page', $visitor->status === 200 && has($html, 'Still here</h2>')
     && !has($html, 'Saved before'));
 $html = str_replace('\/', '/', $admin->get(
-    "administrator/index.php?option=com_sfpagebuilder&task=page.edit&id=$bad"
+    "administrator/index.php?option=com_bootcraft&task=page.edit&id=$bad"
 ));
 check('is reported with the reason', has($html, 'test/good does not fit what was saved', 'has no such setting'));
 $html = openEditor($admin, $bad);
@@ -424,7 +425,7 @@ foreach ([...array_keys($faulty), 'hours', 'examplefaq'] as $name) {
 }
 
 clearCache();
-$left = value("SELECT COUNT(*) FROM #__extensions WHERE folder = 'sfpagebuilder'");
+$left = value("SELECT COUNT(*) FROM #__extensions WHERE folder = 'bootcraft'");
 check('all add-ons can be uninstalled', (int) $left === 0);
 
 check('', true);

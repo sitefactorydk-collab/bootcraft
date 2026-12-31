@@ -1,5 +1,5 @@
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
@@ -57,8 +57,8 @@ describe('raw HTML in the editor', () => {
   const raw = () => createNode('html', elements, { code: '<b onclick="x()">Code</b>', askFirst: false, title: 'Map' });
   const section = (...children: PageNode[]) => createNode('section', elements, {}, children);
   const get = <T extends HTMLElement>(selector: string) => container.querySelector(selector) as T;
-  const press = (action: string) => get(`.sfpb-panel [data-action="${action}"]`).click();
-  const message = () => get('.sfpb-message').textContent;
+  const press = (action: string) => get(`.bootcraft-panel [data-action="${action}"]`).click();
+  const message = () => get('.bootcraft-message').textContent;
 
   async function open(mayUseHtml: boolean, page: PageNode, type = 'html') {
     const editor = await createEditor(container, {
@@ -115,7 +115,7 @@ describe('raw HTML in the editor', () => {
   it('can only be moved, styled and deleted without the permission', async () => {
     const { editor } = await open(false, section(raw(), createNode('heading', elements, { text: 'A' })));
 
-    expect(get('.sfpb-panel').textContent).toContain('You do not have the permission for raw HTML');
+    expect(get('.bootcraft-panel').textContent).toContain('You do not have the permission for raw HTML');
     expect(get<HTMLTextAreaElement>('[data-setting="code"] textarea').matches(':disabled')).toBe(true);
     expect(get<HTMLInputElement>('[data-setting="askFirst"] input').matches(':disabled')).toBe(true);
     expect(get<HTMLInputElement>('[data-setting="style-marginTop"] input').matches(':disabled')).toBe(false);
@@ -140,7 +140,7 @@ describe('raw HTML in the editor', () => {
   });
 
   it('cannot be pasted without the permission', async () => {
-    localStorage.setItem('sfpb-clipboard', JSON.stringify(section(raw())));
+    localStorage.setItem('bootcraft-clipboard', JSON.stringify(section(raw())));
     const { editor } = await open(false, section(), 'section');
     press('paste');
 

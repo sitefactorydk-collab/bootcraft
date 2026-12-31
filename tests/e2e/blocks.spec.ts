@@ -1,5 +1,5 @@
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
@@ -17,7 +17,7 @@ test.beforeEach(({ browserName }, { title: name }) => {
 
 const visit = (page: Page) =>
   page.goto(
-    `/index.php?option=com_sfpagebuilder&view=page&id=${new URL(page.url()).searchParams.get('id')}&tmpl=component`,
+    `/index.php?option=com_bootcraft&view=page&id=${new URL(page.url()).searchParams.get('id')}&tmpl=component`,
   );
 
 /** The sample page, with pictures that every new Joomla site has. */
@@ -32,16 +32,16 @@ test('the same look in the preview and on the public page at every screen size',
   await editor.load(sample());
   const id = new URL(page.url()).searchParams.get('id');
   const visitor = await page.context().newPage();
-  await visitor.goto(`/index.php?option=com_sfpagebuilder&view=page&id=${id}&tmpl=component`);
+  await visitor.goto(`/index.php?option=com_bootcraft&view=page&id=${id}&tmpl=component`);
   const shown = editor.canvas.locator('[data-gjs-type="wrapper"]');
 
   // Elements without content have a notice in the editor, which visitors do not get.
   await shown.evaluate((root) =>
-    root.querySelectorAll('[data-sfpb-placeholder]').forEach((notice) => notice.setAttribute('hidden', '')),
+    root.querySelectorAll('[data-bootcraft-placeholder]').forEach((notice) => notice.setAttribute('hidden', '')),
   );
   await editor.canvas.locator('body').evaluate((body) => {
     const style = body.ownerDocument.createElement('style');
-    style.textContent = '[data-sfpb-placeholder] { display: none !important }';
+    style.textContent = '[data-bootcraft-placeholder] { display: none !important }';
     body.ownerDocument.head.append(style);
   });
 
@@ -56,13 +56,13 @@ test('the same look in the preview and on the public page at every screen size',
     await editor.preview(device);
     await visitor.setViewportSize({ width, height: 900 });
 
-    for (const image of await visitor.locator('.com-sfpagebuilder-page img').all()) {
+    for (const image of await visitor.locator('.com-bootcraft-page img').all()) {
       await image.scrollIntoViewIfNeeded();
       await expect(image).toHaveJSProperty('complete', true);
     }
 
     await expect(async () => {
-      const [inEditor, onPage] = await Promise.all([looks(shown), looks(visitor.locator('.com-sfpagebuilder-page'))]);
+      const [inEditor, onPage] = await Promise.all([looks(shown), looks(visitor.locator('.com-bootcraft-page'))]);
       const visible = inEditor.filter(({ look }) => !JSON.stringify(look).includes('nothing to show yet'));
       expect(visible.length).toBe(onPage.length);
       expect(visible.map(({ look }) => look)).toEqual(onPage.map(({ look }) => look));
@@ -73,7 +73,7 @@ test('the same look in the preview and on the public page at every screen size',
   }
 
   // The comparison does not notice if both are wrong in the same way.
-  const beside = visitor.locator('.sfpb-card-beside');
+  const beside = visitor.locator('.bootcraft-card-beside');
   const image = await beside.locator('img').boundingBox();
   const body = await beside.locator('.card-body').boundingBox();
   expect(body?.x).toBeGreaterThanOrEqual((image?.x ?? 0) + (image?.width ?? 0) - 1);
@@ -88,12 +88,12 @@ test('the same look in the preview and on the public page at every screen size',
 test('an icon is chosen with the keyboard and shown', async ({ administration, page }) => {
   const editor = await administration.createPage(title);
   await editor.item('Icon').click();
-  await editor.panel.locator('.sfpb-icons summary').focus();
+  await editor.panel.locator('.bootcraft-icons summary').focus();
   await page.keyboard.press('Enter');
   await editor.panel.getByLabel('Search for an icon').fill('call phone contact');
   await page.keyboard.press('Tab');
   await page.keyboard.press('Space');
-  await expect(editor.panel.locator('.sfpb-icons summary')).toHaveText('Telephone');
+  await expect(editor.panel.locator('.bootcraft-icons summary')).toHaveText('Telephone');
   await editor.panel.getByLabel('Meaning').fill('Call us');
   await editor.panel.locator('[data-setting="link"]').getByLabel('Link', { exact: true }).fill('tel:+4512345678');
 
@@ -151,10 +151,10 @@ test('every new element can be added and says what is missing', async ({ adminis
   }
 
   for (const [name, selector] of [
-    ['Divider', '.sfpb-divider'],
-    ['Spacer', '.sfpb-spacer'],
-    ['Table', '.sfpb-table'],
-    ['Icon', '.sfpb-icon'],
+    ['Divider', '.bootcraft-divider'],
+    ['Spacer', '.bootcraft-spacer'],
+    ['Table', '.bootcraft-table'],
+    ['Icon', '.bootcraft-icon'],
   ] as const) {
     await editor.item(name).click();
     await expect(editor.canvas.locator(selector).first()).toBeVisible();

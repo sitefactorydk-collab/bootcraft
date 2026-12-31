@@ -1,20 +1,20 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
 declare(strict_types=1);
 
-namespace Sitefactory\SFPageBuilder\Renderer;
+namespace Sitefactory\Bootcraft\Renderer;
 
-use Sitefactory\SFPageBuilder\Elements\Breakpoint;
-use Sitefactory\SFPageBuilder\Elements\Node;
-use Sitefactory\SFPageBuilder\Elements\Page;
-use Sitefactory\SFPageBuilder\Elements\Registry;
-use Sitefactory\SFPageBuilder\Elements\Styles;
+use Sitefactory\Bootcraft\Elements\Breakpoint;
+use Sitefactory\Bootcraft\Elements\Node;
+use Sitefactory\Bootcraft\Elements\Page;
+use Sitefactory\Bootcraft\Elements\Registry;
+use Sitefactory\Bootcraft\Elements\Styles;
 
 /**
  * Turns the styles of a page into CSS: only what this page needs, from the smallest screens to the largest. The editor

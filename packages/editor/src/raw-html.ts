@@ -1,11 +1,11 @@
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
 /** Marks the frame that shows raw HTML in the preview, and holds the HTML. */
-export const RAW = 'data-sfpb-html';
+export const RAW = 'data-bootcraft-html';
 
 /** A page that is as high as its frame could otherwise grow without end. */
 const MAX_HEIGHT = 5000;

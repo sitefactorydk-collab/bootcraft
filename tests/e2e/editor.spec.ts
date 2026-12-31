@@ -1,5 +1,5 @@
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
@@ -77,7 +77,7 @@ test('create, edit, save, reopen and view through a menu item', async ({ adminis
     await site.goto(new URL('/', page.url()).href);
     await site.getByRole('link', { name: item }).click();
 
-    const content = site.locator('.com-sfpagebuilder-page');
+    const content = site.locator('.com-bootcraft-page');
     await expect(content.getByRole('heading', { level: 1, name: 'Café <b>"Ø"</b>' })).toBeVisible();
     await expect(content.getByText('We are open every day.')).toBeVisible();
 
@@ -178,9 +178,9 @@ test('the preview looks like the public page', async ({ administration, page: ta
   ] as const) {
     await editor.preview(device);
     await site.setViewportSize({ width, height: 900 });
-    await site.goto(`${baseURL}/index.php?option=com_sfpagebuilder&view=page&tmpl=component&id=${id}`);
+    await site.goto(`${baseURL}/index.php?option=com_bootcraft&view=page&tmpl=component&id=${id}`);
 
-    const visible = await looks(site.locator('.com-sfpagebuilder-page'));
+    const visible = await looks(site.locator('.com-bootcraft-page'));
     expect(visible.length).toBeGreaterThan(15);
     await expect(async () => {
       const shown = await looks(editor.wrapper);

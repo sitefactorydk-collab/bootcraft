@@ -1,10 +1,10 @@
-# Project instructions: SF Page Builder
+# Project instructions: Bootcraft
 
 ## Goal
 
-We are building SF Page Builder (short for Sitefactory Page Builder), an open source visual page builder. This is a working name.
+We are building Bootcraft, an open source visual page builder.
 
-Technical names: component `com_sfpagebuilder`, table prefix `#__sfpagebuilder_`, PHP namespace `Sitefactory\SFPageBuilder`. Keep the display name in language files and one config value so it is easy to change.
+Technical names: component `com_bootcraft`, table prefix `#__bootcraft_`, PHP namespace `Sitefactory\Bootcraft`. Keep the display name in language files and one config value so it is easy to change.
 
 1. **Now:** a Joomla component that becomes a complete alternative to SP Page Builder.
 2. **Later:** a WordPress plugin that becomes a complete alternative to Elementor, using the same editor, page format and renderer.
@@ -62,7 +62,7 @@ Follow these. If you think one is wrong, say so and explain why before writing c
 - Load CSS and JavaScript through the Web Asset Manager. No CDNs.
 - Use Joomla's own Bootstrap scripts. Not every template includes Bootstrap CSS, so offer a setting: automatic, always or never load it.
 - Use Joomla's ACL, media manager, versioning, language files, routing and categories instead of building our own.
-- Use the query builder with bound parameters, and the `#__sfpagebuilder_` table prefix.
+- Use the query builder with bound parameters, and the `#__bootcraft_` table prefix.
 - Provide install, update and uninstall SQL. Never delete user content on update.
 - The component comes first. Plugins for articles and a module for template positions follow in the same installable package.
 
@@ -72,7 +72,7 @@ Follow these. If you think one is wrong, say so and explain why before writing c
 - Template: Cassiopeia (Joomla's default)
 - Versions, read from **System > System Information** on 29 December 2026: Joomla 6.2.2, PHP 8.4.29, MariaDB 11.4.14, LiteSpeed web server. The Joomla backward compatibility plugin is disabled.
 
-This site is for installing and testing SF Page Builder only.
+This site is for installing and testing Bootcraft only.
 
 ### Workflow
 
@@ -86,7 +86,7 @@ This site is for installing and testing SF Page Builder only.
 
 - Use my Chrome (Claude in Chrome). If it is not connected, tell me and ask before using another browser.
 - I log in myself. Never ask for passwords in chat, and never store them in files or the repository.
-- Installing and updating SF Page Builder and creating test pages are fine as part of an agreed task. Ask first before deleting anything you did not create, installing other extensions, or changing global configuration, users or permissions.
+- Installing and updating Bootcraft and creating test pages are fine as part of an agreed task. Ask first before deleting anything you did not create, installing other extensions, or changing global configuration, users or permissions.
 - Confirm there is a recent backup before an install that changes the database.
 - Do not add real customer data.
 

@@ -6,7 +6,7 @@
  * install-cycle.sh runs this. By hand, on a test site only, because it creates and changes pages, users and options:
  * php tests/joomla/pages.php <site directory> <site address> <administrator password>
  *
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
@@ -39,7 +39,7 @@ check('the author is recorded', (int) column($id, 'created_by') > 0);
 check('the page has its own permissions', (int) value(
     'SELECT COUNT(*) FROM #__assets a JOIN #__assets p ON p.id = a.parent_id'
         . ' WHERE a.name = ? AND p.name = ? AND a.id = ?',
-    ["com_sfpagebuilder.page.$id", 'com_sfpagebuilder', column($id, 'asset_id')]
+    ["com_bootcraft.page.$id", 'com_bootcraft', column($id, 'asset_id')]
 ) === 1);
 
 $before = (string) column($id, 'content');
@@ -52,7 +52,7 @@ echo "Editor\n";
 $html = openEditor($admin, $id);
 check('the editor gets the saved content', editorPage($html) === $before && $before !== '');
 check('and every element with its settings', has($html, '"type":"button"', '"title":"Colour"', '"template":'));
-preg_match_all('#/media/com_sfpagebuilder/(?:js|css)/editor\.min\.(?:js|css)#', $html, $files);
+preg_match_all('#/media/com_bootcraft/(?:js|css)/editor\.min\.(?:js|css)#', $html, $files);
 check('its files exist', count($files[0]) === 2
     && array_filter($files[0], static fn (string $file): bool => !is_file($directory . $file)) === []);
 check('the page is reserved while it is open', column($id, 'checked_out') !== null);
@@ -90,9 +90,9 @@ check('broken JSON is refused', has($answer['data']['problems'][0]['message'] ??
     && column($id, 'content') === $before);
 closePage($admin, $id);
 
-$token = $admin->token('administrator/index.php?option=com_sfpagebuilder&task=page.add');
+$token = $admin->token('administrator/index.php?option=com_bootcraft&task=page.add');
 $count = countPages();
-$html  = $admin->post('administrator/index.php?option=com_sfpagebuilder&layout=edit&id=0', [
+$html  = $admin->post('administrator/index.php?option=com_bootcraft&layout=edit&id=0', [
     'jform' => ['id' => 0, 'title' => 'Straight to the editor', 'published' => 0, 'access' => 1, 'language' => '*'],
     'task'  => 'page.build', $token => 1,
 ]);
@@ -100,15 +100,15 @@ check('a new page is saved and opens in the editor', countPages() === $count + 1
     && editorPage($html) === '{"schemaVersion":2,"root":[]}', messages($html));
 closePage($admin, newest());
 sql('DELETE FROM ' . TABLE . ' WHERE id = ?', [newest()]);
-$html = $visitor->get('index.php?option=com_sfpagebuilder&view=canvas&tmpl=component');
+$html = $visitor->get('index.php?option=com_bootcraft&view=canvas&tmpl=component');
 check('the preview gets the style sheets of the website', $visitor->status === 200
-    && has($html, 'data-sfpb-canvas', 'cassiopeia/css/template', 'noindex'));
+    && has($html, 'data-bootcraft-canvas', 'cassiopeia/css/template', 'noindex'));
 
 check('and nothing else', !has($html, 'First page', 'Book a table'));
 
 echo "Requests that were made up\n";
-$token = $admin->token("administrator/index.php?option=com_sfpagebuilder&task=page.edit&id=$id");
-$admin->post("administrator/index.php?option=com_sfpagebuilder&layout=edit&id=$id", [
+$token = $admin->token("administrator/index.php?option=com_bootcraft&task=page.edit&id=$id");
+$admin->post("administrator/index.php?option=com_bootcraft&layout=edit&id=$id", [
     'jform' => [
         'id' => $id, 'title' => 'First page', 'alias' => 'first-page', 'published' => 1, 'access' => 1,
         'language' => '*', 'content' => $other, 'created_by' => 999, 'asset_id' => 1, 'checked_out' => 999,
@@ -120,12 +120,12 @@ check('the settings form changes neither the content nor the author', column($id
     && column($id, 'checked_out') === null);
 preg_match('/"token":"([0-9a-f]{32})"/', openEditor($admin, $id), $match);
 $admin->get('administrator/index.php?' . http_build_query([
-    'option' => 'com_sfpagebuilder', 'format' => 'json', 'task' => 'page.saveContent', 'id' => $id,
+    'option' => 'com_bootcraft', 'format' => 'json', 'task' => 'page.saveContent', 'id' => $id,
     'content' => $other, $match[1] => 1,
 ]));
 check('content is not saved from an address', $admin->status === 403 && column($id, 'content') === $before);
 closePage($admin, $id);
-$visitor->post('index.php?option=com_sfpagebuilder', [
+$visitor->post('index.php?option=com_bootcraft', [
     'task' => 'page.saveContent', 'id' => $id, 'content' => $other,
     $visitor->token('index.php?option=com_users&view=login') => 1,
 ]);
@@ -172,19 +172,19 @@ save($admin, $second, [
 ]);
 check('an administrator can change the permissions of a page', value(
     'SELECT rules FROM #__assets WHERE name = ?',
-    ["com_sfpagebuilder.page.$second"]
+    ["com_bootcraft.page.$second"]
 ) === '{"core.delete":{"6":0}}');
 
 echo "Public view\n";
 $body = trim((string) file_get_contents(FIXTURES . '/pages/content.html'));
-$html = $visitor->get("index.php?option=com_sfpagebuilder&view=page&id=$id");
+$html = $visitor->get("index.php?option=com_bootcraft&view=page&id=$id");
 check('the page shows exactly the expected HTML', $visitor->status === 200 && has($html, $body));
 check('it has the title of the page', has($html, '<title>First page</title>'));
 
 $form  = $admin->get('administrator/index.php?option=com_menus&task=item.add&menutype=mainmenu');
 $type  = base64_encode((string) json_encode([
-    'id' => 0, 'title' => 'COM_SFPAGEBUILDER_PAGE_VIEW_DEFAULT_TITLE',
-    'request' => ['option' => 'com_sfpagebuilder', 'view' => 'page'],
+    'id' => 0, 'title' => 'COM_BOOTCRAFT_PAGE_VIEW_DEFAULT_TITLE',
+    'request' => ['option' => 'com_bootcraft', 'view' => 'page'],
 ]));
 preg_match('/name="([0-9a-f]{32})" value="1"/', $form, $token);
 $form = $admin->post('administrator/index.php?option=com_menus&view=item&client_id=0&layout=edit&id=0', [
@@ -196,28 +196,28 @@ preg_match('/name="([0-9a-f]{32})" value="1"/', $form, $token);
 $html = $admin->post('administrator/index.php?option=com_menus&view=item&client_id=0&layout=edit&id=0', [
     'jform' => [
         'id' => 0, 'title' => 'Our page', 'alias' => 'our-page', 'type' => 'component', 'menutype' => 'mainmenu',
-        'link' => 'index.php?option=com_sfpagebuilder&view=page', 'request' => ['id' => $id], 'parent_id' => 1,
-        'component_id' => value("SELECT extension_id FROM #__extensions WHERE element = 'com_sfpagebuilder'"),
+        'link' => 'index.php?option=com_bootcraft&view=page', 'request' => ['id' => $id], 'parent_id' => 1,
+        'component_id' => value("SELECT extension_id FROM #__extensions WHERE element = 'com_bootcraft'"),
         'published' => 1, 'access' => 1, 'language' => '*', 'browserNav' => 0, 'home' => 0,
         'params' => ['show_page_heading' => 1, 'page_heading' => 'Heading & more', 'page_title' => 'Browser title'],
     ],
     'task' => 'item.save', $token[1] => 1,
 ]);
 check('the menu item is saved', value("SELECT link FROM #__menu WHERE alias = 'our-page'")
-    === "index.php?option=com_sfpagebuilder&view=page&id=$id", messages($html));
+    === "index.php?option=com_bootcraft&view=page&id=$id", messages($html));
 $html = $visitor->get('index.php/our-page');
 check('the page is shown through the menu item', $visitor->status === 200 && has($html, $body));
 check('with the settings of the menu item', has($html, '<h1>Heading &amp; more</h1>', '<title>Browser title</title>'));
 
 $links = page(
     element('b1', 'button', ['label' => 'A', 'link' => [
-        'url' => "index.php?option=com_sfpagebuilder&view=page&id=$id", 'newTab' => false,
+        'url' => "index.php?option=com_bootcraft&view=page&id=$id", 'newTab' => false,
     ]]),
     element('b2', 'button', ['label' => 'B', 'link' => [
-        'url' => "index.php?option=com_sfpagebuilder&view=page&id=$second", 'newTab' => false,
+        'url' => "index.php?option=com_bootcraft&view=page&id=$second", 'newTab' => false,
     ]]),
     element('t1', 'text', [
-        'content' => "<p><a href=\"index.php?option=com_sfpagebuilder&amp;view=page&amp;id=$id\">C</a></p>",
+        'content' => "<p><a href=\"index.php?option=com_bootcraft&amp;view=page&amp;id=$id\">C</a></p>",
     ]),
 );
 save($admin, $second, [
@@ -225,8 +225,8 @@ save($admin, $second, [
     'robots' => 'noindex, follow',
 ]);
 $path = parse_url($address, PHP_URL_PATH) ?? '';
-$own  = "href=\"$path/index.php/component/sfpagebuilder/page/$second-links\"";
-$html = $visitor->get("index.php/component/sfpagebuilder/page/$second-links");
+$own  = "href=\"$path/index.php/component/bootcraft/page/$second-links\"";
+$html = $visitor->get("index.php/component/bootcraft/page/$second-links");
 check('a page without a menu item has a readable address', $visitor->status === 200 && has($html, '>A</a>'));
 check('links in buttons and texts are readable', substr_count($html, "href=\"$path/index.php/our-page\"") >= 3);
 check('a link to a page without a menu item too', has($html, $own));
@@ -238,9 +238,9 @@ check('description and robots are set', has(
 save($admin, $id, ['title' => 'First page', 'alias' => 'first-page', 'content' => $links]);
 check('links do not depend on the current page', has($visitor->get('index.php/our-page'), $own));
 save($admin, $id, ['title' => 'First page', 'alias' => 'first-page', 'content' => $before]);
-$visitor->get('index.php/component/sfpagebuilder/page/999-nothing');
+$visitor->get('index.php/component/bootcraft/page/999-nothing');
 check('an unknown page gives 404', $visitor->status === 404, (string) $visitor->status);
-$visitor->get('index.php?option=com_sfpagebuilder');
+$visitor->get('index.php?option=com_bootcraft');
 check('no page gives 404', $visitor->status === 404, (string) $visitor->status);
 
 echo "Status\n";
@@ -267,7 +267,7 @@ $html = act($admin, 'delete', $third);
 check('a page is deleted from the trash', column($third, 'id') === null && has($html, 'Page deleted.'));
 check('its permissions are deleted too', (int) value(
     'SELECT COUNT(*) FROM #__assets WHERE name = ?',
-    ["com_sfpagebuilder.page.$third"]
+    ["com_bootcraft.page.$third"]
 ) === 0);
 
 sql('UPDATE ' . TABLE . " SET publish_up = '2099-01-01 00:00:00' WHERE id = ?", [$id]);
@@ -305,7 +305,7 @@ check('nor can this user save or change anything', countPages() === $count && (i
 
 $deny = ['core.create' => [6 => 0], 'core.edit' => [6 => 0], 'core.edit.own' => [6 => 0],
     'core.edit.state' => [6 => 0], 'core.delete' => [6 => 0]];
-setRules('com_sfpagebuilder', ['core.manage' => [6 => 1]] + $deny);
+setRules('com_bootcraft', ['core.manage' => [6 => 1]] + $deny);
 $html = $manager->get(LIST_VIEW);
 check('a user with access only sees the list', $manager->status === 200 && has($html, 'first-page'));
 check('without buttons and links to change pages', !preg_match('/page\.(add|edit)|pages\.(unpublish|trash)/', $html));
@@ -319,8 +319,8 @@ $stored = column($id, 'content');
 saveContent($manager, $id, $other, $token);
 $html = openEditor($manager, $id);
 check('the editor does not open either', editorPage($html) === '' && column($id, 'content') === $stored);
-$manager->get("administrator/index.php?option=com_sfpagebuilder&task=page.edit&id=$id");
-$html = $manager->get("administrator/index.php?option=com_sfpagebuilder&view=page&layout=edit&id=$id");
+$manager->get("administrator/index.php?option=com_bootcraft&task=page.edit&id=$id");
+$html = $manager->get("administrator/index.php?option=com_bootcraft&view=page&layout=edit&id=$id");
 check('the form does not open', !str_contains($html, 'jform[title]') && column($id, 'checked_out') === null);
 act($manager, 'unpublish', $id, $token);
 check('changing the status is refused', (int) column($id, 'published') === 1);
@@ -330,14 +330,14 @@ check('deleting is refused', column($second, 'id') !== null);
 sql('UPDATE ' . TABLE . ' SET published = 1 WHERE id = ?', [$second]);
 
 // In Joomla, a page can take away what the component allows, but not the other way round.
-setRules('com_sfpagebuilder', ['core.manage' => [6 => 1], 'core.edit' => [6 => 1], 'core.edit.state' => [6 => 0]]);
+setRules('com_bootcraft', ['core.manage' => [6 => 1], 'core.edit' => [6 => 1], 'core.edit.state' => [6 => 0]]);
 save($manager, $second, ['title' => 'Links by manager', 'alias' => 'links', 'content' => $links, 'published' => 0]);
 check('a group with the permission can edit', column($second, 'title') === 'Links by manager');
 check('without changing the status', (int) column($second, 'published') === 1);
-setRules("com_sfpagebuilder.page.$second", ['core.edit' => [6 => 0], 'core.edit.own' => [6 => 0]]);
+setRules("com_bootcraft.page.$second", ['core.edit' => [6 => 0], 'core.edit.own' => [6 => 0]]);
 save($manager, $second, ['title' => 'Refused', 'content' => ''], $manager->token(LIST_VIEW));
 check('a single page can be closed to a group', column($second, 'title') === 'Links by manager');
-setRules('com_sfpagebuilder', ['core.manage' => [6 => 1], 'core.create' => [6 => 1], 'core.edit.own' => [6 => 1],
+setRules('com_bootcraft', ['core.manage' => [6 => 1], 'core.create' => [6 => 1], 'core.edit.own' => [6 => 1],
     'core.edit' => [6 => 0], 'core.edit.state' => [6 => 0], 'core.delete' => [6 => 0]]);
 save($manager, 0, ['title' => 'Own page', 'content' => '']);
 $own = newest();
@@ -348,16 +348,16 @@ save($manager, $own, ['title' => 'Own page 2', 'content' => '', 'rules' => ['cor
 check('and edit them', column($own, 'title') === 'Own page 2' && (int) column($own, 'published') === 0);
 check('but not change their permissions', !str_contains((string) value(
     'SELECT rules FROM #__assets WHERE name = ?',
-    ["com_sfpagebuilder.page.$own"]
+    ["com_bootcraft.page.$own"]
 ), 'edit.state":{"6'));
 save($manager, $id, ['title' => 'Refused', 'content' => $other], $manager->token(LIST_VIEW));
 check('and not edit pages of others', column($id, 'title') === 'First page' && column($id, 'content') === $stored);
 openEditor($manager, $own);
-setRules("com_sfpagebuilder.page.$own", ['core.edit.own' => [6 => 0]]);
+setRules("com_bootcraft.page.$own", ['core.edit.own' => [6 => 0]]);
 $answer = saveContent($manager, $own, $other, $manager->token(LIST_VIEW));
 check('a permission that is withdrawn counts at once', $manager->status === 403 && column($own, 'content') !== $other
     && $answer['data'] === ['problems' => []], json_encode($answer));
-setRules("com_sfpagebuilder.page.$own", []);
+setRules("com_bootcraft.page.$own", []);
 closePage($manager, $own);
 
 echo "Text filters\n";
@@ -387,9 +387,9 @@ echo "Missing add-ons and damaged content\n";
 $faq   = element('q1', 'vendor/faq', ['items' => ['One'], 'open' => true, 'colors' => (object) []], [], 4);
 $saved = page($faq, element('h1', 'heading', ['text' => 'Visible']));
 sql('UPDATE ' . TABLE . ' SET content = ? WHERE id = ?', [$saved, $second]);
-$html = $visitor->get("index.php/component/sfpagebuilder/page/$second-links");
+$html = $visitor->get("index.php/component/bootcraft/page/$second-links");
 check('the rest of the page is still shown', $visitor->status === 200 && has($html, 'Visible</h'));
-$html = $admin->get("administrator/index.php?option=com_sfpagebuilder&task=page.edit&id=$second");
+$html = $admin->get("administrator/index.php?option=com_bootcraft&task=page.edit&id=$second");
 check('the editor names the missing element', has($html, 'vendor/faq', 'an add-on is missing, disabled'));
 save($admin, $second, ['title' => 'Links', 'alias' => 'links', 'content' => str_replace('Visible', 'Changed', $saved)]);
 $after = (string) column($second, 'content');
@@ -400,16 +400,16 @@ $answer = saveContent($admin, $second, str_replace('One', 'Two', $after));
 check('the missing element itself cannot be changed', column($second, 'content') === $after
     && has($answer['data']['problems'][0]['message'] ?? '', 'An element is not available on this site.'));
 sql('UPDATE ' . TABLE . " SET content = '{broken' WHERE id = ?", [$second]);
-$html = $visitor->get("index.php/component/sfpagebuilder/page/$second-links");
+$html = $visitor->get("index.php/component/bootcraft/page/$second-links");
 check('damaged content gives a neutral error', $visitor->status === 500
     && has($html, 'This page cannot be shown at the moment.') && !str_contains($html, 'Not valid JSON'));
-$html = $admin->get("administrator/index.php?option=com_sfpagebuilder&task=page.edit&id=$second");
+$html = $admin->get("administrator/index.php?option=com_bootcraft&task=page.edit&id=$second");
 check('the administrator is told', has($html, 'content of this page is damaged'));
 $html = openEditor($admin, $second);
 check('the editor shows the damaged content instead of opening', has($html, '{broken</textarea>', 'empty=1')
     && editorPage($html) === '');
 $html = $admin->get(
-    "administrator/index.php?option=com_sfpagebuilder&view=page&layout=builder&tmpl=component&empty=1&id=$second"
+    "administrator/index.php?option=com_bootcraft&view=page&layout=builder&tmpl=component&empty=1&id=$second"
 );
 check('it can start again with an empty page', editorPage($html) === '{"schemaVersion":2,"root":[]}'
     && column($second, 'content') === '{broken');
@@ -433,44 +433,44 @@ setOption('never');
 check('never does not load it', $bootstrap($sheets()) === []);
 
 // A template without Bootstrap, made for this test.
-mkdir("$directory/templates/sfpbplain");
-file_put_contents("$directory/templates/sfpbplain/plain.css", 'body { color: #222; } .container { width: auto; }');
-file_put_contents("$directory/templates/sfpbplain/index.php", <<<'TEMPLATE'
+mkdir("$directory/templates/bootcraftplain");
+file_put_contents("$directory/templates/bootcraftplain/plain.css", 'body { color: #222; } .container { width: auto; }');
+file_put_contents("$directory/templates/bootcraftplain/index.php", <<<'TEMPLATE'
     <?php
     defined('_JEXEC') or die;
-    $this->getWebAssetManager()->registerAndUseStyle('sfpbplain', 'templates/sfpbplain/plain.css');
+    $this->getWebAssetManager()->registerAndUseStyle('bootcraftplain', 'templates/bootcraftplain/plain.css');
     if (is_file(__DIR__ . '/old.css')) {
-        $this->addStyleSheet(\Joomla\CMS\Uri\Uri::root(true) . '/templates/sfpbplain/old.css?1');
+        $this->addStyleSheet(\Joomla\CMS\Uri\Uri::root(true) . '/templates/bootcraftplain/old.css?1');
     }
     ?><!DOCTYPE html><html><head><jdoc:include type="metas"/><jdoc:include type="styles"/></head>
     <body><jdoc:include type="component"/></body></html>
     TEMPLATE);
 file_put_contents(
-    "$directory/templates/sfpbplain/templateDetails.xml",
-    '<?xml version="1.0"?><extension type="template" client="site"><name>sfpbplain</name></extension>'
+    "$directory/templates/bootcraftplain/templateDetails.xml",
+    '<?xml version="1.0"?><extension type="template" client="site"><name>bootcraftplain</name></extension>'
 );
 sql("INSERT INTO #__extensions 
     (name, type, element, folder, client_id, enabled, access, manifest_cache, params, custom_data)
-    VALUES ('sfpbplain', 'template', 'sfpbplain', '', 0, 1, 1, '{}', '{}', '')");
+    VALUES ('bootcraftplain', 'template', 'bootcraftplain', '', 0, 1, 1, '{}', '{}', '')");
 $home = value('SELECT id FROM #__template_styles WHERE client_id = 0 AND home = 1');
 sql('UPDATE #__template_styles SET home = 0 WHERE id = ?', [$home]);
 sql("INSERT INTO #__template_styles (template, client_id, home, title, inheritable, parent, params)
-    VALUES ('sfpbplain', 0, 1, 'Plain', 0, '', '{}')");
+    VALUES ('bootcraftplain', 0, 1, 'Plain', 0, '', '{}')");
 clearCache();
 
-check('never does not load it here either', $sheets() === ['sfpbplain/plain.css'], implode(', ', $sheets()));
+check('never does not load it here either', $sheets() === ['bootcraftplain/plain.css'], implode(', ', $sheets()));
 setOption('auto');
 check('automatic loads it before a template without it', $bootstrap($sheets()) === [0] && count($sheets()) === 2);
-copy("$directory/media/vendor/bootstrap/css/bootstrap.css", "$directory/templates/sfpbplain/old.css");
+copy("$directory/media/vendor/bootstrap/css/bootstrap.css", "$directory/templates/bootcraftplain/old.css");
 check('automatic finds Bootstrap in an older template', $bootstrap($sheets()) === [], implode(', ', $sheets()));
 setOption('always');
 check('always loads it here too', $bootstrap($sheets()) === [0]);
 
-sql('DELETE FROM #__template_styles WHERE template = ?', ['sfpbplain']);
-sql('DELETE FROM #__extensions WHERE element = ?', ['sfpbplain']);
+sql('DELETE FROM #__template_styles WHERE template = ?', ['bootcraftplain']);
+sql('DELETE FROM #__extensions WHERE element = ?', ['bootcraftplain']);
 sql('UPDATE #__template_styles SET home = 1 WHERE id = ?', [$home]);
-array_map('unlink', glob("$directory/templates/sfpbplain/*") ?: []);
-rmdir("$directory/templates/sfpbplain");
+array_map('unlink', glob("$directory/templates/bootcraftplain/*") ?: []);
+rmdir("$directory/templates/bootcraftplain");
 sql("DELETE FROM #__menu WHERE alias = 'our-page'");
 setOption('auto');
 

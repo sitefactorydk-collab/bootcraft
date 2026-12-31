@@ -1,12 +1,12 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
-namespace Sitefactory\SFPageBuilder\Administrator\Model;
+namespace Sitefactory\Bootcraft\Administrator\Model;
 
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
@@ -17,13 +17,13 @@ use Joomla\CMS\MVC\Model\AdminModel;
 use Joomla\CMS\User\UserFactoryInterface;
 use Joomla\Database\ParameterType;
 use RuntimeException;
-use Sitefactory\SFPageBuilder\Administrator\Extension\SFPageBuilderComponent;
-use Sitefactory\SFPageBuilder\Administrator\Page\Conflict;
-use Sitefactory\SFPageBuilder\Administrator\Page\PageHistory;
-use Sitefactory\SFPageBuilder\Elements\InvalidPage;
-use Sitefactory\SFPageBuilder\Elements\Page;
-use Sitefactory\SFPageBuilder\Elements\PageReader;
-use Sitefactory\SFPageBuilder\Elements\Problem;
+use Sitefactory\Bootcraft\Administrator\Extension\BootcraftComponent;
+use Sitefactory\Bootcraft\Administrator\Page\Conflict;
+use Sitefactory\Bootcraft\Administrator\Page\PageHistory;
+use Sitefactory\Bootcraft\Elements\InvalidPage;
+use Sitefactory\Bootcraft\Elements\Page;
+use Sitefactory\Bootcraft\Elements\PageReader;
+use Sitefactory\Bootcraft\Elements\Problem;
 use Throwable;
 
 defined('_JEXEC') or die;
@@ -49,17 +49,17 @@ class PageModel extends AdminModel
     /**
      * @var string
      */
-    protected $option = 'com_sfpagebuilder';
+    protected $option = 'com_bootcraft';
 
     /**
      * @var string
      */
-    protected $text_prefix = 'COM_SFPAGEBUILDER_PAGES';
+    protected $text_prefix = 'COM_BOOTCRAFT_PAGES';
 
     /**
      * @var string
      */
-    public $typeAlias = 'com_sfpagebuilder.page';
+    public $typeAlias = 'com_bootcraft.page';
 
     /** @var Problem[] */
     private array $problems = [];
@@ -76,7 +76,7 @@ class PageModel extends AdminModel
     public function canEdit(int $id): bool
     {
         $user  = $this->getCurrentUser();
-        $asset = $id > 0 ? "com_sfpagebuilder.page.$id" : 'com_sfpagebuilder';
+        $asset = $id > 0 ? "com_bootcraft.page.$id" : 'com_bootcraft';
 
         if ($user->authorise('core.edit', $asset)) {
             return true;
@@ -116,7 +116,7 @@ class PageModel extends AdminModel
     public function getForm($data = [], $loadData = true)
     {
         $form = $this->loadForm(
-            'com_sfpagebuilder.page',
+            'com_bootcraft.page',
             'page',
             ['control' => 'jform', 'load_data' => $loadData]
         );
@@ -253,7 +253,7 @@ class PageModel extends AdminModel
         }
 
         // What the user typed, if it could not be saved.
-        $typed = Factory::getApplication()->getUserState('com_sfpagebuilder.edit.page.data');
+        $typed = Factory::getApplication()->getUserState('com_bootcraft.edit.page.data');
 
         $data->seenSettings = self::settingsRevision($data);
 
@@ -263,13 +263,13 @@ class PageModel extends AdminModel
             } elseif ($data->id && $value !== '' && $value !== $data->seenSettings) {
                 // The user knows now, so saving again is meant.
                 Factory::getApplication()->enqueueMessage(Text::sprintf(
-                    'COM_SFPAGEBUILDER_WARNING_SETTINGS_CHANGED',
+                    'COM_BOOTCRAFT_WARNING_SETTINGS_CHANGED',
                     htmlspecialchars($this->nameOf((int) $data->modified_by), ENT_QUOTES, 'UTF-8')
                 ), 'warning');
             }
         }
 
-        $this->preprocessData('com_sfpagebuilder.page', $data);
+        $this->preprocessData('com_bootcraft.page', $data);
 
         return $data;
     }
@@ -277,7 +277,7 @@ class PageModel extends AdminModel
     /**
      * Checks the content. Everything that is saved comes through here, whether it was sent by a form or not.
      *
-     * @param   \Sitefactory\SFPageBuilder\Administrator\Table\PageTable  $table  The page.
+     * @param   \Sitefactory\Bootcraft\Administrator\Table\PageTable  $table  The page.
      *
      * @throws  RuntimeException
      */
@@ -325,7 +325,7 @@ class PageModel extends AdminModel
     {
         return !empty($record->id)
             && (int) $record->published === -2
-            && $this->getCurrentUser()->authorise('core.delete', 'com_sfpagebuilder.page.' . (int) $record->id);
+            && $this->getCurrentUser()->authorise('core.delete', 'com_bootcraft.page.' . (int) $record->id);
     }
 
     /**
@@ -335,14 +335,14 @@ class PageModel extends AdminModel
     {
         return $this->getCurrentUser()->authorise(
             'core.edit.state',
-            empty($record->id) ? 'com_sfpagebuilder' : 'com_sfpagebuilder.page.' . (int) $record->id
+            empty($record->id) ? 'com_bootcraft' : 'com_bootcraft.page.' . (int) $record->id
         );
     }
 
     private function getPageReader(): PageReader
     {
-        /** @var SFPageBuilderComponent $component */
-        $component = Factory::getApplication()->bootComponent('com_sfpagebuilder');
+        /** @var BootcraftComponent $component */
+        $component = Factory::getApplication()->bootComponent('com_bootcraft');
 
         return $component->getPageReader();
     }
@@ -357,8 +357,8 @@ class PageModel extends AdminModel
 
         if ($before !== null && ($this->conflict = $this->conflictWith($before, $data)) !== null) {
             $this->setError(Text::_($this->conflict->isOpen
-                ? 'COM_SFPAGEBUILDER_ERROR_PAGE_RESERVED'
-                : 'COM_SFPAGEBUILDER_ERROR_PAGE_CHANGED'));
+                ? 'COM_BOOTCRAFT_ERROR_PAGE_RESERVED'
+                : 'COM_BOOTCRAFT_ERROR_PAGE_CHANGED'));
 
             return false;
         }
@@ -450,7 +450,7 @@ class PageModel extends AdminModel
             }
         } catch (Throwable $e) {
             // The page itself is saved.
-            Log::add("Page $after->id has no new version: {$e->getMessage()}", Log::ERROR, 'com_sfpagebuilder');
+            Log::add("Page $after->id has no new version: {$e->getMessage()}", Log::ERROR, 'com_bootcraft');
         }
     }
 
@@ -466,10 +466,10 @@ class PageModel extends AdminModel
     {
         $db   = $this->getDatabase();
         // The server may have other databases with other websites.
-        $name = $db->quote('sfpb-' . md5(Factory::getApplication()->get('db') . $db->getPrefix() . $id));
+        $name = $db->quote('bootcraft-' . md5(Factory::getApplication()->get('db') . $db->getPrefix() . $id));
 
         if ((int) $db->setQuery("SELECT GET_LOCK($name, " . self::MAX_WAIT . ')')->loadResult() !== 1) {
-            $this->setError(Text::_('COM_SFPAGEBUILDER_ERROR_PAGE_BUSY'));
+            $this->setError(Text::_('COM_BOOTCRAFT_ERROR_PAGE_BUSY'));
 
             return false;
         }
@@ -488,7 +488,7 @@ class PageModel extends AdminModel
             ->select($db->quoteName([
                 'id', 'content', 'modified', 'modified_by', 'checked_out', 'checked_out_time', ...self::SETTINGS,
             ]))
-            ->from($db->quoteName('#__sfpagebuilder_pages'))
+            ->from($db->quoteName('#__bootcraft_pages'))
             ->where($db->quoteName('id') . ' = :id')
             ->bind(':id', $id, ParameterType::INTEGER);
 
@@ -507,14 +507,14 @@ class PageModel extends AdminModel
      */
     private function describe(array $problems): string
     {
-        $lines = [Text::_('COM_SFPAGEBUILDER_ERROR_CONTENT_INVALID')];
+        $lines = [Text::_('COM_BOOTCRAFT_ERROR_CONTENT_INVALID')];
 
         foreach (array_slice($problems, 0, self::SHOWN_PROBLEMS) as $problem) {
             $lines[] = htmlspecialchars(self::text($problem), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
         }
 
         if (count($problems) > self::SHOWN_PROBLEMS) {
-            $lines[] = Text::plural('COM_SFPAGEBUILDER_N_MORE_PROBLEMS', count($problems) - self::SHOWN_PROBLEMS);
+            $lines[] = Text::plural('COM_BOOTCRAFT_N_MORE_PROBLEMS', count($problems) - self::SHOWN_PROBLEMS);
         }
 
         return implode('<br>', $lines);
@@ -522,6 +522,6 @@ class PageModel extends AdminModel
 
     private static function text(Problem $problem): string
     {
-        return Text::_('COM_SFPAGEBUILDER_PROBLEM_' . strtoupper($problem->code)) . " [$problem]";
+        return Text::_('COM_BOOTCRAFT_PROBLEM_' . strtoupper($problem->code)) . " [$problem]";
     }
 }

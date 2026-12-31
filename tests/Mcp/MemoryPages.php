@@ -1,20 +1,20 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
 declare(strict_types=1);
 
-namespace Sitefactory\SFPageBuilder\Tests\Mcp;
+namespace Sitefactory\Bootcraft\Tests\Mcp;
 
-use Sitefactory\SFPageBuilder\Elements\PageReader;
-use Sitefactory\SFPageBuilder\Elements\Registry;
-use Sitefactory\SFPageBuilder\Mcp\PageRecord;
-use Sitefactory\SFPageBuilder\Mcp\PageStore;
-use Sitefactory\SFPageBuilder\Mcp\Refused;
+use Sitefactory\Bootcraft\Elements\PageReader;
+use Sitefactory\Bootcraft\Elements\Registry;
+use Sitefactory\Bootcraft\Mcp\PageRecord;
+use Sitefactory\Bootcraft\Mcp\PageStore;
+use Sitefactory\Bootcraft\Mcp\Refused;
 
 /**
  * Pages that exist only during a test. Saving checks the content as every CMS must.

@@ -1,5 +1,5 @@
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
@@ -35,12 +35,12 @@ export function elementList(elements: Elements, translate: Translate, actions: A
         'section',
         {},
         h('h3', {}, title),
-        h('ul', { class: 'sfpb-elements' }, ...items.map((i) => i.element)),
+        h('ul', { class: 'bootcraft-elements' }, ...items.map((i) => i.element)),
       ),
     };
   });
 
-  const result = h('p', { class: 'sfpb-help', role: 'status' });
+  const result = h('p', { class: 'bootcraft-help', role: 'status' });
   const search = h('input', {
     type: 'search',
     id: uniqueId(),
@@ -75,8 +75,13 @@ export function elementList(elements: Elements, translate: Translate, actions: A
   filter();
 
   return [
-    h('p', { class: 'sfpb-help' }, translate('elementsHelp')),
-    h('div', { class: 'sfpb-field' }, h('label', { class: 'sfpb-label', for: search.id }, translate('search')), search),
+    h('p', { class: 'bootcraft-help' }, translate('elementsHelp')),
+    h(
+      'div',
+      { class: 'bootcraft-field' },
+      h('label', { class: 'bootcraft-label', for: search.id }, translate('search')),
+      search,
+    ),
     result,
     ...groups.map(({ element }) => element),
   ];
@@ -120,6 +125,6 @@ function item({ type, title, description }: Definition, translate: Translate, ac
       dragend: (event: DragEvent) => actions.endDrag(event),
     },
     h('strong', {}, title),
-    h('span', { id, class: 'sfpb-description' }, description),
+    h('span', { id, class: 'bootcraft-description' }, description),
   );
 }

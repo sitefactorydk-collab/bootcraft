@@ -1,5 +1,5 @@
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
@@ -388,7 +388,7 @@ class Run {
   }
 }
 
-const idOf = (element: string, name: string) => `sfpb-${element}-${name}`;
+const idOf = (element: string, name: string) => `bootcraft-${element}-${name}`;
 
 export function byName(settings: Setting[]): Map<string, Setting> {
   return new Map(settings.map((setting) => [setting.name, setting]));
@@ -475,7 +475,7 @@ export function iconSvg(document: Document, name: string, { icons }: Schema): SV
     return element;
   };
   const svg = make('svg', {
-    class: 'sfpb-icon',
+    class: 'bootcraft-icon',
     width: '1em',
     height: '1em',
     viewBox: `0 0 ${icons.size} ${icons.size}`,

@@ -24,7 +24,7 @@
         "tag": "div",
         "classes": [
             "accordion",
-            "sfpb-accordion",
+            "bootcraft-accordion",
             { "setting": "flush", "map": { "true": "accordion-flush", "false": "" } }
         ],
         "attributes": { "id": { "id": "group", "if": { "setting": "onlyOne" } } },

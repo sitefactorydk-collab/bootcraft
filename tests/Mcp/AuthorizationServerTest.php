@@ -1,27 +1,27 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
 declare(strict_types=1);
 
-namespace Sitefactory\SFPageBuilder\Tests\Mcp;
+namespace Sitefactory\Bootcraft\Tests\Mcp;
 
 use PHPUnit\Framework\TestCase;
-use Sitefactory\SFPageBuilder\Mcp\Access;
-use Sitefactory\SFPageBuilder\Mcp\Http\Request;
-use Sitefactory\SFPageBuilder\Mcp\OAuth\Addresses;
-use Sitefactory\SFPageBuilder\Mcp\OAuth\AuthorizationServer;
-use Sitefactory\SFPageBuilder\Mcp\OAuth\Client;
-use Sitefactory\SFPageBuilder\Mcp\OAuth\Connection;
-use Sitefactory\SFPageBuilder\Mcp\Refused;
+use Sitefactory\Bootcraft\Mcp\Access;
+use Sitefactory\Bootcraft\Mcp\Http\Request;
+use Sitefactory\Bootcraft\Mcp\OAuth\Addresses;
+use Sitefactory\Bootcraft\Mcp\OAuth\AuthorizationServer;
+use Sitefactory\Bootcraft\Mcp\OAuth\Client;
+use Sitefactory\Bootcraft\Mcp\OAuth\Connection;
+use Sitefactory\Bootcraft\Mcp\Refused;
 
 final class AuthorizationServerTest extends TestCase
 {
-    private const BASE = 'https://example.com/api/index.php/v1/sfpagebuilder';
+    private const BASE = 'https://example.com/api/index.php/v1/bootcraft';
 
     private const CALLBACK = 'https://claude.ai/api/mcp/auth_callback';
 

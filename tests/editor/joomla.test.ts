@@ -1,5 +1,5 @@
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
@@ -9,8 +9,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readStyles } from '../../joomla/editor/styles';
 import { TEXTS } from '../../packages/editor/src/index';
 
-const INI = 'joomla/component/administrator/language/en-GB/com_sfpagebuilder.ini';
-const URL = 'https://example.com/index.php?option=com_sfpagebuilder&view=canvas';
+const INI = 'joomla/component/administrator/language/en-GB/com_bootcraft.ini';
+const URL = 'https://example.com/index.php?option=com_bootcraft&view=canvas';
 
 function answerWith(html: string, ok = true): void {
   vi.stubGlobal('fetch', async () => ({ ok, url: URL, text: async () => html }));
@@ -22,7 +22,7 @@ describe('the editor in Joomla', () => {
   it('has a translation for every text', () => {
     const ini = readFileSync(INI, 'utf8');
     const found = Object.fromEntries(
-      [...ini.matchAll(/^COM_SFPAGEBUILDER_EDITOR_(\w+)="(.*)"$/gm)].map((m) => [m[1], m[2]]),
+      [...ini.matchAll(/^COM_BOOTCRAFT_EDITOR_(\w+)="(.*)"$/gm)].map((m) => [m[1], m[2]]),
     );
     // These two belong to Joomla's part.
     delete found.TITLE;
@@ -39,7 +39,7 @@ describe('the editor in Joomla', () => {
     answerWith(`<html lang="da" dir="rtl" data-bs-theme="dark" onclick="x()"><head>
       <link rel="lazy-stylesheet" href="/a.css"><noscript><link rel="stylesheet" href="/a.css"></noscript>
       <link rel="icon" href="/i.png"><style>:root{}</style><link rel="stylesheet" href="b.css"><script>x()</script>
-      </head><body class="site"><div class="page" data-sfpb-canvas></div></body></html>`);
+      </head><body class="site"><div class="page" data-bootcraft-canvas></div></body></html>`);
     const styles = await readStyles(URL, '/bootstrap.css');
 
     expect(styles.head.split('\n')).toEqual([

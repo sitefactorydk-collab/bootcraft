@@ -4,7 +4,7 @@ Every dependency must be compatible with GPL-2.0-or-later. Check the licence and
 
 ## Included in the installable ZIP
 
-The editor is compiled into one JavaScript file. Logos among the icons are trademarks of their owners. The full licence texts are in `media/com_sfpagebuilder/licenses.txt`.
+The editor is compiled into one JavaScript file. Logos among the icons are trademarks of their owners. The full licence texts are in `media/com_bootcraft/licenses.txt`.
 
 | Software | Version | Licence | Used for |
 |---|---|---|---|

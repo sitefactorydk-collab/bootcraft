@@ -1,5 +1,5 @@
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
@@ -32,7 +32,7 @@ export function ask<T>(
     const dialog = h(
       'dialog',
       {
-        class: `sfpb-dialog ${className}`.trimEnd(),
+        class: `bootcraft-dialog ${className}`.trimEnd(),
         'aria-labelledby': id,
         close: () => {
           dialog.remove();
@@ -43,13 +43,13 @@ export function ask<T>(
       ...content,
       h(
         'div',
-        { class: 'sfpb-actions' },
+        { class: 'bootcraft-actions' },
         ...choices.map(({ text, value, isPrimary, before }) =>
           h(
             'button',
             {
               type: 'button',
-              class: isPrimary === true ? 'sfpb-primary' : undefined,
+              class: isPrimary === true ? 'bootcraft-primary' : undefined,
               autofocus: isPrimary,
               click: async ({ currentTarget }: MouseEvent) => {
                 const button = currentTarget as HTMLButtonElement;

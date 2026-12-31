@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <metadata>
-    <layout title="COM_SFPAGEBUILDER_PAGE_VIEW_DEFAULT_TITLE" option="COM_SFPAGEBUILDER_PAGE_VIEW_DEFAULT_OPTION">
-        <message><![CDATA[COM_SFPAGEBUILDER_PAGE_VIEW_DEFAULT_DESC]]></message>
+    <layout title="COM_BOOTCRAFT_PAGE_VIEW_DEFAULT_TITLE" option="COM_BOOTCRAFT_PAGE_VIEW_DEFAULT_OPTION">
+        <message><![CDATA[COM_BOOTCRAFT_PAGE_VIEW_DEFAULT_DESC]]></message>
     </layout>
     <fields name="request">
-        <fieldset name="request" addfieldprefix="Sitefactory\SFPageBuilder\Administrator\Field">
+        <fieldset name="request" addfieldprefix="Sitefactory\Bootcraft\Administrator\Field">
             <field
                 name="id"
                 type="page"
-                label="COM_SFPAGEBUILDER_FIELD_PAGE_LABEL"
+                label="COM_BOOTCRAFT_FIELD_PAGE_LABEL"
                 required="true"
                 validate="options"
             >
-                <option value="">COM_SFPAGEBUILDER_FIELD_PAGE_SELECT</option>
+                <option value="">COM_BOOTCRAFT_FIELD_PAGE_SELECT</option>
             </field>
         </fieldset>
     </fields>

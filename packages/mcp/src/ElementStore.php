@@ -1,16 +1,16 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
 declare(strict_types=1);
 
-namespace Sitefactory\SFPageBuilder\Mcp;
+namespace Sitefactory\Bootcraft\Mcp;
 
-use Sitefactory\SFPageBuilder\Elements\CustomElement;
+use Sitefactory\Bootcraft\Elements\CustomElement;
 
 /**
  * The elements that were made on the website, as one user may use them. Every method checks the permissions of that

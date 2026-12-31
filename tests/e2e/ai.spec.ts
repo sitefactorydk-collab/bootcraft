@@ -1,5 +1,5 @@
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
@@ -17,7 +17,7 @@ test('connect an AI app, open its page in the editor, and withdraw access', asyn
   await test.step('switch AI access on', async () => {
     await switchAiAccessOn(administration);
     await administration.press(page.getByRole('link', { name: 'AI access' }));
-    await expect(page.getByRole('heading', { name: 'SF Page Builder: AI access' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Bootcraft: AI access' })).toBeVisible();
   });
 
   await test.step('answer the question of the app', async () => {
@@ -60,7 +60,7 @@ test('connect an AI app, open its page in the editor, and withdraw access', asyn
   });
 
   await test.step('withdraw access', async () => {
-    await page.goto(`${ADMIN}?option=com_sfpagebuilder&view=ai`);
+    await page.goto(`${ADMIN}?option=com_bootcraft&view=ai`);
     await page.getByRole('button', { name: `Withdraw access: ${name}` }).click();
     await expect(page.getByText('The app has no access any more.')).toBeVisible();
     await expect(page.getByRole('rowheader', { name })).toHaveCount(0);

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
@@ -13,15 +13,15 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
 
-/** @var \Sitefactory\SFPageBuilder\Administrator\View\Page\HtmlView $this */
+/** @var \Sitefactory\Bootcraft\Administrator\View\Page\HtmlView $this */
 
 $this->getDocument()->getWebAssetManager()->useScript('keepalive')->useScript('form.validate');
 
 $id    = (int) $this->item->id;
-$title = Text::_($id ? 'COM_SFPAGEBUILDER_PAGE_EDIT_TITLE' : 'COM_SFPAGEBUILDER_PAGE_NEW_TITLE');
+$title = Text::_($id ? 'COM_BOOTCRAFT_PAGE_EDIT_TITLE' : 'COM_BOOTCRAFT_PAGE_NEW_TITLE');
 ?>
 <form
-    action="<?php echo Route::_('index.php?option=com_sfpagebuilder&layout=edit&id=' . $id); ?>"
+    action="<?php echo Route::_('index.php?option=com_bootcraft&layout=edit&id=' . $id); ?>"
     method="post"
     name="adminForm"
     id="page-form"
@@ -37,15 +37,15 @@ $title = Text::_($id ? 'COM_SFPAGEBUILDER_PAGE_EDIT_TITLE' : 'COM_SFPAGEBUILDER_
             ['active' => 'content', 'recall' => true, 'breakpoint' => 768]
         ); ?>
 
-        <?php echo HTMLHelper::_('uitab.addTab', 'pageTab', 'content', Text::_('COM_SFPAGEBUILDER_TAB_CONTENT')); ?>
+        <?php echo HTMLHelper::_('uitab.addTab', 'pageTab', 'content', Text::_('COM_BOOTCRAFT_TAB_CONTENT')); ?>
         <div class="row">
             <div class="col-lg-9">
                 <fieldset class="options-form">
-                    <legend><?php echo Text::_('COM_SFPAGEBUILDER_CONTENT_LEGEND'); ?></legend>
-                    <p><?php echo Text::_('COM_SFPAGEBUILDER_CONTENT_DESC'); ?></p>
+                    <legend><?php echo Text::_('COM_BOOTCRAFT_CONTENT_LEGEND'); ?></legend>
+                    <p><?php echo Text::_('COM_BOOTCRAFT_CONTENT_DESC'); ?></p>
                     <joomla-toolbar-button task="page.build" form="#page-form" form-validation>
                         <button type="button" class="btn btn-primary">
-                            <?php echo Text::_('COM_SFPAGEBUILDER_TOOLBAR_BUILD'); ?>
+                            <?php echo Text::_('COM_BOOTCRAFT_TOOLBAR_BUILD'); ?>
                         </button>
                     </joomla-toolbar-button>
                 </fieldset>
@@ -71,7 +71,7 @@ $title = Text::_($id ? 'COM_SFPAGEBUILDER_PAGE_EDIT_TITLE' : 'COM_SFPAGEBUILDER_
         </div>
         <?php echo HTMLHelper::_('uitab.endTab'); ?>
 
-        <?php if ($this->getCurrentUser()->authorise('core.admin', 'com_sfpagebuilder')) : ?>
+        <?php if ($this->getCurrentUser()->authorise('core.admin', 'com_bootcraft')) : ?>
             <?php echo HTMLHelper::_('uitab.addTab', 'pageTab', 'permissions', Text::_('JCONFIG_PERMISSIONS_LABEL')); ?>
             <fieldset class="options-form">
                 <legend><?php echo Text::_('JCONFIG_PERMISSIONS_LABEL'); ?></legend>

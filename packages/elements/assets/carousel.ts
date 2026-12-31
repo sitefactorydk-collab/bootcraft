@@ -1,5 +1,5 @@
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
@@ -56,9 +56,9 @@ function start(carousel: HTMLElement, button: HTMLButtonElement, next: HTMLButto
   set(!matchMedia('(prefers-reduced-motion: reduce)').matches);
 }
 
-for (const carousel of document.querySelectorAll<HTMLElement>('.sfpb-carousel[data-autoplay="on"]')) {
-  const button = carousel.querySelector<HTMLButtonElement>(':scope > .sfpb-carousel-controls > .sfpb-carousel-play');
-  const next = carousel.querySelector<HTMLButtonElement>(':scope > .sfpb-carousel-controls > .sfpb-carousel-next');
+for (const carousel of document.querySelectorAll<HTMLElement>('.bootcraft-carousel[data-autoplay="on"]')) {
+  const button = carousel.querySelector<HTMLButtonElement>(':scope > .bootcraft-carousel-controls > .bootcraft-carousel-play');
+  const next = carousel.querySelector<HTMLButtonElement>(':scope > .bootcraft-carousel-controls > .bootcraft-carousel-next');
 
   if (button !== null && next !== null) {
     start(carousel, button, next);

@@ -1,4 +1,4 @@
-# SF Page Builder: development plan
+# Bootcraft: development plan
 
 The plan has five phases, split into milestones. **Each milestone is worked on in its own chat.** The Git repository and this file carry the work from one chat to the next.
 
@@ -187,7 +187,7 @@ If the project holds copies of `PLAN.md` or `README.md`, replace them with the n
 **Why:** anyone must be able to make an add-on and install it as a normal Joomla plugin, as with SP Page Builder. A FAQ is the example. See [decision 0004](docs/decisions/0004-add-ons-are-joomla-plugins.md).
 
 **Build:**
-- The plugin group `sfpagebuilder`: each plugin brings one or more elements.
+- The plugin group `bootcraft`: each plugin brings one or more elements.
 - What such elements need: lists inside lists, colour settings, CSS variables, unique ids, groups of settings, and settings that show only if another one is on.
 - CSS and JavaScript files for each element, loaded only on pages that use it.
 - Optional PHP for the output, for what a template cannot do.
@@ -195,7 +195,7 @@ If the project holds copies of `PLAN.md` or `README.md`, replace them with the n
 
 **Done when:**
 - A FAQ with categories, questions, search and FAQPage data works as an add-on plugin, with the same features as the example.
-- Its element appears in the editor and in the MCP server without changes to SF Page Builder.
+- Its element appears in the editor and in the MCP server without changes to Bootcraft.
 - Disabling or uninstalling the plugin does not break pages. The content returns when it is enabled again.
 - A faulty add-on is reported to the administrator and does not break other elements or pages.
 - The guide is tested by making a new add-on from it.
@@ -244,7 +244,7 @@ If the project holds copies of `PLAN.md` or `README.md`, replace them with the n
 
 **Why 2.6 is split:** the name appears in the update file, the guide and every translation, so it comes first. The last part depends on people outside the project.
 
-**Build:** the final name, also in the technical names, Joomla update server ([decision 0018](docs/decisions/0018-update-server.md)), security contact, the decision about AI access ([decision 0009](docs/decisions/0009-ai-access.md)), and speed and security checks.
+**Build:** the final name "Bootcraft" ([decision 0019](docs/decisions/0019-name.md)), also in the technical names, Joomla update server ([decision 0018](docs/decisions/0018-update-server.md)), security contact, the decision about AI access ([decision 0009](docs/decisions/0009-ai-access.md)), and speed and security checks.
 
 **Done when:**
 - The final name is chosen, checked for conflicts and used everywhere.
@@ -318,7 +318,7 @@ If the project holds copies of `PLAN.md` or `README.md`, replace them with the n
 
 **Build:**
 - A screen "Header and footer": design them in the editor, and choose where each one appears: everywhere, or on certain menu items or in certain languages.
-- The module positions `sfpb-header` and `sfpb-footer`, which a template includes with `<jdoc:include type="modules" name="sfpb-header" style="none" />`. Existing positions of other templates can be used, too. A plugin fills the position, so nobody has to create a module.
+- The module positions `bootcraft-header` and `bootcraft-footer`, which a template includes with `<jdoc:include type="modules" name="bootcraft-header" style="none" />`. Existing positions of other templates can be used, too. A plugin fills the position, so nobody has to create a module.
 - New elements: menu with a version for small screens, logo, search, language switcher and login. Menus come through an interface, so that WordPress can use the element in 5.3.
 - A header that stays at the top while scrolling, and a real page as the background in the editor.
 - Optional: a very simple template of our own.

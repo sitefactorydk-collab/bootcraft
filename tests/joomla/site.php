@@ -3,7 +3,7 @@
 /**
  * What the tests on a real Joomla site have in common: a browser, the database, and pages.
  *
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
@@ -11,8 +11,8 @@
 declare(strict_types=1);
 
 const FIXTURES = __DIR__ . '/../fixtures';
-const TABLE = '#__sfpagebuilder_pages';
-const LIST_VIEW = 'administrator/index.php?option=com_sfpagebuilder&view=pages';
+const TABLE = '#__bootcraft_pages';
+const LIST_VIEW = 'administrator/index.php?option=com_bootcraft&view=pages';
 
 /**
  * Reads the arguments of a test.
@@ -101,7 +101,7 @@ final class Browser
      */
     public function upload(string $path, array $fields, string $name, string $content): string
     {
-        $file = (string) tempnam(sys_get_temp_dir(), 'sfpb');
+        $file = (string) tempnam(sys_get_temp_dir(), 'bootcraft');
         file_put_contents($file, $content);
         curl_setopt_array($this->curl, [
             CURLOPT_POST => true, CURLOPT_POSTFIELDS => $fields + [$name => new CURLFile($file, '', 'element.json')],
@@ -159,7 +159,7 @@ final class Browser
 
         // PHP messages and missing translations are never right, whatever is being tested.
         // The names of texts for JavaScript are fine: "COM_...":"Text".
-        $wrong = '/<b>(Warning|Notice|Deprecated|Fatal error)<.{0,300}|\bCOM_SFPAGEBUILDER_\w++(?!":)/s';
+        $wrong = '/<b>(Warning|Notice|Deprecated|Fatal error)<.{0,300}|\bCOM_BOOTCRAFT_\w++(?!":)/s';
 
         if (preg_match($wrong, $html, $match)) {
             check("$path shows no PHP message and no untranslated text", false, $match[0]);
@@ -254,7 +254,7 @@ function page(array ...$content): string
 function openEditor(Browser $browser, int $id): string
 {
     return $browser->get(
-        "administrator/index.php?option=com_sfpagebuilder&task=page.edit&layout=builder&tmpl=component&id=$id"
+        "administrator/index.php?option=com_bootcraft&task=page.edit&layout=builder&tmpl=component&id=$id"
     );
 }
 
@@ -277,7 +277,7 @@ function saveContent(
         $token = $match[1] ?? 'none';
     }
 
-    $json = $browser->post('administrator/index.php?option=com_sfpagebuilder&format=json', [
+    $json = $browser->post('administrator/index.php?option=com_bootcraft&format=json', [
         'task' => 'page.saveContent', 'id' => $id, 'content' => $content, $token => 1,
         'revision' => $revision ?? hash('xxh128', (string) column($id, 'content')),
     ]);
@@ -295,7 +295,7 @@ function saveContent(
 function callTask(Browser $browser, string $task, string $token, array $fields = []): array
 {
     $json = $browser->post(
-        'administrator/index.php?option=com_sfpagebuilder&format=json',
+        'administrator/index.php?option=com_bootcraft&format=json',
         ['task' => $task, $token => 1] + $fields
     );
 
@@ -311,7 +311,7 @@ function editorOptions(string $html): array
 {
     preg_match('~<script type="application/json" class="joomla-script-options new">(.*?)</script>~s', $html, $match);
 
-    return json_decode($match[1] ?? '', true)['com_sfpagebuilder.editor'] ?? [];
+    return json_decode($match[1] ?? '', true)['com_bootcraft.editor'] ?? [];
 }
 
 /**
@@ -319,7 +319,7 @@ function editorOptions(string $html): array
  */
 function editorPage(string $html): string
 {
-    preg_match('/id="sfpb-editor" data-page="([^"]*)"/', $html, $match);
+    preg_match('/id="bootcraft-editor" data-page="([^"]*)"/', $html, $match);
 
     return html_entity_decode($match[1] ?? '', ENT_QUOTES | ENT_HTML5);
 }
@@ -337,9 +337,9 @@ function save(Browser $browser, int $id, array $fields, ?string $token = null): 
 
     // This is what the "New" button and the title in the list do. It also reserves the page for the user.
     $task  = $id ? "page.edit&id=$id" : 'page.add';
-    $token ??= $browser->token("administrator/index.php?option=com_sfpagebuilder&task=$task");
+    $token ??= $browser->token("administrator/index.php?option=com_bootcraft&task=$task");
 
-    $html = $browser->post("administrator/index.php?option=com_sfpagebuilder&layout=edit&id=$id", [
+    $html = $browser->post("administrator/index.php?option=com_bootcraft&layout=edit&id=$id", [
         'jform' => $fields + ['id' => $id, 'published' => 1, 'access' => 1, 'language' => '*'],
         'task'  => 'page.save',
         $token  => 1,
@@ -356,7 +356,7 @@ function save(Browser $browser, int $id, array $fields, ?string $token = null): 
 
 function closePage(Browser $browser, int $id): void
 {
-    $browser->post('administrator/index.php?option=com_sfpagebuilder', [
+    $browser->post('administrator/index.php?option=com_bootcraft', [
         'task' => 'page.cancel', 'id' => $id, $browser->token(LIST_VIEW) => 1,
     ]);
 }
@@ -403,7 +403,7 @@ function setRules(string $asset, array $rules): void
 function setOption(string $setting): void
 {
     sql(
-        "UPDATE #__extensions SET params = JSON_SET(params, '$.load_bootstrap', ?) WHERE element = 'com_sfpagebuilder'",
+        "UPDATE #__extensions SET params = JSON_SET(params, '$.load_bootstrap', ?) WHERE element = 'com_bootcraft'",
         [$setting]
     );
     clearCache();

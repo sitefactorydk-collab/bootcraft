@@ -1,12 +1,12 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
-namespace Sitefactory\SFPageBuilder\Administrator\Helper;
+namespace Sitefactory\Bootcraft\Administrator\Helper;
 
 use Joomla\CMS\Response\JsonResponse;
 

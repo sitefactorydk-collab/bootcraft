@@ -1,16 +1,16 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
 declare(strict_types=1);
 
-namespace Sitefactory\SFPageBuilder\Mcp;
+namespace Sitefactory\Bootcraft\Mcp;
 
-use Sitefactory\SFPageBuilder\Elements\CustomElement;
+use Sitefactory\Bootcraft\Elements\CustomElement;
 
 /**
  * An element that was made on the website. Pages use what a user has approved. A draft is a new element, or a change

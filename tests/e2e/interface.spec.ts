@@ -1,5 +1,5 @@
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
@@ -26,7 +26,7 @@ const heading = (id: string, text: string) => node(id, 'heading', { text });
 const content = (...root: StoredNode[]): string => JSON.stringify({ schemaVersion: 2, root });
 /** The place in an element where nothing is yet. */
 const empty = (editor: Editor, name: string): Locator =>
-  editor.canvas.locator(`[data-sfpb-slot="${name}: empty"]:empty`);
+  editor.canvas.locator(`[data-bootcraft-slot="${name}: empty"]:empty`);
 const outline = async (editor: Editor): Promise<Outline[]> => (await editor.save()).root.map(outlineOf);
 const layer = (editor: Editor, name: string): Locator => editor.tree.getByRole('treeitem', { name, exact: true });
 const showLayers = (editor: Editor): Promise<void> => editor.page.getByRole('tab', { name: 'Layers' }).click();
@@ -238,14 +238,14 @@ test('build a page with the mouse, starting with any element', async ({ administ
   await test.step('move in the layers', async () => {
     await showLayers(editor);
     await editor.drag(
-      layer(editor, 'Heading: Welcome').locator('.sfpb-layer'),
-      layer(editor, 'Column').last().locator('.sfpb-layer'),
+      layer(editor, 'Heading: Welcome').locator('.bootcraft-layer'),
+      layer(editor, 'Column').last().locator('.bootcraft-layer'),
     );
     expect(await outline(editor)).toEqual([{ section: [{ row: ['column', { column: ['heading'] }] }] }]);
     // A row cannot go into itself.
     await editor.drag(
-      layer(editor, 'Row').locator('.sfpb-layer').first(),
-      layer(editor, 'Column').last().locator('.sfpb-layer').first(),
+      layer(editor, 'Row').locator('.bootcraft-layer').first(),
+      layer(editor, 'Column').last().locator('.bootcraft-layer').first(),
     );
     expect(await outline(editor)).toEqual([{ section: [{ row: ['column', { column: ['heading'] }] }] }]);
   });
@@ -265,7 +265,7 @@ test('shortcuts work once, also in the preview', async ({ administration, page }
   await editor.load(content(node('s1', 'section', {}, [heading('h1', 'A'), heading('h2', 'B')])));
   await showLayers(editor);
   const headings = editor.canvas.getByRole('heading');
-  const names = editor.tree.locator('.sfpb-layer-name');
+  const names = editor.tree.locator('.bootcraft-layer-name');
   const both = async (...texts: string[]): Promise<void> => {
     await expect(headings).toHaveText(texts);
     await expect(names).toHaveText(['Section', ...texts.map((text) => `Heading: ${text}`)]);
@@ -367,7 +367,7 @@ test('closing asks before changes are lost', async ({ administration, page }) =>
   await test.step('save and close', async () => {
     await close.click();
     await dialog.getByRole('button', { name: 'Save' }).click();
-    await expect(page.getByRole('heading', { name: 'SF Page Builder: Pages' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Bootcraft: Pages' })).toBeVisible();
   });
 
   await test.step('discard', async () => {
@@ -377,7 +377,7 @@ test('closing asks before changes are lost', async ({ administration, page }) =>
     await expect(page.getByText('This page is empty.')).toBeVisible();
     await close.click();
     await dialog.getByRole('button', { name: 'Discard changes' }).click();
-    await expect(page.getByRole('heading', { name: 'SF Page Builder: Pages' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Bootcraft: Pages' })).toBeVisible();
     const last = await administration.openPage(title);
     await expect(empty(last, 'Section')).toBeVisible();
     // Nothing has changed, so it does not ask.

@@ -1,22 +1,22 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
 declare(strict_types=1);
 
-namespace Sitefactory\SFPageBuilder\Tests\Renderer;
+namespace Sitefactory\Bootcraft\Tests\Renderer;
 
 use PHPUnit\Framework\TestCase;
-use Sitefactory\SFPageBuilder\Elements\Definition;
-use Sitefactory\SFPageBuilder\Elements\Node;
-use Sitefactory\SFPageBuilder\Elements\Page;
-use Sitefactory\SFPageBuilder\Elements\Registry;
-use Sitefactory\SFPageBuilder\Renderer\MediaResolver;
-use Sitefactory\SFPageBuilder\Renderer\PageRenderer;
+use Sitefactory\Bootcraft\Elements\Definition;
+use Sitefactory\Bootcraft\Elements\Node;
+use Sitefactory\Bootcraft\Elements\Page;
+use Sitefactory\Bootcraft\Elements\Registry;
+use Sitefactory\Bootcraft\Renderer\MediaResolver;
+use Sitefactory\Bootcraft\Renderer\PageRenderer;
 
 /**
  * Images, videos and background images as visitors get them.

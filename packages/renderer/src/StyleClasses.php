@@ -1,18 +1,18 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
 declare(strict_types=1);
 
-namespace Sitefactory\SFPageBuilder\Renderer;
+namespace Sitefactory\Bootcraft\Renderer;
 
-use Sitefactory\SFPageBuilder\Elements\Definition;
-use Sitefactory\SFPageBuilder\Elements\Node;
-use Sitefactory\SFPageBuilder\Elements\Styles;
+use Sitefactory\Bootcraft\Elements\Definition;
+use Sitefactory\Bootcraft\Elements\Node;
+use Sitefactory\Bootcraft\Elements\Styles;
 
 /**
  * The classes that connect an element with its styles. Most styles belong to one tag inside the element, which its
@@ -50,12 +50,12 @@ final class StyleClasses
 
     public static function inner(string $id): string
     {
-        return "sfpb-style-$id";
+        return "bootcraft-style-$id";
     }
 
     public static function outer(string $id): string
     {
-        return "sfpb-outer-$id";
+        return "bootcraft-outer-$id";
     }
 
     /**

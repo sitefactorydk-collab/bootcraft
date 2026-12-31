@@ -1,20 +1,20 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
-namespace Sitefactory\SFPageBuilder\Administrator\Controller;
+namespace Sitefactory\Bootcraft\Administrator\Controller;
 
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\BaseController;
-use Sitefactory\SFPageBuilder\Administrator\Helper\JsonAnswer;
-use Sitefactory\SFPageBuilder\Administrator\Model\DesignModel;
-use Sitefactory\SFPageBuilder\Elements\InvalidPage;
-use Sitefactory\SFPageBuilder\Elements\Problem;
-use Sitefactory\SFPageBuilder\Mcp\Refused;
+use Sitefactory\Bootcraft\Administrator\Helper\JsonAnswer;
+use Sitefactory\Bootcraft\Administrator\Model\DesignModel;
+use Sitefactory\Bootcraft\Elements\InvalidPage;
+use Sitefactory\Bootcraft\Elements\Problem;
+use Sitefactory\Bootcraft\Mcp\Refused;
 
 defined('_JEXEC') or die;
 
@@ -28,7 +28,7 @@ class DesignController extends BaseController
     /**
      * @var string
      */
-    protected $option = 'com_sfpagebuilder';
+    protected $option = 'com_bootcraft';
 
     public function save(): void
     {
@@ -42,7 +42,7 @@ class DesignController extends BaseController
         $model = $this->getModel('Design');
 
         if (!$model->mayChange()) {
-            $this->answer(403, ['problems' => []], Text::_('COM_SFPAGEBUILDER_DESIGN_ERROR_NOT_ALLOWED'));
+            $this->answer(403, ['problems' => []], Text::_('COM_BOOTCRAFT_DESIGN_ERROR_NOT_ALLOWED'));
 
             return;
         }
@@ -58,7 +58,7 @@ class DesignController extends BaseController
                 'message' => (string) $problem,
             ], array_slice($e->problems, 0, 10));
 
-            $this->answer(422, ['problems' => $problems], Text::_('COM_SFPAGEBUILDER_DESIGN_ERROR_INVALID'));
+            $this->answer(422, ['problems' => $problems], Text::_('COM_BOOTCRAFT_DESIGN_ERROR_INVALID'));
         } catch (Refused $e) {
             $this->answer(409, ['problems' => []], $e->getMessage());
         }

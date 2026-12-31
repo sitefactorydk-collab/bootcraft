@@ -1,5 +1,5 @@
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
@@ -29,7 +29,7 @@ const host: Host = {
 
 const canvasEditor = () => grapesjs.editors.at(-1) as (typeof grapesjs.editors)[number];
 const css = (name: string) =>
-  canvasEditor().Canvas.getDocument()?.querySelector(`style[data-sfpb-css="${name}"]`)?.textContent;
+  canvasEditor().Canvas.getDocument()?.querySelector(`style[data-bootcraft-css="${name}"]`)?.textContent;
 const button = (text: string) =>
   [...container.querySelectorAll('button')].find((item) => item.textContent === text) as HTMLButtonElement;
 const row = (name: string) => container.querySelector(`[data-setting="style-${name}"]`) as HTMLElement;
@@ -47,10 +47,10 @@ async function open(node: PageNode, design: Design = { colors: [BRAND], fonts: [
     page,
     schema: elements.schema,
     host,
-    design: { design, css: ':root{--sfpb-color-brand:#0b6b61;}' },
+    design: { design, css: ':root{--bootcraft-color-brand:#0b6b61;}' },
   });
   button('Section').click();
-  [...container.querySelectorAll<HTMLElement>('.sfpb-content button')].at(-1)?.click();
+  [...container.querySelectorAll<HTMLElement>('.bootcraft-content button')].at(-1)?.click();
   button('Style').click();
 
   return { editor, styles: () => editor.getPage().root[0]?.children[0]?.styles };
@@ -81,7 +81,7 @@ describe('the style panel', () => {
 
     expect(styles()).toEqual({ paddingTop: { base: 20, md: 60 }, fontWeight: { md: 700 } });
     expect(css('page')).toBe(php<string[]>('css', [JSON.stringify(editor.getPage())])[0]);
-    expect((container.querySelector('.sfpb-devices select') as HTMLSelectElement).value).toBe('tablet');
+    expect((container.querySelector('.bootcraft-devices select') as HTMLSelectElement).value).toBe('tablet');
 
     type(field('paddingTop'), '');
     type(field('fontWeight', 'select'), '');
@@ -130,8 +130,8 @@ describe('the style panel', () => {
 
   it('says in the layers what is hidden at the size of the preview', async () => {
     await open(heading({ visibility: { base: 'hidden', lg: 'visible' } }));
-    const layers = () => container.querySelector('.sfpb-tree')?.textContent;
-    const device = container.querySelector('.sfpb-devices select') as HTMLSelectElement;
+    const layers = () => container.querySelector('.bootcraft-tree')?.textContent;
+    const device = container.querySelector('.bootcraft-devices select') as HTMLSelectElement;
 
     expect(layers()).not.toContain('hidden at this size');
     type(device, 'tablet');
@@ -141,7 +141,7 @@ describe('the style panel', () => {
   it('goes back to all screens if the preview is too small for the size that is being changed', async () => {
     await open(heading());
     type(field('size', 'select'), 'xl');
-    type(container.querySelector('.sfpb-devices select') as HTMLSelectElement, 'phone');
+    type(container.querySelector('.bootcraft-devices select') as HTMLSelectElement, 'phone');
 
     expect(field<HTMLSelectElement>('size', 'select').value).toBe('base');
   });
@@ -155,7 +155,7 @@ describe('the global colours and fonts', () => {
     const inside = (text: string) =>
       [...dialog.querySelectorAll('button')].find((item) => item.textContent === text) as HTMLButtonElement;
 
-    type(dialog.querySelector('.sfpb-color input[type="text"]') as HTMLInputElement, '#aa0000');
+    type(dialog.querySelector('.bootcraft-color input[type="text"]') as HTMLInputElement, '#aa0000');
     inside('Duplicate').click();
     inside('Save').click();
     await vi.waitFor(() => expect(container.querySelector('dialog')).toBeNull());

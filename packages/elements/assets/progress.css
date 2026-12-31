@@ -1,28 +1,28 @@
-.sfpb-progress {
+.bootcraft-progress {
   margin-bottom: 1rem;
 }
 
-.sfpb-progress-value::after {
+.bootcraft-progress-value::after {
   content: '%';
 }
 
-.sfpb-progress .progress-bar {
-  width: var(--sfpb-progress, 0);
+.bootcraft-progress .progress-bar {
+  width: var(--bootcraft-progress, 0);
 }
 
-.sfpb-progress .sfpb-progress-small {
+.bootcraft-progress .bootcraft-progress-small {
   height: 0.5rem;
 }
 
-.sfpb-progress .sfpb-progress-medium {
+.bootcraft-progress .bootcraft-progress-medium {
   height: 1rem;
 }
 
-.sfpb-progress .sfpb-progress-large {
+.bootcraft-progress .bootcraft-progress-large {
   height: 1.75rem;
 }
 
 /* The end of the scale must be visible, also where the empty part has nearly the colour of the page. */
-.sfpb-progress .progress {
+.bootcraft-progress .progress {
   box-shadow: inset 0 0 0 1px #767676;
 }

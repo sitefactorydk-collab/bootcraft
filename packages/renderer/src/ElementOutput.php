@@ -1,14 +1,14 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
 declare(strict_types=1);
 
-namespace Sitefactory\SFPageBuilder\Renderer;
+namespace Sitefactory\Bootcraft\Renderer;
 
 /**
  * What an add-on can do with PHP when visitors get one of its elements. The template still makes the HTML, so that the

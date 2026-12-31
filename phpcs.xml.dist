@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<ruleset name="SF Page Builder">
+<ruleset name="Bootcraft">
     <description>PSR-12, with the exceptions that Joomla's file structure needs.</description>
 
     <file>build</file>

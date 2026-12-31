@@ -1,14 +1,14 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
 declare(strict_types=1);
 
-namespace Sitefactory\SFPageBuilder\Elements\Setting;
+namespace Sitefactory\Bootcraft\Elements\Setting;
 
 /**
  * A global font of the website, such as "global:headings". An empty one leaves the choice to the template of the site.
@@ -17,8 +17,8 @@ final class FontType implements SettingType
 {
     private const PATTERN = '^(?:global:[a-z0-9-]{1,40})?$';
 
-    /** @see \Sitefactory\SFPageBuilder\Elements\Design::css() */
-    public const VARIABLE = '--sfpb-font-';
+    /** @see \Sitefactory\Bootcraft\Elements\Design::css() */
+    public const VARIABLE = '--bootcraft-font-';
 
     public static function css(string $value): string
     {

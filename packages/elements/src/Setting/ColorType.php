@@ -1,14 +1,14 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
 declare(strict_types=1);
 
-namespace Sitefactory\SFPageBuilder\Elements\Setting;
+namespace Sitefactory\Bootcraft\Elements\Setting;
 
 /**
  * A colour such as #0b6b61, or a global colour of the website such as "global:brand". An empty one leaves the choice
@@ -22,7 +22,7 @@ final class ColorType implements SettingType
     public const REFERENCE = 'global:';
 
     /** @see Design::css() */
-    public const VARIABLE = '--sfpb-color-';
+    public const VARIABLE = '--bootcraft-color-';
 
     /**
      * The colour as CSS understands it. If a global colour does not exist any more, CSS ignores it.

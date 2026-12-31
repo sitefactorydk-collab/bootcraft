@@ -1,5 +1,5 @@
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
@@ -14,14 +14,14 @@ import { FIRST, TemplateRenderer } from './template';
 import type { Translate } from './host';
 
 /** Marks what only the editor shows. Visitors never get it. */
-export const PLACEHOLDER = 'data-sfpb-placeholder';
+export const PLACEHOLDER = 'data-bootcraft-placeholder';
 /** Marks the place inside an element where other elements go. */
-export const SLOT = 'data-sfpb-slot';
+export const SLOT = 'data-bootcraft-slot';
 
 /** Marks the label of an element, such as the tab of a panel, and holds the id of the element. */
-export const LABEL = 'data-sfpb-label';
+export const LABEL = 'data-bootcraft-label';
 /** Marks elements in which something is selected, so that a closed item or window is open. */
-export const OPEN = 'data-sfpb-open';
+export const OPEN = 'data-bootcraft-open';
 
 /** The parts of the GrapesJS component view that are used here. */
 interface View {
@@ -201,16 +201,16 @@ export function registerElement(
             translate('move'),
             'M8 1l3 3H9v3h3V5l3 3-3 3V9H9v3h2l-3 3-3-3h2V9H4v2L1 8l3-3v2h3V4H5z',
           ),
-          button('parent', 'sfpb:selectParent', translate('selectParent'), 'M8 2l5 5h-3v6H6V7H3z'),
+          button('parent', 'bootcraft:selectParent', translate('selectParent'), 'M8 2l5 5h-3v6H6V7H3z'),
           button(
             'duplicate',
-            'sfpb:duplicate',
+            'bootcraft:duplicate',
             translate('duplicate'),
             'M2 2h9v2H4v7H2zM5 5h9v9H5zM9 7v2H7v1h2v2h1v-2h2V9h-2V7z',
           ),
           button(
             'delete',
-            'sfpb:delete',
+            'bootcraft:delete',
             translate('delete'),
             'M6 1h4l1 1h3v2H2V2h3zM3 5h10l-1 10H4zM6 7v6h1V7zM9 7v6h1V7z',
           ),
@@ -412,7 +412,7 @@ function placeholderText(component: Component, elements: Elements, translate: Tr
 
 function button(id: string, command: string, title: string, path: string) {
   return {
-    id: `sfpb-${id}`,
+    id: `bootcraft-${id}`,
     command,
     attributes: { title },
     label: `<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="${path}"/></svg>`,

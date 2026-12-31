@@ -1,57 +1,57 @@
-.sfpb-gallery {
+.bootcraft-gallery {
   margin-bottom: 1rem;
 }
 
-.sfpb-gallery figure {
+.bootcraft-gallery figure {
   margin: 0;
 }
 
-.sfpb-gallery a,
-.sfpb-gallery img {
+.bootcraft-gallery a,
+.bootcraft-gallery img {
   display: block;
 }
 
-.sfpb-gallery img {
+.bootcraft-gallery img {
   width: 100%;
   height: auto;
 }
 
-.sfpb-gallery figcaption {
+.bootcraft-gallery figcaption {
   margin-top: 0.5rem;
 }
 
-.sfpb-gallery a:focus-visible {
+.bootcraft-gallery a:focus-visible {
   outline: 3px solid currentcolor;
   outline-offset: 2px;
 }
 
-.sfpb-gallery-1x1 img {
+.bootcraft-gallery-1x1 img {
   aspect-ratio: 1;
   object-fit: cover;
 }
 
-.sfpb-gallery-4x3 img {
+.bootcraft-gallery-4x3 img {
   aspect-ratio: 4 / 3;
   object-fit: cover;
 }
 
-.sfpb-gallery-3x2 img {
+.bootcraft-gallery-3x2 img {
   aspect-ratio: 3 / 2;
   object-fit: cover;
 }
 
-.sfpb-gallery-16x9 img {
+.bootcraft-gallery-16x9 img {
   aspect-ratio: 16 / 9;
   object-fit: cover;
 }
 
-.sfpb-gallery-3x4 img {
+.bootcraft-gallery-3x4 img {
   aspect-ratio: 3 / 4;
   object-fit: cover;
 }
 
 /* The enlarged image. gallery.ts makes it. */
-.sfpb-lightbox {
+.bootcraft-lightbox {
   width: 100vw;
   max-width: none;
   height: 100vh;
@@ -63,17 +63,17 @@
   color: #fff;
 }
 
-.sfpb-lightbox[open] {
+.bootcraft-lightbox[open] {
   display: grid;
   grid-template: auto minmax(0, 1fr) auto / auto minmax(0, 1fr) auto;
   align-items: center;
 }
 
-.sfpb-lightbox figure {
+.bootcraft-lightbox figure {
   display: contents;
 }
 
-.sfpb-lightbox img {
+.bootcraft-lightbox img {
   grid-area: 2 / 2;
   place-self: center;
   max-width: 100%;
@@ -81,7 +81,7 @@
   object-fit: contain;
 }
 
-.sfpb-lightbox figcaption {
+.bootcraft-lightbox figcaption {
   grid-area: 3 / 1 / auto / span 3;
   max-height: 25vh;
   padding: 0.75rem 1rem;
@@ -89,13 +89,13 @@
   text-align: center;
 }
 
-.sfpb-lightbox p {
+.bootcraft-lightbox p {
   grid-area: 1 / 1 / auto / span 2;
   margin: 0;
   padding: 0 1rem;
 }
 
-.sfpb-lightbox button {
+.bootcraft-lightbox button {
   width: 3rem;
   height: 3rem;
   border: 0;
@@ -105,28 +105,28 @@
   line-height: 1;
 }
 
-.sfpb-lightbox button:is(:hover, :focus-visible) {
+.bootcraft-lightbox button:is(:hover, :focus-visible) {
   background: #444;
 }
 
-.sfpb-lightbox button:focus-visible {
+.bootcraft-lightbox button:focus-visible {
   outline: 3px solid #fff;
   outline-offset: -3px;
 }
 
-.sfpb-lightbox-close {
+.bootcraft-lightbox-close {
   grid-area: 1 / 3;
 }
 
-.sfpb-lightbox-previous {
+.bootcraft-lightbox-previous {
   grid-area: 2 / 1;
 }
 
-.sfpb-lightbox-next {
+.bootcraft-lightbox-next {
   grid-area: 2 / 3;
 }
 
 /* Arrows that point the right way in every reading direction. */
-.sfpb-lightbox:dir(rtl) :is(.sfpb-lightbox-previous, .sfpb-lightbox-next) {
+.bootcraft-lightbox:dir(rtl) :is(.bootcraft-lightbox-previous, .bootcraft-lightbox-next) {
   transform: scaleX(-1);
 }

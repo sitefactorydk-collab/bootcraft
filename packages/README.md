@@ -30,7 +30,7 @@ The CSS for the styles of the elements goes into a style tag in the head. If it 
 ```php
 $css    = (new PageRenderer($registry))->css($page);
 $design = Design::fromJson($storedColoursAndFonts);   // global colours and fonts of the website
-$head   = (str_contains($css . $html, 'var(--sfpb-') ? $design->css() : '') . $css;
+$head   = (str_contains($css . $html, 'var(--bootcraft-') ? $design->css() : '') . $css;
 ```
 
 `$links` is optional and implements `LinkResolver`, so the CMS can turn stored addresses into readable ones.

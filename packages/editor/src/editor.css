@@ -1,17 +1,17 @@
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 @import 'grapesjs/dist/css/grapes.min.css';
 
-.sfpb {
-  --sfpb-ink: #1c2430;
-  --sfpb-muted: #55606f;
-  --sfpb-line: #c9d0d9;
-  --sfpb-soft: #f1f4f7;
-  --sfpb-accent: #0b6b61;
-  --sfpb-error: #a51d2d;
+.bootcraft {
+  --bootcraft-ink: #1c2430;
+  --bootcraft-muted: #55606f;
+  --bootcraft-line: #c9d0d9;
+  --bootcraft-soft: #f1f4f7;
+  --bootcraft-accent: #0b6b61;
+  --bootcraft-error: #a51d2d;
   --gjs-color-blue: #1f6bb0;
   --gjs-placeholder-background-color: #d9480f;
 
@@ -21,7 +21,7 @@
   display: flex;
   flex-direction: column;
   background: #fff;
-  color: var(--sfpb-ink);
+  color: var(--bootcraft-ink);
   color-scheme: light;
   font:
     14px/1.45 system-ui,
@@ -30,22 +30,22 @@
     sans-serif;
 }
 
-.sfpb *,
-.sfpb *::before,
-.sfpb *::after {
+.bootcraft *,
+.bootcraft *::before,
+.bootcraft *::after {
   box-sizing: border-box;
 }
 
-.sfpb [hidden] {
+.bootcraft [hidden] {
   display: none !important;
 }
 
-.sfpb h1,
-.sfpb h2,
-.sfpb h3,
-.sfpb p,
-.sfpb ul,
-.sfpb ol {
+.bootcraft h1,
+.bootcraft h2,
+.bootcraft h3,
+.bootcraft p,
+.bootcraft ul,
+.bootcraft ol {
   margin: 0;
   padding: 0;
   color: inherit;
@@ -53,39 +53,39 @@
 }
 
 /* The administration has its own colours for these, and other ones in dark mode. */
-.sfpb :is(label, legend, summary, span, strong, li) {
+.bootcraft :is(label, legend, summary, span, strong, li) {
   color: inherit;
 }
 
-.sfpb h1 {
+.bootcraft h1 {
   font-size: 15px;
   font-weight: 600;
 }
 
-.sfpb h2 {
+.bootcraft h2 {
   font-size: 17px;
   font-weight: 600;
 }
 
-.sfpb h3 {
+.bootcraft h3 {
   margin-top: 20px;
   font-size: 14px;
   font-weight: 600;
 }
 
-.sfpb
+.bootcraft
   :is(button, a, input, select, textarea, summary, [role='button'], [role='textbox'], [role='treeitem']):focus-visible,
-.sfpb .sfpb-buttons input:focus-visible + span {
-  outline: 2px solid var(--sfpb-accent);
+.bootcraft .bootcraft-buttons input:focus-visible + span {
+  outline: 2px solid var(--bootcraft-accent);
   outline-offset: 2px;
 }
 
-.sfpb h2:focus {
+.bootcraft h2:focus {
   outline: none;
 }
 
 /* The administration makes a box out of these. */
-.sfpb :is(details, summary) {
+.bootcraft :is(details, summary) {
   margin: 0;
   padding: 0;
   border: 0;
@@ -93,157 +93,171 @@
   background: none;
 }
 
-.sfpb details[open] > summary {
+.bootcraft details[open] > summary {
   margin: 0;
 }
 
 /* Buttons. GrapesJS has its own, which start with "gjs-". */
-.sfpb :is(.sfpb-bar a, .sfpb-bar button, .sfpb-alert button, .sfpb-panel button, .sfpb-dialog button) {
+.bootcraft
+  :is(
+    .bootcraft-bar a,
+    .bootcraft-bar button,
+    .bootcraft-alert button,
+    .bootcraft-panel button,
+    .bootcraft-dialog button
+  ) {
   min-height: 32px;
   padding: 4px 10px;
-  border: 1px solid var(--sfpb-line);
+  border: 1px solid var(--bootcraft-line);
   border-radius: 4px;
   background: #fff;
-  color: var(--sfpb-ink);
+  color: var(--bootcraft-ink);
   font: inherit;
   text-decoration: none;
   cursor: pointer;
 }
 
-.sfpb :is(.sfpb-bar a, .sfpb-bar button, .sfpb-alert button, .sfpb-panel button, .sfpb-dialog button):hover {
-  background: var(--sfpb-soft);
+.bootcraft
+  :is(
+    .bootcraft-bar a,
+    .bootcraft-bar button,
+    .bootcraft-alert button,
+    .bootcraft-panel button,
+    .bootcraft-dialog button
+  ):hover {
+  background: var(--bootcraft-soft);
 }
 
-.sfpb :is(.sfpb-bar, .sfpb-panel) button[aria-pressed='true'] {
-  border-color: var(--sfpb-accent);
-  background: var(--sfpb-accent);
+.bootcraft :is(.bootcraft-bar, .bootcraft-panel) button[aria-pressed='true'] {
+  border-color: var(--bootcraft-accent);
+  background: var(--bootcraft-accent);
   color: #fff;
 }
 
-.sfpb button[aria-disabled='true'] {
+.bootcraft button[aria-disabled='true'] {
   opacity: 0.55;
   cursor: default;
 }
 
-.sfpb :is(.sfpb-bar, .sfpb-dialog) .sfpb-primary {
-  border-color: var(--sfpb-accent);
-  background: var(--sfpb-accent);
+.bootcraft :is(.bootcraft-bar, .bootcraft-dialog) .bootcraft-primary {
+  border-color: var(--bootcraft-accent);
+  background: var(--bootcraft-accent);
   color: #fff;
   font-weight: 600;
 }
 
-.sfpb :is(.sfpb-bar, .sfpb-dialog) .sfpb-primary:hover {
+.bootcraft :is(.bootcraft-bar, .bootcraft-dialog) .bootcraft-primary:hover {
   background: #095a51;
 }
 
-.sfpb-bar {
+.bootcraft-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   padding: 8px 16px;
-  border-bottom: 1px solid var(--sfpb-line);
+  border-bottom: 1px solid var(--bootcraft-line);
 }
 
-.sfpb-bar a {
+.bootcraft-bar a {
   display: inline-flex;
   align-items: center;
 }
 
-.sfpb-devices {
+.bootcraft-devices {
   display: flex;
   align-items: center;
   gap: 6px;
   margin: 0 8px;
 }
 
-.sfpb-devices select {
+.bootcraft-devices select {
   width: auto;
   min-height: 32px;
   padding: 4px 8px;
   border: 1px solid #7d8896;
   border-radius: 4px;
   background: #fff;
-  color: var(--sfpb-ink);
+  color: var(--bootcraft-ink);
   font: inherit;
 }
 
-.sfpb-history {
+.bootcraft-history {
   display: flex;
   gap: 4px;
   margin-inline-start: 16px;
 }
 
-.sfpb-status {
+.bootcraft-status {
   flex: 1;
   min-width: 120px;
-  color: var(--sfpb-muted);
+  color: var(--bootcraft-muted);
   text-align: end;
 }
 
-.sfpb-alert:not(:empty) {
+.bootcraft-alert:not(:empty) {
   max-height: 30vh;
   padding: 12px 16px;
   overflow: auto;
-  border-bottom: 1px solid var(--sfpb-line);
+  border-bottom: 1px solid var(--bootcraft-line);
   background: #fdf3dc;
 }
 
-.sfpb-alert ul {
+.bootcraft-alert ul {
   padding-inline-start: 20px;
 }
 
-.sfpb-alert li {
+.bootcraft-alert li {
   margin-top: 6px;
 }
 
-.sfpb-main {
+.bootcraft-main {
   display: grid;
   flex: 1;
   grid-template-columns: 250px minmax(0, 1fr) 330px;
   min-height: 0;
 }
 
-.sfpb-side {
+.bootcraft-side {
   padding: 16px;
   overflow: auto;
 }
 
-.sfpb-side:first-child {
-  border-inline-end: 1px solid var(--sfpb-line);
+.bootcraft-side:first-child {
+  border-inline-end: 1px solid var(--bootcraft-line);
 }
 
-.sfpb-side:last-child {
-  border-inline-start: 1px solid var(--sfpb-line);
+.bootcraft-side:last-child {
+  border-inline-start: 1px solid var(--bootcraft-line);
 }
 
-.sfpb-stage {
+.bootcraft-stage {
   position: relative;
   min-width: 0;
   background: #dfe4ea;
 }
 
-.sfpb-canvas {
+.bootcraft-canvas {
   height: 100%;
   overflow: hidden;
 }
 
-.sfpb-canvas .gjs-cv-canvas {
+.bootcraft-canvas .gjs-cv-canvas {
   top: 0;
   width: 100%;
   height: 100%;
 }
 
-.sfpb-canvas :is(.gjs-cv-canvas, .gjs-editor, .gjs-editor-cont) {
+.bootcraft-canvas :is(.gjs-cv-canvas, .gjs-editor, .gjs-editor-cont) {
   background: none;
 }
 
 /* The preview would grow into its size, and a click in this moment could miss. */
-.sfpb-canvas :is(.gjs-frame, .gjs-frame-wrapper, .gjs-cv-canvas__frames) {
+.bootcraft-canvas :is(.gjs-frame, .gjs-frame-wrapper, .gjs-cv-canvas__frames) {
   transition: none;
 }
 
-.sfpb-empty {
+.bootcraft-empty {
   position: absolute;
   inset-inline: 0;
   top: 96px;
@@ -251,13 +265,13 @@
   width: fit-content;
   margin-inline: auto !important;
   padding: 12px 20px !important;
-  border: 1px dashed var(--sfpb-muted);
+  border: 1px dashed var(--bootcraft-muted);
   background: #fff;
   z-index: 2;
   pointer-events: none;
 }
 
-.sfpb-message:not(:empty) {
+.bootcraft-message:not(:empty) {
   position: absolute;
   inset-inline: 0;
   bottom: 24px;
@@ -267,76 +281,76 @@
   margin-inline: auto;
   padding: 9px 16px;
   border-radius: 4px;
-  background: var(--sfpb-ink);
+  background: var(--bootcraft-ink);
   color: #fff;
   pointer-events: none;
 }
 
-.sfpb-tabs {
+.bootcraft-tabs {
   display: flex;
   margin: -16px -16px 16px;
-  border-bottom: 1px solid var(--sfpb-line);
+  border-bottom: 1px solid var(--bootcraft-line);
 }
 
-.sfpb-panel .sfpb-tabs {
+.bootcraft-panel .bootcraft-tabs {
   margin-block: 16px 0;
 }
 
-.sfpb .sfpb-tabs button {
+.bootcraft .bootcraft-tabs button {
   flex: 1;
   min-height: 42px;
   padding: 4px 8px;
   border: 0;
   border-bottom: 3px solid transparent;
   background: none;
-  color: var(--sfpb-muted);
+  color: var(--bootcraft-muted);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
 }
 
-.sfpb .sfpb-tabs button:hover {
-  background: var(--sfpb-soft);
+.bootcraft .bootcraft-tabs button:hover {
+  background: var(--bootcraft-soft);
 }
 
-.sfpb .sfpb-tabs button[aria-selected='true'] {
-  border-bottom-color: var(--sfpb-accent);
-  color: var(--sfpb-ink);
+.bootcraft .bootcraft-tabs button[aria-selected='true'] {
+  border-bottom-color: var(--bootcraft-accent);
+  color: var(--bootcraft-ink);
 }
 
-.sfpb .sfpb-tabs button:focus-visible {
+.bootcraft .bootcraft-tabs button:focus-visible {
   outline-offset: -3px;
 }
 
-.sfpb-elements {
+.bootcraft-elements {
   display: grid;
   gap: 6px;
   margin-top: 8px !important;
   list-style: none;
 }
 
-.sfpb-elements [role='button'] {
+.bootcraft-elements [role='button'] {
   padding: 8px 10px;
-  border: 1px solid var(--sfpb-line);
+  border: 1px solid var(--bootcraft-line);
   border-radius: 4px;
   background: #fff;
   cursor: grab;
 }
 
-.sfpb-elements [role='button']:hover {
-  border-color: var(--sfpb-accent);
+.bootcraft-elements [role='button']:hover {
+  border-color: var(--bootcraft-accent);
 }
 
-.sfpb-elements strong {
+.bootcraft-elements strong {
   display: block;
   font-weight: 600;
 }
 
 /* The whole text is in the tooltip. */
-.sfpb .sfpb-description {
+.bootcraft .bootcraft-description {
   display: -webkit-box;
   overflow: hidden;
-  color: var(--sfpb-muted);
+  color: var(--bootcraft-muted);
   font-size: 12px;
   line-height: 1.4;
   -webkit-box-orient: vertical;
@@ -344,26 +358,26 @@
   line-clamp: 2;
 }
 
-.sfpb-tree {
+.bootcraft-tree {
   margin-top: 12px !important;
   list-style: none;
 }
 
-.sfpb-tree [role='group'] {
+.bootcraft-tree [role='group'] {
   padding-inline-start: 14px;
   list-style: none;
 }
 
-.sfpb-tree [role='treeitem']:focus-visible {
+.bootcraft-tree [role='treeitem']:focus-visible {
   outline: none;
 }
 
-.sfpb-tree [role='treeitem']:focus-visible > .sfpb-layer {
-  outline: 2px solid var(--sfpb-accent);
+.bootcraft-tree [role='treeitem']:focus-visible > .bootcraft-layer {
+  outline: 2px solid var(--bootcraft-accent);
   outline-offset: -2px;
 }
 
-.sfpb-layer {
+.bootcraft-layer {
   position: relative;
   display: flex;
   align-items: center;
@@ -373,47 +387,47 @@
   cursor: pointer;
 }
 
-.sfpb-layer:hover {
-  background: var(--sfpb-soft);
+.bootcraft-layer:hover {
+  background: var(--bootcraft-soft);
 }
 
-.sfpb-tree [aria-selected='true'] > .sfpb-layer {
+.bootcraft-tree [aria-selected='true'] > .bootcraft-layer {
   background: #d8ece9;
   font-weight: 600;
 }
 
-.sfpb-layer-name {
+.bootcraft-layer-name {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.sfpb-toggle {
+.bootcraft-toggle {
   flex: 0 0 24px;
   height: 24px;
 }
 
-.sfpb-toggle[data-open]::before {
+.bootcraft-toggle[data-open]::before {
   display: block;
   width: 7px;
   height: 7px;
   margin: 8px;
-  border: solid var(--sfpb-muted);
+  border: solid var(--bootcraft-muted);
   border-width: 0 2px 2px 0;
   content: '';
   transform: rotate(-45deg);
 }
 
-.sfpb-toggle[data-open='true']::before {
+.bootcraft-toggle[data-open='true']::before {
   transform: rotate(45deg);
 }
 
-.sfpb-layer[data-drop='inside'] {
+.bootcraft-layer[data-drop='inside'] {
   outline: 2px solid var(--gjs-placeholder-background-color);
   outline-offset: -2px;
 }
 
-.sfpb-layer:is([data-drop='before'], [data-drop='after'])::after {
+.bootcraft-layer:is([data-drop='before'], [data-drop='after'])::after {
   position: absolute;
   inset-inline: 0;
   height: 3px;
@@ -421,27 +435,27 @@
   content: '';
 }
 
-.sfpb-layer[data-drop='before']::after {
+.bootcraft-layer[data-drop='before']::after {
   top: -2px;
 }
 
-.sfpb-layer[data-drop='after']::after {
+.bootcraft-layer[data-drop='after']::after {
   bottom: -2px;
 }
 
-.sfpb-dialog {
+.bootcraft-dialog {
   width: min(480px, 90vw);
   max-height: 85vh;
   margin: auto;
   padding: 24px;
   overflow: auto;
-  border: 1px solid var(--sfpb-line);
+  border: 1px solid var(--bootcraft-line);
   border-radius: 6px;
   background: #fff;
-  color: var(--sfpb-ink);
+  color: var(--bootcraft-ink);
 }
 
-.sfpb-wide {
+.bootcraft-wide {
   display: none;
   width: min(1200px, 95vw);
   max-width: none;
@@ -449,12 +463,12 @@
   max-height: none;
 }
 
-.sfpb-wide[open] {
+.bootcraft-wide[open] {
   display: flex;
   flex-direction: column;
 }
 
-.sfpb-choose {
+.bootcraft-choose {
   display: grid;
   flex: 1;
   grid-template-columns: minmax(200px, 300px) minmax(0, 1fr);
@@ -463,50 +477,50 @@
   margin-top: 16px;
 }
 
-.sfpb-choices {
+.bootcraft-choices {
   overflow: auto;
 }
 
-.sfpb-choices h3:first-child {
+.bootcraft-choices h3:first-child {
   margin-top: 0;
 }
 
-.sfpb-choices label {
+.bootcraft-choices label {
   display: flex;
   gap: 8px;
   margin: 6px 2px 0;
   padding: 8px 10px;
-  border: 1px solid var(--sfpb-line);
+  border: 1px solid var(--bootcraft-line);
   border-radius: 4px;
   cursor: pointer;
 }
 
-.sfpb-choices label:has(:checked) {
-  border-color: var(--sfpb-accent);
+.bootcraft-choices label:has(:checked) {
+  border-color: var(--bootcraft-accent);
   background: #d8ece9;
 }
 
-.sfpb-choices input {
+.bootcraft-choices input {
   flex: none;
   align-self: flex-start;
   margin: 3px 0 0;
-  accent-color: var(--sfpb-accent);
+  accent-color: var(--bootcraft-accent);
 }
 
-.sfpb-choices strong {
+.bootcraft-choices strong {
   display: block;
   font-weight: 600;
   overflow-wrap: anywhere;
 }
 
-.sfpb-preview {
+.bootcraft-preview {
   position: relative;
   overflow: hidden;
-  border: 1px solid var(--sfpb-line);
+  border: 1px solid var(--bootcraft-line);
   background: #fff;
 }
 
-.sfpb-preview iframe {
+.bootcraft-preview iframe {
   position: absolute;
   top: 0;
   left: 0;
@@ -514,7 +528,7 @@
   transform-origin: 0 0;
 }
 
-.sfpb-choose-more {
+.bootcraft-choose-more {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -523,130 +537,130 @@
   margin-top: 8px;
 }
 
-.sfpb-choose-more :empty {
+.bootcraft-choose-more :empty {
   margin-inline-end: -12px;
 }
 
-.sfpb .sfpb-library {
+.bootcraft .bootcraft-library {
   min-height: 32px;
   padding: 4px 10px;
-  border: 1px solid var(--sfpb-accent);
+  border: 1px solid var(--bootcraft-accent);
   border-radius: 4px;
   background: #fff;
-  color: var(--sfpb-accent);
+  color: var(--bootcraft-accent);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
 }
 
-.sfpb .sfpb-library:hover {
-  background: var(--sfpb-soft);
+.bootcraft .bootcraft-library:hover {
+  background: var(--bootcraft-soft);
 }
 
-.sfpb-side .sfpb-library {
+.bootcraft-side .bootcraft-library {
   width: 100%;
   margin-bottom: 12px;
 }
 
-.sfpb-empty .sfpb-library {
+.bootcraft-empty .bootcraft-library {
   margin-top: 10px;
   pointer-events: auto;
 }
 
-.sfpb-dialog::backdrop {
+.bootcraft-dialog::backdrop {
   background: rgb(28 36 48 / 50%);
 }
 
-.sfpb-dialog > p {
+.bootcraft-dialog > p {
   margin-top: 8px;
 }
 
-.sfpb-dialog .sfpb-actions {
+.bootcraft-dialog .bootcraft-actions {
   margin-top: 20px;
 }
 
-.sfpb-keys {
+.bootcraft-keys {
   margin: 12px 0 0;
 }
 
-.sfpb-keys div {
+.bootcraft-keys div {
   display: flex;
   justify-content: space-between;
   gap: 16px;
   padding: 6px 0;
-  border-top: 1px solid var(--sfpb-line);
+  border-top: 1px solid var(--bootcraft-line);
 }
 
-.sfpb-keys :is(dt, dd) {
+.bootcraft-keys :is(dt, dd) {
   margin: 0;
   font-weight: 400;
 }
 
-.sfpb-keys kbd {
+.bootcraft-keys kbd {
   padding: 2px 6px;
-  border: 1px solid var(--sfpb-line);
+  border: 1px solid var(--bootcraft-line);
   border-radius: 4px;
-  background: var(--sfpb-soft);
-  color: var(--sfpb-ink);
+  background: var(--bootcraft-soft);
+  color: var(--bootcraft-ink);
   font: inherit;
   white-space: nowrap;
 }
 
-.sfpb-help {
+.bootcraft-help {
   margin-top: 4px !important;
-  color: var(--sfpb-muted);
+  color: var(--bootcraft-muted);
   font-size: 13px;
 }
 
-.sfpb-path {
+.bootcraft-path {
   display: flex;
   flex-wrap: wrap;
   margin-bottom: 8px !important;
   list-style: none;
 }
 
-.sfpb-path li:not(:last-child)::after {
+.bootcraft-path li:not(:last-child)::after {
   margin-inline: 2px;
-  color: var(--sfpb-muted);
+  color: var(--bootcraft-muted);
   content: '/';
 }
 
-.sfpb .sfpb-path button {
+.bootcraft .bootcraft-path button {
   min-height: 24px;
   padding: 0 4px;
   border: 0;
-  color: var(--sfpb-accent);
+  color: var(--bootcraft-accent);
   text-decoration: underline;
 }
 
-.sfpb-actions {
+.bootcraft-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
   margin-top: 12px;
 }
 
-.sfpb-content {
+.bootcraft-content {
   display: grid;
   gap: 4px;
   margin-top: 8px !important;
   list-style: none;
 }
 
-.sfpb-content button {
+.bootcraft-content button {
   width: 100%;
   text-align: start;
   overflow-wrap: anywhere;
 }
 
-.sfpb-setting {
+.bootcraft-setting {
   min-width: 0;
   margin: 18px 0 0;
   padding: 0;
   border: 0;
 }
 
-.sfpb-setting legend {
+.bootcraft-setting legend {
   float: none;
   width: auto;
   margin: 0;
@@ -655,86 +669,86 @@
   font-weight: 600;
 }
 
-.sfpb-setting details {
+.bootcraft-setting details {
   margin: 8px 0 0;
 }
 
-.sfpb .sfpb-setting summary {
+.bootcraft .bootcraft-setting summary {
   padding: 2px 0;
-  color: var(--sfpb-accent);
+  color: var(--bootcraft-accent);
   cursor: pointer;
 }
 
-.sfpb .sfpb-item {
+.bootcraft .bootcraft-item {
   margin: 0;
-  border: 1px solid var(--sfpb-line);
+  border: 1px solid var(--bootcraft-line);
   border-radius: 4px;
 }
 
-.sfpb .sfpb-group {
+.bootcraft .bootcraft-group {
   margin-top: 18px;
-  border-top: 1px solid var(--sfpb-line);
+  border-top: 1px solid var(--bootcraft-line);
 }
 
-.sfpb .sfpb-group > summary {
+.bootcraft .bootcraft-group > summary {
   padding: 12px 0 0;
   font-size: 15px;
   font-weight: 600;
   cursor: pointer;
 }
 
-.sfpb-items {
+.bootcraft-items {
   display: grid;
   gap: 6px;
   margin: 8px 0 !important;
   list-style: none;
 }
 
-.sfpb-item > :not(summary) {
+.bootcraft-item > :not(summary) {
   margin-inline: 10px;
 }
 
-.sfpb-item > :last-child:not(summary) {
+.bootcraft-item > :last-child:not(summary) {
   margin-bottom: 12px;
 }
 
-.sfpb .sfpb-setting .sfpb-item > summary {
+.bootcraft .bootcraft-setting .bootcraft-item > summary {
   padding: 7px 10px;
   color: inherit;
   overflow-wrap: anywhere;
 }
 
-.sfpb .sfpb-item[open] > summary {
+.bootcraft .bootcraft-item[open] > summary {
   border-radius: 4px 4px 0 0;
-  background: var(--sfpb-soft);
+  background: var(--bootcraft-soft);
 }
 
-.sfpb-slider {
+.bootcraft-slider {
   display: flex;
   align-items: center;
   gap: 10px;
 }
 
-.sfpb-slider input {
+.bootcraft-slider input {
   flex: 1;
   min-width: 0;
 }
 
-.sfpb-slider output {
+.bootcraft-slider output {
   min-width: 3ch;
   text-align: end;
 }
 
-.sfpb-color {
+.bootcraft-color {
   display: flex;
   gap: 6px;
 }
 
-.sfpb-color + .sfpb-color {
+.bootcraft-color + .bootcraft-color {
   margin-top: 6px;
 }
 
-.sfpb-swatch {
+.bootcraft-swatch {
   flex: 0 0 44px;
   height: 34px;
   border: 1px solid #7d8896;
@@ -742,13 +756,13 @@
 }
 
 /* The four sides next to each other. */
-.sfpb-sides {
+.bootcraft-sides {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 6px;
 }
 
-.sfpb-color input[type='color'] {
+.bootcraft-color input[type='color'] {
   flex: 0 0 44px;
   height: 34px;
   padding: 2px;
@@ -758,21 +772,21 @@
   cursor: pointer;
 }
 
-.sfpb-label {
+.bootcraft-label {
   display: block;
   margin: 8px 0 4px;
   font-weight: 600;
 }
 
-.sfpb-setting > .sfpb-field > .sfpb-label {
+.bootcraft-setting > .bootcraft-field > .bootcraft-label {
   margin-top: 0;
 }
 
-fieldset.sfpb-setting .sfpb-label {
+fieldset.bootcraft-setting .bootcraft-label {
   font-weight: 400;
 }
 
-.sfpb .sfpb-field .sfpb-code {
+.bootcraft .bootcraft-field .bootcraft-code {
   font:
     13px/1.5 ui-monospace,
     monospace;
@@ -781,7 +795,7 @@ fieldset.sfpb-setting .sfpb-label {
   white-space: pre;
 }
 
-.sfpb .sfpb-icons > summary {
+.bootcraft .bootcraft-icons > summary {
   display: flex;
   align-items: center;
   min-height: 34px;
@@ -792,28 +806,28 @@ fieldset.sfpb-setting .sfpb-label {
   cursor: pointer;
 }
 
-.sfpb-icon-chosen {
+.bootcraft-icon-chosen {
   display: inline-flex;
   align-items: center;
   gap: 8px;
 }
 
-.sfpb-icon-chosen svg {
+.bootcraft-icon-chosen svg {
   width: 20px;
   height: 20px;
 }
 
-.sfpb-icon-list {
+.bootcraft-icon-list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
   gap: 4px;
   max-height: 264px;
   padding: 4px;
   overflow: auto;
-  border: 1px solid var(--sfpb-line);
+  border: 1px solid var(--bootcraft-line);
 }
 
-.sfpb-icon-list label {
+.bootcraft-icon-list label {
   display: grid;
   position: relative;
   place-items: center;
@@ -823,21 +837,21 @@ fieldset.sfpb-setting .sfpb-label {
   cursor: pointer;
 }
 
-.sfpb-icon-list label[hidden] {
+.bootcraft-icon-list label[hidden] {
   display: none;
 }
 
-.sfpb-icon-list .sfpb-icon-none {
+.bootcraft-icon-list .bootcraft-icon-none {
   grid-column: 1 / -1;
 }
 
-.sfpb-icon-list svg {
+.bootcraft-icon-list svg {
   width: 22px;
   height: 22px;
 }
 
 /* The picture around it is what people see and press. */
-.sfpb-icon-list input {
+.bootcraft-icon-list input {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -847,81 +861,81 @@ fieldset.sfpb-setting .sfpb-label {
   cursor: pointer;
 }
 
-.sfpb-icon-list label:hover {
-  background: var(--sfpb-soft);
+.bootcraft-icon-list label:hover {
+  background: var(--bootcraft-soft);
 }
 
-.sfpb-icon-list label:has(:checked) {
-  border-color: var(--sfpb-accent);
-  background: var(--sfpb-soft);
-  box-shadow: inset 0 0 0 1px var(--sfpb-accent);
+.bootcraft-icon-list label:has(:checked) {
+  border-color: var(--bootcraft-accent);
+  background: var(--bootcraft-soft);
+  box-shadow: inset 0 0 0 1px var(--bootcraft-accent);
 }
 
-.sfpb-icon-list label:has(:focus-visible) {
-  outline: 2px solid var(--sfpb-accent);
+.bootcraft-icon-list label:has(:focus-visible) {
+  outline: 2px solid var(--bootcraft-accent);
   outline-offset: 1px;
 }
 
-.sfpb-table {
+.bootcraft-table {
   overflow-x: auto;
-  border: 1px solid var(--sfpb-line);
+  border: 1px solid var(--bootcraft-line);
 }
 
-.sfpb-table table {
+.bootcraft-table table {
   width: 100%;
   border-collapse: collapse;
 }
 
-.sfpb-table td {
+.bootcraft-table td {
   min-width: 110px;
   padding: 0;
-  border: 1px solid var(--sfpb-line);
+  border: 1px solid var(--bootcraft-line);
 }
 
-.sfpb-table input {
+.bootcraft-table input {
   width: 100%;
   min-height: 34px;
   padding: 5px 8px;
   border: 0;
   background: #fff;
-  color: var(--sfpb-ink);
+  color: var(--bootcraft-ink);
   font: inherit;
 }
 
-.sfpb .sfpb-table input:focus-visible {
+.bootcraft .bootcraft-table input:focus-visible {
   outline-offset: -2px;
 }
 
-.sfpb .sfpb-locked {
+.bootcraft .bootcraft-locked {
   min-width: 0;
   margin: 0;
   padding: 0;
   border: 0;
 }
 
-.sfpb-field :is(input[type='text'], input[type='number'], input[type='search'], select, textarea),
-.sfpb-link input[type='text'] {
+.bootcraft-field :is(input[type='text'], input[type='number'], input[type='search'], select, textarea),
+.bootcraft-link input[type='text'] {
   width: 100%;
   min-height: 34px;
   padding: 5px 8px;
   border: 1px solid #7d8896;
   border-radius: 4px;
   background: #fff;
-  color: var(--sfpb-ink);
+  color: var(--bootcraft-ink);
   font: inherit;
 }
 
-.sfpb-field [aria-invalid='true'] {
-  border-color: var(--sfpb-error);
+.bootcraft-field [aria-invalid='true'] {
+  border-color: var(--bootcraft-error);
 }
 
-.sfpb-error {
+.bootcraft-error {
   margin-top: 4px !important;
-  color: var(--sfpb-error);
+  color: var(--bootcraft-error);
   font-size: 13px;
 }
 
-.sfpb-check {
+.bootcraft-check {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -929,18 +943,18 @@ fieldset.sfpb-setting .sfpb-label {
   margin: 8px 0;
 }
 
-.sfpb-buttons {
+.bootcraft-buttons {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
 }
 
-.sfpb-buttons label {
+.bootcraft-buttons label {
   position: relative;
   margin: 0;
 }
 
-.sfpb-buttons input {
+.bootcraft-buttons input {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -950,43 +964,43 @@ fieldset.sfpb-setting .sfpb-label {
   cursor: pointer;
 }
 
-.sfpb-buttons span {
+.bootcraft-buttons span {
   display: block;
   padding: 5px 10px;
   border: 1px solid #7d8896;
   border-radius: 4px;
 }
 
-.sfpb-buttons input:checked + span {
-  border-color: var(--sfpb-accent);
-  background: var(--sfpb-accent);
+.bootcraft-buttons input:checked + span {
+  border-color: var(--bootcraft-accent);
+  background: var(--bootcraft-accent);
   color: #fff;
 }
 
-.sfpb-text-tools {
+.bootcraft-text-tools {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
   margin-bottom: 6px;
 }
 
-.sfpb-icon::before {
+.bootcraft-icon::before {
   content: attr(data-icon);
 }
 
-.sfpb-text-tools select {
+.bootcraft-text-tools select {
   width: auto !important;
   max-width: 130px;
 }
 
-.sfpb-link {
+.bootcraft-link {
   margin-bottom: 8px;
   padding: 8px;
-  border: 1px solid var(--sfpb-line);
-  background: var(--sfpb-soft);
+  border: 1px solid var(--bootcraft-line);
+  background: var(--bootcraft-soft);
 }
 
-.sfpb-text-area {
+.bootcraft-text-area {
   min-height: 160px;
   max-height: 50vh;
   padding: 8px 10px;
@@ -996,52 +1010,52 @@ fieldset.sfpb-setting .sfpb-label {
   overflow-wrap: anywhere;
 }
 
-.sfpb-text-area :is(p, ul, ol, blockquote, pre, h2, h3, h4, h5, h6) {
+.bootcraft-text-area :is(p, ul, ol, blockquote, pre, h2, h3, h4, h5, h6) {
   margin: 0 0 8px;
 }
 
-.sfpb-text-area :is(ul, ol) {
+.bootcraft-text-area :is(ul, ol) {
   padding-inline-start: 22px;
 }
 
-.sfpb-text-area a {
-  color: var(--sfpb-accent);
+.bootcraft-text-area a {
+  color: var(--bootcraft-accent);
   text-decoration: underline;
 }
 
-.sfpb-text-area blockquote {
+.bootcraft-text-area blockquote {
   padding-inline-start: 10px;
-  border-inline-start: 3px solid var(--sfpb-line);
+  border-inline-start: 3px solid var(--bootcraft-line);
 }
 
-.sfpb-media .sfpb-actions {
+.bootcraft-media .bootcraft-actions {
   margin: 4px 0;
 }
 
-.sfpb-thumbnail {
+.bootcraft-thumbnail {
   display: block;
   max-width: 100%;
   max-height: 140px;
-  border: 1px solid var(--sfpb-line);
+  border: 1px solid var(--bootcraft-line);
   /* Shows where an image is transparent. */
   background: repeating-conic-gradient(#e5e7eb 0 25%, #fff 0 50%) 0 0 / 16px 16px;
 }
 
-.sfpb-files {
+.bootcraft-files {
   width: min(1200px, 95vw);
   max-width: none;
 }
 
-.sfpb-files iframe {
+.bootcraft-files iframe {
   display: block;
   width: 100%;
   height: 65vh;
-  border: 1px solid var(--sfpb-line);
+  border: 1px solid var(--bootcraft-line);
 }
 
 /* So that "Save" stays in the first line on most screens. */
 @media (max-width: 1500px) {
-  .sfpb-bar h1 {
+  .bootcraft-bar h1 {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -1050,13 +1064,13 @@ fieldset.sfpb-setting .sfpb-label {
     white-space: nowrap;
   }
 
-  .sfpb-bar .sfpb-history {
+  .bootcraft-bar .bootcraft-history {
     margin-inline-start: 0;
   }
 }
 
 @media (max-width: 900px) {
-  .sfpb-main {
+  .bootcraft-main {
     grid-template-columns: 180px minmax(0, 1fr) 260px;
   }
 }

@@ -1,5 +1,5 @@
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
@@ -27,7 +27,7 @@ test('an AI app makes an element, a person approves it and uses it', async ({
 
   await test.step('allow an app to make elements', async () => {
     await switchAiAccessOn(administration);
-    await page.goto('/administrator/index.php?option=com_sfpagebuilder&view=ai');
+    await page.goto('/administrator/index.php?option=com_bootcraft&view=ai');
     const address = await page.getByLabel('Address for the AI app').inputValue();
     const app = new App(address, new URL('/index.php', page.url()).href);
     await page.goto(await app.start(name));
@@ -51,7 +51,7 @@ test('an AI app makes an element, a person approves it and uses it', async ({
     // In the look of the website, with the CSS of the draft.
     await expect(preview.locator(`.custom-${name}-items`)).toHaveCSS('display', 'grid');
     await expect(preview.locator('.is-highlighted')).toHaveCSS('border-left-color', 'rgb(11, 107, 97)');
-    await expect(preview.locator('.com-sfpagebuilder-page, body > div').first()).not.toHaveCSS('font-family', /Times/);
+    await expect(preview.locator('.com-bootcraft-page, body > div').first()).not.toHaveCSS('font-family', /Times/);
     await page.getByRole('button', { name: 'Approve' }).click();
     await expect(page.getByText('The element is approved, and pages can use it.').first()).toBeVisible();
   });
@@ -72,9 +72,9 @@ test('an AI app makes an element, a person approves it and uses it', async ({
 
     const id = new URL(page.url()).searchParams.get('id');
     const site = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
-    await site.goto(`${baseURL}/index.php?option=com_sfpagebuilder&view=page&tmpl=component&id=${id}`);
+    await site.goto(`${baseURL}/index.php?option=com_bootcraft&view=page&tmpl=component&id=${id}`);
     await expect(site.getByRole('heading', { name: 'Haircuts' })).toBeVisible();
-    const visible = await looks(site.locator('.com-sfpagebuilder-page'));
+    const visible = await looks(site.locator('.com-bootcraft-page'));
     expect(visible.length).toBeGreaterThan(5);
     await expect(async () => {
       expect((await looks(editor.wrapper)).map(({ look }) => look)).toEqual(visible.map(({ look }) => look));
@@ -86,7 +86,7 @@ test('an AI app makes an element, a person approves it and uses it', async ({
 
 test('nothing in the preview of a draft can run', async ({ administration, page }) => {
   await switchAiAccessOn(administration);
-  await page.goto('/administrator/index.php?option=com_sfpagebuilder&view=elements');
+  await page.goto('/administrator/index.php?option=com_bootcraft&view=elements');
   const definition = {
     type: `custom/evil-${Date.now()}`,
     version: 1,
@@ -106,7 +106,7 @@ test('nothing in the preview of a draft can run', async ({ administration, page 
     template: { tag: 'p', content: [{ text: 'text' }] },
   };
   const file = {
-    format: 'sf-page-builder-element',
+    format: 'bootcraft-element',
     formatVersion: 1,
     definition,
     css: '',
@@ -122,7 +122,7 @@ test('nothing in the preview of a draft can run', async ({ administration, page 
   const preview = page.frameLocator('iframe[title="Preview"]');
   await expect(preview.getByText('parent.document.title = 3')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Custom element: <img src=x' })).toBeVisible();
-  await expect(page).toHaveTitle(/^SF Page Builder: Custom element/);
+  await expect(page).toHaveTitle(/^Bootcraft: Custom element/);
   await page.getByRole('button', { name: 'Discard draft' }).click();
   await expect(page.getByText('The draft was discarded.')).toBeVisible();
 });

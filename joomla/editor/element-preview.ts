@@ -1,5 +1,5 @@
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
@@ -22,7 +22,7 @@ declare const Joomla: { getOptions(name: string): Options };
  * the screen, and opens no links.
  */
 async function start(container: HTMLElement): Promise<void> {
-  const { canvasUrl, bootstrapUrl, html, css } = Joomla.getOptions('com_sfpagebuilder.element-preview');
+  const { canvasUrl, bootstrapUrl, html, css } = Joomla.getOptions('com_bootcraft.element-preview');
   const styles = await readStyles(canvasUrl, bootstrapUrl);
   const page = document.implementation.createHTMLDocument();
   const set = (element: HTMLElement, attributes: Record<string, string>) =>
@@ -51,7 +51,7 @@ async function start(container: HTMLElement): Promise<void> {
   container.append(frame);
 }
 
-const container = document.getElementById('sfpb-element-preview');
+const container = document.getElementById('bootcraft-element-preview');
 
 if (container !== null) {
   void start(container);

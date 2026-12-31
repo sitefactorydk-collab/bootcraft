@@ -1,5 +1,5 @@
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
@@ -74,7 +74,7 @@ export function settingsForm(
     const isOpen = openGroups.get(name) ?? (i === 0 && rowsOf().length === 0);
     const element = h(
       'details',
-      { class: 'sfpb-group', open: isOpen, toggle: () => openGroups.set(name, element.open) },
+      { class: 'bootcraft-group', open: isOpen, toggle: () => openGroups.set(name, element.open) },
       h('summary', {}, title),
       ...rowsOf(name).map((row) => row.element),
     );
@@ -101,7 +101,7 @@ export function settingsForm(
  * The control for one setting, with its label and description. It calls onChange with the complete new value.
  */
 export function settingControl(setting: Setting, value: unknown, onChange: Change, tools: Tools): HTMLElement {
-  const help = h('p', { class: 'sfpb-help', id: uniqueId() }, setting.description);
+  const help = h('p', { class: 'bootcraft-help', id: uniqueId() }, setting.description);
 
   if (setting.control === 'table') {
     return tableControl(setting, value as Props[], onChange, tools, help);
@@ -112,7 +112,12 @@ export function settingControl(setting: Setting, value: unknown, onChange: Chang
   }
 
   if (!setting.responsive) {
-    return h('div', { class: 'sfpb-setting' }, field(setting, setting.title, value, onChange, tools, help.id), help);
+    return h(
+      'div',
+      { class: 'bootcraft-setting' },
+      field(setting, setting.title, value, onChange, tools, help.id),
+      help,
+    );
   }
 
   const values = { ...(value as Record<string, unknown>) };
@@ -127,7 +132,7 @@ export function settingControl(setting: Setting, value: unknown, onChange: Chang
 
   return h(
     'fieldset',
-    { class: 'sfpb-setting', 'aria-describedby': help.id },
+    { class: 'bootcraft-setting', 'aria-describedby': help.id },
     h('legend', {}, setting.title),
     field(setting, tools.translate('allScreens'), values[BASE], change(BASE), tools),
     h(
@@ -246,7 +251,7 @@ function text(
 /** Raw HTML. The tab key goes to the next field, as everywhere else. */
 function code(setting: Setting, label: string, value: string, onChange: Change, describedBy?: string): HTMLElement {
   const input = h('textarea', {
-    class: 'sfpb-code',
+    class: 'bootcraft-code',
     id: uniqueId(),
     rows: 12,
     maxlength: setting.maxLength,
@@ -307,9 +312,9 @@ export function integer(
 
   return h(
     'div',
-    { class: 'sfpb-field' },
-    h('label', { class: 'sfpb-label', for: input.id }, label),
-    h('div', { class: 'sfpb-slider' }, input, shown),
+    { class: 'bootcraft-field' },
+    h('label', { class: 'bootcraft-label', for: input.id }, label),
+    h('div', { class: 'bootcraft-slider' }, input, shown),
     error,
   );
 }
@@ -322,7 +327,7 @@ function checkbox(label: string, value: boolean, onChange: Change, describedBy?:
   });
   input.checked = value;
 
-  return h('label', { class: 'sfpb-check' }, input, label);
+  return h('label', { class: 'bootcraft-check' }, input, label);
 }
 
 /** Options are told apart by their position, because the values 1 and "1" are not the same. */
@@ -357,11 +362,11 @@ function buttons(setting: Setting, label: string, value: unknown, onChange: Chan
 
   return h(
     'div',
-    { class: 'sfpb-field', role: 'radiogroup', 'aria-labelledby': id, 'aria-describedby': describedBy },
-    h('span', { class: 'sfpb-label', id }, label),
+    { class: 'bootcraft-field', role: 'radiogroup', 'aria-labelledby': id, 'aria-describedby': describedBy },
+    h('span', { class: 'bootcraft-label', id }, label),
     h(
       'div',
-      { class: 'sfpb-buttons' },
+      { class: 'bootcraft-buttons' },
       ...(setting.options ?? []).map((option) =>
         h(
           'label',
@@ -460,7 +465,7 @@ export function color(
       onChange(picker.value);
     },
   });
-  const own = h('div', { class: 'sfpb-color' }, picker, input);
+  const own = h('div', { class: 'bootcraft-color' }, picker, input);
   const isGlobal = value.startsWith(GLOBAL);
 
   if (!isGlobal) {
@@ -471,11 +476,17 @@ export function color(
   const colors = design?.colors ?? [];
 
   if (colors.length === 0 && !isGlobal) {
-    return h('div', { class: 'sfpb-field' }, h('label', { class: 'sfpb-label', for: input.id }, label), own, error);
+    return h(
+      'div',
+      { class: 'bootcraft-field' },
+      h('label', { class: 'bootcraft-label', for: input.id }, label),
+      own,
+      error,
+    );
   }
 
   const valueOf = (chosen: string) => colors.find(({ id }) => chosen === `${GLOBAL}${id}`)?.value;
-  const swatch = h('span', { class: 'sfpb-swatch', 'aria-hidden': 'true' });
+  const swatch = h('span', { class: 'bootcraft-swatch', 'aria-hidden': 'true' });
   const choice = h(
     'select',
     {
@@ -511,9 +522,9 @@ export function color(
 
   return h(
     'div',
-    { class: 'sfpb-field' },
-    h('label', { class: 'sfpb-label', for: choice.id }, label),
-    h('div', { class: 'sfpb-color' }, swatch, choice),
+    { class: 'bootcraft-field' },
+    h('label', { class: 'bootcraft-label', for: choice.id }, label),
+    h('div', { class: 'bootcraft-color' }, swatch, choice),
     own,
     error,
   );
@@ -549,13 +560,13 @@ function list(setting: Setting, value: Props[], onChange: Change, tools: Tools, 
   const naming = settings.find((item) => item.type === 'text' && !item.responsive);
   const entries: Entry[] = [];
 
-  const items = h('ol', { class: 'sfpb-items' });
+  const items = h('ol', { class: 'bootcraft-items' });
   const add = h(
     'button',
     { type: 'button', click: () => insert(entries.length, defaults(settings)) },
     translate('addElement', itemTitle),
   );
-  const full = h('p', { class: 'sfpb-help', hidden: true }, translate('maxItems', String(max)));
+  const full = h('p', { class: 'bootcraft-help', hidden: true }, translate('maxItems', String(max)));
 
   function entry(props: Props): Entry {
     const action = (text: string, click: () => void) => h('button', { type: 'button', click }, text);
@@ -573,11 +584,11 @@ function list(setting: Setting, value: Props[], onChange: Change, tools: Tools, 
       down,
       element: h(
         'details',
-        { class: 'sfpb-item' },
+        { class: 'bootcraft-item' },
         h('summary', {}, title),
         h(
           'div',
-          { class: 'sfpb-actions' },
+          { class: 'bootcraft-actions' },
           up,
           down,
           action(translate('duplicate'), () => insert(entries.indexOf(made) + 1, structuredClone(made.value))),
@@ -660,7 +671,7 @@ function list(setting: Setting, value: Props[], onChange: Change, tools: Tools, 
 
   return h(
     'fieldset',
-    { class: 'sfpb-setting', 'aria-describedby': help.id },
+    { class: 'bootcraft-setting', 'aria-describedby': help.id },
     h('legend', {}, setting.title),
     help,
     items,
@@ -678,16 +689,18 @@ export function firstControl(container: HTMLElement): HTMLElement | undefined {
       return false;
     }
 
-    return control.closest('.sfpb-text-tools, [hidden]') === null && (closed === null || !container.contains(closed));
+    return (
+      control.closest('.bootcraft-text-tools, [hidden]') === null && (closed === null || !container.contains(closed))
+    );
   });
 }
 
 export function labelled(label: string, input: HTMLElement): HTMLElement {
-  return h('div', { class: 'sfpb-field' }, h('label', { class: 'sfpb-label', for: input.id }, label), input);
+  return h('div', { class: 'bootcraft-field' }, h('label', { class: 'bootcraft-label', for: input.id }, label), input);
 }
 
 export function errorText(): HTMLElement {
-  return h('p', { class: 'sfpb-error', id: uniqueId(), hidden: true });
+  return h('p', { class: 'bootcraft-error', id: uniqueId(), hidden: true });
 }
 
 export function showError(input: HTMLElement, error: HTMLElement, message: string): void {

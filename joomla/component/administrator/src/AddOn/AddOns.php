@@ -1,40 +1,40 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
-namespace Sitefactory\SFPageBuilder\Administrator\AddOn;
+namespace Sitefactory\Bootcraft\Administrator\AddOn;
 
 use Joomla\CMS\Application\CMSApplicationInterface;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Plugin\PluginHelper;
 use Joomla\CMS\WebAsset\WebAssetManager;
 use Joomla\Database\DatabaseInterface;
-use Sitefactory\SFPageBuilder\Administrator\Element\ElementRepository;
-use Sitefactory\SFPageBuilder\Elements\CustomElement;
-use Sitefactory\SFPageBuilder\Elements\Definition;
-use Sitefactory\SFPageBuilder\Elements\InvalidDefinition;
-use Sitefactory\SFPageBuilder\Elements\Page;
-use Sitefactory\SFPageBuilder\Elements\Registry;
-use Sitefactory\SFPageBuilder\Elements\Samples;
-use Sitefactory\SFPageBuilder\Renderer\ElementOutput;
-use Sitefactory\SFPageBuilder\Renderer\OutputProvider;
-use Sitefactory\SFPageBuilder\Renderer\PageRenderer;
+use Sitefactory\Bootcraft\Administrator\Element\ElementRepository;
+use Sitefactory\Bootcraft\Elements\CustomElement;
+use Sitefactory\Bootcraft\Elements\Definition;
+use Sitefactory\Bootcraft\Elements\InvalidDefinition;
+use Sitefactory\Bootcraft\Elements\Page;
+use Sitefactory\Bootcraft\Elements\Registry;
+use Sitefactory\Bootcraft\Elements\Samples;
+use Sitefactory\Bootcraft\Renderer\ElementOutput;
+use Sitefactory\Bootcraft\Renderer\OutputProvider;
+use Sitefactory\Bootcraft\Renderer\PageRenderer;
 use Throwable;
 
 defined('_JEXEC') or die;
 
 /**
- * The elements of this site: our own, those of the enabled plugins in the group "sfpagebuilder", and those that were
+ * The elements of this site: our own, those of the enabled plugins in the group "bootcraft", and those that were
  * made on the website and approved. docs/add-ons.md describes such a plugin. Its own PHP only runs when one of its
  * elements is shown.
  */
 final class AddOns implements OutputProvider
 {
-    public const GROUP = 'sfpagebuilder';
+    public const GROUP = 'bootcraft';
 
     private readonly Registry $registry;
 
@@ -64,7 +64,7 @@ final class AddOns implements OutputProvider
                 $this->registry->add($element->definition);
                 $this->custom[$type] = $element;
             } catch (InvalidDefinition $e) {
-                $this->problems[] = Text::sprintf('COM_SFPAGEBUILDER_ELEMENT_PROBLEM', $type, $e->getMessage());
+                $this->problems[] = Text::sprintf('COM_BOOTCRAFT_ELEMENT_PROBLEM', $type, $e->getMessage());
             }
         }
     }
@@ -121,7 +121,7 @@ final class AddOns implements OutputProvider
                     continue;
                 }
 
-                $name    = "sfpagebuilder.$type.$file";
+                $name    = "bootcraft.$type.$file";
                 $address = $this->folder($type) . "/$file";
                 $options = ['version' => (string) filemtime($path)];
 
@@ -141,7 +141,7 @@ final class AddOns implements OutputProvider
     private function useCustom(WebAssetManager $assets, string $type, bool $withScripts): void
     {
         $element = $this->custom[$type] ?? null;
-        $name    = ['name' => "sfpagebuilder.$type"];
+        $name    = ['name' => "bootcraft.$type"];
 
         if (($element->style ?? '') !== '') {
             $assets->addInlineStyle($element->style, $name);
@@ -198,7 +198,7 @@ final class AddOns implements OutputProvider
         // Only the name of the file, because the whole path is nobody's business.
         $place = basename($e->getFile()) . ':' . $e->getLine();
 
-        return Text::sprintf('COM_SFPAGEBUILDER_ADDON_OUTPUT_FAILED', $type, $e->getMessage() . " ($place)");
+        return Text::sprintf('COM_BOOTCRAFT_ADDON_OUTPUT_FAILED', $type, $e->getMessage() . " ($place)");
     }
 
     /**
@@ -218,7 +218,7 @@ final class AddOns implements OutputProvider
         $directory = self::path($name) . '/elements';
 
         if (!is_dir($directory)) {
-            $this->report($name, Text::_('COM_SFPAGEBUILDER_ADDON_NO_ELEMENTS'));
+            $this->report($name, Text::_('COM_BOOTCRAFT_ADDON_NO_ELEMENTS'));
 
             return;
         }
@@ -234,7 +234,7 @@ final class AddOns implements OutputProvider
             foreach ($this->files($definition) as [$kind, $file, $path]) {
                 if (!is_file($path)) {
                     $missing = 'media/' . $this->folder($type) . "/$kind/$file";
-                    $this->report($name, Text::sprintf('COM_SFPAGEBUILDER_ADDON_MISSING_FILE', $missing));
+                    $this->report($name, Text::sprintf('COM_BOOTCRAFT_ADDON_MISSING_FILE', $missing));
                 }
             }
         }
@@ -242,7 +242,7 @@ final class AddOns implements OutputProvider
 
     private function report(string $name, string $problem): void
     {
-        $this->problems[] = Text::sprintf('COM_SFPAGEBUILDER_ADDON_PROBLEM', $name, $problem);
+        $this->problems[] = Text::sprintf('COM_BOOTCRAFT_ADDON_PROBLEM', $name, $problem);
     }
 
     private function start(string $name): ?OutputProvider
@@ -280,7 +280,7 @@ final class AddOns implements OutputProvider
     {
         return isset($this->owners[$type])
             ? 'plg_' . self::GROUP . "_{$this->owners[$type]}"
-            : 'com_sfpagebuilder';
+            : 'com_bootcraft';
     }
 
     private static function path(string $name): string

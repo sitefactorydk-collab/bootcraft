@@ -1,5 +1,5 @@
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
@@ -29,7 +29,7 @@ const wait = () => new Promise((resolve) => setTimeout(resolve, 20));
 const button = (text: string) =>
   [...container.querySelectorAll('button')].filter((item) => item.textContent === text).at(-1) as HTMLButtonElement;
 const dialog = () => container.querySelector('dialog') as HTMLDialogElement;
-const message = () => container.querySelector('.sfpb-message')?.textContent;
+const message = () => container.querySelector('.bootcraft-message')?.textContent;
 
 async function press(text: string): Promise<void> {
   button(text).click();
@@ -102,7 +102,7 @@ describe('saving when somebody else works on the page', () => {
     expect(dialog().textContent).toContain('Anna saved this page on');
     await press('Keep editing');
     expect(textsOf(editor.getPage())).toEqual([['Mine']]);
-    expect(container.querySelector('.sfpb-status')?.textContent).toBe('Not saved');
+    expect(container.querySelector('.bootcraft-status')?.textContent).toBe('Not saved');
 
     // Nothing was decided, so the next time it is the same.
     void editor.save();
@@ -135,7 +135,7 @@ describe('saving when somebody else works on the page', () => {
     expect(save).toHaveBeenCalledTimes(2);
     expect(save.mock.calls[1]?.[1]).toBe('theirs');
     expect(textsOf(save.mock.calls[1]?.[0] as Page)).toEqual([['Mine']]);
-    expect(container.querySelector('.sfpb-status')?.textContent).toBe('Saved');
+    expect(container.querySelector('.bootcraft-status')?.textContent).toBe('Saved');
   });
 
   it('does not offer to replace what somebody is working on', async () => {
@@ -178,7 +178,7 @@ describe('versions', () => {
     expect(dialog()).toBeNull();
     expect(textsOf(editor.getPage())).toEqual([['Old', 'Older']]);
     expect(save).not.toHaveBeenCalled();
-    expect(container.querySelector('.sfpb-status')?.textContent).toBe('Changes not saved');
+    expect(container.querySelector('.bootcraft-status')?.textContent).toBe('Changes not saved');
     await press('Undo');
     expect(textsOf(editor.getPage())).toEqual([['New']]);
   });
@@ -229,7 +229,7 @@ describe('the library', () => {
   it('adds a copy with new ids after the selected section', async () => {
     const editor = await open([section(heading('A')), section(heading('B'))], { library: library() });
     button('Section: A')?.click();
-    [...container.querySelectorAll<HTMLElement>('.sfpb-content button')][0]?.click();
+    [...container.querySelectorAll<HTMLElement>('.bootcraft-content button')][0]?.click();
 
     for (let i = 0; i < 2; i++) {
       button('Saved sections and templates').click();
@@ -253,7 +253,7 @@ describe('the library', () => {
     await press('Add to page');
 
     expect(textsOf(editor.getPage())).toEqual([['One'], ['Two']]);
-    expect(container.querySelector<HTMLElement>('.sfpb-empty')?.hidden).toBe(true);
+    expect(container.querySelector<HTMLElement>('.bootcraft-empty')?.hidden).toBe(true);
     await press('Undo');
     expect(editor.getPage().root).toEqual([]);
   });
@@ -272,7 +272,7 @@ describe('the library', () => {
 
   it('saves the selected section with a name', async () => {
     const editor = await open([section(heading('Prices'))], { library: library() });
-    [...container.querySelectorAll<HTMLElement>('.sfpb-content button')][0]?.click();
+    [...container.querySelectorAll<HTMLElement>('.bootcraft-content button')][0]?.click();
     button('Save to library').click();
     const name = dialog().querySelector('input') as HTMLInputElement;
     expect(name.value).toBe('Prices');
@@ -285,7 +285,7 @@ describe('the library', () => {
 
     expect(add).toHaveBeenLastCalledWith('Price list', editor.getPage());
     expect(message()).toBe('Price list saved to the library');
-    [...container.querySelectorAll<HTMLElement>('.sfpb-content button')][0]?.click();
+    [...container.querySelectorAll<HTMLElement>('.bootcraft-content button')][0]?.click();
     expect(button('Save to library')).toBeUndefined();
   });
 

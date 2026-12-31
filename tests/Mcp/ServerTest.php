@@ -1,21 +1,21 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
 declare(strict_types=1);
 
-namespace Sitefactory\SFPageBuilder\Tests\Mcp;
+namespace Sitefactory\Bootcraft\Tests\Mcp;
 
 use PHPUnit\Framework\TestCase;
-use Sitefactory\SFPageBuilder\Elements\Registry;
-use Sitefactory\SFPageBuilder\Mcp\Access;
-use Sitefactory\SFPageBuilder\Mcp\Http\Request;
-use Sitefactory\SFPageBuilder\Mcp\Server;
-use Sitefactory\SFPageBuilder\Mcp\Tools;
+use Sitefactory\Bootcraft\Elements\Registry;
+use Sitefactory\Bootcraft\Mcp\Access;
+use Sitefactory\Bootcraft\Mcp\Http\Request;
+use Sitefactory\Bootcraft\Mcp\Server;
+use Sitefactory\Bootcraft\Mcp\Tools;
 use stdClass;
 
 /**

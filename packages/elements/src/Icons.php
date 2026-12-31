@@ -1,14 +1,14 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
 declare(strict_types=1);
 
-namespace Sitefactory\SFPageBuilder\Elements;
+namespace Sitefactory\Bootcraft\Elements;
 
 /**
  * The icons that pages can use. Pages store only the name, and the picture is drawn into the HTML, so visitors load

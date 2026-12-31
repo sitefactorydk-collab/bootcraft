@@ -1,18 +1,18 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
 declare(strict_types=1);
 
-namespace Sitefactory\SFPageBuilder\Mcp;
+namespace Sitefactory\Bootcraft\Mcp;
 
 use JsonException;
-use Sitefactory\SFPageBuilder\Mcp\Http\Request;
-use Sitefactory\SFPageBuilder\Mcp\Http\Response;
+use Sitefactory\Bootcraft\Mcp\Http\Request;
+use Sitefactory\Bootcraft\Mcp\Http\Response;
 use stdClass;
 
 /**
@@ -209,7 +209,7 @@ final class Server
      */
     private function info(): array
     {
-        return ['name' => 'sf-page-builder', 'title' => $this->name, 'version' => $this->version];
+        return ['name' => 'bootcraft', 'title' => $this->name, 'version' => $this->version];
     }
 
     /**

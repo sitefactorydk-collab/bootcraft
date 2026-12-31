@@ -21,8 +21,8 @@
     },
     "template": {
         "tag": "div",
-        "classes": ["sfpb-spacer"],
+        "classes": ["bootcraft-spacer"],
         "attributes": { "aria-hidden": "true" },
-        "variables": { "--sfpb-spacer-height": { "setting": "height", "unit": "px" } }
+        "variables": { "--bootcraft-spacer-height": { "setting": "height", "unit": "px" } }
     }
 }

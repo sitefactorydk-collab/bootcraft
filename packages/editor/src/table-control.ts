@@ -1,5 +1,5 @@
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
@@ -31,7 +31,7 @@ export function tableControl(
 
   const width = () => Math.max(0, ...rows.map((row) => row.length));
   const body = h('tbody');
-  const place = h('p', { class: 'sfpb-help', id: uniqueId() });
+  const place = h('p', { class: 'bootcraft-help', id: uniqueId() });
   const nameOf = (row: number, column: number) => translate('cell', String(row + 1), String(column + 1));
 
   /** Every row gets the same number of cells. An AI app may have made a page with others. */
@@ -184,14 +184,14 @@ export function tableControl(
 
   return h(
     'fieldset',
-    { class: 'sfpb-setting', 'aria-describedby': help.id },
+    { class: 'bootcraft-setting', 'aria-describedby': help.id },
     h('legend', {}, setting.title),
     help,
-    h('div', { class: 'sfpb-table' }, h('table', { role: 'presentation' }, body)),
+    h('div', { class: 'bootcraft-table' }, h('table', { role: 'presentation' }, body)),
     place,
     h(
       'div',
-      { class: 'sfpb-actions', role: 'group', 'aria-describedby': place.id },
+      { class: 'bootcraft-actions', role: 'group', 'aria-describedby': place.id },
       addRow,
       addColumn,
       deleteRow,

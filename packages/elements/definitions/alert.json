@@ -49,7 +49,7 @@
     "template": {
         "tag": "div",
         "if": { "any": [{ "setting": "title" }, { "setting": "text" }] },
-        "classes": ["alert", "sfpb-alert", { "setting": "color", "class": "alert-{value}" }],
+        "classes": ["alert", "bootcraft-alert", { "setting": "color", "class": "alert-{value}" }],
         "content": [
             { "icon": "icon" },
             {

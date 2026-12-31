@@ -1,48 +1,48 @@
-.sfpb-icon {
+.bootcraft-icon {
   vertical-align: -0.125em;
 }
 
-.sfpb-icon-box {
+.bootcraft-icon-box {
   display: inline-block;
-  font-size: var(--sfpb-icon-size);
+  font-size: var(--bootcraft-icon-size);
   line-height: 1;
 }
 
-.sfpb-icon-box a {
+.bootcraft-icon-box a {
   display: block;
   color: inherit;
 }
 
-.sfpb-icon-box .sfpb-icon {
+.bootcraft-icon-box .bootcraft-icon {
   display: block;
 }
 
 @media (min-width: 576px) {
-  .sfpb-icon-box {
-    font-size: var(--sfpb-icon-size-sm);
+  .bootcraft-icon-box {
+    font-size: var(--bootcraft-icon-size-sm);
   }
 }
 
 @media (min-width: 768px) {
-  .sfpb-icon-box {
-    font-size: var(--sfpb-icon-size-md);
+  .bootcraft-icon-box {
+    font-size: var(--bootcraft-icon-size-md);
   }
 }
 
 @media (min-width: 992px) {
-  .sfpb-icon-box {
-    font-size: var(--sfpb-icon-size-lg);
+  .bootcraft-icon-box {
+    font-size: var(--bootcraft-icon-size-lg);
   }
 }
 
 @media (min-width: 1200px) {
-  .sfpb-icon-box {
-    font-size: var(--sfpb-icon-size-xl);
+  .bootcraft-icon-box {
+    font-size: var(--bootcraft-icon-size-xl);
   }
 }
 
 @media (min-width: 1400px) {
-  .sfpb-icon-box {
-    font-size: var(--sfpb-icon-size-xxl);
+  .bootcraft-icon-box {
+    font-size: var(--bootcraft-icon-size-xxl);
   }
 }

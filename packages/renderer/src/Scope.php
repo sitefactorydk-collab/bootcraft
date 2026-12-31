@@ -1,16 +1,16 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
 declare(strict_types=1);
 
-namespace Sitefactory\SFPageBuilder\Renderer;
+namespace Sitefactory\Bootcraft\Renderer;
 
-use Sitefactory\SFPageBuilder\Elements\Setting\Setting;
+use Sitefactory\Bootcraft\Elements\Setting\Setting;
 
 /**
  * What a template can use at one place: the settings of the element, and inside a loop also those of the entry.
@@ -66,6 +66,6 @@ final class Scope
      */
     public static function idOf(string $elementId, string $name): string
     {
-        return "sfpb-$elementId-$name";
+        return "bootcraft-$elementId-$name";
     }
 }

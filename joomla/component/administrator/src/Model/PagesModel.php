@@ -1,12 +1,12 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
-namespace Sitefactory\SFPageBuilder\Administrator\Model;
+namespace Sitefactory\Bootcraft\Administrator\Model;
 
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\CMS\MVC\Model\ListModel;
@@ -23,7 +23,7 @@ class PagesModel extends ListModel
     /**
      * @var string
      */
-    protected $option = 'com_sfpagebuilder';
+    protected $option = 'com_bootcraft';
 
     public function __construct($config = [], ?MVCFactoryInterface $factory = null)
     {
@@ -77,7 +77,7 @@ class PagesModel extends ListModel
                 $db->quoteName('v.title', 'access_level'),
                 $db->quoteName('e.name', 'editor'),
             ])
-            ->from($db->quoteName('#__sfpagebuilder_pages', 'a'))
+            ->from($db->quoteName('#__bootcraft_pages', 'a'))
             ->leftJoin($db->quoteName('#__languages', 'l') . ' ON l.lang_code = a.language')
             ->leftJoin($db->quoteName('#__viewlevels', 'v') . ' ON v.id = a.access')
             ->leftJoin($db->quoteName('#__users', 'e') . ' ON e.id = a.checked_out');

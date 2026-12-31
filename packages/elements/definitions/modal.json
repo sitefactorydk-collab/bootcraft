@@ -93,7 +93,7 @@
     },
     "template": {
         "tag": "div",
-        "classes": ["sfpb-modal"],
+        "classes": ["bootcraft-modal"],
         "content": [
             {
                 "tag": "button",

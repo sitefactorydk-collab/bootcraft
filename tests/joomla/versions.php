@@ -6,7 +6,7 @@
  * install-cycle.sh runs this after pages.php, which has made the user "manager". By hand, on a test site only:
  * php tests/joomla/versions.php <site directory> <site address> <administrator password>
  *
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
@@ -15,7 +15,7 @@ declare(strict_types=1);
 
 require __DIR__ . '/site.php';
 
-const SECTIONS = '#__sfpagebuilder_sections';
+const SECTIONS = '#__bootcraft_sections';
 
 function heading(string $text): string
 {
@@ -27,14 +27,14 @@ function heading(string $text): string
  */
 function versions(int $id): int
 {
-    return (int) value('SELECT COUNT(*) FROM #__history WHERE item_id = ?', ["com_sfpagebuilder.page.$id"]);
+    return (int) value('SELECT COUNT(*) FROM #__history WHERE item_id = ?', ["com_bootcraft.page.$id"]);
 }
 
 function setVersions(int $isOn, int $limit): void
 {
     sql(
         "UPDATE #__extensions SET params = JSON_SET(params, '$.save_history', ?, '$.history_limit', ?)"
-            . " WHERE element = 'com_sfpagebuilder'",
+            . " WHERE element = 'com_bootcraft'",
         [$isOn, $limit]
     );
     clearCache();
@@ -48,7 +48,7 @@ $manager = new Browser($address);
 $rules   = [
     'core.manage' => [6 => 1], 'core.create' => [6 => 1], 'core.edit' => [6 => 1], 'core.delete' => [6 => 0],
 ];
-setRules('com_sfpagebuilder', $rules);
+setRules('com_bootcraft', $rules);
 $admin->logIn('admin', $password);
 $again->logIn('admin', $password);
 $manager->logIn('manager', $password);
@@ -83,13 +83,13 @@ closePage($admin, $id);
 check('what was saved without versions is kept before it is replaced', (int) value(
     "SELECT COUNT(*) FROM #__history WHERE item_id = ? AND save_date = '2026-01-02 03:04:05'"
         . " AND version_data LIKE '%Before 0.14%'",
-    ["com_sfpagebuilder.page.$id"]
+    ["com_bootcraft.page.$id"]
 ) === 1);
 
 save($admin, 0, ['title' => 'Another', 'content' => heading('Secret')]);
 $other   = newest();
-$foreign = value('SELECT version_id FROM #__history WHERE item_id = ?', ["com_sfpagebuilder.page.$other"]);
-setRules("com_sfpagebuilder.page.$other", ['core.edit' => [6 => 0]]);
+$foreign = value('SELECT version_id FROM #__history WHERE item_id = ?', ["com_bootcraft.page.$other"]);
+setRules("com_bootcraft.page.$other", ['core.edit' => [6 => 0]]);
 $mine    = editorOptions(openEditor($manager, $id))['token'];
 $answer  = callTask($manager, 'page.version', $mine, ['id' => $id, 'version' => $foreign]);
 check('a version belongs to its page', $manager->status === 404 && !has(json_encode($answer), 'Secret'));
@@ -119,7 +119,7 @@ foreach (['A', 'B', 'C', 'D'] as $text) {
 }
 check('only as many are kept as the options say', versions($id) === 3
     && (int) value("SELECT COUNT(*) FROM #__history WHERE item_id = ? AND version_data REGEXP 'Text [BCD]'", [
-        "com_sfpagebuilder.page.$id",
+        "com_bootcraft.page.$id",
     ]) === 3);
 setVersions(0, 3);
 $answer = saveContent($admin, $id, heading('E'));
@@ -133,7 +133,7 @@ check('and the editor knows', callTask(
 setVersions(1, 50);
 closePage($admin, $id);
 
-$admin->get('administrator/index.php?option=com_config&view=component&component=com_sfpagebuilder');
+$admin->get('administrator/index.php?option=com_config&view=component&component=com_bootcraft');
 check('the options open', $admin->status === 200);
 act($admin, 'trash', $other);
 act($admin, 'delete', $other);
@@ -144,7 +144,7 @@ $seen   = editorOptions(openEditor($admin, $id));
 $html   = openEditor($manager, $id);
 check('a page that somebody has open does not open for others', editorPage($html) === ''
     && has($html, 'Admin has been working on this page since'));
-$html   = $manager->get("administrator/index.php?option=com_sfpagebuilder&task=page.edit&id=$id");
+$html   = $manager->get("administrator/index.php?option=com_bootcraft&task=page.edit&id=$id");
 check('nor do its settings', !has($html, 'jform[title]') && has($html, 'Admin has been working on this page since'));
 
 // An administrator releases the page, and somebody else opens it.
@@ -157,7 +157,7 @@ check('whoever has lost the page cannot save it', $admin->status === 409
 closePage($admin, $id);
 check('nor release it by closing', (int) column($id, 'checked_out')
     === (int) value("SELECT id FROM #__users WHERE username = 'manager'"));
-$html = $admin->get("administrator/index.php?option=com_sfpagebuilder&view=page&layout=builder&tmpl=component&id=$id");
+$html = $admin->get("administrator/index.php?option=com_bootcraft&view=page&layout=builder&tmpl=component&id=$id");
 check('nor open it again', editorPage($html) === '');
 $answer = saveContent($manager, $id, heading('By manager'), $theirs['token'], $theirs['revision']);
 check('the other one can save', $answer['success'], json_encode($answer));
@@ -171,7 +171,7 @@ $answer = saveContent($admin, $id, heading('On purpose'), null, $answer['data'][
 check('it can be replaced on purpose', $answer['success'] && has((string) column($id, 'content'), 'On purpose'));
 check('and the replaced version is kept', (int) value(
     'SELECT COUNT(*) FROM #__history WHERE item_id = ? AND version_data LIKE ?',
-    ["com_sfpagebuilder.page.$id", '%By manager%']
+    ["com_bootcraft.page.$id", '%By manager%']
 ) === 1);
 
 $first  = editorOptions(openEditor($admin, $id));
@@ -196,7 +196,7 @@ foreach ([$admin, $again] as $i => $browser) {
 }
 $handles = curl_multi_init();
 foreach ([$admin, $again] as $i => $browser) {
-    curl_multi_add_handle($handles, $browser->prepare('administrator/index.php?option=com_sfpagebuilder&format=json', [
+    curl_multi_add_handle($handles, $browser->prepare('administrator/index.php?option=com_bootcraft&format=json', [
         'task' => 'page.saveContent', 'id' => $id, 'content' => heading("Moment $i"), $tokens[$i]['token'] => 1,
         'revision' => $tokens[$i]['revision'],
     ]));
@@ -215,7 +215,7 @@ check('of two at the same moment, only one is saved', $statuses === [200, 409], 
 closePage($admin, $id);
 
 echo "Settings\n";
-$edit = "administrator/index.php?option=com_sfpagebuilder&task=page.edit&id=$id";
+$edit = "administrator/index.php?option=com_bootcraft&task=page.edit&id=$id";
 $form = static function (string $html): array {
     preg_match('/name="jform\[seenSettings\]"[^>]*value="([^"]*)"/', $html, $seen);
     preg_match('/name="([0-9a-f]{32})" value="1"/', $html, $token);
@@ -223,7 +223,7 @@ $form = static function (string $html): array {
     return [$seen[1] ?? '', $token[1] ?? ''];
 };
 $send = static fn (Browser $browser, array $form, string $title): string => $browser->post(
-    "administrator/index.php?option=com_sfpagebuilder&layout=edit&id=$id",
+    "administrator/index.php?option=com_bootcraft&layout=edit&id=$id",
     ['jform' => ['id' => $id, 'title' => $title, 'alias' => 'versions', 'published' => 1, 'access' => 1,
         'language' => '*', 'seenSettings' => $form[0]], 'task' => 'page.apply', $form[1] => 1]
 );
@@ -278,12 +278,12 @@ callTask($manager, 'library.add', $mine, ['title' => 'Own', 'content' => heading
 $own = (int) value('SELECT MAX(id) FROM ' . SECTIONS);
 callTask($manager, 'library.remove', $mine, ['section' => $own]);
 check('own sections can be deleted', $own !== $first && value('SELECT COUNT(*) FROM ' . SECTIONS) == 1);
-setRules('com_sfpagebuilder', ['core.create' => [6 => 0]] + $rules);
+setRules('com_bootcraft', ['core.create' => [6 => 0]] + $rules);
 callTask($manager, 'library.add', $mine, ['title' => 'A', 'content' => heading('A')]);
 check('saving one needs the permission to create', $manager->status === 422);
 check('the editor does not offer it then', editorOptions(openEditor($manager, $id))['mayStore'] === false);
 closePage($manager, $id);
-setRules('com_sfpagebuilder', ['core.manage' => [6 => 1], 'core.create' => [6 => 0], 'core.edit' => [6 => 0],
+setRules('com_bootcraft', ['core.manage' => [6 => 1], 'core.create' => [6 => 0], 'core.edit' => [6 => 0],
     'core.edit.own' => [6 => 0]]);
 callTask($manager, 'library.section', $mine, ['section' => $first]);
 check('people who do not work on pages do not get them', $manager->status === 403);
@@ -302,5 +302,5 @@ foreach ($names as $name) {
 callTask($admin, 'library.template', $token, ['template' => '../definitions/text']);
 check('nothing else can be read', $admin->status === 422);
 
-setRules('com_sfpagebuilder', $rules);
+setRules('com_bootcraft', $rules);
 check('', true);

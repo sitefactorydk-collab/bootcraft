@@ -1,19 +1,19 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
 declare(strict_types=1);
 
-namespace Sitefactory\SFPageBuilder\Elements;
+namespace Sitefactory\Bootcraft\Elements;
 
-use Sitefactory\SFPageBuilder\Elements\Setting\ColorType;
-use Sitefactory\SFPageBuilder\Elements\Setting\EmbedType;
-use Sitefactory\SFPageBuilder\Elements\Setting\ListType;
-use Sitefactory\SFPageBuilder\Elements\Setting\Setting;
+use Sitefactory\Bootcraft\Elements\Setting\ColorType;
+use Sitefactory\Bootcraft\Elements\Setting\EmbedType;
+use Sitefactory\Bootcraft\Elements\Setting\ListType;
+use Sitefactory\Bootcraft\Elements\Setting\Setting;
 
 /**
  * Everything the visual editor needs to know about elements and the page format. The editor has no list of its own,

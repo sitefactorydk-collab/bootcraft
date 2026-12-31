@@ -1,21 +1,21 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
 declare(strict_types=1);
 
-namespace Sitefactory\SFPageBuilder\Tests\Mcp;
+namespace Sitefactory\Bootcraft\Tests\Mcp;
 
 use PHPUnit\Framework\TestCase;
-use Sitefactory\SFPageBuilder\Elements\Design;
-use Sitefactory\SFPageBuilder\Elements\Registry;
-use Sitefactory\SFPageBuilder\Mcp\Access;
-use Sitefactory\SFPageBuilder\Mcp\Refused;
-use Sitefactory\SFPageBuilder\Mcp\Tools;
+use Sitefactory\Bootcraft\Elements\Design;
+use Sitefactory\Bootcraft\Elements\Registry;
+use Sitefactory\Bootcraft\Mcp\Access;
+use Sitefactory\Bootcraft\Mcp\Refused;
+use Sitefactory\Bootcraft\Mcp\Tools;
 
 final class ToolsTest extends TestCase
 {

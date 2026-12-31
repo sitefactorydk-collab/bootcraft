@@ -1,5 +1,5 @@
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
@@ -7,7 +7,7 @@
 import type { Spot } from './template';
 
 /** Marks the place in the preview where somebody writes. */
-export const WRITING = 'data-sfpb-writing';
+export const WRITING = 'data-bootcraft-writing';
 
 /**
  * Makes the text of a setting in the preview editable. The caller draws the element again afterwards, which also

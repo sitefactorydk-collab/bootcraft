@@ -1,93 +1,93 @@
-.sfpb-image {
+.bootcraft-image {
   display: inline-block;
-  max-width: var(--sfpb-image-width);
+  max-width: var(--bootcraft-image-width);
   margin: 0 0 1rem;
   vertical-align: top;
 }
 
-.sfpb-image-stretch {
+.bootcraft-image-stretch {
   width: 100%;
 }
 
 /* The corners of the figure are also those of the image. */
-.sfpb-image a,
-.sfpb-image img {
+.bootcraft-image a,
+.bootcraft-image img {
   display: block;
   border-radius: inherit;
 }
 
-.sfpb-image img {
+.bootcraft-image img {
   max-width: 100%;
   height: auto;
 }
 
-.sfpb-image-stretch img {
+.bootcraft-image-stretch img {
   width: 100%;
 }
 
 /* A long caption must not make the figure wider than its image. */
-.sfpb-image figcaption {
+.bootcraft-image figcaption {
   width: 0;
   min-width: 100%;
   margin-top: 0.5rem;
 }
 
-.sfpb-image-1x1 img {
+.bootcraft-image-1x1 img {
   aspect-ratio: 1;
   object-fit: cover;
 }
 
-.sfpb-image-4x3 img {
+.bootcraft-image-4x3 img {
   aspect-ratio: 4 / 3;
   object-fit: cover;
 }
 
-.sfpb-image-3x2 img {
+.bootcraft-image-3x2 img {
   aspect-ratio: 3 / 2;
   object-fit: cover;
 }
 
-.sfpb-image-16x9 img {
+.bootcraft-image-16x9 img {
   aspect-ratio: 16 / 9;
   object-fit: cover;
 }
 
-.sfpb-image-21x9 img {
+.bootcraft-image-21x9 img {
   aspect-ratio: 21 / 9;
   object-fit: cover;
 }
 
-.sfpb-image-3x4 img {
+.bootcraft-image-3x4 img {
   aspect-ratio: 3 / 4;
   object-fit: cover;
 }
 
 @media (min-width: 576px) {
-  .sfpb-image {
-    max-width: var(--sfpb-image-width-sm);
+  .bootcraft-image {
+    max-width: var(--bootcraft-image-width-sm);
   }
 }
 
 @media (min-width: 768px) {
-  .sfpb-image {
-    max-width: var(--sfpb-image-width-md);
+  .bootcraft-image {
+    max-width: var(--bootcraft-image-width-md);
   }
 }
 
 @media (min-width: 992px) {
-  .sfpb-image {
-    max-width: var(--sfpb-image-width-lg);
+  .bootcraft-image {
+    max-width: var(--bootcraft-image-width-lg);
   }
 }
 
 @media (min-width: 1200px) {
-  .sfpb-image {
-    max-width: var(--sfpb-image-width-xl);
+  .bootcraft-image {
+    max-width: var(--bootcraft-image-width-xl);
   }
 }
 
 @media (min-width: 1400px) {
-  .sfpb-image {
-    max-width: var(--sfpb-image-width-xxl);
+  .bootcraft-image {
+    max-width: var(--bootcraft-image-width-xxl);
   }
 }

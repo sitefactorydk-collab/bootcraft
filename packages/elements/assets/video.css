@@ -1,8 +1,8 @@
-.sfpb-video {
+.bootcraft-video {
   margin: 0 0 1rem;
 }
 
-.sfpb-video-frame {
+.bootcraft-video-frame {
   display: block;
   position: relative;
   width: 100%;
@@ -12,38 +12,38 @@
   background: #000;
 }
 
-.sfpb-video figcaption {
+.bootcraft-video figcaption {
   margin-top: 0.5rem;
 }
 
-.sfpb-video-16x9 {
+.bootcraft-video-16x9 {
   aspect-ratio: 16 / 9;
 }
 
-.sfpb-video-4x3 {
+.bootcraft-video-4x3 {
   aspect-ratio: 4 / 3;
 }
 
-.sfpb-video-1x1 {
+.bootcraft-video-1x1 {
   aspect-ratio: 1;
 }
 
-.sfpb-video-21x9 {
+.bootcraft-video-21x9 {
   aspect-ratio: 21 / 9;
 }
 
-.sfpb-video-9x16 {
+.bootcraft-video-9x16 {
   max-width: 25rem;
   aspect-ratio: 9 / 16;
 }
 
 /* On small screens, the notice needs more space than the video, and the box grows with it. */
-.sfpb-video-consent {
+.bootcraft-video-consent {
   display: grid;
   place-items: center;
 }
 
-.sfpb-video-poster {
+.bootcraft-video-poster {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -51,7 +51,7 @@
   object-fit: cover;
 }
 
-.sfpb-video-notice {
+.bootcraft-video-notice {
   position: relative;
   max-width: 34rem;
   margin: 1rem;
@@ -61,11 +61,11 @@
   text-align: center;
 }
 
-.sfpb-video-notice p {
+.bootcraft-video-notice p {
   margin: 0 0 0.75rem;
 }
 
-.sfpb-video-notice a {
+.bootcraft-video-notice a {
   display: block;
   margin-top: 0.75rem;
   color: #fff;

@@ -1,5 +1,5 @@
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
@@ -18,7 +18,7 @@ export function tabs(label: string, items: Tab[], first = 0): HTMLElement[] {
     const id = uniqueId();
     const panel = h(
       'div',
-      { role: 'tabpanel', class: 'sfpb-tabpanel', id: uniqueId(), 'aria-labelledby': id },
+      { role: 'tabpanel', class: 'bootcraft-tabpanel', id: uniqueId(), 'aria-labelledby': id },
       ...content,
     );
     const tab = h(
@@ -58,7 +58,7 @@ export function tabs(label: string, items: Tab[], first = 0): HTMLElement[] {
   show(made[first]?.tab as HTMLElement);
 
   return [
-    h('div', { role: 'tablist', class: 'sfpb-tabs', 'aria-label': label }, ...made.map(({ tab }) => tab)),
+    h('div', { role: 'tablist', class: 'bootcraft-tabs', 'aria-label': label }, ...made.map(({ tab }) => tab)),
     ...made.map(({ panel }) => panel),
   ];
 }

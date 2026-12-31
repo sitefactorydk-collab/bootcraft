@@ -1,25 +1,25 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <config>
-    <fieldset name="display" label="COM_SFPAGEBUILDER_CONFIG_DISPLAY_LABEL">
+    <fieldset name="display" label="COM_BOOTCRAFT_CONFIG_DISPLAY_LABEL">
         <field
             name="load_bootstrap"
             type="list"
-            label="COM_SFPAGEBUILDER_CONFIG_BOOTSTRAP_LABEL"
-            description="COM_SFPAGEBUILDER_CONFIG_BOOTSTRAP_DESC"
+            label="COM_BOOTCRAFT_CONFIG_BOOTSTRAP_LABEL"
+            description="COM_BOOTCRAFT_CONFIG_BOOTSTRAP_DESC"
             default="auto"
             validate="options"
         >
-            <option value="auto">COM_SFPAGEBUILDER_CONFIG_BOOTSTRAP_AUTO</option>
-            <option value="always">COM_SFPAGEBUILDER_CONFIG_BOOTSTRAP_ALWAYS</option>
-            <option value="never">COM_SFPAGEBUILDER_CONFIG_BOOTSTRAP_NEVER</option>
+            <option value="auto">COM_BOOTCRAFT_CONFIG_BOOTSTRAP_AUTO</option>
+            <option value="always">COM_BOOTCRAFT_CONFIG_BOOTSTRAP_ALWAYS</option>
+            <option value="never">COM_BOOTCRAFT_CONFIG_BOOTSTRAP_NEVER</option>
         </field>
     </fieldset>
-    <fieldset name="versions" label="COM_SFPAGEBUILDER_CONFIG_VERSIONS_LABEL">
+    <fieldset name="versions" label="COM_BOOTCRAFT_CONFIG_VERSIONS_LABEL">
         <field
             name="save_history"
             type="radio"
             label="JGLOBAL_SAVE_HISTORY_OPTIONS_LABEL"
-            description="COM_SFPAGEBUILDER_CONFIG_VERSIONS_DESC"
+            description="COM_BOOTCRAFT_CONFIG_VERSIONS_DESC"
             layout="joomla.form.field.radio.switcher"
             default="1"
             filter="integer"
@@ -32,7 +32,7 @@
             name="history_limit"
             type="number"
             label="JGLOBAL_HISTORY_LIMIT_OPTIONS_LABEL"
-            description="COM_SFPAGEBUILDER_CONFIG_VERSIONS_LIMIT_DESC"
+            description="COM_BOOTCRAFT_CONFIG_VERSIONS_LIMIT_DESC"
             default="50"
             min="0"
             max="1000"
@@ -41,12 +41,12 @@
             showon="save_history:1"
         />
     </fieldset>
-    <fieldset name="ai" label="COM_SFPAGEBUILDER_CONFIG_AI_LABEL">
+    <fieldset name="ai" label="COM_BOOTCRAFT_CONFIG_AI_LABEL">
         <field
             name="ai_access"
             type="radio"
-            label="COM_SFPAGEBUILDER_CONFIG_AI_ACCESS_LABEL"
-            description="COM_SFPAGEBUILDER_CONFIG_AI_ACCESS_DESC"
+            label="COM_BOOTCRAFT_CONFIG_AI_ACCESS_LABEL"
+            description="COM_BOOTCRAFT_CONFIG_AI_ACCESS_DESC"
             layout="joomla.form.field.radio.switcher"
             default="0"
             filter="integer"
@@ -61,7 +61,7 @@
             name="rules"
             type="rules"
             label="JCONFIG_PERMISSIONS_LABEL"
-            component="com_sfpagebuilder"
+            component="com_bootcraft"
             filter="rules"
             validate="rules"
             section="component"

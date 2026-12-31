@@ -1,14 +1,14 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
 declare(strict_types=1);
 
-namespace Sitefactory\SFPageBuilder\Renderer;
+namespace Sitefactory\Bootcraft\Renderer;
 
 /**
  * Turns the stored address of an image or another file into the one that visitors get. A CMS uses this, because an

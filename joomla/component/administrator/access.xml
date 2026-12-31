@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<access component="com_sfpagebuilder">
+<access component="com_bootcraft">
     <section name="component">
         <action name="core.admin" title="JACTION_ADMIN"/>
         <action name="core.options" title="JACTION_OPTIONS"/>
@@ -11,33 +11,33 @@
         <action name="core.edit.own" title="JACTION_EDITOWN"/>
         <action
             name="design.edit"
-            title="COM_SFPAGEBUILDER_ACTION_DESIGN_EDIT"
-            description="COM_SFPAGEBUILDER_ACTION_DESIGN_EDIT_DESC"
+            title="COM_BOOTCRAFT_ACTION_DESIGN_EDIT"
+            description="COM_BOOTCRAFT_ACTION_DESIGN_EDIT_DESC"
         />
         <action
             name="html.edit"
-            title="COM_SFPAGEBUILDER_ACTION_HTML_EDIT"
-            description="COM_SFPAGEBUILDER_ACTION_HTML_EDIT_DESC"
+            title="COM_BOOTCRAFT_ACTION_HTML_EDIT"
+            description="COM_BOOTCRAFT_ACTION_HTML_EDIT_DESC"
         />
         <action
             name="ai.connect"
-            title="COM_SFPAGEBUILDER_ACTION_AI_CONNECT"
-            description="COM_SFPAGEBUILDER_ACTION_AI_CONNECT_DESC"
+            title="COM_BOOTCRAFT_ACTION_AI_CONNECT"
+            description="COM_BOOTCRAFT_ACTION_AI_CONNECT_DESC"
         />
         <action
             name="element.create"
-            title="COM_SFPAGEBUILDER_ACTION_ELEMENT_CREATE"
-            description="COM_SFPAGEBUILDER_ACTION_ELEMENT_CREATE_DESC"
+            title="COM_BOOTCRAFT_ACTION_ELEMENT_CREATE"
+            description="COM_BOOTCRAFT_ACTION_ELEMENT_CREATE_DESC"
         />
         <action
             name="element.approve"
-            title="COM_SFPAGEBUILDER_ACTION_ELEMENT_APPROVE"
-            description="COM_SFPAGEBUILDER_ACTION_ELEMENT_APPROVE_DESC"
+            title="COM_BOOTCRAFT_ACTION_ELEMENT_APPROVE"
+            description="COM_BOOTCRAFT_ACTION_ELEMENT_APPROVE_DESC"
         />
         <action
             name="custom.code"
-            title="COM_SFPAGEBUILDER_ACTION_CUSTOM_CODE"
-            description="COM_SFPAGEBUILDER_ACTION_CUSTOM_CODE_DESC"
+            title="COM_BOOTCRAFT_ACTION_CUSTOM_CODE"
+            description="COM_BOOTCRAFT_ACTION_CUSTOM_CODE_DESC"
         />
     </section>
     <section name="page">

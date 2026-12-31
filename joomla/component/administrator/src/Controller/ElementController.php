@@ -1,22 +1,22 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
-namespace Sitefactory\SFPageBuilder\Administrator\Controller;
+namespace Sitefactory\Bootcraft\Administrator\Controller;
 
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\BaseController;
 use Joomla\CMS\Router\Route;
 use Joomla\Database\DatabaseInterface;
-use Sitefactory\SFPageBuilder\Administrator\Element\ElementRepository;
-use Sitefactory\SFPageBuilder\Elements\CustomElement;
-use Sitefactory\SFPageBuilder\Elements\InvalidDefinition;
-use Sitefactory\SFPageBuilder\Mcp\Refused;
+use Sitefactory\Bootcraft\Administrator\Element\ElementRepository;
+use Sitefactory\Bootcraft\Elements\CustomElement;
+use Sitefactory\Bootcraft\Elements\InvalidDefinition;
+use Sitefactory\Bootcraft\Mcp\Refused;
 
 defined('_JEXEC') or die;
 
@@ -32,14 +32,14 @@ class ElementController extends BaseController
     /**
      * @var string
      */
-    protected $option = 'com_sfpagebuilder';
+    protected $option = 'com_bootcraft';
 
     public function approve(): void
     {
         $this->change(static function (ElementRepository $elements, string $type, string $revision): string {
             $elements->approve($type, $revision);
 
-            return 'COM_SFPAGEBUILDER_ELEMENT_WAS_APPROVED';
+            return 'COM_BOOTCRAFT_ELEMENT_WAS_APPROVED';
         }, true);
     }
 
@@ -48,7 +48,7 @@ class ElementController extends BaseController
         $this->change(static function (ElementRepository $elements, string $type, string $revision): string {
             $elements->removeDraft($type, $revision);
 
-            return 'COM_SFPAGEBUILDER_ELEMENT_WAS_DISCARDED';
+            return 'COM_BOOTCRAFT_ELEMENT_WAS_DISCARDED';
         });
     }
 
@@ -57,7 +57,7 @@ class ElementController extends BaseController
         $this->change(static function (ElementRepository $elements, string $type, string $revision): string {
             $elements->delete($type, $revision);
 
-            return 'COM_SFPAGEBUILDER_ELEMENT_WAS_DELETED';
+            return 'COM_BOOTCRAFT_ELEMENT_WAS_DELETED';
         });
     }
 
@@ -71,7 +71,7 @@ class ElementController extends BaseController
         try {
             $type   = $this->type();
             $record = $this->elements()->get($type) ?? throw new Refused(
-                Text::sprintf('COM_SFPAGEBUILDER_ELEMENT_ERROR_NOT_FOUND', $type)
+                Text::sprintf('COM_BOOTCRAFT_ELEMENT_ERROR_NOT_FOUND', $type)
             );
         } catch (Refused $e) {
             $this->refuse($e->getMessage());
@@ -108,7 +108,7 @@ class ElementController extends BaseController
             || !is_uploaded_file($path)
             || filesize($path) > self::MAX_FILE
         ) {
-            $this->refuse(Text::_('COM_SFPAGEBUILDER_ELEMENT_NO_FILE'));
+            $this->refuse(Text::_('COM_BOOTCRAFT_ELEMENT_NO_FILE'));
 
             return;
         }
@@ -119,7 +119,7 @@ class ElementController extends BaseController
             $record   = $elements->get($element->definition->type);
 
             if ($record?->draft !== null) {
-                throw new Refused(Text::sprintf('COM_SFPAGEBUILDER_ELEMENT_HAS_DRAFT', $record->type));
+                throw new Refused(Text::sprintf('COM_BOOTCRAFT_ELEMENT_HAS_DRAFT', $record->type));
             }
 
             $record = $elements->saveDraft($element, $record?->revision());
@@ -128,12 +128,12 @@ class ElementController extends BaseController
 
             return;
         } catch (InvalidDefinition $e) {
-            $this->refuse(Text::sprintf('COM_SFPAGEBUILDER_ELEMENT_ERROR_INVALID', $e->getMessage()));
+            $this->refuse(Text::sprintf('COM_BOOTCRAFT_ELEMENT_ERROR_INVALID', $e->getMessage()));
 
             return;
         }
 
-        $this->setMessage(Text::_('COM_SFPAGEBUILDER_ELEMENT_WAS_IMPORTED'));
+        $this->setMessage(Text::_('COM_BOOTCRAFT_ELEMENT_WAS_IMPORTED'));
         $this->setRedirect(self::url($record->type));
     }
 
@@ -178,7 +178,7 @@ class ElementController extends BaseController
 
     private static function url(?string $type = null): string
     {
-        return Route::_('index.php?option=com_sfpagebuilder&view=' . ($type === null
+        return Route::_('index.php?option=com_bootcraft&view=' . ($type === null
             ? 'elements'
             : 'element&name=' . ElementRepository::name($type)), false);
     }

@@ -1,12 +1,12 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
-namespace Sitefactory\SFPageBuilder\Administrator\Field;
+namespace Sitefactory\Bootcraft\Administrator\Field;
 
 use Joomla\CMS\Form\Field\ListField;
 use Joomla\CMS\HTML\HTMLHelper;
@@ -38,7 +38,7 @@ class PageField extends ListField
         $user  = $this->getCurrentUser();
         $query = $db->createQuery()
             ->select($db->quoteName(['id', 'title', 'published', 'language']))
-            ->from($db->quoteName('#__sfpagebuilder_pages'))
+            ->from($db->quoteName('#__bootcraft_pages'))
             ->order($db->quoteName(['title', 'id']));
 
         if (!$user->authorise('core.admin')) {

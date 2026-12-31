@@ -1,7 +1,7 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
@@ -13,9 +13,9 @@ use Joomla\CMS\Language\Multilanguage;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Router\Route;
-use Sitefactory\SFPageBuilder\Administrator\Controller\PageController;
+use Sitefactory\Bootcraft\Administrator\Controller\PageController;
 
-/** @var \Sitefactory\SFPageBuilder\Administrator\View\Pages\HtmlView $this */
+/** @var \Sitefactory\Bootcraft\Administrator\View\Pages\HtmlView $this */
 
 $this->getDocument()->getWebAssetManager()->useScript('table.columns')->useScript('multiselect');
 
@@ -23,12 +23,12 @@ $user      = $this->getCurrentUser();
 $ordering  = $this->escape($this->state->get('list.ordering'));
 $direction = $this->escape($this->state->get('list.direction'));
 $languages = Multilanguage::isEnabled();
-$editUrl   = 'index.php?option=com_sfpagebuilder&task=page.edit&id=';
+$editUrl   = 'index.php?option=com_bootcraft&task=page.edit&id=';
 $sort      = static fn (string $label, string $column): string
     => HTMLHelper::_('searchtools.sort', $label, $column, $direction, $ordering);
 ?>
 <form
-    action="<?php echo Route::_('index.php?option=com_sfpagebuilder&view=pages'); ?>"
+    action="<?php echo Route::_('index.php?option=com_bootcraft&view=pages'); ?>"
     method="post"
     name="adminForm"
     id="adminForm"
@@ -44,7 +44,7 @@ $sort      = static fn (string $label, string $column): string
         <?php else : ?>
             <table class="table" id="pageList">
                 <caption class="visually-hidden">
-                    <?php echo Text::_('COM_SFPAGEBUILDER_PAGES_TABLE_CAPTION'); ?>,
+                    <?php echo Text::_('COM_BOOTCRAFT_PAGES_TABLE_CAPTION'); ?>,
                     <span id="orderedBy"><?php echo Text::_('JGLOBAL_SORTED_BY'); ?> </span>,
                     <span id="filteredBy"><?php echo Text::_('JGLOBAL_FILTERED_BY'); ?></span>
                 </caption>
@@ -62,7 +62,7 @@ $sort      = static fn (string $label, string $column): string
                             </th>
                         <?php endif; ?>
                         <th scope="col" class="w-10 d-none d-lg-table-cell">
-                            <?php echo $sort('COM_SFPAGEBUILDER_HEADING_MODIFIED', 'a.modified'); ?>
+                            <?php echo $sort('COM_BOOTCRAFT_HEADING_MODIFIED', 'a.modified'); ?>
                         </th>
                         <th scope="col" class="w-5 d-none d-lg-table-cell">
                             <?php echo $sort('JGRID_HEADING_ID', 'a.id'); ?>
@@ -71,7 +71,7 @@ $sort      = static fn (string $label, string $column): string
                 </thead>
                 <tbody>
                     <?php foreach ($this->items as $i => $item) :
-                        $asset      = 'com_sfpagebuilder.page.' . (int) $item->id;
+                        $asset      = 'com_bootcraft.page.' . (int) $item->id;
                         $title      = $this->escape($item->title);
                         $canCheckin = $user->authorise('core.manage', 'com_checkin')
                             || !$item->checked_out
@@ -122,8 +122,8 @@ $sort      = static fn (string $label, string $column): string
                                     <a
                                         class="small"
                                         href="<?php echo Route::_(PageController::getEditorUrl((int) $item->id)); ?>"
-                                        aria-label="<?php echo Text::_('COM_SFPAGEBUILDER_LIST_BUILD') . " $title"; ?>"
-                                    ><?php echo Text::_('COM_SFPAGEBUILDER_LIST_BUILD'); ?></a>
+                                        aria-label="<?php echo Text::_('COM_BOOTCRAFT_LIST_BUILD') . " $title"; ?>"
+                                    ><?php echo Text::_('COM_BOOTCRAFT_LIST_BUILD'); ?></a>
                                 <?php endif; ?>
                             </th>
                             <td class="small d-none d-md-table-cell">

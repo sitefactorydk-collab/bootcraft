@@ -1,19 +1,19 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
 declare(strict_types=1);
 
-namespace Sitefactory\SFPageBuilder\Elements;
+namespace Sitefactory\Bootcraft\Elements;
 
 use JsonException;
-use Sitefactory\SFPageBuilder\Elements\Setting\ColorType;
-use Sitefactory\SFPageBuilder\Elements\Setting\FontType;
-use Sitefactory\SFPageBuilder\Elements\Setting\Setting;
+use Sitefactory\Bootcraft\Elements\Setting\ColorType;
+use Sitefactory\Bootcraft\Elements\Setting\FontType;
+use Sitefactory\Bootcraft\Elements\Setting\Setting;
 
 /**
  * The global colours and fonts of a website. Pages store only their ids, so a change here reaches every page at once.

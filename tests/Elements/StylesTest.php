@@ -1,26 +1,26 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
 declare(strict_types=1);
 
-namespace Sitefactory\SFPageBuilder\Tests\Elements;
+namespace Sitefactory\Bootcraft\Tests\Elements;
 
 use PHPUnit\Framework\TestCase;
-use Sitefactory\SFPageBuilder\Elements\Definition;
-use Sitefactory\SFPageBuilder\Elements\InvalidDefinition;
-use Sitefactory\SFPageBuilder\Elements\InvalidPage;
-use Sitefactory\SFPageBuilder\Elements\Page;
-use Sitefactory\SFPageBuilder\Elements\PageReader;
-use Sitefactory\SFPageBuilder\Elements\Problem;
-use Sitefactory\SFPageBuilder\Elements\Registry;
-use Sitefactory\SFPageBuilder\Elements\Setting\ChoiceType;
-use Sitefactory\SFPageBuilder\Elements\Styles;
-use Sitefactory\SFPageBuilder\Renderer\PageRenderer;
+use Sitefactory\Bootcraft\Elements\Definition;
+use Sitefactory\Bootcraft\Elements\InvalidDefinition;
+use Sitefactory\Bootcraft\Elements\InvalidPage;
+use Sitefactory\Bootcraft\Elements\Page;
+use Sitefactory\Bootcraft\Elements\PageReader;
+use Sitefactory\Bootcraft\Elements\Problem;
+use Sitefactory\Bootcraft\Elements\Registry;
+use Sitefactory\Bootcraft\Elements\Setting\ChoiceType;
+use Sitefactory\Bootcraft\Elements\Styles;
+use Sitefactory\Bootcraft\Renderer\PageRenderer;
 
 final class StylesTest extends TestCase
 {
@@ -169,7 +169,7 @@ final class StylesTest extends TestCase
         $style = Styles::builtIn()->all['textColor'];
 
         self::assertSame('', $style->css('red}</style>'));
-        self::assertSame('color:var(--sfpb-color-a-1)', $style->css('global:a-1'));
+        self::assertSame('color:var(--bootcraft-color-a-1)', $style->css('global:a-1'));
     }
 
     public function testColoursOfAddOnsCanBeGlobal(): void
@@ -192,7 +192,7 @@ final class StylesTest extends TestCase
         ]]]));
 
         self::assertStringContainsString(
-            '<div data-accent="var(--sfpb-color-brand)" style="--accent:var(--sfpb-color-brand);"></div>',
+            '<div data-accent="var(--bootcraft-color-brand)" style="--accent:var(--bootcraft-color-brand);"></div>',
             (new PageRenderer($registry))->render($page)
         );
     }

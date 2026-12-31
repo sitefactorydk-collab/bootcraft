@@ -1,20 +1,20 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
 declare(strict_types=1);
 
-namespace Sitefactory\SFPageBuilder\Tests\Elements;
+namespace Sitefactory\Bootcraft\Tests\Elements;
 
 use PHPUnit\Framework\TestCase;
-use Sitefactory\SFPageBuilder\Elements\CustomElement;
-use Sitefactory\SFPageBuilder\Elements\InvalidDefinition;
-use Sitefactory\SFPageBuilder\Elements\PageReader;
-use Sitefactory\SFPageBuilder\Elements\Registry;
+use Sitefactory\Bootcraft\Elements\CustomElement;
+use Sitefactory\Bootcraft\Elements\InvalidDefinition;
+use Sitefactory\Bootcraft\Elements\PageReader;
+use Sitefactory\Bootcraft\Elements\Registry;
 use stdClass;
 
 final class CustomElementTest extends TestCase
@@ -51,7 +51,7 @@ final class CustomElementTest extends TestCase
     public static function files(): array
     {
         $file = static fn (array $changes, array $definition = []): string => (string) json_encode($changes + [
-            'format' => 'sf-page-builder-element', 'formatVersion' => 1, 'css' => '', 'script' => '',
+            'format' => 'bootcraft-element', 'formatVersion' => 1, 'css' => '', 'script' => '',
             'definition' => $definition + self::design() + [
                 'type' => 'custom/x', 'version' => 1, 'group' => 'content', 'children' => [],
             ],
@@ -268,7 +268,7 @@ final class CustomElementTest extends TestCase
 
     public function testAddOnsCannotUseTheReservedName(): void
     {
-        $directory = sys_get_temp_dir() . '/sfpb-' . bin2hex(random_bytes(6));
+        $directory = sys_get_temp_dir() . '/bootcraft-' . bin2hex(random_bytes(6));
         mkdir($directory);
         file_put_contents("$directory/a.json", (string) json_encode(self::design() + [
             'type' => 'custom/x', 'version' => 1, 'group' => 'content', 'children' => [],

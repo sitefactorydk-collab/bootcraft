@@ -1,5 +1,5 @@
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
@@ -26,9 +26,9 @@ export async function changeDesign(
 ): Promise<{ design: Design; css: string } | null> {
   const { translate, schema } = tools;
   const values: Props = structuredClone({ ...design });
-  const alert = h('div', { role: 'alert', class: 'sfpb-error' });
+  const alert = h('div', { role: 'alert', class: 'bootcraft-error' });
   // Screen readers do not read what is behind the dialog.
-  const status = h('p', { role: 'status', class: 'sfpb-help' });
+  const status = h('p', { role: 'status', class: 'bootcraft-help' });
   let saved: { design: Design; css: string } | null = null;
 
   const store = async (): Promise<boolean> => {
@@ -51,7 +51,7 @@ export async function changeDesign(
     container,
     translate('colorsAndFonts'),
     [
-      h('p', { class: 'sfpb-help' }, translate('designHelp')),
+      h('p', { class: 'bootcraft-help' }, translate('designHelp')),
       // A global colour cannot refer to another one, so these controls do not get the list of them.
       ...settingsForm(schema.design, [], values, (name, value) => (values[name] = value), {
         ...tools,

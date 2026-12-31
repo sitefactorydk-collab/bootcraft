@@ -1,5 +1,5 @@
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
@@ -27,7 +27,7 @@ export function richTextControl(
   let selection: Range | null = null;
 
   const own = h('div', {
-    class: 'sfpb-text-area',
+    class: 'bootcraft-text-area',
     contenteditable: 'true',
     role: 'textbox',
     'aria-multiline': 'true',
@@ -159,7 +159,7 @@ export function richTextControl(
 
   const url = h('input', { type: 'text', inputmode: 'url', id: uniqueId(), autocomplete: 'off', spellcheck: 'false' });
   const newTab = h('input', { type: 'checkbox' });
-  const error = h('p', { class: 'sfpb-error', role: 'alert' });
+  const error = h('p', { class: 'bootcraft-error', role: 'alert' });
   const linkButton = h(
     'button',
     {
@@ -170,14 +170,14 @@ export function richTextControl(
     },
     translate('link'),
   );
-  const note = h('p', { class: 'sfpb-help', hidden: true }, translate('writingOnPage'));
+  const note = h('p', { class: 'bootcraft-help', hidden: true }, translate('writingOnPage'));
   const linkForm = h(
     'div',
-    { class: 'sfpb-link', hidden: true, keydown: onLinkKey },
-    h('label', { class: 'sfpb-label', for: url.id }, translate('linkUrl')),
+    { class: 'bootcraft-link', hidden: true, keydown: onLinkKey },
+    h('label', { class: 'bootcraft-label', for: url.id }, translate('linkUrl')),
     url,
     error,
-    h('label', { class: 'sfpb-check' }, newTab, translate('linkNewTab')),
+    h('label', { class: 'bootcraft-check' }, newTab, translate('linkNewTab')),
     h('button', { type: 'button', click: () => applyLink() }, translate('linkApply')),
     h('button', { type: 'button', click: () => removeLink() }, translate('linkRemove')),
   );
@@ -310,11 +310,11 @@ export function richTextControl(
 
   return h(
     'div',
-    { class: 'sfpb-field' },
-    h('span', { class: 'sfpb-label', id }, label),
+    { class: 'bootcraft-field' },
+    h('span', { class: 'bootcraft-label', id }, label),
     h(
       'div',
-      { class: 'sfpb-text-tools', role: 'group', 'aria-labelledby': id },
+      { class: 'bootcraft-text-tools', role: 'group', 'aria-labelledby': id },
       style,
       ...actions.map(({ button }) => button),
       linkButton,
@@ -366,7 +366,7 @@ function inParagraphs(area: HTMLElement): HTMLElement {
 
 /** Drawn by the style sheet, because screen readers get the name of the button. */
 function icon(text: string): HTMLElement {
-  return h('span', { class: 'sfpb-icon', 'data-icon': text });
+  return h('span', { class: 'bootcraft-icon', 'data-icon': text });
 }
 
 /** How much text there is before the cursor. 0 if the cursor is at the start of a line, or if text is selected. */

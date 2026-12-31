@@ -5,7 +5,7 @@
  *
  * build.php uses it. See docs/decisions/0018-update-server.md.
  *
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
@@ -61,7 +61,7 @@ function updateFeed(string $package, string $download, string $name, string $ver
 
     $add($update, 'name', $name);
     $add($update, 'description', "$name $version");
-    $add($update, 'element', 'pkg_sfpagebuilder');
+    $add($update, 'element', 'pkg_bootcraft');
     $add($update, 'type', 'package');
     $add($update, 'client', 'site');
     $add($update, 'version', $version);

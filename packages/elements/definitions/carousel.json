@@ -87,7 +87,7 @@
         "classes": [
             "carousel",
             "slide",
-            "sfpb-carousel",
+            "bootcraft-carousel",
             { "setting": "fade", "map": { "true": "carousel-fade", "false": "" } }
         ],
         "attributes": {
@@ -97,7 +97,7 @@
             "data-autoplay": { "setting": "autoplay", "map": { "true": "on", "false": "" } },
             "data-seconds": { "setting": "seconds" }
         },
-        "variables": { "--sfpb-carousel-height": { "setting": "height", "unit": "px" } },
+        "variables": { "--bootcraft-carousel-height": { "setting": "height", "unit": "px" } },
         "content": [
             {
                 "tag": "div",
@@ -107,12 +107,12 @@
             },
             {
                 "tag": "div",
-                "classes": ["sfpb-carousel-controls"],
+                "classes": ["bootcraft-carousel-controls"],
                 "content": [
                     {
                         "tag": "button",
                         "if": { "setting": "autoplay" },
-                        "classes": ["sfpb-carousel-button", "sfpb-carousel-play"],
+                        "classes": ["bootcraft-carousel-button", "bootcraft-carousel-play"],
                         "attributes": {
                             "aria-label": { "setting": "startLabel" },
                             "data-start": { "setting": "startLabel" },
@@ -121,7 +121,7 @@
                     },
                     {
                         "tag": "button",
-                        "classes": ["sfpb-carousel-button", "sfpb-carousel-previous"],
+                        "classes": ["bootcraft-carousel-button", "bootcraft-carousel-previous"],
                         "attributes": {
                             "data-bs-target": { "target": "carousel" },
                             "data-bs-slide": "prev",
@@ -135,7 +135,7 @@
                     },
                     {
                         "tag": "button",
-                        "classes": ["sfpb-carousel-button", "sfpb-carousel-next"],
+                        "classes": ["bootcraft-carousel-button", "bootcraft-carousel-next"],
                         "attributes": {
                             "data-bs-target": { "target": "carousel" },
                             "data-bs-slide": "next",

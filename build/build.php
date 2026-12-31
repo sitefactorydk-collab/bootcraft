@@ -15,7 +15,7 @@
  * If project.json has an "updateServer", it also writes updates.xml, which must be published at that address.
  * "downloads" is the folder that will hold the ZIP. The options for both are for tests.
  *
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
@@ -170,15 +170,15 @@ try {
         '{{DISPLAY_NAME}}'   => $project['displayName'],
         '{{UPDATE_SERVERS}}' => updateServers($updates, $project['displayName']),
     ];
-    $component = "$output/com_sfpagebuilder.zip";
-    $plugin    = "$output/plg_webservices_sfpagebuilder.zip";
-    $package   = "$output/pkg_sfpagebuilder-$version.zip";
+    $component = "$output/com_bootcraft.zip";
+    $plugin    = "$output/plg_webservices_bootcraft.zip";
+    $package   = "$output/pkg_bootcraft-$version.zip";
 
     createZip($component, ROOT . '/joomla/component', $markers, sharedFiles() + editorFiles());
-    createZip($plugin, ROOT . '/joomla/plugins/webservices/sfpagebuilder', $markers);
+    createZip($plugin, ROOT . '/joomla/plugins/webservices/bootcraft', $markers);
     createZip($package, ROOT . '/joomla/package', $markers, [
-        'packages/com_sfpagebuilder.zip'             => $component,
-        'packages/plg_webservices_sfpagebuilder.zip' => $plugin,
+        'packages/com_bootcraft.zip'             => $component,
+        'packages/plg_webservices_bootcraft.zip' => $plugin,
     ]);
 
     // Only the package is meant to be installed.

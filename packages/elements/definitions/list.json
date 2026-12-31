@@ -79,12 +79,12 @@
         "tag": { "setting": "marker", "map": { "number": "ol", "*": "ul" } },
         "if": { "setting": "items" },
         "classes": [
-            "sfpb-list",
+            "bootcraft-list",
             { "setting": "marker", "map": { "icon": "list-unstyled", "none": "list-unstyled", "*": "" } },
-            { "setting": "gap", "map": { "none": "", "*": "sfpb-list-{value}" } }
+            { "setting": "gap", "map": { "none": "", "*": "bootcraft-list-{value}" } }
         ],
         "attributes": { "role": "list" },
-        "variables": { "--sfpb-list-color": { "setting": "iconColor" } },
+        "variables": { "--bootcraft-list-color": { "setting": "iconColor" } },
         "content": [
             {
                 "each": "items",
@@ -92,7 +92,7 @@
                     {
                         "tag": "li",
                         "if": { "setting": "text" },
-                        "classes": [{ "setting": "marker", "map": { "icon": "sfpb-list-with-icon", "*": "" } }],
+                        "classes": [{ "setting": "marker", "map": { "icon": "bootcraft-list-with-icon", "*": "" } }],
                         "content": [
                             { "icon": "icon", "if": { "setting": "marker", "is": "icon" } },
                             { "tag": "a", "link": "link", "content": [{ "text": "text" }] }

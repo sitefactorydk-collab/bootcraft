@@ -1,25 +1,25 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
 declare(strict_types=1);
 
-namespace Sitefactory\SFPageBuilder\Tests\Build;
+namespace Sitefactory\Bootcraft\Tests\Build;
 
 use PHPUnit\Framework\TestCase;
-use Sitefactory\SFPageBuilder\Elements\EditorSchema;
-use Sitefactory\SFPageBuilder\Elements\Registry;
+use Sitefactory\Bootcraft\Elements\EditorSchema;
+use Sitefactory\Bootcraft\Elements\Registry;
 
 /**
  * Checks the files of the example add-on. tests/joomla/addons.php tests what it does.
  */
 final class ExampleAddOnTest extends TestCase
 {
-    private const FOLDER = __DIR__ . '/../../examples/joomla/plg_sfpagebuilder_examplefaq';
+    private const FOLDER = __DIR__ . '/../../examples/joomla/plg_bootcraft_examplefaq';
 
     public function testItsElementAndFilesAreComplete(): void
     {
@@ -63,12 +63,12 @@ final class ExampleAddOnTest extends TestCase
             if (str_starts_with($key, 'example/')) {
                 // As the page view in the administration does.
                 $words  = preg_replace(['/(?<=[a-z0-9])(?=[A-Z])/', '/[^A-Za-z0-9]+/'], '_', $key);
-                $keys[] = 'COM_SFPAGEBUILDER_ELEMENT_' . strtoupper((string) $words);
+                $keys[] = 'COM_BOOTCRAFT_ELEMENT_' . strtoupper((string) $words);
             }
 
             return $text;
         }))->toArray();
-        $texts = parse_ini_file(self::FOLDER . '/language/da-DK/plg_sfpagebuilder_examplefaq.ini');
+        $texts = parse_ini_file(self::FOLDER . '/language/da-DK/plg_bootcraft_examplefaq.ini');
 
         self::assertGreaterThan(50, count($keys));
         self::assertEqualsCanonicalizing($keys, array_keys($texts));

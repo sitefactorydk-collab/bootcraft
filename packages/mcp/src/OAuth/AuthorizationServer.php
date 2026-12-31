@@ -1,19 +1,19 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
 declare(strict_types=1);
 
-namespace Sitefactory\SFPageBuilder\Mcp\OAuth;
+namespace Sitefactory\Bootcraft\Mcp\OAuth;
 
-use Sitefactory\SFPageBuilder\Mcp\Access;
-use Sitefactory\SFPageBuilder\Mcp\Http\Request;
-use Sitefactory\SFPageBuilder\Mcp\Http\Response;
-use Sitefactory\SFPageBuilder\Mcp\Refused;
+use Sitefactory\Bootcraft\Mcp\Access;
+use Sitefactory\Bootcraft\Mcp\Http\Request;
+use Sitefactory\Bootcraft\Mcp\Http\Response;
+use Sitefactory\Bootcraft\Mcp\Refused;
 
 /**
  * Lets a user connect an AI app without copying any key: OAuth 2.1, as the Model Context Protocol describes it.

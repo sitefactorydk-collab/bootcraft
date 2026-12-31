@@ -1,5 +1,5 @@
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
@@ -58,9 +58,9 @@ test('fill in the FAQ with the keyboard', async ({ administration, page: tab }) 
   await keyboard.press('Enter');
   await expect(canvas.getByRole('heading', { name: 'Frequently asked questions' })).toBeVisible();
 
-  const category = panel.locator('.sfpb-item').first();
+  const category = panel.locator('.bootcraft-item').first();
   await expect(category).toHaveCSS('border-top-width', '1px');
-  await expect(panel.locator('.sfpb-group').last()).toHaveCSS('border-top-width', '1px');
+  await expect(panel.locator('.bootcraft-group').last()).toHaveCSS('border-top-width', '1px');
   await category.locator('summary').first().press('Enter');
   await expect(category.locator('summary').first()).toHaveCSS('margin-bottom', '0px');
   await category.getByLabel('Title').first().fill('Camping');
@@ -69,7 +69,7 @@ test('fill in the FAQ with the keyboard', async ({ administration, page: tab }) 
   await button('Add Question', category).focus();
   await keyboard.press('Enter');
   await keyboard.type('Can I bring a tent?');
-  const added = category.locator('.sfpb-item').last();
+  const added = category.locator('.bootcraft-item').last();
   await added.getByRole('textbox', { name: 'Answer' }).focus();
   await keyboard.type('Yes, of course.');
   await expect(canvas.locator('.examplefaq-text')).toHaveText(['How do I book?', 'Can I bring a tent?']);
@@ -88,7 +88,7 @@ test('fill in the FAQ with the keyboard', async ({ administration, page: tab }) 
 
   await panel.locator('summary', { hasText: 'Features' }).press('Enter');
   await panel.getByRole('slider', { name: 'Distance from the top' }).press('ArrowRight');
-  await expect(panel.locator('.sfpb-slider output')).toHaveText('51');
+  await expect(panel.locator('.bootcraft-slider output')).toHaveText('51');
 
   const saved = await editor.save();
   expect(saved.root[0]?.children[0]).toMatchObject({
@@ -125,7 +125,7 @@ test('the preview of the FAQ looks like the public page', async ({ administratio
   const id = new URL(tab.url()).searchParams.get('id');
   // Without the script of the add-on, because the preview does not run it either.
   const visitor = await browser.newContext({ locale: 'en-GB' });
-  await visitor.route('**/media/plg_sfpagebuilder_examplefaq/js/**', (route) =>
+  await visitor.route('**/media/plg_bootcraft_examplefaq/js/**', (route) =>
     route.fulfill({ contentType: 'text/javascript', body: '' }),
   );
   const site = await visitor.newPage();
@@ -136,8 +136,8 @@ test('the preview of the FAQ looks like the public page', async ({ administratio
   ] as const) {
     await editor.preview(device);
     await site.setViewportSize({ width, height: 900 });
-    await site.goto(`${baseURL}/index.php?option=com_sfpagebuilder&view=page&tmpl=component&id=${id}`);
-    const visible = await looks(site.locator('.com-sfpagebuilder-page'));
+    await site.goto(`${baseURL}/index.php?option=com_bootcraft&view=page&tmpl=component&id=${id}`);
+    const visible = await looks(site.locator('.com-bootcraft-page'));
     expect(visible.length).toBeGreaterThan(40);
     await expect(async () => {
       expect((await looks(editor.wrapper)).map(({ look }) => look)).toEqual(visible.map(({ look }) => look));
@@ -157,7 +157,7 @@ test('visitors open, search and link to questions', async ({ administration, pag
   const site = await visitor.newPage();
   const errors: Error[] = [];
   site.on('pageerror', (error) => errors.push(error));
-  const address = `${baseURL}/index.php?option=com_sfpagebuilder&view=page&id=${id}`;
+  const address = `${baseURL}/index.php?option=com_bootcraft&view=page&id=${id}`;
   await site.goto(address);
 
   const toggle = (name: string): Locator => site.getByRole('button', { name, exact: true });

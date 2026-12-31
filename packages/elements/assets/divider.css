@@ -1,63 +1,63 @@
-.sfpb-divider hr {
-  width: var(--sfpb-divider-width);
+.bootcraft-divider hr {
+  width: var(--bootcraft-divider-width);
   margin: 1rem 0;
   border: 0;
-  border-top: var(--sfpb-divider-size) solid var(--sfpb-divider-color, var(--bs-border-color, currentcolor));
+  border-top: var(--bootcraft-divider-size) solid var(--bootcraft-divider-color, var(--bs-border-color, currentcolor));
   background: none;
   color: inherit;
   opacity: 1;
 }
 
-.sfpb-divider .sfpb-divider-dashed {
+.bootcraft-divider .bootcraft-divider-dashed {
   border-top-style: dashed;
 }
 
-.sfpb-divider .sfpb-divider-dotted {
+.bootcraft-divider .bootcraft-divider-dotted {
   border-top-style: dotted;
 }
 
-.sfpb-divider .sfpb-divider-double {
+.bootcraft-divider .bootcraft-divider-double {
   border-top-style: double;
 }
 
-.sfpb-divider .sfpb-divider-start {
+.bootcraft-divider .bootcraft-divider-start {
   margin-inline-end: auto;
 }
 
-.sfpb-divider .sfpb-divider-center {
+.bootcraft-divider .bootcraft-divider-center {
   margin-inline: auto;
 }
 
-.sfpb-divider .sfpb-divider-end {
+.bootcraft-divider .bootcraft-divider-end {
   margin-inline-start: auto;
 }
 
 @media (min-width: 576px) {
-  .sfpb-divider hr {
-    width: var(--sfpb-divider-width-sm);
+  .bootcraft-divider hr {
+    width: var(--bootcraft-divider-width-sm);
   }
 }
 
 @media (min-width: 768px) {
-  .sfpb-divider hr {
-    width: var(--sfpb-divider-width-md);
+  .bootcraft-divider hr {
+    width: var(--bootcraft-divider-width-md);
   }
 }
 
 @media (min-width: 992px) {
-  .sfpb-divider hr {
-    width: var(--sfpb-divider-width-lg);
+  .bootcraft-divider hr {
+    width: var(--bootcraft-divider-width-lg);
   }
 }
 
 @media (min-width: 1200px) {
-  .sfpb-divider hr {
-    width: var(--sfpb-divider-width-xl);
+  .bootcraft-divider hr {
+    width: var(--bootcraft-divider-width-xl);
   }
 }
 
 @media (min-width: 1400px) {
-  .sfpb-divider hr {
-    width: var(--sfpb-divider-width-xxl);
+  .bootcraft-divider hr {
+    width: var(--bootcraft-divider-width-xxl);
   }
 }

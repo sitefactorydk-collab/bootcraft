@@ -61,18 +61,18 @@
     },
     "template": {
         "tag": "div",
-        "classes": ["sfpb-divider"],
+        "classes": ["bootcraft-divider"],
         "content": [
             {
                 "tag": "hr",
                 "classes": [
-                    { "setting": "line", "map": { "solid": "", "*": "sfpb-divider-{value}" } },
-                    { "setting": "align", "class": "sfpb-divider-{value}" }
+                    { "setting": "line", "map": { "solid": "", "*": "bootcraft-divider-{value}" } },
+                    { "setting": "align", "class": "bootcraft-divider-{value}" }
                 ],
                 "variables": {
-                    "--sfpb-divider-size": { "setting": "thickness", "unit": "px" },
-                    "--sfpb-divider-color": { "setting": "color" },
-                    "--sfpb-divider-width": { "setting": "width", "unit": "%" }
+                    "--bootcraft-divider-size": { "setting": "thickness", "unit": "px" },
+                    "--bootcraft-divider-color": { "setting": "color" },
+                    "--bootcraft-divider-width": { "setting": "width", "unit": "%" }
                 }
             }
         ]

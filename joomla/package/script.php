@@ -1,7 +1,7 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
@@ -13,7 +13,7 @@ use Joomla\CMS\Installer\InstallerScript;
 /**
  * Stops the installation on unsupported PHP or Joomla versions, and stops downgrades.
  */
-class Pkg_SfpagebuilderInstallerScript extends InstallerScript
+class Pkg_BootcraftInstallerScript extends InstallerScript
 {
     protected $minimumPhp = '8.1';
 

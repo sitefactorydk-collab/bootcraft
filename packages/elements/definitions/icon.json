@@ -61,8 +61,8 @@
             {
                 "tag": "span",
                 "styles": true,
-                "classes": ["sfpb-icon-box"],
-                "variables": { "--sfpb-icon-size": { "setting": "size", "unit": "px" } },
+                "classes": ["bootcraft-icon-box"],
+                "variables": { "--bootcraft-icon-size": { "setting": "size", "unit": "px" } },
                 "content": [
                     {
                         "tag": "a",

@@ -1,12 +1,12 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
-namespace Sitefactory\SFPageBuilder\Administrator\View\Element;
+namespace Sitefactory\Bootcraft\Administrator\View\Element;
 
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
@@ -15,14 +15,14 @@ use Joomla\CMS\Toolbar\ToolbarHelper;
 use Joomla\CMS\Uri\Uri;
 use Joomla\Database\DatabaseInterface;
 use RuntimeException;
-use Sitefactory\SFPageBuilder\Administrator\Element\ElementRepository;
-use Sitefactory\SFPageBuilder\Administrator\Extension\SFPageBuilderComponent;
-use Sitefactory\SFPageBuilder\Elements\CustomElement;
-use Sitefactory\SFPageBuilder\Elements\Page;
-use Sitefactory\SFPageBuilder\Elements\Samples;
-use Sitefactory\SFPageBuilder\Mcp\ElementRecord;
-use Sitefactory\SFPageBuilder\Mcp\Refused;
-use Sitefactory\SFPageBuilder\Site\Service\SiteLinks;
+use Sitefactory\Bootcraft\Administrator\Element\ElementRepository;
+use Sitefactory\Bootcraft\Administrator\Extension\BootcraftComponent;
+use Sitefactory\Bootcraft\Elements\CustomElement;
+use Sitefactory\Bootcraft\Elements\Page;
+use Sitefactory\Bootcraft\Elements\Samples;
+use Sitefactory\Bootcraft\Mcp\ElementRecord;
+use Sitefactory\Bootcraft\Mcp\Refused;
+use Sitefactory\Bootcraft\Site\Service\SiteLinks;
 
 defined('_JEXEC') or die;
 
@@ -60,7 +60,7 @@ class HtmlView extends BaseHtmlView
 
         try {
             $this->record = $elements->get($type) ?? throw new Refused(
-                Text::sprintf('COM_SFPAGEBUILDER_ELEMENT_ERROR_NOT_FOUND', $type)
+                Text::sprintf('COM_BOOTCRAFT_ELEMENT_ERROR_NOT_FOUND', $type)
             );
         } catch (Refused $e) {
             // Joomla escapes it.
@@ -87,10 +87,10 @@ class HtmlView extends BaseHtmlView
 
         $this->preparePreview();
 
-        $title = Text::sprintf('COM_SFPAGEBUILDER_ELEMENT_TITLE', $this->record->newest()->definition->title);
-        ToolbarHelper::title(Text::_('COM_SFPAGEBUILDER') . ': ' . $this->escape($title), 'cubes');
+        $title = Text::sprintf('COM_BOOTCRAFT_ELEMENT_TITLE', $this->record->newest()->definition->title);
+        ToolbarHelper::title(Text::_('COM_BOOTCRAFT') . ': ' . $this->escape($title), 'cubes');
         $this->getDocument()->getToolbar()
-            ->back('JTOOLBAR_BACK', 'index.php?option=com_sfpagebuilder&view=elements');
+            ->back('JTOOLBAR_BACK', 'index.php?option=com_bootcraft&view=elements');
 
         parent::display($tpl);
     }
@@ -100,18 +100,18 @@ class HtmlView extends BaseHtmlView
      */
     private function preparePreview(): void
     {
-        /** @var SFPageBuilderComponent $component */
-        $component = Factory::getApplication()->bootComponent('com_sfpagebuilder');
+        /** @var BootcraftComponent $component */
+        $component = Factory::getApplication()->bootComponent('com_bootcraft');
         $newest    = $this->record->newest();
         $registry  = $component->getElements()->with($newest->definition);
         $renderer  = $component->getRenderer(new SiteLinks())->with($registry);
 
         $assets = $this->getDocument()->getWebAssetManager();
-        $assets->getRegistry()->addExtensionRegistryFile('com_sfpagebuilder');
-        $assets->useScript('com_sfpagebuilder.element-preview');
+        $assets->getRegistry()->addExtensionRegistryFile('com_bootcraft');
+        $assets->useScript('com_bootcraft.element-preview');
 
-        $this->getDocument()->addScriptOptions('com_sfpagebuilder.element-preview', [
-            'canvasUrl'    => Uri::root() . 'index.php?option=com_sfpagebuilder&view=canvas&tmpl=component',
+        $this->getDocument()->addScriptOptions('com_bootcraft.element-preview', [
+            'canvasUrl'    => Uri::root() . 'index.php?option=com_bootcraft&view=canvas&tmpl=component',
             'bootstrapUrl' => Uri::root() . 'media/vendor/bootstrap/css/bootstrap.min.css',
             'html'         => $renderer->render(new Page([Samples::example($newest->definition)])),
             'css'          => $newest->style,
@@ -124,9 +124,9 @@ class HtmlView extends BaseHtmlView
     private static function texts(CustomElement $element): array
     {
         return [
-            'COM_SFPAGEBUILDER_ELEMENT_PART_SCRIPT'     => $element->script,
-            'COM_SFPAGEBUILDER_ELEMENT_PART_CSS'        => $element->style,
-            'COM_SFPAGEBUILDER_ELEMENT_PART_DEFINITION' => (string) json_encode(
+            'COM_BOOTCRAFT_ELEMENT_PART_SCRIPT'     => $element->script,
+            'COM_BOOTCRAFT_ELEMENT_PART_CSS'        => $element->style,
+            'COM_BOOTCRAFT_ELEMENT_PART_DEFINITION' => (string) json_encode(
                 $element->data,
                 JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE
             ),

@@ -46,11 +46,11 @@
     "template": {
         "tag": "div",
         "if": { "setting": "number" },
-        "classes": ["sfpb-counter", { "setting": "align", "class": "text{infix}-{value}", "omitBase": "start" }],
+        "classes": ["bootcraft-counter", { "setting": "align", "class": "text{infix}-{value}", "omitBase": "start" }],
         "content": [
             {
                 "tag": "p",
-                "classes": ["sfpb-counter-number"],
+                "classes": ["bootcraft-counter-number"],
                 "attributes": { "data-count": { "setting": "animate", "map": { "true": "up", "false": "" } } },
                 "content": [{ "text": "number" }]
             },

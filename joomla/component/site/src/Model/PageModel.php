@@ -1,12 +1,12 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
-namespace Sitefactory\SFPageBuilder\Site\Model;
+namespace Sitefactory\Bootcraft\Site\Model;
 
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
@@ -24,7 +24,7 @@ class PageModel extends ItemModel
     /**
      * @var string
      */
-    protected $option = 'com_sfpagebuilder';
+    protected $option = 'com_bootcraft';
 
     /** @var array<int, object> */
     private array $pages = [];
@@ -47,7 +47,7 @@ class PageModel extends ItemModel
         $page = $this->pages[$id] ??= $this->load($id);
 
         if (!$this->isPublished($page) && !$this->canEdit($page)) {
-            throw new ResourceNotFound(Text::_('COM_SFPAGEBUILDER_ERROR_PAGE_NOT_FOUND'), 404);
+            throw new ResourceNotFound(Text::_('COM_BOOTCRAFT_ERROR_PAGE_NOT_FOUND'), 404);
         }
 
         return $page;
@@ -61,12 +61,12 @@ class PageModel extends ItemModel
                 'id', 'title', 'alias', 'content', 'published', 'access', 'language', 'metadesc', 'robots',
                 'publish_up', 'publish_down', 'created_by',
             ]))
-            ->from($db->quoteName('#__sfpagebuilder_pages'))
+            ->from($db->quoteName('#__bootcraft_pages'))
             ->where($db->quoteName('id') . ' = :id')
             ->bind(':id', $id, ParameterType::INTEGER);
 
         return $db->setQuery($query)->loadObject()
-            ?? throw new ResourceNotFound(Text::_('COM_SFPAGEBUILDER_ERROR_PAGE_NOT_FOUND'), 404);
+            ?? throw new ResourceNotFound(Text::_('COM_BOOTCRAFT_ERROR_PAGE_NOT_FOUND'), 404);
     }
 
     private function isPublished(object $page): bool
@@ -81,7 +81,7 @@ class PageModel extends ItemModel
     private function canEdit(object $page): bool
     {
         $user  = $this->getCurrentUser();
-        $asset = 'com_sfpagebuilder.page.' . (int) $page->id;
+        $asset = 'com_bootcraft.page.' . (int) $page->id;
 
         return (int) $page->published !== -2 && !$user->guest && (
             $user->authorise('core.edit', $asset)

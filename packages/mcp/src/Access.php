@@ -1,14 +1,14 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
 declare(strict_types=1);
 
-namespace Sitefactory\SFPageBuilder\Mcp;
+namespace Sitefactory\Bootcraft\Mcp;
 
 /**
  * What a user lets an AI assistant do. Each level includes the ones before it. The permissions of the user in the CMS

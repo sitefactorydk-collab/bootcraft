@@ -1,18 +1,18 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
-namespace Sitefactory\SFPageBuilder\Administrator\Ai;
+namespace Sitefactory\Bootcraft\Administrator\Ai;
 
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
-use Sitefactory\SFPageBuilder\Mcp\OAuth\Connection;
-use Sitefactory\SFPageBuilder\Mcp\OAuth\Connections;
-use Sitefactory\SFPageBuilder\Mcp\OAuth\Key;
+use Sitefactory\Bootcraft\Mcp\OAuth\Connection;
+use Sitefactory\Bootcraft\Mcp\OAuth\Connections;
+use Sitefactory\Bootcraft\Mcp\OAuth\Key;
 
 defined('_JEXEC') or die;
 
@@ -21,9 +21,9 @@ defined('_JEXEC') or die;
  */
 final class ConnectionStore implements Connections
 {
-    private const CONNECTIONS = '#__sfpagebuilder_connections';
+    private const CONNECTIONS = '#__bootcraft_connections';
 
-    private const KEYS = '#__sfpagebuilder_keys';
+    private const KEYS = '#__bootcraft_keys';
 
     /** The time of the last use is only written this often. */
     private const TOUCH_INTERVAL = 60;

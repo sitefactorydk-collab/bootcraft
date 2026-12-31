@@ -1,21 +1,21 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
 declare(strict_types=1);
 
-namespace Sitefactory\SFPageBuilder\Elements;
+namespace Sitefactory\Bootcraft\Elements;
 
-use Sitefactory\SFPageBuilder\Elements\Setting\ChoiceType;
-use Sitefactory\SFPageBuilder\Elements\Setting\ColorType;
-use Sitefactory\SFPageBuilder\Elements\Setting\FontType;
-use Sitefactory\SFPageBuilder\Elements\Setting\ImageAddressType;
-use Sitefactory\SFPageBuilder\Elements\Setting\IntegerType;
-use Sitefactory\SFPageBuilder\Elements\Setting\SettingType;
+use Sitefactory\Bootcraft\Elements\Setting\ChoiceType;
+use Sitefactory\Bootcraft\Elements\Setting\ColorType;
+use Sitefactory\Bootcraft\Elements\Setting\FontType;
+use Sitefactory\Bootcraft\Elements\Setting\ImageAddressType;
+use Sitefactory\Bootcraft\Elements\Setting\IntegerType;
+use Sitefactory\Bootcraft\Elements\Setting\SettingType;
 
 /**
  * One thing about the look of an element, such as the space above it. Every element can have it, and every screen

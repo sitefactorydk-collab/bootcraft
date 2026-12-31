@@ -1,5 +1,5 @@
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
@@ -75,13 +75,13 @@ class Shell implements PageEditor {
   private isSaving = false;
   private readonly richText: RichText;
 
-  private readonly canvas = h('div', { class: 'sfpb-canvas' });
+  private readonly canvas = h('div', { class: 'bootcraft-canvas' });
   private readonly emptyHint: HTMLElement;
   private readonly history: History;
   private readonly tree: LayerTree;
-  private readonly status = h('p', { class: 'sfpb-status', role: 'status' });
-  private readonly message = h('p', { class: 'sfpb-message', role: 'status' });
-  private readonly alert = h('div', { class: 'sfpb-alert', role: 'alert' });
+  private readonly status = h('p', { class: 'bootcraft-status', role: 'status' });
+  private readonly message = h('p', { class: 'bootcraft-message', role: 'status' });
+  private readonly alert = h('div', { class: 'bootcraft-alert', role: 'alert' });
   private readonly saveButton: HTMLButtonElement;
   private readonly undoButton: HTMLButtonElement;
   private readonly redoButton: HTMLButtonElement;
@@ -102,15 +102,15 @@ class Shell implements PageEditor {
     this.richText = new RichText(elements.schema);
     this.emptyHint = h(
       'div',
-      { class: 'sfpb-empty', hidden: true },
+      { class: 'bootcraft-empty', hidden: true },
       h('p', {}, host.translate('emptyPage')),
       this.libraryButton('startWithTemplate', true),
     );
     this.history = new History(saved);
-    this.saveButton = this.button('save', { class: 'sfpb-primary' });
+    this.saveButton = this.button('save', { class: 'bootcraft-primary' });
     this.undoButton = this.button('undo');
     this.redoButton = this.button('redo');
-    this.panel = h('div', { class: 'sfpb-panel' });
+    this.panel = h('div', { class: 'bootcraft-panel' });
     this.deviceSelect = this.devices();
     this.tree = new LayerTree(host.translate('layers'), {
       root: () => this.wrapper,
@@ -130,7 +130,7 @@ class Shell implements PageEditor {
     });
     this.side = h(
       'section',
-      { class: 'sfpb-side', 'aria-label': host.translate('elements') },
+      { class: 'bootcraft-side', 'aria-label': host.translate('elements') },
       ...tabs(host.translate('elements'), [
         {
           title: host.translate('elements'),
@@ -146,7 +146,7 @@ class Shell implements PageEditor {
         },
         {
           title: host.translate('layers'),
-          content: [h('p', { class: 'sfpb-help' }, host.translate('layersHelp')), this.tree.element],
+          content: [h('p', { class: 'bootcraft-help' }, host.translate('layersHelp')), this.tree.element],
           onShow: () => this.selected && this.tree.render(),
         },
       ]),
@@ -156,7 +156,7 @@ class Shell implements PageEditor {
   async start(): Promise<void> {
     const { translate } = this.host;
 
-    this.container.classList.add('sfpb');
+    this.container.classList.add('bootcraft');
     // Nothing can be added before the canvas is there.
     this.container.inert = true;
     this.container.replaceChildren(
@@ -164,16 +164,16 @@ class Shell implements PageEditor {
       this.alert,
       h(
         'div',
-        { class: 'sfpb-main' },
+        { class: 'bootcraft-main' },
         this.side,
         h(
           'main',
-          { class: 'sfpb-stage', 'aria-label': translate('canvas') },
+          { class: 'bootcraft-stage', 'aria-label': translate('canvas') },
           this.canvas,
           this.emptyHint,
           this.message,
         ),
-        h('section', { class: 'sfpb-side', 'aria-label': translate('settings') }, this.panel),
+        h('section', { class: 'bootcraft-side', 'aria-label': translate('settings') }, this.panel),
       ),
     );
 
@@ -383,7 +383,7 @@ class Shell implements PageEditor {
       ? null
       : h(
           'button',
-          { type: 'button', class: 'sfpb-library', click: () => void this.showLibrary(templatesFirst) },
+          { type: 'button', class: 'bootcraft-library', click: () => void this.showLibrary(templatesFirst) },
           this.host.translate(text),
         );
   }
@@ -461,7 +461,7 @@ class Shell implements PageEditor {
     const id = uniqueId();
     const name = h('input', { type: 'text', id, maxlength: 100, autofocus: true });
     name.value = String((first && contentOf(first).props.text) ?? '').slice(0, 100);
-    const alert = h('div', { role: 'alert', class: 'sfpb-error' });
+    const alert = h('div', { role: 'alert', class: 'bootcraft-error' });
 
     const store = async (): Promise<boolean> => {
       alert.replaceChildren();
@@ -481,11 +481,11 @@ class Shell implements PageEditor {
       this.container,
       translate('saveSection'),
       [
-        h('p', { class: 'sfpb-help' }, translate('saveSectionHelp')),
+        h('p', { class: 'bootcraft-help' }, translate('saveSectionHelp')),
         h(
           'div',
-          { class: 'sfpb-field' },
-          h('label', { class: 'sfpb-label', for: id }, translate('nameOfSection')),
+          { class: 'bootcraft-field' },
+          h('label', { class: 'bootcraft-label', for: id }, translate('nameOfSection')),
           name,
         ),
         alert,
@@ -645,7 +645,7 @@ class Shell implements PageEditor {
   /** The buttons on the selected element in the preview. */
   private addCommands(): void {
     for (const action of ['selectParent', 'duplicate', 'delete'] as const) {
-      this.editor.Commands.add(`sfpb:${action}`, { run: () => this.run(action) });
+      this.editor.Commands.add(`bootcraft:${action}`, { run: () => this.run(action) });
     }
   }
 
@@ -704,7 +704,7 @@ class Shell implements PageEditor {
     this.container.addEventListener('focusin', (event) => {
       const target = event.target as Element;
 
-      if (!this.canvas.contains(target) && target.closest('.sfpb-text-tools, .sfpb-link') === null) {
+      if (!this.canvas.contains(target) && target.closest('.bootcraft-text-tools, .bootcraft-link') === null) {
         this.stopWriting();
       }
     });
@@ -712,7 +712,9 @@ class Shell implements PageEditor {
 
   private run(action: Action): void {
     // A button of the panel is a new one afterwards, and must keep the focus.
-    const focused = (document.activeElement as HTMLElement | null)?.closest<HTMLElement>('.sfpb-panel [data-action]');
+    const focused = (document.activeElement as HTMLElement | null)?.closest<HTMLElement>(
+      '.bootcraft-panel [data-action]',
+    );
     const actions: Record<Action, () => void> = {
       save: () => void this.save(),
       undo: () => this.goTo('undo'),
@@ -742,7 +744,7 @@ class Shell implements PageEditor {
     const { translate } = this.host;
     const writing = this.writing;
     const focused = document.activeElement as HTMLElement | null;
-    const setting = focused?.closest<HTMLElement>('.sfpb-panel [data-setting]')?.dataset.setting;
+    const setting = focused?.closest<HTMLElement>('.bootcraft-panel [data-setting]')?.dataset.setting;
     const wasInPanel = this.panel.contains(focused);
 
     this.stopWriting();
@@ -877,7 +879,7 @@ class Shell implements PageEditor {
 
   /** The keyboard goes from the elements or layers to the settings, and then to the bar at the top. */
   private nextArea(): void {
-    const areas = [this.side, this.panel, this.container.querySelector('.sfpb-bar') as HTMLElement];
+    const areas = [this.side, this.panel, this.container.querySelector('.bootcraft-bar') as HTMLElement];
     const at = areas.findIndex((area) => area.contains(document.activeElement));
     const next = areas[(at + 1) % areas.length] as HTMLElement;
     const target =
@@ -899,7 +901,7 @@ class Shell implements PageEditor {
     await ask(
       this.container,
       translate('shortcuts'),
-      [h('p', { class: 'sfpb-help' }, translate('shortcutsHelp')), h('dl', { class: 'sfpb-keys' }, ...list)],
+      [h('p', { class: 'bootcraft-help' }, translate('shortcutsHelp')), h('dl', { class: 'bootcraft-keys' }, ...list)],
       [{ text: translate('close'), value: true, isPrimary: true }],
     );
   }
@@ -1110,10 +1112,10 @@ class Shell implements PageEditor {
 
     return h(
       'header',
-      { class: 'sfpb-bar' },
+      { class: 'bootcraft-bar' },
       h('h1', {}, translate('editor')),
-      h('div', { class: 'sfpb-history' }, this.undoButton, this.redoButton),
-      h('label', { class: 'sfpb-devices' }, translate('device'), this.deviceSelect),
+      h('div', { class: 'bootcraft-history' }, this.undoButton, this.redoButton),
+      h('label', { class: 'bootcraft-devices' }, translate('device'), this.deviceSelect),
       this.status,
       host.versions === undefined ? null : button(translate('versions'), () => void this.showVersions()),
       host.saveDesign === undefined ? null : button(translate('colorsAndFonts'), () => void this.changeDesign()),
@@ -1202,8 +1204,8 @@ class Shell implements PageEditor {
 
     const content = toComponent(createForUser(type, this.elements), this.elements);
     // GrapesJS would keep the content of the last drag, with its id.
-    this.editor.Blocks.remove('sfpb-drag');
-    const block = this.editor.Blocks.add('sfpb-drag', { label: '', content: content as never, select: true });
+    this.editor.Blocks.remove('bootcraft-drag');
+    const block = this.editor.Blocks.add('bootcraft-drag', { label: '', content: content as never, select: true });
     this.editor.Blocks.startDrag(block, event);
   }
 
@@ -1367,8 +1369,8 @@ class Shell implements PageEditor {
     if (component === undefined) {
       this.panel.replaceChildren(
         h('h2', { tabindex: -1 }, translate('page')),
-        h('p', { class: 'sfpb-help' }, translate('selectElement')),
-        h('div', { class: 'sfpb-actions' }, this.button('paste')),
+        h('p', { class: 'bootcraft-help' }, translate('selectElement')),
+        h('div', { class: 'bootcraft-actions' }, this.button('paste')),
         ...this.contentList(this.wrapper),
       );
 
@@ -1383,7 +1385,7 @@ class Shell implements PageEditor {
       h('h2', { tabindex: -1 }, this.titleOf(type)),
       h(
         'p',
-        { class: 'sfpb-help' },
+        { class: 'bootcraft-help' },
         unavailable === null ? (definition?.description ?? '') : translate('unavailableHelp'),
       ),
       this.actions(component),
@@ -1444,10 +1446,10 @@ class Shell implements PageEditor {
       const tools = { ...this.tools(), texts: undefined };
 
       return [
-        h('p', { class: 'sfpb-help' }, this.host.translate('htmlLocked')),
+        h('p', { class: 'bootcraft-help' }, this.host.translate('htmlLocked')),
         h(
           'fieldset',
-          { class: 'sfpb-locked', disabled: true },
+          { class: 'bootcraft-locked', disabled: true },
           ...settingsForm(settings, groups, props, change, tools, openGroups),
         ),
       ];
@@ -1478,7 +1480,7 @@ class Shell implements PageEditor {
       { 'aria-label': this.host.translate('path') },
       h(
         'ol',
-        { class: 'sfpb-path' },
+        { class: 'bootcraft-path' },
         item(this.host.translate('page'), undefined),
         ...parents.map((parent) => item(this.titleOf(contentOf(parent).type), parent)),
       ),
@@ -1491,7 +1493,7 @@ class Shell implements PageEditor {
 
     return h(
       'div',
-      { class: 'sfpb-actions' },
+      { class: 'bootcraft-actions' },
       this.button('moveUp', { 'aria-disabled': String(index === 0) }),
       this.button('moveDown', { 'aria-disabled': String(index === length - 1) }),
       this.button('duplicate'),
@@ -1517,7 +1519,7 @@ class Shell implements PageEditor {
           h('h3', {}, this.host.translate(isElement(parent) ? 'content' : 'pageContent')),
           h(
             'ol',
-            { class: 'sfpb-content' },
+            { class: 'bootcraft-content' },
             ...children.map((child) =>
               h('li', {}, h('button', { type: 'button', click: () => this.go(child) }, this.labelOf(child))),
             ),

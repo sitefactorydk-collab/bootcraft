@@ -1,22 +1,22 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
-namespace Sitefactory\SFPageBuilder\Administrator\Model;
+namespace Sitefactory\Bootcraft\Administrator\Model;
 
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 use Joomla\Database\ParameterType;
-use Sitefactory\SFPageBuilder\Administrator\Extension\SFPageBuilderComponent;
-use Sitefactory\SFPageBuilder\Elements\InvalidPage;
-use Sitefactory\SFPageBuilder\Elements\Page;
-use Sitefactory\SFPageBuilder\Mcp\Refused;
+use Sitefactory\Bootcraft\Administrator\Extension\BootcraftComponent;
+use Sitefactory\Bootcraft\Elements\InvalidPage;
+use Sitefactory\Bootcraft\Elements\Page;
+use Sitefactory\Bootcraft\Mcp\Refused;
 
 defined('_JEXEC') or die;
 
@@ -26,14 +26,14 @@ defined('_JEXEC') or die;
  */
 class LibraryModel extends BaseDatabaseModel
 {
-    private const TABLE = '#__sfpagebuilder_sections';
+    private const TABLE = '#__bootcraft_sections';
 
     private const MAX_TITLE = 100;
 
     /**
      * @var string
      */
-    protected $option = 'com_sfpagebuilder';
+    protected $option = 'com_bootcraft';
 
     /**
      * Whether the user works on pages at all. Sections may come from pages that nobody else can see yet.
@@ -91,13 +91,13 @@ class LibraryModel extends BaseDatabaseModel
     public function add(string $title, string $content): void
     {
         if (!$this->mayAdd()) {
-            throw new Refused(Text::_('COM_SFPAGEBUILDER_LIBRARY_ERROR_NOT_ALLOWED'));
+            throw new Refused(Text::_('COM_BOOTCRAFT_LIBRARY_ERROR_NOT_ALLOWED'));
         }
 
         $title = trim((string) preg_replace('/[\s\p{C}]+/u', ' ', $title));
 
         if ($title === '' || mb_strlen($title) > self::MAX_TITLE) {
-            throw new Refused(Text::sprintf('COM_SFPAGEBUILDER_LIBRARY_ERROR_TITLE', self::MAX_TITLE));
+            throw new Refused(Text::sprintf('COM_BOOTCRAFT_LIBRARY_ERROR_TITLE', self::MAX_TITLE));
         }
 
         $page = $this->component()->getPageReader()->read(
@@ -108,7 +108,7 @@ class LibraryModel extends BaseDatabaseModel
         );
 
         if (count($page->root) !== 1) {
-            throw new Refused(Text::_('COM_SFPAGEBUILDER_LIBRARY_ERROR_ONE_SECTION'));
+            throw new Refused(Text::_('COM_BOOTCRAFT_LIBRARY_ERROR_ONE_SECTION'));
         }
 
         $row = (object) [
@@ -128,7 +128,7 @@ class LibraryModel extends BaseDatabaseModel
     public function remove(int $id): void
     {
         if (!$this->mayDelete($this->row($id))) {
-            throw new Refused(Text::_('COM_SFPAGEBUILDER_LIBRARY_ERROR_NOT_ALLOWED'));
+            throw new Refused(Text::_('COM_BOOTCRAFT_LIBRARY_ERROR_NOT_ALLOWED'));
         }
 
         $db    = $this->getDatabase();
@@ -161,7 +161,7 @@ class LibraryModel extends BaseDatabaseModel
             ->bind(':id', $id, ParameterType::INTEGER);
 
         return $db->setQuery($query)->loadObject()
-            ?? throw new Refused(Text::_('COM_SFPAGEBUILDER_LIBRARY_ERROR_NOT_FOUND'));
+            ?? throw new Refused(Text::_('COM_BOOTCRAFT_LIBRARY_ERROR_NOT_FOUND'));
     }
 
     private function may(string $action): bool
@@ -169,8 +169,8 @@ class LibraryModel extends BaseDatabaseModel
         return (bool) $this->getCurrentUser()->authorise($action, $this->option);
     }
 
-    private function component(): SFPageBuilderComponent
+    private function component(): BootcraftComponent
     {
-        return Factory::getApplication()->bootComponent('com_sfpagebuilder');
+        return Factory::getApplication()->bootComponent('com_bootcraft');
     }
 }

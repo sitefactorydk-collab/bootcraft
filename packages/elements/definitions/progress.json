@@ -68,8 +68,8 @@
     },
     "template": {
         "tag": "div",
-        "classes": ["sfpb-progress"],
-        "variables": { "--sfpb-progress": { "setting": "value", "unit": "%" } },
+        "classes": ["bootcraft-progress"],
+        "variables": { "--bootcraft-progress": { "setting": "value", "unit": "%" } },
         "content": [
             {
                 "tag": "div",
@@ -80,14 +80,14 @@
                     {
                         "tag": "span",
                         "if": { "setting": "showValue" },
-                        "classes": ["sfpb-progress-value"],
+                        "classes": ["bootcraft-progress-value"],
                         "content": [{ "text": "value" }]
                     }
                 ]
             },
             {
                 "tag": "div",
-                "classes": ["progress", { "setting": "size", "class": "sfpb-progress-{value}" }],
+                "classes": ["progress", { "setting": "size", "class": "bootcraft-progress-{value}" }],
                 "attributes": {
                     "role": "progressbar",
                     "aria-label": { "setting": "label" },

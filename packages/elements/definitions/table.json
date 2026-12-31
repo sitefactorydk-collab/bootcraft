@@ -95,7 +95,7 @@
     "template": {
         "tag": "div",
         "if": { "setting": "rows" },
-        "classes": ["table-responsive", "sfpb-table"],
+        "classes": ["table-responsive", "bootcraft-table"],
         "content": [
             {
                 "tag": "table",

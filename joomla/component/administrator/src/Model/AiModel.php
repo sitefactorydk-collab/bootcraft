@@ -1,16 +1,16 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
-namespace Sitefactory\SFPageBuilder\Administrator\Model;
+namespace Sitefactory\Bootcraft\Administrator\Model;
 
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 use Joomla\Database\ParameterType;
-use Sitefactory\SFPageBuilder\Administrator\Ai\ConnectionStore;
+use Sitefactory\Bootcraft\Administrator\Ai\ConnectionStore;
 
 defined('_JEXEC') or die;
 
@@ -22,7 +22,7 @@ class AiModel extends BaseDatabaseModel
     /**
      * @var string
      */
-    protected $option = 'com_sfpagebuilder';
+    protected $option = 'com_bootcraft';
 
     /**
      * @return object[]
@@ -37,7 +37,7 @@ class AiModel extends BaseDatabaseModel
                 'c.id', 'c.user_id', 'c.name', 'c.host', 'c.access', 'c.created', 'c.last_used',
             ]))
             ->select($db->quoteName('u.name', 'user'))
-            ->from($db->quoteName('#__sfpagebuilder_connections', 'c'))
+            ->from($db->quoteName('#__bootcraft_connections', 'c'))
             ->leftJoin($db->quoteName('#__users', 'u') . ' ON u.id = c.user_id')
             ->order($db->quoteName('c.created') . ' DESC');
 

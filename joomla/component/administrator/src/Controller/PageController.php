@@ -1,12 +1,12 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
-namespace Sitefactory\SFPageBuilder\Administrator\Controller;
+namespace Sitefactory\Bootcraft\Administrator\Controller;
 
 use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
@@ -15,12 +15,12 @@ use Joomla\CMS\MVC\Controller\FormController;
 use Joomla\CMS\MVC\Model\BaseDatabaseModel;
 use Joomla\CMS\Router\Route;
 use Joomla\Database\DatabaseInterface;
-use Sitefactory\SFPageBuilder\Administrator\Extension\SFPageBuilderComponent;
-use Sitefactory\SFPageBuilder\Administrator\Helper\JsonAnswer;
-use Sitefactory\SFPageBuilder\Administrator\Model\PageModel;
-use Sitefactory\SFPageBuilder\Administrator\Page\Conflict;
-use Sitefactory\SFPageBuilder\Administrator\Page\PageHistory;
-use Sitefactory\SFPageBuilder\Elements\InvalidPage;
+use Sitefactory\Bootcraft\Administrator\Extension\BootcraftComponent;
+use Sitefactory\Bootcraft\Administrator\Helper\JsonAnswer;
+use Sitefactory\Bootcraft\Administrator\Model\PageModel;
+use Sitefactory\Bootcraft\Administrator\Page\Conflict;
+use Sitefactory\Bootcraft\Administrator\Page\PageHistory;
+use Sitefactory\Bootcraft\Elements\InvalidPage;
 
 defined('_JEXEC') or die;
 
@@ -34,7 +34,7 @@ class PageController extends FormController
     /**
      * @var string
      */
-    protected $option = 'com_sfpagebuilder';
+    protected $option = 'com_bootcraft';
 
     private int $savedId = 0;
 
@@ -68,7 +68,7 @@ class PageController extends FormController
 
         // Without the permission, FormController refuses it, and nobody needs to know more.
         if ($this->allowEdit(['id' => $id]) && ($other = $this->model()->reservedBy($id)) !== null) {
-            $this->releaseEditId('com_sfpagebuilder.edit.page', $id);
+            $this->releaseEditId('com_bootcraft.edit.page', $id);
             $this->setMessage(self::describeReservation($other), 'warning');
             $this->setRedirect($this->listUrl());
 
@@ -90,8 +90,8 @@ class PageController extends FormController
         $id = $this->input->getInt('id', 0);
 
         if ($id > 0 && $this->model()->reservedBy($id) !== null) {
-            $this->releaseEditId('com_sfpagebuilder.edit.page', $id);
-            $this->app->setUserState('com_sfpagebuilder.edit.page.data', null);
+            $this->releaseEditId('com_bootcraft.edit.page', $id);
+            $this->app->setUserState('com_bootcraft.edit.page.data', null);
             $this->setRedirect($this->listUrl());
 
             return true;
@@ -110,7 +110,7 @@ class PageController extends FormController
     {
         $id = $this->input->post->getInt('id', 0);
 
-        if (!$this->checkToken('post', false) || !$this->checkEditId('com_sfpagebuilder.edit.page', $id)) {
+        if (!$this->checkToken('post', false) || !$this->checkEditId('com_bootcraft.edit.page', $id)) {
             $this->answer(403, null, Text::_('JINVALID_TOKEN'));
 
             return;
@@ -139,7 +139,7 @@ class PageController extends FormController
             $problems = $model->getProblems();
             $message  = $problems === []
                 ? strip_tags((string) $model->getError())
-                : Text::_('COM_SFPAGEBUILDER_ERROR_CONTENT_INVALID');
+                : Text::_('COM_BOOTCRAFT_ERROR_CONTENT_INVALID');
             $this->answer(422, ['problems' => $problems], $message);
 
             return;
@@ -193,7 +193,7 @@ class PageController extends FormController
         $content = $this->history()->content($id, $this->input->post->getInt('version', 0));
 
         if ($content === null) {
-            $this->answer(404, ['problems' => []], Text::_('COM_SFPAGEBUILDER_ERROR_NO_VERSION'));
+            $this->answer(404, ['problems' => []], Text::_('COM_BOOTCRAFT_ERROR_NO_VERSION'));
 
             return;
         }
@@ -201,7 +201,7 @@ class PageController extends FormController
         try {
             $this->answer(200, $this->component()->describe($this->model()->readContent($content)));
         } catch (InvalidPage) {
-            $this->answer(422, ['problems' => []], Text::_('COM_SFPAGEBUILDER_ERROR_VERSION_DAMAGED'));
+            $this->answer(422, ['problems' => []], Text::_('COM_BOOTCRAFT_ERROR_VERSION_DAMAGED'));
         }
     }
 
@@ -260,7 +260,7 @@ class PageController extends FormController
     public static function describeReservation(Conflict $other): string
     {
         return Text::sprintf(
-            'COM_SFPAGEBUILDER_WARNING_PAGE_RESERVED',
+            'COM_BOOTCRAFT_WARNING_PAGE_RESERVED',
             htmlspecialchars($other->by, ENT_QUOTES, 'UTF-8'),
             HTMLHelper::_('date', $other->date, Text::_('DATE_FORMAT_LC5'))
         );
@@ -271,9 +271,9 @@ class PageController extends FormController
         return new PageHistory(Factory::getContainer()->get(DatabaseInterface::class));
     }
 
-    private function component(): SFPageBuilderComponent
+    private function component(): BootcraftComponent
     {
-        return $this->app->bootComponent('com_sfpagebuilder');
+        return $this->app->bootComponent('com_bootcraft');
     }
 
     private function model(): PageModel
@@ -283,7 +283,7 @@ class PageController extends FormController
 
     private function listUrl(): string
     {
-        return Route::_('index.php?option=com_sfpagebuilder&view=pages', false);
+        return Route::_('index.php?option=com_bootcraft&view=pages', false);
     }
 
     /**
@@ -291,7 +291,7 @@ class PageController extends FormController
      */
     public static function getEditorUrl(int $id): string
     {
-        return "index.php?option=com_sfpagebuilder&task=page.edit&layout=builder&tmpl=component&id=$id";
+        return "index.php?option=com_bootcraft&task=page.edit&layout=builder&tmpl=component&id=$id";
     }
 
     /**

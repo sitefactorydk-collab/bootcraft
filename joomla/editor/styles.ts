@@ -1,5 +1,5 @@
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
@@ -16,7 +16,7 @@ export async function readStyles(url: string, bootstrapUrl: string): Promise<Can
     const response = await fetch(url);
     const page = new DOMParser().parseFromString(await response.text(), 'text/html');
 
-    if (response.ok && page.querySelector('[data-sfpb-canvas]') !== null) {
+    if (response.ok && page.querySelector('[data-bootcraft-canvas]') !== null) {
       return stylesOf(page, response.url);
     }
   } catch {
@@ -52,7 +52,7 @@ export function stylesOf(page: Document, address: string): CanvasStyles {
     head: [base.outerHTML, ...html].join('\n'),
     htmlAttributes: attributesOf(page.documentElement),
     bodyAttributes: attributesOf(page.body),
-    rootClass: page.querySelector('[data-sfpb-canvas]')?.className ?? '',
+    rootClass: page.querySelector('[data-bootcraft-canvas]')?.className ?? '',
   };
 }
 

@@ -1,5 +1,5 @@
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
@@ -113,18 +113,18 @@ function selectFile(url: string, title: string, translate: Translate): Promise<s
       select.setAttribute('aria-disabled', String(path === null));
     };
 
-    heading.id = 'sfpb-media-title';
+    heading.id = 'bootcraft-media-title';
     heading.textContent = title;
     frame.src = url;
     frame.title = title;
-    select.className = 'sfpb-primary';
+    select.className = 'bootcraft-primary';
     select.setAttribute('aria-disabled', 'true');
-    actions.className = 'sfpb-actions';
+    actions.className = 'bootcraft-actions';
     actions.append(
       select,
       button(translate('cancel'), () => dialog.close()),
     );
-    dialog.className = 'sfpb-dialog sfpb-files';
+    dialog.className = 'bootcraft-dialog bootcraft-files';
     dialog.setAttribute('aria-labelledby', heading.id);
     dialog.append(heading, frame, actions);
     dialog.addEventListener('close', () => {
@@ -134,7 +134,7 @@ function selectFile(url: string, title: string, translate: Translate): Promise<s
     });
 
     document.addEventListener('onMediaFileSelected', onSelect);
-    (document.querySelector('.sfpb') ?? document.body).append(dialog);
+    (document.querySelector('.bootcraft') ?? document.body).append(dialog);
     dialog.showModal();
   });
 }

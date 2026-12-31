@@ -1,12 +1,12 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
-namespace Sitefactory\SFPageBuilder\Administrator\View\Page;
+namespace Sitefactory\Bootcraft\Administrator\View\Page;
 
 use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Form;
@@ -18,18 +18,18 @@ use Joomla\CMS\Router\Route;
 use Joomla\CMS\Session\Session;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 use Joomla\CMS\Uri\Uri;
-use Sitefactory\SFPageBuilder\Administrator\AddOn\AddOns;
-use Sitefactory\SFPageBuilder\Administrator\Controller\PageController;
-use Sitefactory\SFPageBuilder\Administrator\Extension\SFPageBuilderComponent;
-use Sitefactory\SFPageBuilder\Administrator\Model\DesignModel;
-use Sitefactory\SFPageBuilder\Administrator\Model\LibraryModel;
-use Sitefactory\SFPageBuilder\Administrator\Model\PageModel;
-use Sitefactory\SFPageBuilder\Elements\EditorSchema;
-use Sitefactory\SFPageBuilder\Elements\InvalidPage;
-use Sitefactory\SFPageBuilder\Elements\Node;
-use Sitefactory\SFPageBuilder\Elements\Page;
-use Sitefactory\SFPageBuilder\Site\Helper\RouteHelper;
-use Sitefactory\SFPageBuilder\Site\Service\SiteLinks;
+use Sitefactory\Bootcraft\Administrator\AddOn\AddOns;
+use Sitefactory\Bootcraft\Administrator\Controller\PageController;
+use Sitefactory\Bootcraft\Administrator\Extension\BootcraftComponent;
+use Sitefactory\Bootcraft\Administrator\Model\DesignModel;
+use Sitefactory\Bootcraft\Administrator\Model\LibraryModel;
+use Sitefactory\Bootcraft\Administrator\Model\PageModel;
+use Sitefactory\Bootcraft\Elements\EditorSchema;
+use Sitefactory\Bootcraft\Elements\InvalidPage;
+use Sitefactory\Bootcraft\Elements\Node;
+use Sitefactory\Bootcraft\Elements\Page;
+use Sitefactory\Bootcraft\Site\Helper\RouteHelper;
+use Sitefactory\Bootcraft\Site\Service\SiteLinks;
 use Throwable;
 
 defined('_JEXEC') or die;
@@ -80,10 +80,10 @@ class HtmlView extends BaseHtmlView
 
         if ($id < 1) {
             // Only a page that was saved once can be opened. The button in the form takes care of that.
-            Factory::getApplication()->redirect(Route::_('index.php?option=com_sfpagebuilder&task=page.add', false));
+            Factory::getApplication()->redirect(Route::_('index.php?option=com_bootcraft&task=page.add', false));
         }
 
-        $this->setDocumentTitle(Text::sprintf('COM_SFPAGEBUILDER_EDITOR_TITLE', $this->item->title));
+        $this->setDocumentTitle(Text::sprintf('COM_BOOTCRAFT_EDITOR_TITLE', $this->item->title));
 
         if (Factory::getApplication()->getInput()->getBool('empty')) {
             $this->content = (new Page([]))->toJson();
@@ -100,11 +100,11 @@ class HtmlView extends BaseHtmlView
 
         $document = $this->getDocument();
         $assets   = $document->getWebAssetManager();
-        $assets->getRegistry()->addExtensionRegistryFile('com_sfpagebuilder');
-        $assets->useStyle('com_sfpagebuilder.editor')->useScript('com_sfpagebuilder.editor')->useScript('keepalive');
+        $assets->getRegistry()->addExtensionRegistryFile('com_bootcraft');
+        $assets->useStyle('com_bootcraft.editor')->useScript('com_bootcraft.editor')->useScript('keepalive');
 
-        /** @var SFPageBuilderComponent $component */
-        $component = Factory::getApplication()->bootComponent('com_sfpagebuilder');
+        /** @var BootcraftComponent $component */
+        $component = Factory::getApplication()->bootComponent('com_bootcraft');
         $site      = Uri::root();
         /** @var DesignModel $design */
         $design = $component->getMVCFactory()->createModel('Design', 'Administrator', ['ignore_request' => true]);
@@ -112,7 +112,7 @@ class HtmlView extends BaseHtmlView
         $library = $component->getMVCFactory()->createModel('Library', 'Administrator', ['ignore_request' => true]);
         $component->getAddOns()->loadLanguages();
 
-        $document->addScriptOptions('com_sfpagebuilder.editor', [
+        $document->addScriptOptions('com_bootcraft.editor', [
             'id'           => $id,
             'token'        => Session::getFormToken(),
             // What this window shows. Saving fails if somebody else has saved the page since then.
@@ -124,9 +124,9 @@ class HtmlView extends BaseHtmlView
             'mayUseHtml'   => $model->mayUseHtml(),
             'mayStore'     => $library->mayAdd(),
             'editUrl'      => Route::_(PageController::getEditorUrl($id), false),
-            'settingsUrl'  => Route::_("index.php?option=com_sfpagebuilder&task=page.edit&id=$id", false),
-            'formUrl'      => Route::_('index.php?option=com_sfpagebuilder', false),
-            'canvasUrl'    => $site . 'index.php?option=com_sfpagebuilder&view=canvas&tmpl=component',
+            'settingsUrl'  => Route::_("index.php?option=com_bootcraft&task=page.edit&id=$id", false),
+            'formUrl'      => Route::_('index.php?option=com_bootcraft', false),
+            'canvasUrl'    => $site . 'index.php?option=com_bootcraft&view=canvas&tmpl=component',
             'bootstrapUrl' => $site . 'media/vendor/bootstrap/css/bootstrap.min.css',
             'viewUrl'      => $this->getPublicUrl(),
             'media'        => [
@@ -147,10 +147,10 @@ class HtmlView extends BaseHtmlView
      */
     private static function addTexts(): void
     {
-        $file = JPATH_ADMINISTRATOR . '/components/com_sfpagebuilder/language/en-GB/com_sfpagebuilder.ini';
+        $file = JPATH_ADMINISTRATOR . '/components/com_bootcraft/language/en-GB/com_bootcraft.ini';
 
         foreach (array_keys(LanguageHelper::parseIniFile($file)) as $key) {
-            if (str_starts_with($key, 'COM_SFPAGEBUILDER_EDITOR_')) {
+            if (str_starts_with($key, 'COM_BOOTCRAFT_EDITOR_')) {
                 Text::script($key);
             }
         }
@@ -158,12 +158,12 @@ class HtmlView extends BaseHtmlView
 
     /**
      * Titles in element definitions are English. A language file can translate them: "heading.settings.level.title"
-     * becomes COM_SFPAGEBUILDER_ELEMENT_HEADING_SETTINGS_LEVEL_TITLE.
+     * becomes COM_BOOTCRAFT_ELEMENT_HEADING_SETTINGS_LEVEL_TITLE.
      */
     private static function translate(string $key, string $english): string
     {
         $words = preg_replace(['/(?<=[a-z0-9])(?=[A-Z])/', '/[^A-Za-z0-9]+/'], '_', $key);
-        $name  = 'COM_SFPAGEBUILDER_ELEMENT_' . strtoupper((string) $words);
+        $name  = 'COM_BOOTCRAFT_ELEMENT_' . strtoupper((string) $words);
 
         return Factory::getApplication()->getLanguage()->hasKey($name) ? Text::_($name) : $english;
     }
@@ -190,7 +190,7 @@ class HtmlView extends BaseHtmlView
         try {
             $page = $model->readContent($this->item->content);
         } catch (InvalidPage) {
-            $app->enqueueMessage(Text::_('COM_SFPAGEBUILDER_WARNING_CONTENT_DAMAGED'), 'error');
+            $app->enqueueMessage(Text::_('COM_BOOTCRAFT_WARNING_CONTENT_DAMAGED'), 'error');
 
             return;
         }
@@ -199,7 +199,7 @@ class HtmlView extends BaseHtmlView
 
         if ($missing !== []) {
             $app->enqueueMessage(
-                Text::sprintf('COM_SFPAGEBUILDER_WARNING_MISSING_ELEMENTS', $this->escape(implode(', ', $missing))),
+                Text::sprintf('COM_BOOTCRAFT_WARNING_MISSING_ELEMENTS', $this->escape(implode(', ', $missing))),
                 'warning'
             );
         }
@@ -213,12 +213,12 @@ class HtmlView extends BaseHtmlView
 
         foreach ($page->unavailable() as $node) {
             if ($node->reason !== null) {
-                $problems[] = Text::sprintf('COM_SFPAGEBUILDER_ADDON_DOES_NOT_FIT', $node->type, $node->reason);
+                $problems[] = Text::sprintf('COM_BOOTCRAFT_ADDON_DOES_NOT_FIT', $node->type, $node->reason);
             }
         }
 
-        /** @var SFPageBuilderComponent $component */
-        $component = $app->bootComponent('com_sfpagebuilder');
+        /** @var BootcraftComponent $component */
+        $component = $app->bootComponent('com_bootcraft');
         $component->getRenderer(new SiteLinks(), static function (string $type, Throwable $e) use (&$problems): void {
             $problems[] = AddOns::describe($type, $e);
         })->render($page);
@@ -234,16 +234,16 @@ class HtmlView extends BaseHtmlView
 
         $id         = (int) $this->item->id;
         $checkedOut = $this->item->checked_out && $this->item->checked_out != $this->getCurrentUser()->id;
-        $canCreate  = ContentHelper::getActions('com_sfpagebuilder')->get('core.create');
+        $canCreate  = ContentHelper::getActions('com_bootcraft')->get('core.create');
         $toolbar    = $this->getDocument()->getToolbar();
 
         ToolbarHelper::title(
-            Text::_($id ? 'COM_SFPAGEBUILDER_PAGE_EDIT_TITLE' : 'COM_SFPAGEBUILDER_PAGE_NEW_TITLE'),
+            Text::_($id ? 'COM_BOOTCRAFT_PAGE_EDIT_TITLE' : 'COM_BOOTCRAFT_PAGE_NEW_TITLE'),
             'file-alt'
         );
 
         if (!$checkedOut && ($id ? $model->canEdit($id) : $canCreate)) {
-            $toolbar->standardButton('build', 'COM_SFPAGEBUILDER_TOOLBAR_BUILD', 'page.build')
+            $toolbar->standardButton('build', 'COM_BOOTCRAFT_TOOLBAR_BUILD', 'page.build')
                 ->icon('icon-pencil-alt')
                 ->buttonClass('btn btn-primary')
                 ->formValidation(true);

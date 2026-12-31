@@ -1,12 +1,12 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
-namespace Sitefactory\SFPageBuilder\Administrator\Controller;
+namespace Sitefactory\Bootcraft\Administrator\Controller;
 
 use Joomla\CMS\Application\CMSApplicationInterface;
 use Joomla\CMS\MVC\Controller\AdminController;
@@ -23,12 +23,12 @@ class PagesController extends AdminController
     /**
      * @var string
      */
-    protected $option = 'com_sfpagebuilder';
+    protected $option = 'com_bootcraft';
 
     /**
      * @var string
      */
-    protected $text_prefix = 'COM_SFPAGEBUILDER_PAGES';
+    protected $text_prefix = 'COM_BOOTCRAFT_PAGES';
 
     public function __construct(
         $config = [],

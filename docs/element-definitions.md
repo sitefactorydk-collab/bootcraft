@@ -3,7 +3,7 @@
 An element is one JSON file. It needs no PHP. To bring your own elements to a Joomla site, start with [add-ons.md](add-ons.md). The page reader, the renderer, the JSON Schema, the editor and the MCP server for AI apps all read this file.
 
 - Our own elements: `packages/elements/definitions/`
-- Elements from outside: `tests/fixtures/addon/notice.json` with migrations, `tests/fixtures/addon/steps.json` with lists, and the FAQ in `examples/joomla/plg_sfpagebuilder_examplefaq/elements/faq.json`
+- Elements from outside: `tests/fixtures/addon/notice.json` with migrations, `tests/fixtures/addon/steps.json` with lists, and the FAQ in `examples/joomla/plg_bootcraft_examplefaq/elements/faq.json`
 
 - Elements that are made on the website, for example by an AI app: they follow stricter rules, see [decision 0011](decisions/0011-custom-elements.md). What AI apps read about them is in `packages/mcp/resources/element-guide.md`. A change to this page often needs one there, too.
 
@@ -128,7 +128,7 @@ Images, videos and captions without an address are left out, together with their
 
 For the scripts of Bootstrap, `data-*` can also be `{"target": "panel"}`, which is the id with `#` in front. `{"target": "group", "of": "parent"}` is an id of the element around this one. Whether it exists there is not checked.
 
-An empty attribute is left out, except `alt`. `button` always gets `type="button"`. Names starting with `data-gjs-` and `data-sfpb-` belong to the editor.
+An empty attribute is left out, except `alt`. `button` always gets `type="button"`. Names starting with `data-gjs-` and `data-bootcraft-` belong to the editor.
 
 ### Labels
 
@@ -165,7 +165,7 @@ See `tabs.json` and `tab.json`.
 }
 ```
 
-It works with colours, numbers and choices. An empty colour gives no variable, and a global one that was deleted has no value, so write `var(--faq-accent, currentcolor)`. A global colour becomes `var(--sfpb-color-brand)`, so do not expect six digits, neither in CSS nor in JavaScript.
+It works with colours, numbers and choices. An empty colour gives no variable, and a global one that was deleted has no value, so write `var(--faq-accent, currentcolor)`. A global colour becomes `var(--bootcraft-color-brand)`, so do not expect six digits, neither in CSS nor in JavaScript.
 
 A responsive setting gives one variable for every screen size: `--faq-columns` for the smallest, then `--faq-columns-sm`, `-md`, `-lg`, `-xl` and `-xxl`. Sizes without a value get the one of the next smaller size, so all of them can be used:
 
@@ -204,17 +204,17 @@ One entry for each older version. Steps run in order:
 
 ## Translations
 
-The texts in a definition are English. In Joomla, a language file can translate them. The key consists of the type, the place and the name: `COM_SFPAGEBUILDER_ELEMENT_HEADING_TITLE`, `COM_SFPAGEBUILDER_ELEMENT_HEADING_SETTINGS_LEVEL_DESCRIPTION`, `COM_SFPAGEBUILDER_ELEMENT_HEADING_SETTINGS_LEVEL_OPTIONS_1`. For `vendor/faq`, it starts with `COM_SFPAGEBUILDER_ELEMENT_VENDOR_FAQ_`. Groups and lists follow the same pattern: `…_GROUPS_DESIGN_TITLE`, `…_SETTINGS_QUESTIONS_ITEM_TITLE`, `…_SETTINGS_QUESTIONS_ITEM_SETTINGS_ANSWER_TITLE`.
+The texts in a definition are English. In Joomla, a language file can translate them. The key consists of the type, the place and the name: `COM_BOOTCRAFT_ELEMENT_HEADING_TITLE`, `COM_BOOTCRAFT_ELEMENT_HEADING_SETTINGS_LEVEL_DESCRIPTION`, `COM_BOOTCRAFT_ELEMENT_HEADING_SETTINGS_LEVEL_OPTIONS_1`. For `vendor/faq`, it starts with `COM_BOOTCRAFT_ELEMENT_VENDOR_FAQ_`. Groups and lists follow the same pattern: `…_GROUPS_DESIGN_TITLE`, `…_SETTINGS_QUESTIONS_ITEM_TITLE`, `…_SETTINGS_QUESTIONS_ITEM_SETTINGS_ANSWER_TITLE`.
 
 ## Rules for anything that reads templates
 
 The editor preview (`packages/editor/src/template.ts`) must give the same HTML as `TemplateRenderer.php`:
 
 - Elements next to each other are separated by one line break. An element that renders nothing is left out completely.
-- The classes of the styles come after those of the template: `sfpb-style-<id>` on the tag that gets them, and `sfpb-outer-<id>` on the outermost one.
+- The classes of the styles come after those of the template: `bootcraft-style-<id>` on the tag that gets them, and `bootcraft-outer-<id>` on the outermost one.
 - `class` comes first, then `type="button"`, then `attributes` in their order, then `style`, `href`, `target` and `rel`.
 - Nothing separates what a loop repeats, or labels.
-- Ids are `sfpb-<id of the element>-<name>`, followed by the position in every loop around it: `sfpb-a1b2c3-answer-0-2`.
+- Ids are `bootcraft-<id of the element>-<name>`, followed by the position in every loop around it: `bootcraft-a1b2c3-answer-0-2`.
 - `src`, `width`, `height` and `poster` come last.
 - The address of a file goes through `MediaResolver` in PHP and `MediaLibrary.url()` in the editor.
 - A class is not repeated.

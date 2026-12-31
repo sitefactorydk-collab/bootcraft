@@ -1,7 +1,7 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
@@ -17,24 +17,24 @@ use Joomla\CMS\Extension\Service\Provider\RouterFactory;
 use Joomla\CMS\MVC\Factory\MVCFactoryInterface;
 use Joomla\DI\Container;
 use Joomla\DI\ServiceProviderInterface;
-use Sitefactory\SFPageBuilder\Administrator\Extension\SFPageBuilderComponent;
+use Sitefactory\Bootcraft\Administrator\Extension\BootcraftComponent;
 
 // Joomla registers the namespaces for the administration and the site. These three hold the code shared by every CMS.
-JLoader::registerNamespace('Sitefactory\\SFPageBuilder\\Elements', dirname(__DIR__) . '/packages/elements/src');
-JLoader::registerNamespace('Sitefactory\\SFPageBuilder\\Renderer', dirname(__DIR__) . '/packages/renderer/src');
-JLoader::registerNamespace('Sitefactory\\SFPageBuilder\\Mcp', dirname(__DIR__) . '/packages/mcp/src');
+JLoader::registerNamespace('Sitefactory\\Bootcraft\\Elements', dirname(__DIR__) . '/packages/elements/src');
+JLoader::registerNamespace('Sitefactory\\Bootcraft\\Renderer', dirname(__DIR__) . '/packages/renderer/src');
+JLoader::registerNamespace('Sitefactory\\Bootcraft\\Mcp', dirname(__DIR__) . '/packages/mcp/src');
 
 return new class () implements ServiceProviderInterface {
     public function register(Container $container): void
     {
-        $container->registerServiceProvider(new MVCFactory('\\Sitefactory\\SFPageBuilder'));
-        $container->registerServiceProvider(new ComponentDispatcherFactory('\\Sitefactory\\SFPageBuilder'));
-        $container->registerServiceProvider(new RouterFactory('\\Sitefactory\\SFPageBuilder'));
+        $container->registerServiceProvider(new MVCFactory('\\Sitefactory\\Bootcraft'));
+        $container->registerServiceProvider(new ComponentDispatcherFactory('\\Sitefactory\\Bootcraft'));
+        $container->registerServiceProvider(new RouterFactory('\\Sitefactory\\Bootcraft'));
 
         $container->set(
             ComponentInterface::class,
             static function (Container $container): ComponentInterface {
-                $component = new SFPageBuilderComponent($container->get(ComponentDispatcherFactoryInterface::class));
+                $component = new BootcraftComponent($container->get(ComponentDispatcherFactoryInterface::class));
                 $component->setMVCFactory($container->get(MVCFactoryInterface::class));
                 $component->setRouterFactory($container->get(RouterFactoryInterface::class));
 

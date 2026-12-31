@@ -1,25 +1,25 @@
 {
     "$schema": "https://developer.joomla.org/schemas/json-schema/web_assets.json",
-    "name": "com_sfpagebuilder",
+    "name": "com_bootcraft",
     "version": "{{VERSION}}",
     "license": "GPL-2.0-or-later",
     "assets": [
         {
-            "name": "com_sfpagebuilder.editor",
+            "name": "com_bootcraft.editor",
             "type": "style",
-            "uri": "com_sfpagebuilder/editor.min.css"
+            "uri": "com_bootcraft/editor.min.css"
         },
         {
-            "name": "com_sfpagebuilder.editor",
+            "name": "com_bootcraft.editor",
             "type": "script",
-            "uri": "com_sfpagebuilder/editor.min.js",
+            "uri": "com_bootcraft/editor.min.js",
             "dependencies": ["core"],
             "attributes": { "defer": true }
         },
         {
-            "name": "com_sfpagebuilder.element-preview",
+            "name": "com_bootcraft.element-preview",
             "type": "script",
-            "uri": "com_sfpagebuilder/element-preview.min.js",
+            "uri": "com_bootcraft/element-preview.min.js",
             "dependencies": ["core"],
             "attributes": { "defer": true }
         }

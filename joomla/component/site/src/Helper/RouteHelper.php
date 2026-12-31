@@ -1,12 +1,12 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
-namespace Sitefactory\SFPageBuilder\Site\Helper;
+namespace Sitefactory\Bootcraft\Site\Helper;
 
 use Joomla\CMS\Language\Multilanguage;
 
@@ -23,7 +23,7 @@ abstract class RouteHelper
      */
     public static function getPageRoute(string $slug, string $language = '*'): string
     {
-        $route = "index.php?option=com_sfpagebuilder&view=page&id=$slug";
+        $route = "index.php?option=com_bootcraft&view=page&id=$slug";
 
         return $language !== '*' && Multilanguage::isEnabled() ? "$route&lang=$language" : $route;
     }

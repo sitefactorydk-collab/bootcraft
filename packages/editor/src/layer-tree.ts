@@ -1,5 +1,5 @@
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
@@ -55,7 +55,7 @@ export class LayerTree {
   ) {
     this.element = h('ul', {
       role: 'tree',
-      class: 'sfpb-tree',
+      class: 'bootcraft-tree',
       'aria-label': label,
       keydown: (event: KeyboardEvent) => this.onKey(event),
       dragleave: () => this.mark(null),
@@ -103,7 +103,7 @@ export class LayerTree {
     }
 
     if (selected !== undefined) {
-      current?.element.querySelector('.sfpb-layer')?.scrollIntoView?.({ block: 'nearest' });
+      current?.element.querySelector('.bootcraft-layer')?.scrollIntoView?.({ block: 'nearest' });
     }
   }
 
@@ -122,7 +122,7 @@ export class LayerTree {
     const children = childrenOf(component);
     const isOpen = !this.closed.has(id);
     const label = uniqueId();
-    const name = h('span', { id: label, class: 'sfpb-layer-name' });
+    const name = h('span', { id: label, class: 'bootcraft-layer-name' });
     const item: Item = { component, parent, children: [], element: h('li'), name };
     this.items.push(item);
     parent?.children.push(item);
@@ -130,7 +130,7 @@ export class LayerTree {
     const row = h(
       'div',
       {
-        class: 'sfpb-layer',
+        class: 'bootcraft-layer',
         draggable: 'true',
         click: () => {
           this.host.select(component);
@@ -170,9 +170,9 @@ export class LayerTree {
       },
       // The arrow keys do the same.
       children.length === 0
-        ? h('span', { class: 'sfpb-toggle' })
+        ? h('span', { class: 'bootcraft-toggle' })
         : h('span', {
-            class: 'sfpb-toggle',
+            class: 'bootcraft-toggle',
             'data-open': String(isOpen),
             click: (event: MouseEvent) => {
               event.stopPropagation();

@@ -1,17 +1,17 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
 declare(strict_types=1);
 
-namespace Sitefactory\SFPageBuilder\Elements;
+namespace Sitefactory\Bootcraft\Elements;
 
-use Sitefactory\SFPageBuilder\Elements\Setting\ListType;
-use Sitefactory\SFPageBuilder\Elements\Setting\Setting;
+use Sitefactory\Bootcraft\Elements\Setting\ListType;
+use Sitefactory\Bootcraft\Elements\Setting\Setting;
 
 /**
  * What can be saved on pages for an element. With this, a new version can be tried on it before anybody uses it.

@@ -1,5 +1,5 @@
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
@@ -11,7 +11,7 @@ function open(gallery: HTMLElement, links: HTMLAnchorElement[], start: number): 
   const button = (name: string, label: string | undefined, sign: string, click: () => void) => {
     const element = document.createElement('button');
     element.type = 'button';
-    element.className = `sfpb-lightbox-${name}`;
+    element.className = `bootcraft-lightbox-${name}`;
     element.setAttribute('aria-label', label ?? '');
     element.textContent = sign;
     element.addEventListener('click', click);
@@ -40,7 +40,7 @@ function open(gallery: HTMLElement, links: HTMLAnchorElement[], start: number): 
     dialog.setAttribute('aria-label', image.alt || caption.textContent || (close ?? ''));
   };
 
-  dialog.className = 'sfpb-lightbox';
+  dialog.className = 'bootcraft-lightbox';
   // Screen readers say the new image, too, not only its number.
   figure.setAttribute('aria-live', 'polite');
   dialog.append(
@@ -73,8 +73,8 @@ function open(gallery: HTMLElement, links: HTMLAnchorElement[], start: number): 
 }
 
 document.addEventListener('click', (event) => {
-  const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('.sfpb-gallery a[href]') : null;
-  const gallery = link?.closest<HTMLElement>('.sfpb-gallery');
+  const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('.bootcraft-gallery a[href]') : null;
+  const gallery = link?.closest<HTMLElement>('.bootcraft-gallery');
 
   // With a key, people want a new tab or window.
   if (!link || !gallery || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {

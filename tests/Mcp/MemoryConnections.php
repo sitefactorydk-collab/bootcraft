@@ -1,18 +1,18 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
 declare(strict_types=1);
 
-namespace Sitefactory\SFPageBuilder\Tests\Mcp;
+namespace Sitefactory\Bootcraft\Tests\Mcp;
 
-use Sitefactory\SFPageBuilder\Mcp\OAuth\Connection;
-use Sitefactory\SFPageBuilder\Mcp\OAuth\Connections;
-use Sitefactory\SFPageBuilder\Mcp\OAuth\Key;
+use Sitefactory\Bootcraft\Mcp\OAuth\Connection;
+use Sitefactory\Bootcraft\Mcp\OAuth\Connections;
+use Sitefactory\Bootcraft\Mcp\OAuth\Key;
 
 /**
  * Connections that exist only during a test.

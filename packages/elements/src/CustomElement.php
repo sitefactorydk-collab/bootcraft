@@ -1,14 +1,14 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
 declare(strict_types=1);
 
-namespace Sitefactory\SFPageBuilder\Elements;
+namespace Sitefactory\Bootcraft\Elements;
 
 use JsonException;
 use stdClass;
@@ -28,7 +28,7 @@ final class CustomElement
     /** What the "custom/" of a type is followed by. */
     public const NAME = '/^(?=.{1,60}$)[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/D';
 
-    private const FORMAT = 'sf-page-builder-element';
+    private const FORMAT = 'bootcraft-element';
 
     private const FORMAT_VERSION = 1;
 

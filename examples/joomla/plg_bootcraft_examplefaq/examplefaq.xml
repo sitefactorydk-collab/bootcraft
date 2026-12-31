@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<extension type="plugin" group="bootcraft" method="upgrade">
+    <name>plg_bootcraft_examplefaq</name>
+    <author>Sitefactory</author>
+    <creationDate>2026-12</creationDate>
+    <copyright>(C) 2026 Sitefactory</copyright>
+    <license>GNU General Public License version 2 or later; see LICENSE</license>
+    <authorEmail>info@example.com</authorEmail>
+    <authorUrl>https://example.com</authorUrl>
+    <version>1.0.0</version>
+    <description>PLG_BOOTCRAFT_EXAMPLEFAQ_XML_DESCRIPTION</description>
+    <namespace path="src">Example\Plugin\Bootcraft\Examplefaq</namespace>
+    <scriptfile>script.php</scriptfile>
+    <files>
+        <folder plugin="examplefaq">elements</folder>
+        <folder>language</folder>
+        <folder>services</folder>
+        <folder>src</folder>
+    </files>
+    <media destination="plg_bootcraft_examplefaq" folder="media">
+        <folder>css</folder>
+        <folder>js</folder>
+    </media>
+</extension>

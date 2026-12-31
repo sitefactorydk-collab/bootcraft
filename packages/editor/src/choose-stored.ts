@@ -1,5 +1,5 @@
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
@@ -39,10 +39,10 @@ export async function chooseStored(
   styles: CanvasStyles,
   options: Options,
 ): Promise<{ entry: StoredEntry; stored: StoredPage } | null> {
-  const help = h('p', { class: 'sfpb-help' });
-  const list = h('div', { class: 'sfpb-choices', role: 'radiogroup', 'aria-label': options.title });
-  const status = h('p', { class: 'sfpb-help', role: 'status' });
-  const alert = h('p', { class: 'sfpb-error', role: 'alert' });
+  const help = h('p', { class: 'bootcraft-help' });
+  const list = h('div', { class: 'bootcraft-choices', role: 'radiogroup', 'aria-label': options.title });
+  const status = h('p', { class: 'bootcraft-help', role: 'status' });
+  const alert = h('p', { class: 'bootcraft-error', role: 'alert' });
   const preview = new PagePreview(translate('preview'), styles);
   const removeButton = h('button', { type: 'button', hidden: true, click: () => void remove() });
   const name = uniqueId();
@@ -126,7 +126,7 @@ export async function chooseStored(
               'label',
               {},
               h('input', { type: 'radio', name, checked: entry === entries[0], change: () => void choose(entry) }),
-              h('span', {}, h('strong', {}, entry.title), h('span', { class: 'sfpb-description' }, entry.details)),
+              h('span', {}, h('strong', {}, entry.title), h('span', { class: 'bootcraft-description' }, entry.details)),
             ),
           ),
       ]),
@@ -138,8 +138,8 @@ export async function chooseStored(
     options.title,
     [
       help,
-      h('div', { class: 'sfpb-choose' }, list, preview.element),
-      h('div', { class: 'sfpb-choose-more' }, status, alert, removeButton),
+      h('div', { class: 'bootcraft-choose' }, list, preview.element),
+      h('div', { class: 'bootcraft-choose-more' }, status, alert, removeButton),
     ],
     [
       {
@@ -150,7 +150,7 @@ export async function chooseStored(
       },
       { text: translate('cancel'), value: false },
     ],
-    'sfpb-wide',
+    'bootcraft-wide',
   );
 
   status.textContent = translate('loading');

@@ -1,12 +1,12 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
-namespace Sitefactory\SFPageBuilder\Administrator\Element;
+namespace Sitefactory\Bootcraft\Administrator\Element;
 
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
@@ -14,11 +14,11 @@ use Joomla\CMS\Uri\Uri;
 use Joomla\CMS\User\User;
 use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
-use Sitefactory\SFPageBuilder\Elements\CustomElement;
-use Sitefactory\SFPageBuilder\Elements\InvalidDefinition;
-use Sitefactory\SFPageBuilder\Mcp\ElementRecord;
-use Sitefactory\SFPageBuilder\Mcp\ElementStore;
-use Sitefactory\SFPageBuilder\Mcp\Refused;
+use Sitefactory\Bootcraft\Elements\CustomElement;
+use Sitefactory\Bootcraft\Elements\InvalidDefinition;
+use Sitefactory\Bootcraft\Mcp\ElementRecord;
+use Sitefactory\Bootcraft\Mcp\ElementStore;
+use Sitefactory\Bootcraft\Mcp\Refused;
 
 defined('_JEXEC') or die;
 
@@ -35,7 +35,7 @@ final class ElementRepository implements ElementStore
     /** JavaScript that nobody has approved yet needs this from whoever saves it, and from whoever approves it. */
     public const CODE = 'custom.code';
 
-    private const TABLE = '#__sfpagebuilder_elements';
+    private const TABLE = '#__bootcraft_elements';
 
     public function __construct(private readonly DatabaseInterface $db, private readonly User $user)
     {
@@ -62,13 +62,13 @@ final class ElementRepository implements ElementStore
      */
     public static function admits(User $user): bool
     {
-        return $user->authorise(self::CREATE, 'com_sfpagebuilder')
-            || $user->authorise(self::APPROVE, 'com_sfpagebuilder');
+        return $user->authorise(self::CREATE, 'com_bootcraft')
+            || $user->authorise(self::APPROVE, 'com_bootcraft');
     }
 
     public function may(string $action): bool
     {
-        return (bool) $this->user->authorise($action, 'com_sfpagebuilder');
+        return (bool) $this->user->authorise($action, 'com_bootcraft');
     }
 
     public function all(): array
@@ -113,7 +113,7 @@ final class ElementRepository implements ElementStore
         try {
             return $row === null ? null : $this->record($row);
         } catch (InvalidDefinition $e) {
-            throw new Refused(Text::sprintf('COM_SFPAGEBUILDER_ELEMENT_PROBLEM', $type, $e->getMessage()));
+            throw new Refused(Text::sprintf('COM_BOOTCRAFT_ELEMENT_PROBLEM', $type, $e->getMessage()));
         }
     }
 
@@ -125,7 +125,7 @@ final class ElementRepository implements ElementStore
         $record = $this->get($type);
 
         if ($record?->revision() !== $revision) {
-            throw new Refused(Text::_('COM_SFPAGEBUILDER_ELEMENT_ERROR_CHANGED'));
+            throw new Refused(Text::_('COM_BOOTCRAFT_ELEMENT_ERROR_CHANGED'));
         }
 
         if (ElementRecord::hasNewScript($element, $record?->approved)) {
@@ -135,12 +135,12 @@ final class ElementRepository implements ElementStore
         try {
             $record?->approved === null || $element->checkFollows($record->approved);
         } catch (InvalidDefinition $e) {
-            throw new Refused(Text::sprintf('COM_SFPAGEBUILDER_ELEMENT_ERROR_INVALID', $e->getMessage()));
+            throw new Refused(Text::sprintf('COM_BOOTCRAFT_ELEMENT_ERROR_INVALID', $e->getMessage()));
         }
 
         $this->write($type, $record, $record?->approved, $element);
 
-        return $this->get($type) ?? throw new Refused(Text::_('COM_SFPAGEBUILDER_ELEMENT_ERROR_CHANGED'));
+        return $this->get($type) ?? throw new Refused(Text::_('COM_BOOTCRAFT_ELEMENT_ERROR_CHANGED'));
     }
 
     public function removeDraft(string $type, string $revision): void
@@ -150,7 +150,7 @@ final class ElementRepository implements ElementStore
         $record = $this->unchanged($type, $revision);
 
         if ($record->draft === null) {
-            throw new Refused(Text::_('COM_SFPAGEBUILDER_ELEMENT_ERROR_NO_DRAFT'));
+            throw new Refused(Text::_('COM_BOOTCRAFT_ELEMENT_ERROR_NO_DRAFT'));
         }
 
         if ($record->approved === null) {
@@ -174,7 +174,7 @@ final class ElementRepository implements ElementStore
         $record = $this->unchanged($type, $revision);
 
         if ($record->draft === null) {
-            throw new Refused(Text::_('COM_SFPAGEBUILDER_ELEMENT_ERROR_NO_DRAFT'));
+            throw new Refused(Text::_('COM_BOOTCRAFT_ELEMENT_ERROR_NO_DRAFT'));
         }
 
         if (ElementRecord::hasNewScript($record->draft, $record->approved)) {
@@ -195,7 +195,7 @@ final class ElementRepository implements ElementStore
 
         // Also for damaged elements, so without reading them.
         if (($this->rows($type)[0]->revision ?? null) !== $revision) {
-            throw new Refused(Text::_('COM_SFPAGEBUILDER_ELEMENT_ERROR_CHANGED'));
+            throw new Refused(Text::_('COM_BOOTCRAFT_ELEMENT_ERROR_CHANGED'));
         }
 
         $this->remove($type);
@@ -208,9 +208,9 @@ final class ElementRepository implements ElementStore
     {
         if (!$this->may($action)) {
             throw new Refused(Text::_(match ($action) {
-                self::CREATE  => 'COM_SFPAGEBUILDER_ELEMENT_ERROR_MAY_NOT_CREATE',
-                self::APPROVE => 'COM_SFPAGEBUILDER_ELEMENT_ERROR_MAY_NOT_APPROVE',
-                self::CODE    => 'COM_SFPAGEBUILDER_ELEMENT_ERROR_MAY_NOT_USE_CODE',
+                self::CREATE  => 'COM_BOOTCRAFT_ELEMENT_ERROR_MAY_NOT_CREATE',
+                self::APPROVE => 'COM_BOOTCRAFT_ELEMENT_ERROR_MAY_NOT_APPROVE',
+                self::CODE    => 'COM_BOOTCRAFT_ELEMENT_ERROR_MAY_NOT_USE_CODE',
             }));
         }
     }
@@ -223,7 +223,7 @@ final class ElementRepository implements ElementStore
         $record = $this->get($type);
 
         if ($record === null || $record->revision() !== $revision) {
-            throw new Refused(Text::_('COM_SFPAGEBUILDER_ELEMENT_ERROR_CHANGED'));
+            throw new Refused(Text::_('COM_BOOTCRAFT_ELEMENT_ERROR_CHANGED'));
         }
 
         return $record;
@@ -235,7 +235,7 @@ final class ElementRepository implements ElementStore
     private function rows(?string $type = null): array
     {
         if (!self::admits($this->user)) {
-            throw new Refused(Text::_('COM_SFPAGEBUILDER_ELEMENTS_NOT_ALLOWED'));
+            throw new Refused(Text::_('COM_BOOTCRAFT_ELEMENTS_NOT_ALLOWED'));
         }
 
         $db    = $this->db;
@@ -265,7 +265,7 @@ final class ElementRepository implements ElementStore
 
     public static function reviewUrl(string $type): string
     {
-        return Uri::root() . 'administrator/index.php?option=com_sfpagebuilder&view=element&name=' . self::name($type);
+        return Uri::root() . 'administrator/index.php?option=com_bootcraft&view=element&name=' . self::name($type);
     }
 
     /**
@@ -282,7 +282,7 @@ final class ElementRepository implements ElementStore
         $text  = "%\"type\":\"$type\"%";
         $query = $db->createQuery()
             ->select('COUNT(*)')
-            ->from($db->quoteName('#__sfpagebuilder_pages'))
+            ->from($db->quoteName('#__bootcraft_pages'))
             ->where($db->quoteName('content') . ' LIKE :text')
             ->bind(':text', $text);
 
@@ -335,7 +335,7 @@ final class ElementRepository implements ElementStore
         $db->setQuery($query)->execute();
 
         if ($db->getAffectedRows() !== 1) {
-            throw new Refused(Text::_('COM_SFPAGEBUILDER_ELEMENT_ERROR_CHANGED'));
+            throw new Refused(Text::_('COM_BOOTCRAFT_ELEMENT_ERROR_CHANGED'));
         }
     }
 

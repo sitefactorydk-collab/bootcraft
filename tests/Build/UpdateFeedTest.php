@@ -1,14 +1,14 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
 declare(strict_types=1);
 
-namespace Sitefactory\SFPageBuilder\Tests\Build;
+namespace Sitefactory\Bootcraft\Tests\Build;
 
 use PHPUnit\Framework\TestCase;
 use SimpleXMLElement;
@@ -25,7 +25,7 @@ final class UpdateFeedTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->directory = sys_get_temp_dir() . '/sfpb-' . bin2hex(random_bytes(6));
+        $this->directory = sys_get_temp_dir() . '/bootcraft-' . bin2hex(random_bytes(6));
     }
 
     protected function tearDown(): void
@@ -42,7 +42,7 @@ final class UpdateFeedTest extends TestCase
         self::assertSame(0, $exitCode, $output);
 
         $update = (new SimpleXMLElement((string) file_get_contents("$this->directory/updates.xml")))->update;
-        $file   = 'pkg_sfpagebuilder-9.8.7.zip';
+        $file   = 'pkg_bootcraft-9.8.7.zip';
 
         self::assertSame('9.8.7', (string) $update->version);
         self::assertSame("https://example.com/v9.8.7/$file", (string) $update->downloads->downloadurl);
@@ -108,8 +108,8 @@ final class UpdateFeedTest extends TestCase
     private function manifest(): SimpleXMLElement
     {
         $zip = new ZipArchive();
-        self::assertTrue($zip->open("$this->directory/pkg_sfpagebuilder-9.8.7.zip"));
-        $xml = (string) $zip->getFromName('pkg_sfpagebuilder.xml');
+        self::assertTrue($zip->open("$this->directory/pkg_bootcraft-9.8.7.zip"));
+        $xml = (string) $zip->getFromName('pkg_bootcraft.xml');
         $zip->close();
 
         return new SimpleXMLElement($xml);

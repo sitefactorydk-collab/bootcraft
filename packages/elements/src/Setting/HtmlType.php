@@ -1,14 +1,14 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
 declare(strict_types=1);
 
-namespace Sitefactory\SFPageBuilder\Elements\Setting;
+namespace Sitefactory\Bootcraft\Elements\Setting;
 
 /**
  * HTML that visitors get exactly as it is, with scripts. Only our own elements can have it, and PageReader refuses new

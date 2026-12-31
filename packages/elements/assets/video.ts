@@ -1,5 +1,5 @@
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
@@ -30,7 +30,7 @@ function player(video: string): string | null {
 document.addEventListener('click', ({ target }) => {
   const box =
     target instanceof Element && target.closest('button') !== null
-      ? target.closest<HTMLElement>('.sfpb-video-consent')
+      ? target.closest<HTMLElement>('.bootcraft-video-consent')
       : null;
   const video = box?.dataset.video ?? '';
   const address = player(video);
@@ -40,7 +40,7 @@ document.addEventListener('click', ({ target }) => {
   }
 
   const frame = document.createElement('iframe');
-  frame.className = box.className.replace('sfpb-video-consent', '').trim();
+  frame.className = box.className.replace('bootcraft-video-consent', '').trim();
   frame.src = address;
   frame.title = box.dataset.title || (TITLES[video.split(':')[0] ?? ''] ?? '');
   frame.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';

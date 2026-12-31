@@ -1,5 +1,5 @@
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
@@ -79,9 +79,9 @@ export class App {
 export async function switchAiAccessOn(administration: Administration): Promise<void> {
   const { page } = administration;
 
-  await page.goto(`${ADMIN}?option=com_config&view=component&component=com_sfpagebuilder`);
+  await page.goto(`${ADMIN}?option=com_config&view=component&component=com_bootcraft`);
   await page.getByRole('tab', { name: 'AI access' }).click();
   await page.locator('#jform_ai_access1').check({ force: true });
   await administration.press(page.getByRole('button', { name: 'Save & Close' }));
-  await expect(page.getByRole('heading', { name: 'SF Page Builder: Pages' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Bootcraft: Pages' })).toBeVisible();
 }

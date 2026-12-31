@@ -1,12 +1,12 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
-namespace Sitefactory\SFPageBuilder\Administrator\View\Pages;
+namespace Sitefactory\Bootcraft\Administrator\View\Pages;
 
 use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Form;
@@ -18,9 +18,9 @@ use Joomla\CMS\Pagination\Pagination;
 use Joomla\CMS\Router\Route;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 use Joomla\Registry\Registry;
-use Sitefactory\SFPageBuilder\Administrator\Element\ElementRepository;
-use Sitefactory\SFPageBuilder\Administrator\Extension\SFPageBuilderComponent;
-use Sitefactory\SFPageBuilder\Administrator\Model\PagesModel;
+use Sitefactory\Bootcraft\Administrator\Element\ElementRepository;
+use Sitefactory\Bootcraft\Administrator\Extension\BootcraftComponent;
+use Sitefactory\Bootcraft\Administrator\Model\PagesModel;
 
 defined('_JEXEC') or die;
 
@@ -88,8 +88,8 @@ class HtmlView extends BaseHtmlView
         }
 
         $app = Factory::getApplication();
-        /** @var SFPageBuilderComponent $component */
-        $component = $app->bootComponent('com_sfpagebuilder');
+        /** @var BootcraftComponent $component */
+        $component = $app->bootComponent('com_bootcraft');
 
         foreach ($component->getAddOns()->getProblems() as $problem) {
             $app->enqueueMessage($this->escape($problem), 'warning');
@@ -98,9 +98,9 @@ class HtmlView extends BaseHtmlView
 
     private function addToolbar(): void
     {
-        ToolbarHelper::title(Text::_('COM_SFPAGEBUILDER_PAGES_TITLE'), 'file-alt');
+        ToolbarHelper::title(Text::_('COM_BOOTCRAFT_PAGES_TITLE'), 'file-alt');
 
-        $actions = ContentHelper::getActions('com_sfpagebuilder');
+        $actions = ContentHelper::getActions('com_bootcraft');
         $toolbar = $this->getDocument()->getToolbar();
         $isTrash = $this->state->get('filter.published') == -2;
 
@@ -135,19 +135,19 @@ class HtmlView extends BaseHtmlView
         }
 
         if (ElementRepository::admits($this->getCurrentUser())) {
-            $toolbar->linkButton('elements', 'COM_SFPAGEBUILDER_ELEMENTS')
-                ->url(Route::_('index.php?option=com_sfpagebuilder&view=elements'))
+            $toolbar->linkButton('elements', 'COM_BOOTCRAFT_ELEMENTS')
+                ->url(Route::_('index.php?option=com_bootcraft&view=elements'))
                 ->icon('icon-cubes');
         }
 
-        if ($this->getCurrentUser()->authorise('ai.connect', 'com_sfpagebuilder')) {
-            $toolbar->linkButton('ai', 'COM_SFPAGEBUILDER_AI_TITLE')
-                ->url(Route::_('index.php?option=com_sfpagebuilder&view=ai'))
+        if ($this->getCurrentUser()->authorise('ai.connect', 'com_bootcraft')) {
+            $toolbar->linkButton('ai', 'COM_BOOTCRAFT_AI_TITLE')
+                ->url(Route::_('index.php?option=com_bootcraft&view=ai'))
                 ->icon('icon-plug');
         }
 
         if ($actions->get('core.admin') || $actions->get('core.options')) {
-            $toolbar->preferences('com_sfpagebuilder');
+            $toolbar->preferences('com_bootcraft');
         }
     }
 }

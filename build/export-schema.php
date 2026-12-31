@@ -5,15 +5,15 @@
  *
  * Usage: php build/export-schema.php [file]     The default file is dist/page.schema.json.
  *
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
 declare(strict_types=1);
 
-use Sitefactory\SFPageBuilder\Elements\JsonSchema;
-use Sitefactory\SFPageBuilder\Elements\Registry;
+use Sitefactory\Bootcraft\Elements\JsonSchema;
+use Sitefactory\Bootcraft\Elements\Registry;
 
 require __DIR__ . '/../vendor/autoload.php';
 

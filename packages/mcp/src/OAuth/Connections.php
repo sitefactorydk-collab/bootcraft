@@ -1,14 +1,14 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
 declare(strict_types=1);
 
-namespace Sitefactory\SFPageBuilder\Mcp\OAuth;
+namespace Sitefactory\Bootcraft\Mcp\OAuth;
 
 /**
  * Where the CMS keeps connections and their keys. A fingerprint is a SHA-256 hash in hexadecimal.

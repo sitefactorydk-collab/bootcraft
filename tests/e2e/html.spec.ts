@@ -1,5 +1,5 @@
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
@@ -28,7 +28,7 @@ const pageOf = (...children: object[]) =>
   JSON.stringify({ schemaVersion: 2, root: [node('section', {}, children, 's1')] });
 const visit = (page: Page) =>
   page.goto(
-    `/index.php?option=com_sfpagebuilder&view=page&id=${new URL(page.url()).searchParams.get('id')}&tmpl=component`,
+    `/index.php?option=com_bootcraft&view=page&id=${new URL(page.url()).searchParams.get('id')}&tmpl=component`,
   );
 
 /**
@@ -76,7 +76,7 @@ test('raw HTML can do nothing in the editor', async ({ administration, page, tro
     const editor = await administration.createPage(title);
     await editor.load(pageOf(node('html', { code: attack(other), askFirst: false })));
 
-    const inside = editor.canvas.frameLocator('iframe[data-sfpb-html]');
+    const inside = editor.canvas.frameLocator('iframe[data-bootcraft-html]');
 
     // Several times, because a request that is faster than the policy would only be seen now and then.
     for (let i = 0; i < 5; i++) {
@@ -87,7 +87,7 @@ test('raw HTML can do nothing in the editor', async ({ administration, page, tro
     }
 
     await expect(inside.locator('#harmless')).toHaveCSS('color', 'rgb(1, 2, 3)');
-    await editor.canvas.locator('.sfpb-html').click();
+    await editor.canvas.locator('.bootcraft-html').click();
     await page.waitForTimeout(1_000);
 
     expect(await page.evaluate(() => (window as unknown as { attacked?: string }).attacked)).toBeUndefined();
@@ -130,7 +130,7 @@ test('raw HTML is written in the editor and works on the page', async ({ adminis
   await expect(editor.canvas.getByRole('button', { name: 'Load content' })).toBeVisible();
   await editor.panel.getByLabel('Ask visitors first').uncheck();
 
-  const frame = editor.canvas.locator('iframe[data-sfpb-html]');
+  const frame = editor.canvas.locator('iframe[data-bootcraft-html]');
   const lead = frame.contentFrame().locator('.lead');
   await expect(lead).toHaveText('Written by hand');
   await expect(lead).not.toHaveAttribute('data-done');
@@ -179,7 +179,7 @@ test('raw HTML does nothing before the visitor agrees, and its scripts run in or
   await page.getByRole('button', { name: 'Load content' }).focus();
   await page.keyboard.press('Enter');
   await expect(page.locator('#map')).toHaveText('first,library,last');
-  await expect(page.locator('.sfpb-html')).toBeFocused();
+  await expect(page.locator('.bootcraft-html')).toBeFocused();
   expect(trouble).toHaveLength(1);
   expect(trouble[0]).toContain('https://example.com/library.js');
   trouble.length = 0;

@@ -1,10 +1,10 @@
-# SF Page Builder
+# Bootcraft
 
-SF Page Builder (Sitefactory Page Builder) is an open source visual page builder for Joomla, built on [GrapesJS](https://github.com/GrapesJS/grapesjs) and [Bootstrap 5](https://getbootstrap.com). A WordPress version is planned.
+Bootcraft is an open source visual page builder for Joomla, built on [GrapesJS](https://github.com/GrapesJS/grapesjs) and [Bootstrap 5](https://getbootstrap.com). A WordPress version is planned.
 
 > **Status: early development.** There is no release yet. The features below are goals unless marked as done.
 
-## Why SF Page Builder?
+## Why Bootcraft?
 
 - **Fully open source.** No paid version is needed to unlock features.
 - **Standard Bootstrap 5.3.** Pages use markup that developers already know.
@@ -111,7 +111,7 @@ packages/          Code shared by every CMS
   editor/          Visual editor in TypeScript, with GrapesJS as its canvas
   mcp/             MCP server for AI apps: protocol, tools, sign-in, and the guide for making elements
 joomla/
-  component/       com_sfpagebuilder
+  component/       com_bootcraft
   editor/          Connects the editor to Joomla
   package/         Installable Joomla package
   plugins/         The address for AI apps. Article and editor integration are planned
@@ -135,9 +135,9 @@ THIRD_PARTY.md     Dependencies and their licences
 
 There is no release yet. To try the current development version on a test site, build the ZIP as described below and install it in Joomla under **System > Install > Extensions**.
 
-1. Create a page under **Components > SF Page Builder**, enter a title and choose **Edit page content**.
+1. Create a page under **Components > Bootcraft**, enter a title and choose **Edit page content**.
 2. Drag elements onto the page, or press them. Change the selected element on the right, then save. Double-click a text to write directly on the page.
-3. Create a menu item of the type **SF Page Builder > Page** and select the page.
+3. Create a menu item of the type **Bootcraft > Page** and select the page.
 
 **Layers** on the left shows everything on the page as a tree. Drag elements there to move them.
 
@@ -215,21 +215,21 @@ Pages need the CSS of Bootstrap 5. By default, it is only loaded if your templat
 
 AI access is off by default. It needs https.
 
-1. Under **Components > SF Page Builder > Options > AI access**, switch on **Allow AI Apps to Connect**. Other users than Super Users also need the permission **Connect AI Apps**.
-2. Open **Components > SF Page Builder > AI access** and copy the address.
+1. Under **Components > Bootcraft > Options > AI access**, switch on **Allow AI Apps to Connect**. Other users than Super Users also need the permission **Connect AI Apps**.
+2. Open **Components > Bootcraft > AI access** and copy the address.
 3. In your AI app, add a connector (also called MCP server) with this address. In Claude, this is a custom connector.
 4. The app opens your site. Log in if asked, check who is asking, and choose what the app may do: only read, create and change unpublished pages, or also publish.
 
 The app has your permissions and never more. It cannot delete pages. If you tick **Also make new elements**, it can make elements as well, see below. **Also use raw HTML** lets it put scripts on pages, so leave it off unless you need it. You can withdraw its access on the same screen at any time. How it works, and what the risks are: [decision 0009](docs/decisions/0009-ai-access.md).
 
-If an app cannot connect, check that the plugin **Web Services - SF Page Builder** is enabled, and that nothing in front of the site blocks `/api/index.php/v1/sfpagebuilder/`.
+If an app cannot connect, check that the plugin **Web Services - Bootcraft** is enabled, and that nothing in front of the site blocks `/api/index.php/v1/bootcraft/`.
 
 ### Custom elements
 
 If no element does what you need, an AI app can make one. Tell it what you want, for example "a price list with highlighted entries".
 
 1. Connect the app with **Also make new elements** ticked. An app that is connected already must be connected again.
-2. The app makes a draft and gives you its address. You also find it under **Components > SF Page Builder > Custom elements**.
+2. The app makes a draft and gives you its address. You also find it under **Components > Bootcraft > Custom elements**.
 3. Look at the preview, and choose **Approve**. The element is now in the editor, and the app can use it on pages.
 
 If the app changes the element later, pages keep the approved version until you approve the change.
@@ -244,9 +244,9 @@ An add-on brings more elements. Install its ZIP under **System > Install > Exten
 
 If you disable or uninstall an add-on, pages keep its content. Visitors see it again when the add-on is back.
 
-The [FAQ](examples/joomla/plg_sfpagebuilder_examplefaq) is an example. `composer build` makes its ZIP, too. To make your own, see [docs/add-ons.md](docs/add-ons.md).
+The [FAQ](examples/joomla/plg_bootcraft_examplefaq) is an example. `composer build` makes its ZIP, too. To make your own, see [docs/add-ons.md](docs/add-ons.md).
 
-**Uninstalling SF Page Builder also deletes all pages with their versions, saved sections and custom elements.** To remove it, uninstall the **SF Page Builder** package under **System > Manage > Extensions**.
+**Uninstalling Bootcraft also deletes all pages with their versions, saved sections and custom elements.** To remove it, uninstall the **Bootcraft** package under **System > Manage > Extensions**.
 
 ## Development
 
@@ -256,7 +256,7 @@ You need Git, PHP 8.1 or later with the dom and zip extensions, Composer, and No
 composer install   # Install the development tools for PHP
 npm ci             # Install GrapesJS and the development tools for the editor
 
-composer build     # Compile the editor and build dist/pkg_sfpagebuilder-<version>.zip and the example add-on
+composer build     # Compile the editor and build dist/pkg_bootcraft-<version>.zip and the example add-on
 composer check     # Check code style and run the unit tests for PHP (compile the editor first)
 npm run check      # Check types and code style, and run the tests for the editor
 npm run format     # Format the TypeScript code
@@ -274,7 +274,7 @@ The version and display name are set in `project.json`. If `updateServer` holds 
 To test everything on a new Joomla site, from the update to the pages, their versions and permissions, raw HTML, AI access, add-ons and custom elements, compile the editor with `npm run build`, create an empty MySQL or MariaDB database and run this on Linux, macOS or WSL:
 
 ```bash
-DB_USER=root DB_PASS=root DB_NAME=sfpb_test tests/joomla/install-cycle.sh 6.2.2
+DB_USER=root DB_PASS=root DB_NAME=bootcraft_test tests/joomla/install-cycle.sh 6.2.2
 ```
 
 Add browsers to also test the editor as a person uses it: dragging, writing, saving, reopening and viewing a page. [Playwright](https://playwright.dev) controls them.
@@ -314,8 +314,8 @@ Please do not report security problems in a public issue. A private contact addr
 
 ## Licence
 
-SF Page Builder is licensed under the GNU General Public License, version 2 or later.
+Bootcraft is licensed under the GNU General Public License, version 2 or later.
 
 It builds on GrapesJS (BSD-3-Clause), Bootstrap (MIT) and Bootstrap Icons (MIT).
 
-SF Page Builder is an independent project. It is not affiliated with or endorsed by the Joomla! Project, Open Source Matters, WordPress, JoomShaper or Elementor.
+Bootcraft is an independent project. It is not affiliated with or endorsed by the Joomla! Project, Open Source Matters, Bootstrap, WordPress, JoomShaper or Elementor.

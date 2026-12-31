@@ -1,23 +1,23 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
-namespace Sitefactory\SFPageBuilder\Administrator\View\Ai;
+namespace Sitefactory\Bootcraft\Administrator\View\Ai;
 
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Toolbar\ToolbarHelper;
 use Joomla\Database\DatabaseInterface;
-use Sitefactory\SFPageBuilder\Administrator\Ai\Gate;
-use Sitefactory\SFPageBuilder\Administrator\Controller\AiController;
-use Sitefactory\SFPageBuilder\Administrator\Model\AiModel;
-use Sitefactory\SFPageBuilder\Mcp\OAuth\Authorization;
-use Sitefactory\SFPageBuilder\Mcp\Refused;
+use Sitefactory\Bootcraft\Administrator\Ai\Gate;
+use Sitefactory\Bootcraft\Administrator\Controller\AiController;
+use Sitefactory\Bootcraft\Administrator\Model\AiModel;
+use Sitefactory\Bootcraft\Mcp\OAuth\Authorization;
+use Sitefactory\Bootcraft\Mcp\Refused;
 
 defined('_JEXEC') or die;
 
@@ -96,23 +96,23 @@ class HtmlView extends BaseHtmlView
 
     private function addToolbar(): void
     {
-        $title = $this->getLayout() === 'connect' ? 'COM_SFPAGEBUILDER_AI_CONNECT_TITLE' : 'COM_SFPAGEBUILDER_AI_TITLE';
-        ToolbarHelper::title(Text::_('COM_SFPAGEBUILDER') . ': ' . Text::_($title), 'plug');
+        $title = $this->getLayout() === 'connect' ? 'COM_BOOTCRAFT_AI_CONNECT_TITLE' : 'COM_BOOTCRAFT_AI_TITLE';
+        ToolbarHelper::title(Text::_('COM_BOOTCRAFT') . ': ' . Text::_($title), 'plug');
 
         if ($this->getLayout() === 'connect') {
             return;
         }
 
         $toolbar = $this->getDocument()->getToolbar();
-        $toolbar->back('JTOOLBAR_BACK', 'index.php?option=com_sfpagebuilder&view=pages');
+        $toolbar->back('JTOOLBAR_BACK', 'index.php?option=com_bootcraft&view=pages');
 
         $user = $this->getCurrentUser();
 
         if (
-            $user->authorise('core.admin', 'com_sfpagebuilder')
-            || $user->authorise('core.options', 'com_sfpagebuilder')
+            $user->authorise('core.admin', 'com_bootcraft')
+            || $user->authorise('core.options', 'com_bootcraft')
         ) {
-            $toolbar->preferences('com_sfpagebuilder');
+            $toolbar->preferences('com_bootcraft');
         }
     }
 }

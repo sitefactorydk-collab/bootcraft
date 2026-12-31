@@ -6,7 +6,7 @@
  * install-cycle.sh runs this after pages.php, which has made the user "manager". By hand, on a test site only:
  * php tests/joomla/html.php <site directory> <site address> <administrator password>
  *
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
@@ -33,7 +33,7 @@ $group   = (int) value(
     "SELECT group_id FROM #__user_usergroup_map JOIN #__users ON id = user_id WHERE username = 'manager'"
 );
 $rules   = ['core.manage' => [$group => 1], 'core.create' => [$group => 1], 'core.edit' => [$group => 1]];
-setRules('com_sfpagebuilder', $rules);
+setRules('com_bootcraft', $rules);
 $admin->logIn('admin', $password);
 $manager->logIn('manager', $password);
 
@@ -45,7 +45,7 @@ $text = static fn (string $text): array => element('t1', 'heading', ['text' => $
 echo "Raw HTML: the permission\n";
 save($manager, 0, ['title' => 'Raw', 'content' => page($raw($code))]);
 $id   = newest();
-$view = "index.php?option=com_sfpagebuilder&view=page&id=$id";
+$view = "index.php?option=com_bootcraft&view=page&id=$id";
 sql('UPDATE ' . TABLE . ' SET published = 1 WHERE id = ?', [$id]);
 check('it is off at first', !has((string) column($id, 'content'), 'html'), (string) column($id, 'content'));
 $answer = saveContent($manager, $id, page($raw($code)));
@@ -66,7 +66,7 @@ check('exactly as it was written', json_decode(
 )['root'][0]['children'][1]['props']['code'] === $code);
 closePage($admin, $id);
 $html = $visitor->get($view);
-check('visitors get it as it is', has($html, "<div class=\"sfpb-html\">$code</div>"));
+check('visitors get it as it is', has($html, "<div class=\"bootcraft-html\">$code</div>"));
 
 echo "Raw HTML: pages that hold it already\n";
 $answer = saveContent($manager, $id, page($text('New'), $raw($code)));
@@ -99,14 +99,14 @@ check('but then not bring it back', $manager->status === 422);
 closePage($manager, $id);
 
 echo "Raw HTML: a group with the permission\n";
-setRules('com_sfpagebuilder', $rules + ['html.edit' => [$group => 1]]);
+setRules('com_bootcraft', $rules + ['html.edit' => [$group => 1]]);
 $answer = saveContent($manager, $id, page($raw($code, true)));
 check('the permission can be given to a group', $answer['success'], json_encode($answer));
 closePage($manager, $id);
 $html = $visitor->get($view);
 check('nothing of it is used before visitors agree', has($html, 'data-code="&lt;p class=', 'js/html.js', 'Load content')
     && !has($html, 'window.raw = 1;</script>') && !has($html, 'class="raw"'));
-setRules('com_sfpagebuilder', $rules);
+setRules('com_bootcraft', $rules);
 saveContent($manager, $id, page($raw('<i>x</i>')));
 check('taking it away counts at once', $manager->status === 422);
 check('and leaves pages as they are', has($visitor->get($view), 'data-code="&lt;p class='));
@@ -115,7 +115,7 @@ closePage($manager, $id);
 echo "Raw HTML: AI apps\n";
 setAccess(1);
 $base = "$address/" . API;
-setRules('com_sfpagebuilder', $rules + ['ai.connect' => [$group => 1]]);
+setRules('com_bootcraft', $rules + ['ai.connect' => [$group => 1]]);
 $new  = ['title' => 'By AI', 'elements' => [['type' => 'section', 'children' => [$raw($code)]]]];
 $app  = new App($base);
 $html = $manager->get(substr($app->start(), strlen($address) + 1));
@@ -160,7 +160,7 @@ check('the list of apps says it', has($admin->get(AI_VIEW), 'Also use raw HTML')
 sql('DELETE FROM ' . TABLE . ' WHERE id = ?', [(int) ($page['id'] ?? 0)]);
 
 // The user loses the permission after connecting.
-setRules('com_sfpagebuilder', $rules + ['ai.connect' => [$group => 1], 'html.edit' => [$group => 1]]);
+setRules('com_bootcraft', $rules + ['ai.connect' => [$group => 1], 'html.edit' => [$group => 1]]);
 $later = new App($base);
 $html  = $manager->get(substr($later->start(), strlen($address) + 1));
 $keys  = $later->finish($manager->locationOf(AI_VIEW, question($html) + [
@@ -169,14 +169,14 @@ $keys  = $later->finish($manager->locationOf(AI_VIEW, question($html) + [
 $page  = $later->use('create_page', $new);
 check('an app of a group with the permission can use it', isset($page['id']), json_encode($page));
 sql('DELETE FROM ' . TABLE . ' WHERE id = ?', [(int) ($page['id'] ?? 0)]);
-setRules('com_sfpagebuilder', $rules + ['ai.connect' => [$group => 1]]);
+setRules('com_bootcraft', $rules + ['ai.connect' => [$group => 1]]);
 $count  = countPages();
 $answer = $later->use('create_page', $new);
 check('and loses it together with the user', has($answer['refused'] ?? '', 'raw HTML') && countPages() === $count);
 
-sql('DELETE FROM #__sfpagebuilder_keys');
-sql('DELETE FROM #__sfpagebuilder_connections');
+sql('DELETE FROM #__bootcraft_keys');
+sql('DELETE FROM #__bootcraft_connections');
 sql('DELETE FROM ' . TABLE . ' WHERE id = ?', [$id]);
 setAccess(0);
-setRules('com_sfpagebuilder', []);
+setRules('com_bootcraft', []);
 check('', true);

@@ -1,28 +1,28 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
 declare(strict_types=1);
 
-namespace Sitefactory\SFPageBuilder\Renderer;
+namespace Sitefactory\Bootcraft\Renderer;
 
-use Sitefactory\SFPageBuilder\Elements\Breakpoint;
-use Sitefactory\SFPageBuilder\Elements\Condition;
-use Sitefactory\SFPageBuilder\Elements\Definition;
-use Sitefactory\SFPageBuilder\Elements\Icons;
-use Sitefactory\SFPageBuilder\Elements\MediaUrl;
-use Sitefactory\SFPageBuilder\Elements\RichText;
-use Sitefactory\SFPageBuilder\Elements\SafeUrl;
-use Sitefactory\SFPageBuilder\Elements\Setting\ColorType;
-use Sitefactory\SFPageBuilder\Elements\Setting\EmbedType;
-use Sitefactory\SFPageBuilder\Elements\Setting\ImageType;
-use Sitefactory\SFPageBuilder\Elements\Setting\ListType;
-use Sitefactory\SFPageBuilder\Elements\Setting\RichTextType;
-use Sitefactory\SFPageBuilder\Elements\TemplateChecker;
+use Sitefactory\Bootcraft\Elements\Breakpoint;
+use Sitefactory\Bootcraft\Elements\Condition;
+use Sitefactory\Bootcraft\Elements\Definition;
+use Sitefactory\Bootcraft\Elements\Icons;
+use Sitefactory\Bootcraft\Elements\MediaUrl;
+use Sitefactory\Bootcraft\Elements\RichText;
+use Sitefactory\Bootcraft\Elements\SafeUrl;
+use Sitefactory\Bootcraft\Elements\Setting\ColorType;
+use Sitefactory\Bootcraft\Elements\Setting\EmbedType;
+use Sitefactory\Bootcraft\Elements\Setting\ImageType;
+use Sitefactory\Bootcraft\Elements\Setting\ListType;
+use Sitefactory\Bootcraft\Elements\Setting\RichTextType;
+use Sitefactory\Bootcraft\Elements\TemplateChecker;
 
 /**
  * Fills in the template of an element. The definition has checked the template already.
@@ -462,8 +462,8 @@ final class TemplateRenderer
                 . (isset($path['evenodd']) ? ' fill-rule="evenodd"' : '') . '></path>';
         }
 
-        return $paths === '' ? '' : '<svg class="sfpb-icon" width="1em" height="1em" viewBox="0 0 ' . Icons::SIZE . ' '
-            . Icons::SIZE . "\" fill=\"currentColor\" aria-hidden=\"true\">$paths</svg>";
+        return $paths === '' ? '' : '<svg class="bootcraft-icon" width="1em" height="1em" viewBox="0 0 '
+            . Icons::SIZE . ' ' . Icons::SIZE . "\" fill=\"currentColor\" aria-hidden=\"true\">$paths</svg>";
     }
 
     /**

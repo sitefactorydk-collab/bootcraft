@@ -13,7 +13,7 @@
 # Compile the editor first: npm ci && npm run build
 #
 # Needs: PHP with mysqli and curl, git, curl, unzip, the mysql client, and an EMPTY database.
-# Database settings: DB_HOST (127.0.0.1), DB_USER (root), DB_PASS (root), DB_NAME (sfpb_test).
+# Database settings: DB_HOST (127.0.0.1), DB_USER (root), DB_PASS (root), DB_NAME (bootcraft_test).
 # Set JOOMLA_ZIP to use a package that is already downloaded, and PORT to change the web port.
 
 set -euo pipefail
@@ -23,12 +23,12 @@ shift
 DB_HOST="${DB_HOST:-127.0.0.1}"
 DB_USER="${DB_USER:-root}"
 DB_PASS="${DB_PASS:-root}"
-DB_NAME="${DB_NAME:-sfpb_test}"
+DB_NAME="${DB_NAME:-bootcraft_test}"
 PORT="${PORT:-8090}"
 
-# The version that the update starts from. It is built from this commit.
-OLD_VERSION='0.7.1'
-OLD_COMMIT='6fbebc8748fd77c33b467f64e451dd4612909f80'
+# The version that the update starts from. Before 0.15.0, the extension had another name, and Joomla cannot update from
+# there. So this is the present code with a lower number. After the first beta, build it from the commit of that beta.
+OLD_VERSION='0.14.99'
 
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 WORK="$(mktemp -d)"
@@ -60,15 +60,15 @@ expect() { # description, expected, actual
 
 # Counts our records in every table where Joomla registers an extension.
 count_records() {
-    sql "SELECT (SELECT COUNT(*) FROM t_extensions WHERE element LIKE '%sfpagebuilder%')
-              + (SELECT COUNT(*) FROM t_assets WHERE name LIKE '%sfpagebuilder%')
-              + (SELECT COUNT(*) FROM t_menu WHERE link LIKE '%sfpagebuilder%')
+    sql "SELECT (SELECT COUNT(*) FROM t_extensions WHERE element LIKE '%bootcraft%')
+              + (SELECT COUNT(*) FROM t_assets WHERE name LIKE '%bootcraft%')
+              + (SELECT COUNT(*) FROM t_menu WHERE link LIKE '%bootcraft%')
               + (SELECT COUNT(*) FROM t_schemas s LEFT JOIN t_extensions e USING (extension_id)
                  WHERE e.extension_id IS NULL)
-              + (SELECT COUNT(*) FROM t_history WHERE item_id LIKE '%sfpagebuilder%')"
+              + (SELECT COUNT(*) FROM t_history WHERE item_id LIKE '%bootcraft%')"
 }
 
-plugin_enabled() { sql "SELECT enabled FROM t_extensions WHERE type = 'plugin' AND element = 'sfpagebuilder'"; }
+plugin_enabled() { sql "SELECT enabled FROM t_extensions WHERE type = 'plugin' AND element = 'bootcraft'"; }
 
 installed_version() {
     sql "SELECT JSON_UNQUOTE(JSON_EXTRACT(manifest_cache, '\$.version')) FROM t_extensions WHERE element = '$1'"
@@ -89,14 +89,14 @@ log_in() {
 
 table_structure() {
     local table
-    for table in $(sql "SHOW TABLES LIKE '%sfpagebuilder%'"); do
+    for table in $(sql "SHOW TABLES LIKE '%bootcraft%'"); do
         sql "SHOW CREATE TABLE $table" | sed 's/ AUTO_INCREMENT=[0-9]*//'
     done
 }
 
 check_screen() { # text that the empty page list shows
     local page
-    page="$(fetch "$ADMIN?option=com_sfpagebuilder")"
+    page="$(fetch "$ADMIN?option=com_bootcraft")"
     if ! grep -q "$1" <<<"$page"; then
         # What Joomla shows instead, without the markup.
         php -r 'echo preg_replace("/\s+/", " ", strip_tags(preg_replace("#<(script|style).*?</\\1>#s", "", stream_get_contents(STDIN)))), "\n";' <<<"$page" >&2
@@ -104,14 +104,14 @@ check_screen() { # text that the empty page list shows
         tail -20 "$WORK/server.log" >&2
         fail 'administration screen shows the empty page list'
     fi
-    grep -q 'SF Page Builder: Pages' <<<"$page" || fail 'administration screen shows its title'
-    if grep -qE 'COM_SFPAGEBUILDER|<b>(Warning|Notice|Deprecated|Fatal error)' <<<"$page"; then
+    grep -q 'Bootcraft: Pages' <<<"$page" || fail 'administration screen shows its title'
+    if grep -qE 'COM_BOOTCRAFT|<b>(Warning|Notice|Deprecated|Fatal error)' <<<"$page"; then
         fail 'administration screen has no untranslated text or PHP messages'
     fi
     pass 'administration screen works'
 
-    page="$(fetch "$ADMIN?option=com_config&view=component&component=com_sfpagebuilder")"
-    grep -q 'SF Page Builder: Options' <<<"$page" || fail 'options screen works'
+    page="$(fetch "$ADMIN?option=com_config&view=component&component=com_bootcraft")"
+    grep -q 'Bootcraft: Options' <<<"$page" || fail 'options screen works'
     pass 'options screen works'
 }
 
@@ -119,16 +119,12 @@ echo "Joomla $JOOMLA_VERSION on PHP $(php -r 'echo PHP_VERSION;')"
 
 [ -z "$(sql 'SHOW TABLES')" ] || fail "database $DB_NAME must be empty"
 
-git -C "$REPO" cat-file -e "$OLD_COMMIT" 2>/dev/null || git -C "$REPO" fetch -q --depth 1 origin "$OLD_COMMIT"
-mkdir "$WORK/old"
-git -C "$REPO" archive "$OLD_COMMIT" | tar -x -C "$WORK/old"
-(cd "$WORK/old" && npm ci --silent && npm run build --silent) >/dev/null
-php "$WORK/old/build/build.php" --output="$WORK/zips" >/dev/null
+php "$REPO/build/build.php" --version="$OLD_VERSION" --output="$WORK/zips" >/dev/null
 php "$REPO/build/build.php" --output="$WORK/zips" >/dev/null
 NEW_VERSION="$(php -r 'echo json_decode(file_get_contents($argv[1]))->version;' "$REPO/project.json")"
-OLD_ZIP="$WORK/zips/pkg_sfpagebuilder-$OLD_VERSION.zip"
-NEW_ZIP="$WORK/zips/pkg_sfpagebuilder-$NEW_VERSION.zip"
-FAQ_ZIP="$(echo "$WORK"/zips/plg_sfpagebuilder_examplefaq-*.zip)"
+OLD_ZIP="$WORK/zips/pkg_bootcraft-$OLD_VERSION.zip"
+NEW_ZIP="$WORK/zips/pkg_bootcraft-$NEW_VERSION.zip"
+FAQ_ZIP="$(echo "$WORK"/zips/plg_bootcraft_examplefaq-*.zip)"
 
 if [ -z "${JOOMLA_ZIP:-}" ]; then
     JOOMLA_ZIP="$WORK/joomla.zip"
@@ -136,7 +132,7 @@ if [ -z "${JOOMLA_ZIP:-}" ]; then
 fi
 
 unzip -q "$JOOMLA_ZIP" -d "$SITE"
-(cd "$SITE" && php installation/joomla.php install --no-interaction --site-name='SFPB test' \
+(cd "$SITE" && php installation/joomla.php install --no-interaction --site-name='BOOTCRAFT test' \
     --admin-user=Admin --admin-username=admin --admin-password="$ADMIN_PASSWORD" \
     --admin-email=admin@example.test --db-type=mysqli --db-host="$DB_HOST" --db-user="$DB_USER" \
     --db-pass="$DB_PASS" --db-name="$DB_NAME" --db-prefix=t_ --db-encryption=0) >"$WORK/install.log" 2>&1 \
@@ -152,28 +148,28 @@ for _ in $(seq 20); do curl -s -o /dev/null "http://127.0.0.1:$PORT/" && break; 
 
 echo 'Install'
 joomla extension:install --path="$OLD_ZIP" >"$WORK/out" || { cat "$WORK/out" >&2; fail 'installs'; }
-expect 'package is registered' "$OLD_VERSION" "$(installed_version pkg_sfpagebuilder)"
-expect 'component is registered' "$OLD_VERSION" "$(installed_version com_sfpagebuilder)"
-expect 'database version is recorded' 0.6.0 "$(sql "SELECT version_id FROM t_schemas JOIN t_extensions USING (extension_id) WHERE element = 'com_sfpagebuilder'")"
-expect 'administration menu item exists' 1 "$(sql "SELECT COUNT(*) FROM t_menu WHERE client_id = 1 AND link LIKE '%option=com_sfpagebuilder%'")"
+expect 'package is registered' "$OLD_VERSION" "$(installed_version pkg_bootcraft)"
+expect 'component is registered' "$OLD_VERSION" "$(installed_version com_bootcraft)"
+expect 'database version is recorded' 0.15.0 "$(sql "SELECT version_id FROM t_schemas JOIN t_extensions USING (extension_id) WHERE element = 'com_bootcraft'")"
+expect 'administration menu item exists' 1 "$(sql "SELECT COUNT(*) FROM t_menu WHERE client_id = 1 AND link LIKE '%option=com_bootcraft%'")"
 log_in
 check_screen 'No pages have been created yet'
 
 echo 'Permissions'
 expect 'a visitor who is not logged in does not see the screen' 0 \
-    "$(curl -s -L "$ADMIN?option=com_sfpagebuilder" | grep -c 'SF Page Builder: Pages' || true)"
+    "$(curl -s -L "$ADMIN?option=com_bootcraft" | grep -c 'Bootcraft: Pages' || true)"
 
 echo 'Update'
 # Joomla 6 caches language files by their time in whole seconds. Two versions within one second would show old texts.
 sleep 2
-ID_BEFORE="$(sql "SELECT extension_id FROM t_extensions WHERE element = 'com_sfpagebuilder'")"
+ID_BEFORE="$(sql "SELECT extension_id FROM t_extensions WHERE element = 'com_bootcraft'")"
 joomla extension:install --path="$NEW_ZIP" >"$WORK/out" || { cat "$WORK/out" >&2; fail 'updates'; }
-expect 'package has the new version' "$NEW_VERSION" "$(installed_version pkg_sfpagebuilder)"
-expect 'component has the new version' "$NEW_VERSION" "$(installed_version com_sfpagebuilder)"
-expect 'component keeps its record' "$ID_BEFORE" "$(sql "SELECT extension_id FROM t_extensions WHERE element = 'com_sfpagebuilder'")"
-expect 'there is still one menu item' 1 "$(sql "SELECT COUNT(*) FROM t_menu WHERE client_id = 1 AND link LIKE '%option=com_sfpagebuilder%'")"
+expect 'package has the new version' "$NEW_VERSION" "$(installed_version pkg_bootcraft)"
+expect 'component has the new version' "$NEW_VERSION" "$(installed_version com_bootcraft)"
+expect 'component keeps its record' "$ID_BEFORE" "$(sql "SELECT extension_id FROM t_extensions WHERE element = 'com_bootcraft'")"
+expect 'there is still one menu item' 1 "$(sql "SELECT COUNT(*) FROM t_menu WHERE client_id = 1 AND link LIKE '%option=com_bootcraft%'")"
 expect 'database is up to date' "$(basename "$(find "$REPO/joomla/component/administrator/sql/updates/mysql" -name '*.sql' | sort -V | tail -1)" .sql)" \
-    "$(sql "SELECT version_id FROM t_schemas JOIN t_extensions USING (extension_id) WHERE element = 'com_sfpagebuilder'")"
+    "$(sql "SELECT version_id FROM t_schemas JOIN t_extensions USING (extension_id) WHERE element = 'com_bootcraft'")"
 expect 'the plugin for AI apps is installed and switched on' 1 "$(plugin_enabled)"
 STRUCTURE_AFTER_UPDATE="$(table_structure)"
 check_screen 'No pages have been created yet'
@@ -188,24 +184,24 @@ php "$REPO/tests/joomla/addons.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PAS
 php "$REPO/tests/joomla/elements.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" || fail 'custom elements'
 
 echo 'Reinstall and downgrade'
-PAGES="$(sql 'SELECT COUNT(*), MD5(GROUP_CONCAT(MD5(content) ORDER BY id)) FROM t_sfpagebuilder_pages')"
-sql "UPDATE t_extensions SET enabled = 0 WHERE type = 'plugin' AND element = 'sfpagebuilder'"
+PAGES="$(sql 'SELECT COUNT(*), MD5(GROUP_CONCAT(MD5(content) ORDER BY id)) FROM t_bootcraft_pages')"
+sql "UPDATE t_extensions SET enabled = 0 WHERE type = 'plugin' AND element = 'bootcraft'"
 joomla extension:install --path="$NEW_ZIP" >"$WORK/out" || { cat "$WORK/out" >&2; fail 'installs over itself'; }
 expect 'a plugin that was switched off stays off' 0 "$(plugin_enabled)"
-expect 'pages are kept' "$PAGES" "$(sql 'SELECT COUNT(*), MD5(GROUP_CONCAT(MD5(content) ORDER BY id)) FROM t_sfpagebuilder_pages')"
+expect 'pages are kept' "$PAGES" "$(sql 'SELECT COUNT(*), MD5(GROUP_CONCAT(MD5(content) ORDER BY id)) FROM t_bootcraft_pages')"
 joomla extension:install --path="$OLD_ZIP" >"$WORK/out" 2>&1 || true
-expect 'an older version is refused' "$NEW_VERSION" "$(installed_version pkg_sfpagebuilder)"
+expect 'an older version is refused' "$NEW_VERSION" "$(installed_version pkg_bootcraft)"
 
 echo 'Uninstall'
-[ "$(sql "SELECT COUNT(*) FROM t_history WHERE item_id LIKE '%sfpagebuilder%'")" -gt 0 ] || fail 'there are versions to delete'
-joomla extension:remove "$(sql "SELECT extension_id FROM t_extensions WHERE element = 'pkg_sfpagebuilder'")" >"$WORK/out" \
+[ "$(sql "SELECT COUNT(*) FROM t_history WHERE item_id LIKE '%bootcraft%'")" -gt 0 ] || fail 'there are versions to delete'
+joomla extension:remove "$(sql "SELECT extension_id FROM t_extensions WHERE element = 'pkg_bootcraft'")" >"$WORK/out" \
     || { cat "$WORK/out" >&2; fail 'uninstalls'; }
 expect 'no database records are left' 0 "$(count_records)"
-expect 'no tables are left' '' "$(sql "SHOW TABLES LIKE '%sfpagebuilder%'")"
+expect 'no tables are left' '' "$(sql "SHOW TABLES LIKE '%bootcraft%'")"
 # Joomla 6 keeps compiled language files of every extension in its own cache, so that is left out.
 # It also keeps the empty folder of a plugin group.
-expect 'no files are left' '' "$(find "$SITE" -iname '*sfpagebuilder*' -not -path "$SITE/administrator/cache/*" \
-    -not \( -path "$SITE/plugins/sfpagebuilder" -empty \))"
+expect 'no files are left' '' "$(find "$SITE" -iname '*bootcraft*' -not -path "$SITE/administrator/cache/*" \
+    -not \( -path "$SITE/plugins/bootcraft" -empty \))"
 
 echo 'New installation'
 joomla extension:install --path="$NEW_ZIP" >"$WORK/out" || { cat "$WORK/out" >&2; fail 'installs'; }
@@ -218,7 +214,7 @@ UPDATES=(--update-server="http://127.0.0.1:$PORT/updates/updates.xml" --download
 php "$REPO/build/build.php" --output="$WORK/feed" --version=99.0.0 "${UPDATES[@]}" >/dev/null
 php "$REPO/build/build.php" --output="$SITE/updates" --version=99.0.1 "${UPDATES[@]}" >/dev/null
 sleep 2
-joomla extension:install --path="$WORK/feed/pkg_sfpagebuilder-99.0.0.zip" >"$WORK/out" \
+joomla extension:install --path="$WORK/feed/pkg_bootcraft-99.0.0.zip" >"$WORK/out" \
     || { cat "$WORK/out" >&2; fail 'installs with an update server'; }
 php "$REPO/tests/joomla/updates.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" 99.0.1 || fail 'update server'
 
@@ -230,7 +226,7 @@ if [ $# -gt 0 ]; then
     sql 'UPDATE t_guidedtours SET autostart = 0'
     # This plugin contacts Joomla's servers, and reports an error if the browser moves on before the answer.
     sql "UPDATE t_extensions SET enabled = 0 WHERE type = 'plugin' AND folder = 'system' AND element = 'stats'"
-    (cd "$REPO" && SFPB_SITE="http://127.0.0.1:$PORT" SFPB_PASSWORD="$ADMIN_PASSWORD" \
+    (cd "$REPO" && BOOTCRAFT_SITE="http://127.0.0.1:$PORT" BOOTCRAFT_PASSWORD="$ADMIN_PASSWORD" \
         npm run test:e2e -- "${@/#/--project=}") || fail 'browser tests'
 fi
 

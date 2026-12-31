@@ -1,5 +1,5 @@
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
@@ -11,7 +11,7 @@
  * The accordion only has an id if its items close each other.
  */
 document.addEventListener('shown.bs.collapse', ({ target }) => {
-  const item = target instanceof Element ? target.closest('.sfpb-accordion[id] > .accordion-item') : null;
+  const item = target instanceof Element ? target.closest('.bootcraft-accordion[id] > .accordion-item') : null;
 
   if (item === null || (target as Element).parentElement !== item) {
     return;

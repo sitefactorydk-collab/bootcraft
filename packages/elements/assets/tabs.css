@@ -1,24 +1,24 @@
-.sfpb-tabs {
+.bootcraft-tabs {
   margin-bottom: 1rem;
 }
 
-.sfpb-tabs > .nav {
+.bootcraft-tabs > .nav {
   margin-bottom: 1rem;
 }
 
-.sfpb-tabs > .nav .sfpb-icon {
+.bootcraft-tabs > .nav .bootcraft-icon {
   margin-inline-end: 0.5rem;
   vertical-align: -0.125em;
 }
 
-.sfpb-tabs > .tab-content > .tab-pane:focus-visible {
+.bootcraft-tabs > .tab-content > .tab-pane:focus-visible {
   outline: 3px solid currentcolor;
   outline-offset: 2px;
 }
 
 /* Without JavaScript, all panels stand below each other. */
 @media (scripting: none) {
-  .sfpb-tabs > .tab-content > .tab-pane {
+  .bootcraft-tabs > .tab-content > .tab-pane {
     display: block;
     opacity: 1;
   }

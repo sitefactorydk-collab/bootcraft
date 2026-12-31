@@ -1,5 +1,5 @@
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
@@ -25,7 +25,7 @@ export function iconControl(
   const currentId = uniqueId();
   let current = value;
 
-  const chosen = h('span', { class: 'sfpb-icon-chosen', id: currentId });
+  const chosen = h('span', { class: 'bootcraft-icon-chosen', id: currentId });
   const show = () => {
     const icon = schema.icons.all.find(({ name }) => name === current);
     chosen.replaceChildren(
@@ -37,7 +37,10 @@ export function iconControl(
 
   const details = h(
     'details',
-    { class: 'sfpb-icons', toggle: () => details.open && details.childElementCount === 1 && details.append(...list()) },
+    {
+      class: 'bootcraft-icons',
+      toggle: () => details.open && details.childElementCount === 1 && details.append(...list()),
+    },
     h('summary', { 'aria-labelledby': `${labelId} ${currentId}`, 'aria-describedby': describedBy }, chosen),
   );
 
@@ -58,7 +61,7 @@ export function iconControl(
       const picture = iconSvg(document, name, schema);
 
       return {
-        element: h('label', { title, class: picture === null ? 'sfpb-icon-none' : '' }, input, picture ?? title),
+        element: h('label', { title, class: picture === null ? 'bootcraft-icon-none' : '' }, input, picture ?? title),
         words: `${title} ${words}`.toLowerCase(),
       };
     };
@@ -66,7 +69,7 @@ export function iconControl(
       option('', translate('noIcon'), ''),
       ...schema.icons.all.map(({ name, title, words }) => option(name, title, words)),
     ];
-    const result = h('p', { class: 'sfpb-help', role: 'status' });
+    const result = h('p', { class: 'bootcraft-help', role: 'status' });
     const search = h('input', {
       type: 'search',
       autocomplete: 'off',
@@ -86,15 +89,15 @@ export function iconControl(
     });
 
     return [
-      h('div', { class: 'sfpb-field' }, search),
+      h('div', { class: 'bootcraft-field' }, search),
       result,
       h(
         'div',
-        { class: 'sfpb-icon-list', role: 'radiogroup', 'aria-labelledby': labelId },
+        { class: 'bootcraft-icon-list', role: 'radiogroup', 'aria-labelledby': labelId },
         ...options.map(({ element }) => element),
       ),
     ];
   }
 
-  return h('div', { class: 'sfpb-field' }, h('span', { class: 'sfpb-label', id: labelId }, label), details);
+  return h('div', { class: 'bootcraft-field' }, h('span', { class: 'bootcraft-label', id: labelId }, label), details);
 }

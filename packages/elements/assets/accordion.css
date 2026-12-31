@@ -1,19 +1,19 @@
-.sfpb-accordion {
+.bootcraft-accordion {
   margin-bottom: 1rem;
 }
 
-.sfpb-accordion .accordion-body > :last-child,
-.sfpb-accordion .accordion-body > div > :last-child {
+.bootcraft-accordion .accordion-body > :last-child,
+.bootcraft-accordion .accordion-body > div > :last-child {
   margin-bottom: 0;
 }
 
 /* Without JavaScript, nothing could be opened. */
 @media (scripting: none) {
-  .sfpb-accordion .accordion-collapse.collapse {
+  .bootcraft-accordion .accordion-collapse.collapse {
     display: block;
   }
 
-  .sfpb-accordion .accordion-button::after {
+  .bootcraft-accordion .accordion-button::after {
     display: none;
   }
 }

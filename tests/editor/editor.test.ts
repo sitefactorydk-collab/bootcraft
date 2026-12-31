@@ -1,5 +1,5 @@
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
@@ -76,7 +76,7 @@ const section = (...children: PageNode[]) => createNode('section', elements, {},
 const idsOf = (nodes: PageNode[]): string[] => nodes.flatMap(({ id, children }) => [id, ...idsOf(children)]);
 const treeItem = (name: string) =>
   [...container.querySelectorAll<HTMLElement>('[role="treeitem"]')].find(
-    (item) => item.querySelector('.sfpb-layer-name')?.textContent === name,
+    (item) => item.querySelector('.bootcraft-layer-name')?.textContent === name,
   ) as HTMLElement;
 const canvasEditor = () => grapesjs.editors.at(-1) as (typeof grapesjs.editors)[number];
 const pause = (time: number) => new Promise((resolve) => setTimeout(resolve, time));
@@ -102,7 +102,7 @@ describe('the editor', () => {
     expect(heading).toMatchObject({ type: 'heading', props: { text: 'Hello', level: 1 } });
     expect(row).toMatchObject({ type: 'row', children: [{ type: 'column', children: [{ props: { label: 'Go' } }] }] });
     expect(php('save', [JSON.stringify(page)])).toEqual([JSON.stringify(page)]);
-    expect(get('.sfpb-status').textContent).toBe('Saved');
+    expect(get('.bootcraft-status').textContent).toBe('Saved');
   });
 
   it('gives every drag its own new element', async () => {
@@ -154,13 +154,13 @@ describe('the editor', () => {
       const node = createNode('example/steps', elements, props);
       const editor = await open(createNode('section', elements, {}, [node]));
       button('Section').click();
-      [...container.querySelectorAll<HTMLElement>('.sfpb-content button')].at(-1)?.click();
+      [...container.querySelectorAll<HTMLElement>('.bootcraft-content button')].at(-1)?.click();
 
       return { editor, props: () => editor.getPage().root[0]?.children[0]?.props as Record<string, unknown> };
     }
 
-    const inPanel = (selector: string) => [...container.querySelectorAll<HTMLElement>(`.sfpb-panel ${selector}`)];
-    const summaries = () => inPanel('.sfpb-item > summary').map((item) => item.textContent);
+    const inPanel = (selector: string) => [...container.querySelectorAll<HTMLElement>(`.bootcraft-panel ${selector}`)];
+    const summaries = () => inPanel('.bootcraft-item > summary').map((item) => item.textContent);
     const buttonIn = (entry: HTMLElement | undefined, text: string) =>
       [...(entry?.querySelectorAll('button') ?? [])].find((item) => item.textContent === text) as HTMLElement;
 
@@ -175,10 +175,10 @@ describe('the editor', () => {
       button('Add Step').click();
       type(document.activeElement as HTMLInputElement, 'Write');
       expect(summaries()).toEqual(['1. Plan', '1. Call', '2. Write']);
-      expect(get('.sfpb-message').textContent).toBe('Step added');
+      expect(get('.bootcraft-message').textContent).toBe('Step added');
 
       const steps = () => (props().phases as { steps: { label: string }[] }[])[0]?.steps.map(({ label }) => label);
-      const up = buttonIn(inPanel('.sfpb-item').at(-1), 'Move up');
+      const up = buttonIn(inPanel('.bootcraft-item').at(-1), 'Move up');
       up.click();
       expect(steps()).toEqual(['Write', 'Call']);
       expect(document.activeElement).toBe(up);
@@ -186,10 +186,10 @@ describe('the editor', () => {
       up.click();
       expect(steps()).toEqual(['Write', 'Call']);
 
-      buttonIn(inPanel('.sfpb-item .sfpb-item')[0], 'Duplicate').click();
+      buttonIn(inPanel('.bootcraft-item .bootcraft-item')[0], 'Duplicate').click();
       type(document.activeElement as HTMLInputElement, 'Copy');
       expect(steps()).toEqual(['Write', 'Copy', 'Call']);
-      buttonIn(inPanel('.sfpb-item .sfpb-item')[0], 'Delete').click();
+      buttonIn(inPanel('.bootcraft-item .bootcraft-item')[0], 'Delete').click();
       expect(steps()).toEqual(['Copy', 'Call']);
       expect(document.activeElement?.textContent).toBe('1. Copy');
 
@@ -206,12 +206,12 @@ describe('the editor', () => {
 
       expect(props().phases).toHaveLength(5);
       expect(button('Add Phase').getAttribute('aria-disabled')).toBe('true');
-      expect(get('.sfpb-panel').textContent).toContain('There can be no more than 5 entries.');
+      expect(get('.bootcraft-panel').textContent).toContain('There can be no more than 5 entries.');
     });
 
     it('hides settings that have no effect, and keeps their values', async () => {
       const { props } = await openSteps({ gap: 7 });
-      const gap = control('Gap').closest('.sfpb-setting') as HTMLElement;
+      const gap = control('Gap').closest('.bootcraft-setting') as HTMLElement;
 
       expect(gap.hidden).toBe(false);
       type(control('Accent'), '');
@@ -227,14 +227,14 @@ describe('the editor', () => {
 
     it('shows settings in groups that stay open', async () => {
       await openSteps();
-      const groups = () => inPanel('[role="tabpanel"]:not([hidden]) > .sfpb-group') as HTMLDetailsElement[];
+      const groups = () => inPanel('[role="tabpanel"]:not([hidden]) > .bootcraft-group') as HTMLDetailsElement[];
 
       expect(groups().map((group) => group.querySelector('summary')?.textContent)).toEqual(['Content', 'Design']);
-      expect(control('Title').closest('.sfpb-group')).toBeNull();
+      expect(control('Title').closest('.bootcraft-group')).toBeNull();
       (groups()[1] as HTMLDetailsElement).open = true;
       groups()[1]?.dispatchEvent(new Event('toggle'));
       button('Section').click();
-      [...container.querySelectorAll<HTMLElement>('.sfpb-content button')].at(-1)?.click();
+      [...container.querySelectorAll<HTMLElement>('.bootcraft-content button')].at(-1)?.click();
       expect(groups().map((group) => group.open)).toEqual([false, true]);
     });
   });
@@ -252,7 +252,7 @@ describe('the editor', () => {
     button('Page').click();
     await editor.save();
 
-    expect(get('.sfpb-alert').textContent).toContain('Bad <b>link</b>');
+    expect(get('.bootcraft-alert').textContent).toContain('Bad <b>link</b>');
     expect(editor.getPage().root[0]?.children[1]?.props.link).toEqual({ url: 'javascript:alert(1)', newTab: false });
     button('Show element').click();
     expect(control<HTMLInputElement>('Link').value).toBe('javascript:alert(1)');
@@ -277,12 +277,12 @@ describe('the editor', () => {
     };
     await editor.save();
     expect(text()).toBe('Typed while saving');
-    expect(get('.sfpb-status').textContent).toBe('Changes not saved');
+    expect(get('.bootcraft-status').textContent).toBe('Changes not saved');
 
     answer = filtered;
     await editor.save();
     expect(text()).toBe('Filtered');
-    expect(get('.sfpb-alert').textContent).toContain('removed formatting');
+    expect(get('.bootcraft-alert').textContent).toContain('removed formatting');
   });
 
   describe('undo and redo', () => {
@@ -375,9 +375,9 @@ describe('the editor', () => {
         const editor = await open(...page.root);
         const before = editor.getPage();
         get('[data-type="section"]').click();
-        get('.sfpb-panel [data-action="delete"]').click();
+        get('.bootcraft-panel [data-action="delete"]').click();
         canvasEditor().select(canvasEditor().getWrapper()?.components().at(0));
-        get('.sfpb-panel [data-action="delete"]').click();
+        get('.bootcraft-panel [data-action="delete"]').click();
         press('Ctrl+z');
         expect(editor.getPage()).toEqual(before);
       }
@@ -390,7 +390,7 @@ describe('the editor', () => {
       const [original] = first.getPage().root;
       button('Section').click();
       press('Ctrl+c', document.body);
-      expect(get('.sfpb-message').textContent).toBe('Section copied');
+      expect(get('.bootcraft-message').textContent).toBe('Section copied');
 
       container = document.createElement('div');
       document.body.replaceChildren(container);
@@ -412,7 +412,7 @@ describe('the editor', () => {
       button('Row').click();
       button('Column').click();
       press('Ctrl+c', document.body);
-      treeItem('Heading: B').querySelector<HTMLElement>('.sfpb-layer')?.click();
+      treeItem('Heading: B').querySelector<HTMLElement>('.bootcraft-layer')?.click();
       press('Ctrl+v', document.body);
       expect(outline(editor.getPage().root)).toEqual([
         { section: [{ row: [{ column: ['A'] }] }] },
@@ -425,16 +425,16 @@ describe('the editor', () => {
       const before = editor.getPage();
 
       for (const text of ['', '{', '7', '{"type":"gone/away","version":1,"props":{},"children":[]}']) {
-        localStorage.setItem('sfpb-clipboard', text);
+        localStorage.setItem('bootcraft-clipboard', text);
         press('Ctrl+v', document.body);
-        expect(get('.sfpb-message').textContent).toBe('There is nothing to paste that fits here.');
+        expect(get('.bootcraft-message').textContent).toBe('There is nothing to paste that fits here.');
       }
 
       const old = { ...heading('A'), version: 0 };
       const wrong = section(section());
 
       for (const node of [old, section(old), wrong]) {
-        localStorage.setItem('sfpb-clipboard', JSON.stringify(node));
+        localStorage.setItem('bootcraft-clipboard', JSON.stringify(node));
         press('Ctrl+v', document.body);
       }
 
@@ -451,7 +451,7 @@ describe('the editor', () => {
       expect(editor.getPage()).toEqual(before);
       press('Ctrl+x', document.body);
       expect(editor.getPage()).toEqual(before);
-      expect(get('.sfpb-message').textContent).toContain('cannot be copied');
+      expect(get('.bootcraft-message').textContent).toContain('cannot be copied');
       button('Delete').click();
       expect(editor.getPage().root).toEqual([]);
       press('Ctrl+z', document.body);
@@ -483,7 +483,7 @@ describe('the editor', () => {
     await open();
     const search = control<HTMLInputElement>('Search');
     const found = () =>
-      [...container.querySelectorAll<HTMLElement>('.sfpb-elements li')]
+      [...container.querySelectorAll<HTMLElement>('.bootcraft-elements li')]
         .filter((item) => item.closest('[hidden]') === null)
         .map((item) => item.querySelector('strong')?.textContent);
 
@@ -493,7 +493,7 @@ describe('the editor', () => {
     expect(found()).not.toContain('Row');
     type(search, 'nothing like this');
     expect(found()).toEqual([]);
-    expect(get('.sfpb-side').textContent).toContain('No element found.');
+    expect(get('.bootcraft-side').textContent).toContain('No element found.');
     press('Escape', search);
     expect(search.value).toBe('');
     expect(found()).toContain('Row');
@@ -506,7 +506,7 @@ describe('the editor', () => {
       get('[role="tab"]').focus();
       press('ArrowRight');
       expect(document.activeElement).toBe(layers);
-      const focused = () => document.activeElement?.querySelector('.sfpb-layer-name')?.textContent;
+      const focused = () => document.activeElement?.querySelector('.bootcraft-layer-name')?.textContent;
 
       treeItem('Section').focus();
       press('ArrowDown');
@@ -609,7 +609,7 @@ describe('the editor', () => {
       answer = () => ({ ok: false, message: 'No', problems: [] });
       await close('Save');
       expect(host.close).not.toHaveBeenCalled();
-      expect(get('.sfpb-alert').textContent).toContain('No');
+      expect(get('.bootcraft-alert').textContent).toContain('No');
 
       answer = (page) => ({ ok: true, page, revision: '' });
       await close('Save');

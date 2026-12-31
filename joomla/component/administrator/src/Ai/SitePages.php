@@ -1,12 +1,12 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
-namespace Sitefactory\SFPageBuilder\Administrator\Ai;
+namespace Sitefactory\Bootcraft\Administrator\Ai;
 
 use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Form;
@@ -15,13 +15,13 @@ use Joomla\CMS\Router\Route;
 use Joomla\CMS\Uri\Uri;
 use Joomla\CMS\User\User;
 use Joomla\CMS\User\UserFactoryInterface;
-use Sitefactory\SFPageBuilder\Administrator\Controller\PageController;
-use Sitefactory\SFPageBuilder\Administrator\Model\PageModel;
-use Sitefactory\SFPageBuilder\Administrator\Model\PagesModel;
-use Sitefactory\SFPageBuilder\Mcp\PageRecord;
-use Sitefactory\SFPageBuilder\Mcp\PageStore;
-use Sitefactory\SFPageBuilder\Mcp\Refused;
-use Sitefactory\SFPageBuilder\Site\Helper\RouteHelper;
+use Sitefactory\Bootcraft\Administrator\Controller\PageController;
+use Sitefactory\Bootcraft\Administrator\Model\PageModel;
+use Sitefactory\Bootcraft\Administrator\Model\PagesModel;
+use Sitefactory\Bootcraft\Mcp\PageRecord;
+use Sitefactory\Bootcraft\Mcp\PageStore;
+use Sitefactory\Bootcraft\Mcp\Refused;
+use Sitefactory\Bootcraft\Site\Helper\RouteHelper;
 
 defined('_JEXEC') or die;
 
@@ -102,7 +102,7 @@ final class SitePages implements PageStore
 
     public function create(array $settings, string $content): PageRecord
     {
-        if (!$this->user->authorise('core.create', 'com_sfpagebuilder')) {
+        if (!$this->user->authorise('core.create', 'com_bootcraft')) {
             throw new Refused('This user may not create pages.');
         }
 
@@ -147,7 +147,7 @@ final class SitePages implements PageStore
     {
         $this->get($id);
 
-        if (!$this->user->authorise('core.edit.state', "com_sfpagebuilder.page.$id")) {
+        if (!$this->user->authorise('core.edit.state', "com_bootcraft.page.$id")) {
             throw new Refused('This user may not publish or unpublish this page.');
         }
 
@@ -178,7 +178,7 @@ final class SitePages implements PageStore
         }
 
         // Joomla only looks here by itself in the administration.
-        Form::addFormPath(JPATH_ADMINISTRATOR . '/components/com_sfpagebuilder/forms');
+        Form::addFormPath(JPATH_ADMINISTRATOR . '/components/com_bootcraft/forms');
 
         $model = $this->model();
         $form  = $model->getForm($data, false);

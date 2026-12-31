@@ -1,5 +1,5 @@
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
@@ -59,19 +59,19 @@ declare const Joomla: {
   Text: { _(key: string, fallback: string): string };
 };
 
-const OPTIONS = 'com_sfpagebuilder.editor';
+const OPTIONS = 'com_bootcraft.editor';
 
 function translate(key: TextKey, ...values: string[]): string {
-  // addElement -> COM_SFPAGEBUILDER_EDITOR_ADD_ELEMENT
+  // addElement -> COM_BOOTCRAFT_EDITOR_ADD_ELEMENT
   const name = key.replace(/[A-Z]/g, (letter) => `_${letter}`).toUpperCase();
   let i = 0;
 
-  return Joomla.Text._(`COM_SFPAGEBUILDER_EDITOR_${name}`, TEXTS[key]).replace(/%s/g, () => values[i++] ?? '');
+  return Joomla.Text._(`COM_BOOTCRAFT_EDITOR_${name}`, TEXTS[key]).replace(/%s/g, () => values[i++] ?? '');
 }
 
 function post(options: Options, task: string, fields: Record<string, string>): FormData {
   const data = new FormData();
-  const all = { option: 'com_sfpagebuilder', task, id: String(options.id), [options.token]: '1', ...fields };
+  const all = { option: 'com_bootcraft', task, id: String(options.id), [options.token]: '1', ...fields };
   Object.entries(all).forEach(([name, value]) => data.set(name, value));
 
   return data;
@@ -127,7 +127,7 @@ async function send<T>(options: Options, task: string, fields: Record<string, st
 
   const text = 'Check your connection. If you were logged out, log in again in another tab, then save here.';
 
-  return answer ?? { success: false, message: Joomla.Text._('COM_SFPAGEBUILDER_EDITOR_NO_ANSWER', text), data: null };
+  return answer ?? { success: false, message: Joomla.Text._('COM_BOOTCRAFT_EDITOR_NO_ANSWER', text), data: null };
 }
 
 async function save(options: Options, page: Page, revision: string): Promise<SaveResult> {
@@ -234,7 +234,7 @@ async function start(container: HTMLElement): Promise<void> {
   }
 }
 
-const container = document.getElementById('sfpb-editor');
+const container = document.getElementById('bootcraft-editor');
 
 if (container !== null) {
   void start(container);

@@ -1,5 +1,5 @@
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
@@ -16,14 +16,14 @@ export class Administration {
   async logIn(page: Page = this.page): Promise<void> {
     await page.goto(ADMIN);
     await page.locator('input[name="username"]').fill('admin');
-    await page.locator('input[name="passwd"]').fill(process.env.SFPB_PASSWORD ?? 'Local-test-12345');
+    await page.locator('input[name="passwd"]').fill(process.env.BOOTCRAFT_PASSWORD ?? 'Local-test-12345');
     await page.locator('#btn-login-submit').click();
     await expect(page.getByRole('heading', { name: 'Home Dashboard' })).toBeVisible();
   }
 
   /** Makes a published page and opens it in the editor. */
   async createPage(title: string): Promise<Editor> {
-    await this.page.goto(`${ADMIN}?option=com_sfpagebuilder`);
+    await this.page.goto(`${ADMIN}?option=com_bootcraft`);
     await this.press(this.page.locator('.button-new, a[href*="page.add"]'));
     await this.page.getByLabel('Title', { exact: false }).first().fill(title);
     await this.page.locator('select[name="jform[published]"]').selectOption('1');
@@ -34,7 +34,7 @@ export class Administration {
 
   async openPage(title: string): Promise<Editor> {
     // The list shows only the first 20 pages.
-    const search = new URLSearchParams({ option: 'com_sfpagebuilder', 'filter[search]': title });
+    const search = new URLSearchParams({ option: 'com_bootcraft', 'filter[search]': title });
     await this.page.goto(`${ADMIN}?${search.toString()}`);
     await this.page.getByRole('link', { name: title, exact: true }).click();
     await this.press(this.page.getByRole('button', { name: 'Edit page content' }));
@@ -54,7 +54,7 @@ export class Administration {
 
     // Joomla shows the list before it reacts to clicks.
     await expect(async () => {
-      await types.getByRole('button', { name: 'SF Page Builder' }).click();
+      await types.getByRole('button', { name: 'Bootcraft' }).click();
       await expect(type).toBeVisible({ timeout: 1_000 });
     }).toPass({ timeout: 15_000 });
     await expect(async () => {
@@ -122,16 +122,16 @@ export class Editor {
     this.canvas = page.frameLocator('iframe[title="Page preview"]');
     this.wrapper = this.canvas.locator('[data-gjs-type="wrapper"]');
     this.panel = page.getByRole('region', { name: 'Settings' });
-    this.status = page.locator('.sfpb-status');
-    this.message = page.locator('.sfpb-message');
+    this.status = page.locator('.bootcraft-status');
+    this.message = page.locator('.bootcraft-message');
     this.tree = page.getByRole('tree', { name: 'Layers' });
     this.text = this.panel.getByRole('textbox', { name: 'Text' });
   }
 
   async isReady(): Promise<void> {
     // Before the editor starts, it is not inert either.
-    await expect(this.page.locator('#sfpb-editor.sfpb')).toBeAttached();
-    await expect(this.page.locator('#sfpb-editor')).not.toHaveAttribute('inert');
+    await expect(this.page.locator('#bootcraft-editor.bootcraft')).toBeAttached();
+    await expect(this.page.locator('#bootcraft-editor')).not.toHaveAttribute('inert');
     await expect(this.wrapper).toBeVisible();
   }
 
@@ -192,7 +192,7 @@ export class Editor {
   async load(content: string): Promise<void> {
     const status = await this.page.evaluate(async (json) => {
       const { Joomla } = window as unknown as { Joomla: { getOptions(name: string): Record<string, string> } };
-      const options = Joomla.getOptions('com_sfpagebuilder.editor');
+      const options = Joomla.getOptions('com_bootcraft.editor');
       const body = new FormData();
       const fields = {
         task: 'page.saveContent',
@@ -223,7 +223,7 @@ export class Editor {
 
   async close(): Promise<void> {
     await this.page.getByRole('button', { name: 'Close', exact: true }).click();
-    await expect(this.page.getByRole('heading', { name: 'SF Page Builder: Pages' })).toBeVisible();
+    await expect(this.page.getByRole('heading', { name: 'Bootcraft: Pages' })).toBeVisible();
   }
 }
 

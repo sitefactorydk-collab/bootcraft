@@ -1,7 +1,7 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
@@ -20,7 +20,7 @@ require __DIR__ . '/app.php';
 
 function connections(): int
 {
-    return (int) value('SELECT COUNT(*) FROM #__sfpagebuilder_connections');
+    return (int) value('SELECT COUNT(*) FROM #__bootcraft_connections');
 }
 
 [$directory, $address, $password] = site($argv);
@@ -39,7 +39,7 @@ foreach (['mcp', 'oauth/register', 'oauth/token', '.well-known/openid-configurat
 
 $html = $admin->get(AI_VIEW);
 check('the screen says so', has($html, 'AI access is switched off') && !has($html, $base));
-setRules('com_sfpagebuilder', []);
+setRules('com_bootcraft', []);
 setAccess(1);
 $html = $admin->get(AI_VIEW);
 check('then it shows the address', has($html, "value=\"$base/mcp\"", 'No app is connected.'));
@@ -80,7 +80,7 @@ check('a wrong request is explained and leads nowhere', has($html, 'not register
 $keys = $app->finish($visitor->locationOf(AI_VIEW, ['task' => 'ai.allow', 'access' => 'pages:draft'] + $fields));
 check('the app gets its keys', ($keys['scope'] ?? '') === 'pages:read pages:draft', json_encode($keys));
 check('no key is stored', (int) value(
-    'SELECT COUNT(*) FROM #__sfpagebuilder_keys WHERE fingerprint IN (?, ?)',
+    'SELECT COUNT(*) FROM #__bootcraft_keys WHERE fingerprint IN (?, ?)',
     [$keys['access_token'], $keys['refresh_token']]
 ) === 0);
 $answer = $app->ask('server/discover');
@@ -170,11 +170,11 @@ connect($publisher, $admin, 'pages:publish');
 $answer = $publisher->use('change_page', $edit + ['title' => 'Live']);
 check('an app that may publish can change it', column($id, 'title') === 'Live', json_encode($answer));
 $publisher->use('set_page_status', ['id' => $copy['id'], 'status' => 'published']);
-$html = (new Browser($address))->get("index.php?option=com_sfpagebuilder&view=page&id={$copy['id']}");
+$html = (new Browser($address))->get("index.php?option=com_bootcraft&view=page&id={$copy['id']}");
 check('and publish others', has($html, 'Added by AI'));
 
 echo "New elements\n";
-$definition = "$directory/administrator/components/com_sfpagebuilder/packages/elements/definitions/notice.json";
+$definition = "$directory/administrator/components/com_bootcraft/packages/elements/definitions/notice.json";
 copy(FIXTURES . '/addon/notice.json', $definition);
 $list = $app->use('list_elements', ['types' => ['example/notice']]);
 check('a new element is there at once', ($list['elements'][0]['settings']['tone']['default'] ?? '') === 'info');
@@ -207,7 +207,7 @@ $manager = new Browser($address);
 $manager->logIn('manager', $password);
 $rules = ['core.manage' => [6 => 1], 'core.create' => [6 => 1], 'core.edit.own' => [6 => 1], 'core.edit' => [6 => 0],
     'core.edit.state' => [6 => 0], 'core.delete' => [6 => 0]];
-setRules('com_sfpagebuilder', $rules);
+setRules('com_bootcraft', $rules);
 $count = connections();
 $theirs = new App($base, 'Theirs');
 $keys   = connect($theirs, $manager, 'pages:publish');
@@ -215,7 +215,7 @@ check('connecting needs its own permission', connections() === $count && !isset(
 check('and there is no link to it', !has($manager->get(LIST_VIEW), 'view=ai'));
 $manager->get(AI_VIEW);
 check('nor does the screen open', $manager->status === 403, (string) $manager->status);
-setRules('com_sfpagebuilder', $rules + ['ai.connect' => [6 => 1]]);
+setRules('com_bootcraft', $rules + ['ai.connect' => [6 => 1]]);
 connect($theirs, $manager, 'pages:publish');
 check('a group with the permission can connect', connections() === $count + 1);
 $text = $theirs->use('get_page', ['id' => $id])['refused'] ?? '';
@@ -242,14 +242,14 @@ sql($filter, ['BL']);
 clearCache();
 $answer = $theirs->use('create_page', ['title' => 'Not filtered', 'elements' => $formatted]);
 check('and only that', has(json_encode($answer), '<b>b<'), json_encode($answer));
-setRules('com_sfpagebuilder', ['core.create' => [6 => 0]] + $rules + ['ai.connect' => [6 => 1]]);
+setRules('com_bootcraft', ['core.create' => [6 => 0]] + $rules + ['ai.connect' => [6 => 1]]);
 $count = countPages();
 $text  = $theirs->use('create_page', ['title' => 'Refused'])['refused'] ?? '';
 check('nor create a page if the user may not', countPages() === $count && has($text, 'may not create'), $text);
 $html = $manager->get(AI_VIEW);
 check('users see only their own apps', has($html, 'Theirs') && !has($html, 'Publisher'));
 preg_match('/name="([0-9a-f]{32})" value="1"/', $html, $token);
-$foreign = (int) value("SELECT id FROM #__sfpagebuilder_connections WHERE name = 'Publisher'");
+$foreign = (int) value("SELECT id FROM #__bootcraft_connections WHERE name = 'Publisher'");
 $count   = connections();
 $manager->post(AI_VIEW, ['task' => 'ai.withdraw', 'id' => $foreign, $token[1] => 1]);
 check('and cannot withdraw others', connections() === $count);
@@ -257,7 +257,7 @@ sql('UPDATE #__users SET block = 1 WHERE id = ?', [$user]);
 $theirs->use('list_pages');
 check('a blocked user has no AI access', $theirs->status === 403, (string) $theirs->status);
 sql('UPDATE #__users SET block = 0 WHERE id = ?', [$user]);
-setRules('com_sfpagebuilder', $rules);
+setRules('com_bootcraft', $rules);
 $theirs->use('list_pages');
 check('nor has one who has lost the permission', $theirs->status === 403, (string) $theirs->status);
 
@@ -273,12 +273,12 @@ check('without a key, there is no answer in any way', $app->status === 401);
 $old = $app->refreshKey;
 $new = $app->exchange(['grant_type' => 'refresh_token', 'refresh_token' => $old]);
 check('keys can be renewed', ($new['refresh_token'] ?? $old) !== $old && isset($app->use('list_pages')['total']));
-sql('UPDATE #__sfpagebuilder_keys SET used = used - 100 WHERE used IS NOT NULL');
+sql('UPDATE #__bootcraft_keys SET used = used - 100 WHERE used IS NOT NULL');
 $app->exchange(['grant_type' => 'refresh_token', 'refresh_token' => $old]);
 $app->use('list_pages');
 check('an old key that is used again ends the connection', $app->status === 401, (string) $app->status);
 connect($app, $admin, 'pages:draft');
-sql('UPDATE #__sfpagebuilder_keys SET expires = 1 WHERE kind = ?', ['access']);
+sql('UPDATE #__bootcraft_keys SET expires = 1 WHERE kind = ?', ['access']);
 $app->use('list_pages');
 check('keys expire', $app->status === 401);
 $app->exchange(['grant_type' => 'refresh_token', 'refresh_token' => $app->refreshKey]);
@@ -288,7 +288,7 @@ check('and are then renewed', $app->status === 200);
 echo "Withdrawing\n";
 $html = $admin->get(AI_VIEW);
 check('administrators see every app', has($html, 'Theirs', 'Publisher', 'Test &lt;b&gt;app&lt;/b&gt;'));
-$mine = (int) value('SELECT MAX(id) FROM #__sfpagebuilder_connections');
+$mine = (int) value('SELECT MAX(id) FROM #__bootcraft_connections');
 $admin->post(AI_VIEW, ['task' => 'ai.withdraw', 'id' => $mine, str_repeat('0', 32) => 1]);
 $app->use('list_pages');
 check('withdrawing needs a valid form token', $app->status === 200);
@@ -305,6 +305,6 @@ setAccess(0);
 $publisher->use('list_pages');
 check('switching AI access off stops all', $publisher->status === 403);
 
-setRules('com_sfpagebuilder', []);
+setRules('com_bootcraft', []);
 
 check('', true);

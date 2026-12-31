@@ -6,7 +6,7 @@
  * install-cycle.sh runs this after pages.php, which has made the user "manager". By hand, on a test site only:
  * php tests/joomla/design.php <site directory> <site address> <administrator password>
  *
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
@@ -15,7 +15,7 @@ declare(strict_types=1);
 
 require __DIR__ . '/site.php';
 
-const SETTINGS = '#__sfpagebuilder_settings';
+const SETTINGS = '#__bootcraft_settings';
 
 /**
  * What the editor gets with the page.
@@ -26,7 +26,7 @@ function designOf(string $html): array
 {
     preg_match('~<script type="application/json" class="joomla-script-options new">(.*?)</script>~s', $html, $match);
 
-    return json_decode($match[1] ?? '', true)['com_sfpagebuilder.editor']['design'] ?? [];
+    return json_decode($match[1] ?? '', true)['com_bootcraft.editor']['design'] ?? [];
 }
 
 /**
@@ -38,7 +38,7 @@ function designOf(string $html): array
  */
 function saveDesign(Browser $browser, array $design, string $revision, string $token): array
 {
-    $json = $browser->post('administrator/index.php?option=com_sfpagebuilder&format=json', [
+    $json = $browser->post('administrator/index.php?option=com_bootcraft&format=json', [
         'task' => 'design.save', 'design' => json_encode($design), 'revision' => $revision, $token => 1,
     ]);
 
@@ -58,10 +58,10 @@ $old = '{"schemaVersion":1,"root":[{"id":"s1","type":"section","version":1,"prop
 save($admin, 0, ['title' => 'Styled page', 'published' => 1, 'content' => $old]);
 $id = newest();
 sql('UPDATE ' . TABLE . ' SET content = ? WHERE id = ?', [$old, $id]);
-$view = "index.php?option=com_sfpagebuilder&view=page&id=$id";
+$view = "index.php?option=com_bootcraft&view=page&id=$id";
 
 check('a page in the first format is shown', has($visitor->get($view), '<h2>From 0.9</h2>'));
-check('without any style tag of ours', !has($visitor->get($view), 'sfpb-style', '--sfpb-'));
+check('without any style tag of ours', !has($visitor->get($view), 'bootcraft-style', '--bootcraft-'));
 $new = str_replace('"schemaVersion":1', '"schemaVersion":2', $old);
 check('and opens in the editor in the new one', editorPage(openEditor($admin, $id)) === $new);
 
@@ -75,10 +75,11 @@ $answer = saveContent($admin, $id, $styled);
 check('styles are saved', $answer['success'] && column($id, 'content') === $styled, json_encode($answer));
 $html = $visitor->get($view);
 check('visitors get their CSS in the head', preg_match(
-    '~<style[^>]*>[^<]*\.sfpb-style-s1\.sfpb-style-s1\{padding-top:40px;background-color:var\(--sfpb-color-brand\);\}'
+    '~<style[^>]*>[^<]*\.bootcraft-style-s1\.bootcraft-style-s1\{padding-top:40px;'
+        . 'background-color:var\(--bootcraft-color-brand\);\}'
         . '@media \(min-width:768px\)\{[^<]*</style>.*<body~s',
     $html
-) === 1 && has($html, '<section class="sfpb-style-s1">'));
+) === 1 && has($html, '<section class="bootcraft-style-s1">'));
 $attack = str_replace('global:brand', 'red}</style><script>alert(1)</script>', $styled);
 $answer = saveContent($admin, $id, $attack);
 check('a colour that is none is refused', $admin->status === 422 && column($id, 'content') === $styled
@@ -100,9 +101,9 @@ check('without a valid form token, nothing is saved', $admin->status === 403 && 
     && (int) value('SELECT COUNT(*) FROM ' . SETTINGS) === 0);
 $answer = saveDesign($admin, $design, '', $token);
 check('they are saved', $answer['success'] && $answer['data']['design'] === $design
-    && has($answer['data']['css'], '--sfpb-color-brand:#0b6b61;'), json_encode($answer));
+    && has($answer['data']['css'], '--bootcraft-color-brand:#0b6b61;'), json_encode($answer));
 $first = $answer['data']['revision'] ?? '';
-check('visitors get the colour', has($visitor->get($view), ':root{--sfpb-color-brand:#0b6b61;'));
+check('visitors get the colour', has($visitor->get($view), ':root{--bootcraft-color-brand:#0b6b61;'));
 check('the editor gets both, escaped', designOf(openEditor($admin, $id))['design'] === $design);
 
 $answer = saveDesign($admin, ['colors' => []], '', $token);
@@ -114,7 +115,7 @@ check('a colour that is none is refused', $admin->status === 422
 $design['colors'][0]['value'] = '#aa0000';
 $answer = saveDesign($admin, $design, $first, $token);
 $html   = $visitor->get($view);
-check('a change reaches visitors at once', $answer['success'] && has($html, '--sfpb-color-brand:#aa0000;')
+check('a change reaches visitors at once', $answer['success'] && has($html, '--bootcraft-color-brand:#aa0000;')
     && !has($html, '#0b6b61'));
 check('and leaves the page as it was', column($id, 'content') === $styled);
 $answer = saveDesign($admin, $design, $answer['data']['revision'], $token);
@@ -124,7 +125,7 @@ echo "Permissions\n";
 $manager = new Browser($address);
 $manager->logIn('manager', $password);
 $allowed = ['core.manage' => [6 => 1], 'core.edit' => [6 => 1]];
-setRules('com_sfpagebuilder', $allowed);
+setRules('com_bootcraft', $allowed);
 closePage($admin, $id);
 $html = openEditor($manager, $id);
 $seen = designOf($html);
@@ -132,10 +133,10 @@ check('people who edit pages may use them, but not change them', $seen['design']
 preg_match('/"token":"([0-9a-f]{32})"/', $html, $match);
 $answer = saveDesign($manager, ['colors' => []], $seen['revision'], $match[1]);
 check('the server refuses it, too', $manager->status === 403 && $answer['data'] === ['problems' => []]);
-setRules('com_sfpagebuilder', $allowed + ['design.edit' => [6 => 1]]);
+setRules('com_bootcraft', $allowed + ['design.edit' => [6 => 1]]);
 $answer = saveDesign($manager, ['colors' => [], 'fonts' => [$font]], $seen['revision'], $match[1]);
 check('with the permission, they may', $answer['success'], json_encode($answer));
-check('a colour that is gone does no harm', has($visitor->get($view), 'From 0.9', 'var(--sfpb-color-brand)'));
+check('a colour that is gone does no harm', has($visitor->get($view), 'From 0.9', 'var(--bootcraft-color-brand)'));
 $token = $visitor->token('index.php?option=com_users&view=login');
 saveDesign($visitor, $design, $answer['data']['revision'], $token);
 check('visitors cannot save them', has((string) value('SELECT value FROM ' . SETTINGS), '"colors":[]'));
@@ -145,6 +146,6 @@ check('damaged colours do not take pages down', has($visitor->get($view), 'From 
 
 closePage($manager, $id);
 sql('DELETE FROM ' . SETTINGS);
-setRules('com_sfpagebuilder', []);
+setRules('com_bootcraft', []);
 sql('DELETE FROM ' . TABLE . ' WHERE id = ?', [$id]);
 check('', true);

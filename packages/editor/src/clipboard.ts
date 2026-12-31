@@ -1,5 +1,5 @@
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
@@ -9,7 +9,7 @@ import type { PageNode } from './page';
 import { defaults, isUnavailable, newId } from './page';
 import type { Elements } from './schema';
 
-const KEY = 'sfpb-clipboard';
+const KEY = 'bootcraft-clipboard';
 
 /** For browsers that do not let websites store anything. */
 let memory: string | null = null;

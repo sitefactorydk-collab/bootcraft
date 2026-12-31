@@ -8,7 +8,7 @@
  *
  * php tests/joomla/updates.php <site directory> <site address> <administrator password> <new version>
  *
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
@@ -21,7 +21,7 @@ const UPDATE_VIEW = 'administrator/index.php?option=com_installer&view=update';
 
 function installed(): string
 {
-    $record = value("SELECT manifest_cache FROM #__extensions WHERE element = 'pkg_sfpagebuilder'");
+    $record = value("SELECT manifest_cache FROM #__extensions WHERE element = 'pkg_bootcraft'");
 
     return json_decode((string) $record, true)['version'] ?? '';
 }
@@ -33,7 +33,7 @@ function findUpdate(Browser $browser): int
 {
     $browser->post(UPDATE_VIEW, ['task' => 'update.find', $browser->token(UPDATE_VIEW) => 1]);
 
-    return (int) value("SELECT update_id FROM #__updates WHERE element = 'pkg_sfpagebuilder' AND extension_id > 0");
+    return (int) value("SELECT update_id FROM #__updates WHERE element = 'pkg_bootcraft' AND extension_id > 0");
 }
 
 function install(Browser $browser, int $update): string
@@ -55,7 +55,7 @@ $admin->logIn('admin', $password);
 echo "Update server\n";
 check('Joomla knows the address', value(
     "SELECT s.location FROM #__update_sites s JOIN #__update_sites_extensions USING (update_site_id)"
-        . " JOIN #__extensions e USING (extension_id) WHERE e.element = 'pkg_sfpagebuilder' AND s.enabled = 1"
+        . " JOIN #__extensions e USING (extension_id) WHERE e.element = 'pkg_bootcraft' AND s.enabled = 1"
 ) === "$address/updates/updates.xml");
 
 file_put_contents($feed, preg_replace('~(<sha512>)[0-9a-f]{8}~', '${1}00000000', $right));

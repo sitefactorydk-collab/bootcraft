@@ -1,5 +1,5 @@
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
@@ -254,11 +254,11 @@ export function setCss(editor: Editor, name: 'design' | 'page', css: string): vo
     return;
   }
 
-  let style = head.querySelector(`style[data-sfpb-css="${name}"]`);
+  let style = head.querySelector(`style[data-bootcraft-css="${name}"]`);
 
   if (style === null) {
     style = head.ownerDocument.createElement('style');
-    style.setAttribute('data-sfpb-css', name);
+    style.setAttribute('data-bootcraft-css', name);
     head.append(style);
   }
 

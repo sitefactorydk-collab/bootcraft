@@ -1,19 +1,19 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
 declare(strict_types=1);
 
-namespace Sitefactory\SFPageBuilder\Tests\Mcp;
+namespace Sitefactory\Bootcraft\Tests\Mcp;
 
-use Sitefactory\SFPageBuilder\Elements\CustomElement;
-use Sitefactory\SFPageBuilder\Mcp\ElementRecord;
-use Sitefactory\SFPageBuilder\Mcp\ElementStore;
-use Sitefactory\SFPageBuilder\Mcp\Refused;
+use Sitefactory\Bootcraft\Elements\CustomElement;
+use Sitefactory\Bootcraft\Mcp\ElementRecord;
+use Sitefactory\Bootcraft\Mcp\ElementStore;
+use Sitefactory\Bootcraft\Mcp\Refused;
 
 /**
  * Custom elements that exist only during a test. approve() stands for the user.

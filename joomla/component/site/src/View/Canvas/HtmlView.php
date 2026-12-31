@@ -1,18 +1,18 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
-namespace Sitefactory\SFPageBuilder\Site\View\Canvas;
+namespace Sitefactory\Bootcraft\Site\View\Canvas;
 
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
-use Sitefactory\SFPageBuilder\Administrator\Extension\SFPageBuilderComponent;
-use Sitefactory\SFPageBuilder\Site\Service\BootstrapCss;
+use Sitefactory\Bootcraft\Administrator\Extension\BootcraftComponent;
+use Sitefactory\Bootcraft\Site\Service\BootstrapCss;
 
 defined('_JEXEC') or die;
 
@@ -31,8 +31,8 @@ class HtmlView extends BaseHtmlView
         $this->getDocument()->setMetaData('robots', 'noindex, nofollow');
 
         // At the same moment as for visitors, so that all style sheets have the same order.
-        /** @var SFPageBuilderComponent $component */
-        $component = Factory::getApplication()->bootComponent('com_sfpagebuilder');
+        /** @var BootcraftComponent $component */
+        $component = Factory::getApplication()->bootComponent('com_bootcraft');
         $component->getAddOns()->useFiles(
             $this->getDocument()->getWebAssetManager(),
             array_keys($component->getElements()->all()),
@@ -41,7 +41,7 @@ class HtmlView extends BaseHtmlView
 
         BootstrapCss::apply(
             $this->getDocument(),
-            (string) ComponentHelper::getParams('com_sfpagebuilder')->get('load_bootstrap', 'auto'),
+            (string) ComponentHelper::getParams('com_bootcraft')->get('load_bootstrap', 'auto'),
             Factory::getApplication()->getDispatcher()
         );
 

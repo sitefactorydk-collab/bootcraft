@@ -1,19 +1,19 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
 declare(strict_types=1);
 
-namespace Sitefactory\SFPageBuilder\Renderer;
+namespace Sitefactory\Bootcraft\Renderer;
 
-use Sitefactory\SFPageBuilder\Elements\MediaUrl;
-use Sitefactory\SFPageBuilder\Elements\RichText;
-use Sitefactory\SFPageBuilder\Elements\SafeUrl;
-use Sitefactory\SFPageBuilder\Elements\Setting\ColorType;
+use Sitefactory\Bootcraft\Elements\MediaUrl;
+use Sitefactory\Bootcraft\Elements\RichText;
+use Sitefactory\Bootcraft\Elements\SafeUrl;
+use Sitefactory\Bootcraft\Elements\Setting\ColorType;
 
 /**
  * What the PHP of an add-on may need to know about the element and the page around it.

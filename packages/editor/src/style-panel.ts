@@ -1,5 +1,5 @@
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
@@ -40,9 +40,9 @@ export function stylePanel(options: StylePanelOptions, tools: Tools): HTMLElemen
 
     return styles.flatMap((style): HTMLElement[] => {
       if (style.set === undefined) {
-        const help = h('p', { class: 'sfpb-help', id: uniqueId() }, style.description);
+        const help = h('p', { class: 'bootcraft-help', id: uniqueId() }, style.description);
 
-        return [h('div', { class: 'sfpb-setting' }, control(style, options, tools, help.id), help)];
+        return [h('div', { class: 'bootcraft-setting' }, control(style, options, tools, help.id), help)];
       }
 
       if (shown.has(style.set)) {
@@ -51,16 +51,16 @@ export function stylePanel(options: StylePanelOptions, tools: Tools): HTMLElemen
 
       shown.add(style.set);
       const set = sets.find(({ name }) => name === style.set);
-      const help = h('p', { class: 'sfpb-help', id: uniqueId() }, set?.description ?? '');
+      const help = h('p', { class: 'bootcraft-help', id: uniqueId() }, set?.description ?? '');
 
       return [
         h(
           'fieldset',
-          { class: 'sfpb-setting', 'aria-describedby': help.id },
+          { class: 'bootcraft-setting', 'aria-describedby': help.id },
           h('legend', {}, set?.title ?? ''),
           h(
             'div',
-            { class: 'sfpb-sides' },
+            { class: 'bootcraft-sides' },
             ...styles.filter((other) => other.set === style.set).map((other) => control(other, options, tools)),
           ),
           help,
@@ -79,7 +79,7 @@ export function stylePanel(options: StylePanelOptions, tools: Tools): HTMLElemen
         const element = h(
           'details',
           {
-            class: 'sfpb-group',
+            class: 'bootcraft-group',
             open: options.openGroups.get(name) ?? false,
             toggle: () => options.openGroups.set(name, element.open),
           },
@@ -93,7 +93,7 @@ export function stylePanel(options: StylePanelOptions, tools: Tools): HTMLElemen
 }
 
 function sizeSelect({ size, styles = {}, setSize }: StylePanelOptions, { schema, translate }: Tools): HTMLElement {
-  const help = h('p', { class: 'sfpb-help', id: uniqueId() }, translate('styleScreenHelp'));
+  const help = h('p', { class: 'bootcraft-help', id: uniqueId() }, translate('styleScreenHelp'));
   const input = h(
     'select',
     { id: uniqueId(), 'aria-describedby': help.id, change: () => setSize(input.value) },
@@ -109,11 +109,11 @@ function sizeSelect({ size, styles = {}, setSize }: StylePanelOptions, { schema,
 
   return h(
     'div',
-    { class: 'sfpb-setting', 'data-setting': 'style-size' },
+    { class: 'bootcraft-setting', 'data-setting': 'style-size' },
     h(
       'div',
-      { class: 'sfpb-field' },
-      h('label', { class: 'sfpb-label', for: input.id }, translate('styleScreen')),
+      { class: 'bootcraft-field' },
+      h('label', { class: 'bootcraft-label', for: input.id }, translate('styleScreen')),
       input,
     ),
     help,
@@ -134,7 +134,7 @@ function control(style: Style, options: StylePanelOptions, tools: Tools, describ
   const change = (value: unknown) => options.onChange(style.name, value === '' ? undefined : (value as StyleValue));
   // In the preview, a larger screen would not show the change.
   const note =
-    larger === undefined ? null : h('p', { class: 'sfpb-help' }, translate('largerValue', String(widths[larger])));
+    larger === undefined ? null : h('p', { class: 'bootcraft-help' }, translate('largerValue', String(widths[larger])));
 
   const field = () => {
     switch (style.type) {
@@ -191,6 +191,6 @@ function font(
     'div',
     {},
     select({ ...setting, options }, setting.title, value, onChange, describedBy, nothing),
-    options.length === 0 ? h('p', { class: 'sfpb-help' }, translate('noFonts')) : null,
+    options.length === 0 ? h('p', { class: 'bootcraft-help' }, translate('noFonts')) : null,
   );
 }

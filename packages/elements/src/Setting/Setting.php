@@ -1,19 +1,19 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
 declare(strict_types=1);
 
-namespace Sitefactory\SFPageBuilder\Elements\Setting;
+namespace Sitefactory\Bootcraft\Elements\Setting;
 
-use Sitefactory\SFPageBuilder\Elements\Breakpoint;
-use Sitefactory\SFPageBuilder\Elements\Condition;
-use Sitefactory\SFPageBuilder\Elements\InvalidDefinition;
-use Sitefactory\SFPageBuilder\Elements\Shape;
+use Sitefactory\Bootcraft\Elements\Breakpoint;
+use Sitefactory\Bootcraft\Elements\Condition;
+use Sitefactory\Bootcraft\Elements\InvalidDefinition;
+use Sitefactory\Bootcraft\Elements\Shape;
 
 /**
  * One setting of an element, as described in its definition.

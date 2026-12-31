@@ -38,7 +38,7 @@
     },
     "template": {
         "tag": "div",
-        "classes": ["sfpb-tabs"],
+        "classes": ["bootcraft-tabs"],
         "content": [
             {
                 "tag": "div",

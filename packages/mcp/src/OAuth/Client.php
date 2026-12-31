@@ -1,17 +1,17 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
 declare(strict_types=1);
 
-namespace Sitefactory\SFPageBuilder\Mcp\OAuth;
+namespace Sitefactory\Bootcraft\Mcp\OAuth;
 
 use JsonException;
-use Sitefactory\SFPageBuilder\Mcp\Refused;
+use Sitefactory\Bootcraft\Mcp\Refused;
 
 /**
  * An AI app that wants to connect.

@@ -1,5 +1,5 @@
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
@@ -163,9 +163,9 @@ test('the preview of a template is what visitors get', async ({ administration, 
 
   // Every element has got a new id, and ids are all that may be different.
   const plain = (text: string) =>
-    text.replace(/(sfpb-[a-z]+-|#sfpb-)[\w-]+|\s+/g, (found) => (found.trim() === '' ? ' ' : 'id'));
+    text.replace(/(bootcraft-[a-z]+-|#bootcraft-)[\w-]+|\s+/g, (found) => (found.trim() === '' ? ' ' : 'id'));
   const after = await page.evaluate((text) => {
-    const found = new DOMParser().parseFromString(text, 'text/html').querySelector('.com-sfpagebuilder-page');
+    const found = new DOMParser().parseFromString(text, 'text/html').querySelector('.com-bootcraft-page');
 
     return found?.innerHTML ?? '';
   }, html);

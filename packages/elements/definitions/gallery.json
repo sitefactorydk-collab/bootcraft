@@ -145,7 +145,7 @@
     "template": {
         "tag": "div",
         "if": { "setting": "images" },
-        "classes": ["sfpb-gallery", { "setting": "ratio", "map": { "original": "", "*": "sfpb-gallery-{value}" } }],
+        "classes": ["bootcraft-gallery", { "setting": "ratio", "map": { "original": "", "*": "bootcraft-gallery-{value}" } }],
         "attributes": {
             "data-close": { "setting": "closeLabel" },
             "data-previous": { "setting": "previousLabel" },

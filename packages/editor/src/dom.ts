@@ -1,5 +1,5 @@
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
@@ -33,5 +33,5 @@ let ids = 0;
 
 /** An id for connecting a label or description to a control. */
 export function uniqueId(): string {
-  return `sfpb-${++ids}`;
+  return `bootcraft-${++ids}`;
 }

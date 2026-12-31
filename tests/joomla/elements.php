@@ -7,7 +7,7 @@
  * install-cycle.sh runs this after addons.php. By hand, on a test site only, because it creates pages, users and
  * elements: php tests/joomla/elements.php <site directory> <site address> <administrator password>
  *
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
@@ -18,12 +18,12 @@ require __DIR__ . '/site.php';
 require __DIR__ . '/app.php';
 
 const GUIDE = __DIR__ . '/../../packages/mcp/resources/element-guide.md';
-const ELEMENTS_VIEW = 'administrator/index.php?option=com_sfpagebuilder&view=elements';
-const ELEMENT_VIEW = 'administrator/index.php?option=com_sfpagebuilder&view=element&name=';
+const ELEMENTS_VIEW = 'administrator/index.php?option=com_bootcraft&view=elements';
+const ELEMENT_VIEW = 'administrator/index.php?option=com_bootcraft&view=element&name=';
 
 function countElements(): int
 {
-    return (int) value('SELECT COUNT(*) FROM #__sfpagebuilder_elements');
+    return (int) value('SELECT COUNT(*) FROM #__bootcraft_elements');
 }
 
 /**
@@ -48,8 +48,8 @@ $base    = "$address/" . API;
 $admin   = new Browser($address);
 $visitor = new Browser($address);
 $admin->logIn('admin', $password);
-$view = static fn (int $id): string => $visitor->get("index.php?option=com_sfpagebuilder&view=page&id=$id");
-setRules('com_sfpagebuilder', []);
+$view = static fn (int $id): string => $visitor->get("index.php?option=com_bootcraft&view=page&id=$id");
+setRules('com_bootcraft', []);
 setAccess(1);
 
 echo "Making elements has to be allowed\n";
@@ -94,7 +94,7 @@ $offered   = static function () use ($admin, $plainPage): bool {
     return has($html, '"type":"custom/price-list"');
 };
 check('the editor does not offer it', !$offered());
-$canvas = 'index.php?option=com_sfpagebuilder&view=canvas&tmpl=component';
+$canvas = 'index.php?option=com_bootcraft&view=canvas&tmpl=component';
 check('visitors get nothing of it', !has($visitor->get($canvas), 'price-list'));
 
 echo "Approval\n";
@@ -110,7 +110,7 @@ check('the screen shows everything, escaped', has(
     'Names with &lt;b&gt;prices'
 ) && !has($html, 'with <b>prices'));
 check('and its link is the one that the app gets', $made['reviewUrl'] === "$address/" . ELEMENT_VIEW . 'price-list');
-$approved = static fn (): bool => value('SELECT approved FROM #__sfpagebuilder_elements') !== null;
+$approved = static fn (): bool => value('SELECT approved FROM #__bootcraft_elements') !== null;
 $fields   = ['task' => 'element.approve', 'name' => 'price-list', 'revision' => $made['revision']];
 $admin->post(ELEMENTS_VIEW, $fields + [str_repeat('0', 32) => 1]);
 check('approving needs a valid form token', !$approved());
@@ -187,7 +187,7 @@ if ((int) value("SELECT COUNT(*) FROM #__users WHERE username = 'manager'") === 
 }
 
 $rules = ['core.manage' => [6 => 1], 'core.create' => [6 => 1], 'ai.connect' => [6 => 1]];
-setRules('com_sfpagebuilder', $rules);
+setRules('com_bootcraft', $rules);
 $manager = new Browser($address);
 $manager->logIn('manager', $password);
 check('without permission, there is no link', !has($manager->get(LIST_VIEW), 'view=elements'));
@@ -199,17 +199,17 @@ $theirs = new App($base, 'Theirs');
 $keys   = connect($theirs, $manager, 'pages:draft', true);
 check('nor can the user allow it to an app', ($keys['scope'] ?? '') === 'pages:read pages:draft', json_encode($keys));
 $token = $manager->token(LIST_VIEW);
-$revision = (string) value('SELECT revision FROM #__sfpagebuilder_elements');
+$revision = (string) value('SELECT revision FROM #__bootcraft_elements');
 
 foreach (['approve', 'discard', 'delete', 'export'] as $task) {
     $html = $manager->post(ELEMENTS_VIEW, [
         'task' => "element.$task", 'name' => 'price-list', 'revision' => $revision, $token => 1,
     ]);
     check("$task is refused", countElements() === 1 && !has($html, 'grid-template-columns')
-        && (string) value('SELECT revision FROM #__sfpagebuilder_elements') === $revision);
+        && (string) value('SELECT revision FROM #__bootcraft_elements') === $revision);
 }
 
-setRules('com_sfpagebuilder', $rules + ['element.create' => [6 => 1]]);
+setRules('com_bootcraft', $rules + ['element.create' => [6 => 1]]);
 connect($theirs, $manager, 'pages:draft', true);
 $script = ['name' => 'clicker', 'script' => "document.body.dataset.clicker = 'yes </b>';"] + json_decode(str_replace(
     'custom-price-list',
@@ -222,7 +222,7 @@ $theirs->use('create_custom_element', ['script' => ''] + $script);
 check('without it, the element is saved', countElements() === 2);
 press($manager, 'approve', 'clicker');
 check('who may create may not approve', value(
-    "SELECT approved FROM #__sfpagebuilder_elements WHERE type = 'custom/clicker'"
+    "SELECT approved FROM #__bootcraft_elements WHERE type = 'custom/clicker'"
 ) === null);
 $html = press($manager, 'delete', 'price-list');
 check('nor delete', countElements() === 2, messages($html));
@@ -230,22 +230,22 @@ press($manager, 'discard', 'clicker');
 check('but discard a draft', countElements() === 1);
 $app->use('create_custom_element', $script);
 $isApproved = static fn (): bool => value(
-    "SELECT approved FROM #__sfpagebuilder_elements WHERE type = 'custom/clicker'"
+    "SELECT approved FROM #__bootcraft_elements WHERE type = 'custom/clicker'"
 ) !== null;
-setRules('com_sfpagebuilder', $rules + ['element.approve' => [6 => 1]]);
+setRules('com_bootcraft', $rules + ['element.approve' => [6 => 1]]);
 $html = $manager->get(ELEMENT_VIEW . 'clicker');
 check('without the permission, the button is missing', has($html, 'brings new JavaScript', 'You need the permission')
     && !has($html, 'element.approve'));
 press($manager, 'approve', 'clicker');
 check('and approving JavaScript is refused', !$isApproved());
-setRules('com_sfpagebuilder', $rules + ['element.approve' => [6 => 1], 'custom.code' => [6 => 1]]);
+setRules('com_bootcraft', $rules + ['element.approve' => [6 => 1], 'custom.code' => [6 => 1]]);
 press($manager, 'approve', 'clicker');
 check('with it, it works', $isApproved());
-setRules('com_sfpagebuilder', $rules);
+setRules('com_bootcraft', $rules);
 $theirs->use('get_element_guide');
 $text = $theirs->use('get_element_guide');
 check('an app loses the tools with the permission', !isset($text['guide']), json_encode($text));
-setRules('com_sfpagebuilder', []);
+setRules('com_bootcraft', []);
 $clicker = $app->use('create_page', ['title' => 'Clicker', 'elements' => [['type' => 'section', 'children' => [
     ['type' => 'custom/clicker', 'props' => ['items' => [['name' => 'A']]]],
 ]]]])['id'] ?? 0;
@@ -292,7 +292,7 @@ press($admin, 'approve', 'price-list');
 check('after approval, the content of the page is back', has($view($id), str_replace('strong>', 'em>', $body)));
 
 echo "A damaged element\n";
-sql("UPDATE #__sfpagebuilder_elements SET approved = '{' WHERE type = 'custom/clicker'");
+sql("UPDATE #__bootcraft_elements SET approved = '{' WHERE type = 'custom/clicker'");
 check('its page still works', !has($view($clicker), 'custom-clicker') && $visitor->status === 200);
 check('others do, too', has($view($id), 'custom-price-list'));
 check('the administrator is told', has(

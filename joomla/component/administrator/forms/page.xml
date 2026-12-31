@@ -109,7 +109,7 @@
             type="rules"
             label="JFIELD_RULES_LABEL"
             translate_label="false"
-            component="com_sfpagebuilder"
+            component="com_bootcraft"
             section="page"
             filter="rules"
             validate="rules"

@@ -143,8 +143,8 @@
         },
         "classes": [
             "card",
-            "sfpb-card",
-            { "class": "sfpb-card-beside", "if": [{ "setting": "image" }, { "setting": "imagePlace", "is": "start" }] },
+            "bootcraft-card",
+            { "class": "bootcraft-card-beside", "if": [{ "setting": "image" }, { "setting": "imagePlace", "is": "start" }] },
             { "setting": "fill", "map": { "true": "h-100", "false": "" } },
             { "setting": "align", "map": { "start": "", "*": "text-{value}" } }
         ],
@@ -155,7 +155,7 @@
                 "classes": [
                     {
                         "setting": "ratio",
-                        "map": { "original": "", "*": "sfpb-card-{value}" },
+                        "map": { "original": "", "*": "bootcraft-card-{value}" },
                         "if": { "setting": "imagePlace", "is": "top" }
                     }
                 ],

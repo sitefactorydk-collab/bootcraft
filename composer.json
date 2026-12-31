@@ -1,5 +1,5 @@
 {
-    "name": "sitefactory/sf-page-builder",
+    "name": "sitefactory/bootcraft",
     "description": "Open source visual page builder for Joomla, with WordPress to follow",
     "type": "project",
     "license": "GPL-2.0-or-later",
@@ -17,14 +17,14 @@
     },
     "autoload": {
         "psr-4": {
-            "Sitefactory\\SFPageBuilder\\Elements\\": "packages/elements/src/",
-            "Sitefactory\\SFPageBuilder\\Mcp\\": "packages/mcp/src/",
-            "Sitefactory\\SFPageBuilder\\Renderer\\": "packages/renderer/src/"
+            "Sitefactory\\Bootcraft\\Elements\\": "packages/elements/src/",
+            "Sitefactory\\Bootcraft\\Mcp\\": "packages/mcp/src/",
+            "Sitefactory\\Bootcraft\\Renderer\\": "packages/renderer/src/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "Sitefactory\\SFPageBuilder\\Tests\\": "tests/"
+            "Sitefactory\\Bootcraft\\Tests\\": "tests/"
         }
     },
     "scripts": {

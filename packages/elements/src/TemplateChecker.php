@@ -1,29 +1,29 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
 declare(strict_types=1);
 
-namespace Sitefactory\SFPageBuilder\Elements;
+namespace Sitefactory\Bootcraft\Elements;
 
-use Sitefactory\SFPageBuilder\Elements\Setting\BooleanType;
-use Sitefactory\SFPageBuilder\Elements\Setting\ChoiceType;
-use Sitefactory\SFPageBuilder\Elements\Setting\ColorType;
-use Sitefactory\SFPageBuilder\Elements\Setting\EmbedType;
-use Sitefactory\SFPageBuilder\Elements\Setting\FileType;
-use Sitefactory\SFPageBuilder\Elements\Setting\HtmlType;
-use Sitefactory\SFPageBuilder\Elements\Setting\IconType;
-use Sitefactory\SFPageBuilder\Elements\Setting\ImageType;
-use Sitefactory\SFPageBuilder\Elements\Setting\IntegerType;
-use Sitefactory\SFPageBuilder\Elements\Setting\LinkType;
-use Sitefactory\SFPageBuilder\Elements\Setting\ListType;
-use Sitefactory\SFPageBuilder\Elements\Setting\RichTextType;
-use Sitefactory\SFPageBuilder\Elements\Setting\Setting;
-use Sitefactory\SFPageBuilder\Elements\Setting\TextType;
+use Sitefactory\Bootcraft\Elements\Setting\BooleanType;
+use Sitefactory\Bootcraft\Elements\Setting\ChoiceType;
+use Sitefactory\Bootcraft\Elements\Setting\ColorType;
+use Sitefactory\Bootcraft\Elements\Setting\EmbedType;
+use Sitefactory\Bootcraft\Elements\Setting\FileType;
+use Sitefactory\Bootcraft\Elements\Setting\HtmlType;
+use Sitefactory\Bootcraft\Elements\Setting\IconType;
+use Sitefactory\Bootcraft\Elements\Setting\ImageType;
+use Sitefactory\Bootcraft\Elements\Setting\IntegerType;
+use Sitefactory\Bootcraft\Elements\Setting\LinkType;
+use Sitefactory\Bootcraft\Elements\Setting\ListType;
+use Sitefactory\Bootcraft\Elements\Setting\RichTextType;
+use Sitefactory\Bootcraft\Elements\Setting\Setting;
+use Sitefactory\Bootcraft\Elements\Setting\TextType;
 
 /**
  * Checks the template of an element definition. docs/element-definitions.md describes the language.
@@ -72,9 +72,9 @@ final class TemplateChecker
     /** Tags that people operate. None of them can be inside a link or a button. */
     private const INTERACTIVE = ['a', 'button', 'label', 'input', 'details', 'video'];
 
-    /** The names "data-gjs-" and "data-sfpb-" belong to the editor. */
+    /** The names "data-gjs-" and "data-bootcraft-" belong to the editor. */
     private const ATTRIBUTE = '/^(title|lang|dir|role|tabindex|aria-[a-z]+'
-        . '|data-(?!gjs-|sfpb-)[a-z][a-z0-9]*(-[a-z0-9]+)*)$/D';
+        . '|data-(?!gjs-|bootcraft-)[a-z][a-z0-9]*(-[a-z0-9]+)*)$/D';
 
     /** Attributes that only some tags have. */
     private const TAG_ATTRIBUTES = [

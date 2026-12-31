@@ -1,5 +1,5 @@
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
@@ -81,8 +81,8 @@ export function previewHtml(editor: Editor): string {
   for (const element of copy.querySelectorAll('[data-gjs-type]')) {
     ['draggable', 'data-gjs-type', 'data-gjs-highlightable'].forEach((name) => element.removeAttribute(name));
 
-    // Those of templates begin with "sfpb-". All others are from GrapesJS.
-    if (!element.id.startsWith('sfpb-')) {
+    // Those of templates begin with "bootcraft-". All others are from GrapesJS.
+    if (!element.id.startsWith('bootcraft-')) {
       element.removeAttribute('id');
     }
 

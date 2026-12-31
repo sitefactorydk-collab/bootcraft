@@ -1,20 +1,20 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
-namespace Sitefactory\SFPageBuilder\Administrator\Ai;
+namespace Sitefactory\Bootcraft\Administrator\Ai;
 
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Uri\Uri;
 use Joomla\CMS\User\User;
 use Joomla\Database\DatabaseInterface;
-use Sitefactory\SFPageBuilder\Mcp\OAuth\Addresses;
-use Sitefactory\SFPageBuilder\Mcp\OAuth\AuthorizationServer;
+use Sitefactory\Bootcraft\Mcp\OAuth\Addresses;
+use Sitefactory\Bootcraft\Mcp\OAuth\AuthorizationServer;
 
 defined('_JEXEC') or die;
 
@@ -25,7 +25,7 @@ abstract class Gate
 {
     public static function isOn(): bool
     {
-        return (int) ComponentHelper::getParams('com_sfpagebuilder')->get('ai_access', 0) === 1;
+        return (int) ComponentHelper::getParams('com_bootcraft')->get('ai_access', 0) === 1;
     }
 
     /**
@@ -50,8 +50,8 @@ abstract class Gate
             // Joomla writes "0" or nothing if the user is activated.
             && in_array(trim((string) $user->activation), ['', '0'], true)
             && $user->authorise('core.login.admin')
-            && $user->authorise('core.manage', 'com_sfpagebuilder')
-            && $user->authorise('ai.connect', 'com_sfpagebuilder');
+            && $user->authorise('core.manage', 'com_bootcraft')
+            && $user->authorise('ai.connect', 'com_bootcraft');
     }
 
     /**
@@ -59,7 +59,7 @@ abstract class Gate
      */
     public static function addresses(): Addresses
     {
-        return new Addresses(Uri::root() . 'api/index.php/v1/sfpagebuilder');
+        return new Addresses(Uri::root() . 'api/index.php/v1/bootcraft');
     }
 
     public static function authorizationServer(DatabaseInterface $db): AuthorizationServer

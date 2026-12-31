@@ -1,48 +1,48 @@
-.sfpb-card {
+.bootcraft-card {
   overflow: hidden;
 }
 
 /* A card that is as high as its column has the gap of the row below it. */
-.sfpb-card:not(.h-100) {
+.bootcraft-card:not(.h-100) {
   margin-bottom: 1rem;
 }
 
-.sfpb-card > img {
+.bootcraft-card > img {
   display: block;
   width: 100%;
   height: auto;
   object-fit: cover;
 }
 
-.sfpb-card .sfpb-card-1x1 {
+.bootcraft-card .bootcraft-card-1x1 {
   aspect-ratio: 1;
 }
 
-.sfpb-card .sfpb-card-4x3 {
+.bootcraft-card .bootcraft-card-4x3 {
   aspect-ratio: 4 / 3;
 }
 
-.sfpb-card .sfpb-card-3x2 {
+.bootcraft-card .bootcraft-card-3x2 {
   aspect-ratio: 3 / 2;
 }
 
-.sfpb-card .sfpb-card-16x9 {
+.bootcraft-card .bootcraft-card-16x9 {
   aspect-ratio: 16 / 9;
 }
 
 @media (min-width: 768px) {
   /* Twice, so that it counts more than .card of a template that comes later. */
-  .sfpb-card.sfpb-card-beside {
+  .bootcraft-card.bootcraft-card-beside {
     flex-direction: row;
   }
 
   /* The text decides how high the card is, and the image fills it. */
-  .sfpb-card-beside > img {
+  .bootcraft-card-beside > img {
     width: 40%;
     min-height: 100%;
   }
 
-  .sfpb-card-beside > .card-body {
+  .bootcraft-card-beside > .card-body {
     width: 60%;
   }
 }

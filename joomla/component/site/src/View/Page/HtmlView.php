@@ -1,12 +1,12 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
-namespace Sitefactory\SFPageBuilder\Site\View\Page;
+namespace Sitefactory\Bootcraft\Site\View\Page;
 
 use Joomla\CMS\Application\SiteApplication;
 use Joomla\CMS\Component\ComponentHelper;
@@ -16,10 +16,10 @@ use Joomla\CMS\Log\Log;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\Registry\Registry;
 use RuntimeException;
-use Sitefactory\SFPageBuilder\Administrator\Extension\SFPageBuilderComponent;
-use Sitefactory\SFPageBuilder\Elements\InvalidPage;
-use Sitefactory\SFPageBuilder\Site\Service\BootstrapCss;
-use Sitefactory\SFPageBuilder\Site\Service\SiteLinks;
+use Sitefactory\Bootcraft\Administrator\Extension\BootcraftComponent;
+use Sitefactory\Bootcraft\Elements\InvalidPage;
+use Sitefactory\Bootcraft\Site\Service\BootstrapCss;
+use Sitefactory\Bootcraft\Site\Service\SiteLinks;
 
 defined('_JEXEC') or die;
 
@@ -56,7 +56,7 @@ class HtmlView extends BaseHtmlView
         $this->prepareDocument($app);
         BootstrapCss::apply(
             $this->getDocument(),
-            (string) ComponentHelper::getParams('com_sfpagebuilder')->get('load_bootstrap', 'auto'),
+            (string) ComponentHelper::getParams('com_bootcraft')->get('load_bootstrap', 'auto'),
             $app->getDispatcher()
         );
 
@@ -65,16 +65,16 @@ class HtmlView extends BaseHtmlView
 
     private function render(): string
     {
-        /** @var SFPageBuilderComponent $component */
-        $component = Factory::getApplication()->bootComponent('com_sfpagebuilder');
+        /** @var BootcraftComponent $component */
+        $component = Factory::getApplication()->bootComponent('com_bootcraft');
 
         try {
             $page = $component->getPageReader()->readStored($this->item->content);
         } catch (InvalidPage $e) {
             // The details are for the administrator, not for visitors.
-            Log::add("Page {$this->item->id} cannot be shown: {$e->getMessage()}", Log::ERROR, 'com_sfpagebuilder');
+            Log::add("Page {$this->item->id} cannot be shown: {$e->getMessage()}", Log::ERROR, 'com_bootcraft');
 
-            throw new RuntimeException(Text::_('COM_SFPAGEBUILDER_ERROR_PAGE_DAMAGED'), 500);
+            throw new RuntimeException(Text::_('COM_BOOTCRAFT_ERROR_PAGE_DAMAGED'), 500);
         }
 
         $component->getAddOns()->useFiles($this->getDocument()->getWebAssetManager(), $page->types());
@@ -83,7 +83,7 @@ class HtmlView extends BaseHtmlView
         $css  = $component->getCss($page, $html);
 
         if ($css !== '') {
-            $this->getDocument()->getWebAssetManager()->addInlineStyle($css, ['name' => 'com_sfpagebuilder.page']);
+            $this->getDocument()->getWebAssetManager()->addInlineStyle($css, ['name' => 'com_bootcraft.page']);
         }
 
         return $html;
@@ -94,7 +94,7 @@ class HtmlView extends BaseHtmlView
         $menu     = $app->getMenu()->getActive();
         $document = $this->getDocument();
         $isOwn    = $menu !== null
-            && $menu->component === 'com_sfpagebuilder'
+            && $menu->component === 'com_bootcraft'
             && (int) ($menu->query['id'] ?? 0) === (int) $this->item->id;
 
         // Without its own menu item, the page must not take over the title and settings of another one.

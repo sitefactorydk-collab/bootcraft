@@ -1,12 +1,12 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
-namespace Sitefactory\SFPageBuilder\Administrator\Table;
+namespace Sitefactory\Bootcraft\Administrator\Table;
 
 use Joomla\CMS\Access\Rules;
 use Joomla\CMS\Application\ApplicationHelper;
@@ -20,7 +20,7 @@ use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
 use Joomla\Event\DispatcherInterface;
 use RuntimeException;
-use Sitefactory\SFPageBuilder\Administrator\Page\PageHistory;
+use Sitefactory\Bootcraft\Administrator\Page\PageHistory;
 
 defined('_JEXEC') or die;
 
@@ -38,9 +38,9 @@ class PageTable extends Table implements CurrentUserInterface
 
     public function __construct(DatabaseInterface $db, ?DispatcherInterface $dispatcher = null)
     {
-        $this->typeAlias = 'com_sfpagebuilder.page';
+        $this->typeAlias = 'com_bootcraft.page';
 
-        parent::__construct('#__sfpagebuilder_pages', 'id', $db, $dispatcher);
+        parent::__construct('#__bootcraft_pages', 'id', $db, $dispatcher);
     }
 
     /**
@@ -66,7 +66,7 @@ class PageTable extends Table implements CurrentUserInterface
         $this->title = trim((string) $this->title);
 
         if ($this->title === '') {
-            throw new RuntimeException(Text::_('COM_SFPAGEBUILDER_ERROR_TITLE_MISSING'));
+            throw new RuntimeException(Text::_('COM_BOOTCRAFT_ERROR_TITLE_MISSING'));
         }
 
         $this->language = $this->language ?: '*';
@@ -123,7 +123,7 @@ class PageTable extends Table implements CurrentUserInterface
 
     protected function _getAssetName(): string
     {
-        return 'com_sfpagebuilder.page.' . (int) $this->id;
+        return 'com_bootcraft.page.' . (int) $this->id;
     }
 
     protected function _getAssetTitle(): string
@@ -139,7 +139,7 @@ class PageTable extends Table implements CurrentUserInterface
     {
         $asset = new Asset($this->getDatabase(), $this->getDispatcher());
 
-        return $asset->loadByName('com_sfpagebuilder') ? (int) $asset->id : parent::_getAssetParentId($table, $id);
+        return $asset->loadByName('com_bootcraft') ? (int) $asset->id : parent::_getAssetParentId($table, $id);
     }
 
     /**
@@ -160,8 +160,8 @@ class PageTable extends Table implements CurrentUserInterface
             if ($typed) {
                 throw new RuntimeException(Text::sprintf(
                     $other->published == -2
-                        ? 'COM_SFPAGEBUILDER_ERROR_ALIAS_USED_TRASHED'
-                        : 'COM_SFPAGEBUILDER_ERROR_ALIAS_USED',
+                        ? 'COM_BOOTCRAFT_ERROR_ALIAS_USED_TRASHED'
+                        : 'COM_BOOTCRAFT_ERROR_ALIAS_USED',
                     htmlspecialchars($other->title, ENT_QUOTES, 'UTF-8')
                 ));
             }
@@ -179,7 +179,7 @@ class PageTable extends Table implements CurrentUserInterface
         $id    = (int) $this->id;
         $query = $db->createQuery()
             ->select($db->quoteName(['title', 'published']))
-            ->from($db->quoteName('#__sfpagebuilder_pages'))
+            ->from($db->quoteName('#__bootcraft_pages'))
             ->where($db->quoteName('alias') . ' = :alias')
             ->where($db->quoteName('id') . ' != :id')
             ->bind(':alias', $this->alias)

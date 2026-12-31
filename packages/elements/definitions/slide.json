@@ -44,12 +44,12 @@
         "content": [
             {
                 "tag": "div",
-                "classes": ["sfpb-slide", { "setting": "align", "class": "align-items-{value}" }],
+                "classes": ["bootcraft-slide", { "setting": "align", "class": "align-items-{value}" }],
                 "styles": true,
                 "content": [
                     {
                         "tag": "div",
-                        "classes": ["sfpb-slide-content"],
+                        "classes": ["bootcraft-slide-content"],
                         "content": [{ "slot": "children" }]
                     }
                 ]

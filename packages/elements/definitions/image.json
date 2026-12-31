@@ -96,11 +96,11 @@
                 "tag": "figure",
                 "styles": true,
                 "classes": [
-                    "sfpb-image",
-                    { "setting": "stretch", "map": { "true": "sfpb-image-stretch", "false": "" } },
-                    { "setting": "ratio", "map": { "original": "", "*": "sfpb-image-{value}" } }
+                    "bootcraft-image",
+                    { "setting": "stretch", "map": { "true": "bootcraft-image-stretch", "false": "" } },
+                    { "setting": "ratio", "map": { "original": "", "*": "bootcraft-image-{value}" } }
                 ],
-                "variables": { "--sfpb-image-width": { "setting": "width", "unit": "%" } },
+                "variables": { "--bootcraft-image-width": { "setting": "width", "unit": "%" } },
                 "content": [
                     {
                         "tag": "a",

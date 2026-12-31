@@ -1,25 +1,25 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
 declare(strict_types=1);
 
-namespace Sitefactory\SFPageBuilder\Tests\Renderer;
+namespace Sitefactory\Bootcraft\Tests\Renderer;
 
 use PHPUnit\Framework\TestCase;
-use Sitefactory\SFPageBuilder\Elements\Breakpoint;
-use Sitefactory\SFPageBuilder\Elements\Definition;
-use Sitefactory\SFPageBuilder\Elements\Node;
-use Sitefactory\SFPageBuilder\Elements\Page;
-use Sitefactory\SFPageBuilder\Elements\PageReader;
-use Sitefactory\SFPageBuilder\Elements\Registry;
-use Sitefactory\SFPageBuilder\Elements\Setting\ChoiceType;
-use Sitefactory\SFPageBuilder\Renderer\LinkResolver;
-use Sitefactory\SFPageBuilder\Renderer\PageRenderer;
+use Sitefactory\Bootcraft\Elements\Breakpoint;
+use Sitefactory\Bootcraft\Elements\Definition;
+use Sitefactory\Bootcraft\Elements\Node;
+use Sitefactory\Bootcraft\Elements\Page;
+use Sitefactory\Bootcraft\Elements\PageReader;
+use Sitefactory\Bootcraft\Elements\Registry;
+use Sitefactory\Bootcraft\Elements\Setting\ChoiceType;
+use Sitefactory\Bootcraft\Renderer\LinkResolver;
+use Sitefactory\Bootcraft\Renderer\PageRenderer;
 
 final class PageRendererTest extends TestCase
 {
@@ -96,7 +96,7 @@ final class PageRendererTest extends TestCase
         ));
         $unknown = array_filter(
             array_diff(array_map('strval', array_keys($used)), $bootstrap),
-            static fn (string $class): bool => !preg_match('/^sfpb-/', $class)
+            static fn (string $class): bool => !preg_match('/^bootcraft-/', $class)
                 || !preg_match('/\\.' . preg_quote($class, '/') . '(?![\w-])/', $own)
         );
 
@@ -200,7 +200,7 @@ final class PageRendererTest extends TestCase
         self::assertGreaterThan(15, count($targets[1]) + count($names[1]));
         // This accordion lets several items be open, so they have no group.
         self::assertSame(
-            ['sfpb-b1-group'],
+            ['bootcraft-b1-group'],
             array_values(array_unique(array_diff([...$targets[1], ...$names[1]], $ids[1])))
         );
     }

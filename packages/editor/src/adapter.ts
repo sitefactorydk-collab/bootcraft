@@ -1,5 +1,5 @@
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
@@ -11,7 +11,7 @@ import { escape } from './rich-text';
 import type { Elements } from './schema';
 
 /** The only GrapesJS component type on our pages. What it is, is in its "node" property. */
-export const COMPONENT_TYPE = 'sfpb-element';
+export const COMPONENT_TYPE = 'bootcraft-element';
 
 /**
  * What a component stands for: everything about the element except the elements inside it, because GrapesJS keeps

@@ -1,14 +1,14 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
 declare(strict_types=1);
 
-namespace Sitefactory\SFPageBuilder\Tests\Architecture;
+namespace Sitefactory\Bootcraft\Tests\Architecture;
 
 use FilesystemIterator;
 use PHPUnit\Framework\TestCase;
@@ -20,7 +20,7 @@ use RecursiveIteratorIterator;
  */
 final class SharedCodeTest extends TestCase
 {
-    private const ROOT = 'Sitefactory\\SFPageBuilder\\';
+    private const ROOT = 'Sitefactory\\Bootcraft\\';
 
     private const MAY_USE = [
         'elements' => [self::ROOT . 'Elements'],
@@ -72,7 +72,7 @@ final class SharedCodeTest extends TestCase
      */
     private static function scanOther(string $content): array
     {
-        $names   = '/joomla|wordpress|com_sfpagebuilder|\bwp\.|\bwindow\s*(?:as\b|\[)|\bglobalThis\b|\bdeclare\s/i';
+        $names   = '/joomla|wordpress|com_bootcraft|\bwp\.|\bwindow\s*(?:as\b|\[)|\bglobalThis\b|\bdeclare\s/i';
         $imports = '/\b(?:from|import)\s*\(?\s*[\'"]([^\'"]+)[\'"]/';
         $found   = preg_match($names, $content, $match) ? $match : [];
         preg_match_all($imports, $content, $matches);
@@ -105,7 +105,7 @@ final class SharedCodeTest extends TestCase
      */
     public function testTheCheckFindsForbiddenCode(string $code, string $expected): void
     {
-        $code  = "<?php\nnamespace Sitefactory\\SFPageBuilder\\Elements;\n$code";
+        $code  = "<?php\nnamespace Sitefactory\\Bootcraft\\Elements;\n$code";
         $found = SharedCodeScanner::scan($code, [self::ROOT . 'Elements']);
 
         self::assertStringContainsString($expected, implode("\n", $found));
@@ -131,10 +131,10 @@ final class SharedCodeTest extends TestCase
             'WordPress class'      => ['$a = new \WP_Query();', 'WP_Query'],
             'WordPress global'     => ['function a() { global $wpdb; }', 'global'],
             'our Joomla code'      => [
-                'use Sitefactory\SFPageBuilder\Administrator\View\Pages\HtmlView;',
+                'use Sitefactory\Bootcraft\Administrator\View\Pages\HtmlView;',
                 'Administrator\View\Pages\HtmlView',
             ],
-            'wrong direction'      => ['use Sitefactory\SFPageBuilder\Renderer\PageRenderer;', 'PageRenderer'],
+            'wrong direction'      => ['use Sitefactory\Bootcraft\Renderer\PageRenderer;', 'PageRenderer'],
             'another library'      => ['use Twig\Environment;', 'Twig\Environment'],
             'globals'              => ['$a = $GLOBALS["b"];', '$GLOBALS'],
             'request data'         => ['$a = $_GET["b"];', '$_GET'],
@@ -147,9 +147,9 @@ final class SharedCodeTest extends TestCase
     {
         $code = <<<'CODE'
             <?php
-            namespace Sitefactory\SFPageBuilder\Elements;
+            namespace Sitefactory\Bootcraft\Elements;
             use DOMDocument as Document;
-            use Sitefactory\SFPageBuilder\Elements\Setting\Setting;
+            use Sitefactory\Bootcraft\Elements\Setting\Setting;
             /** Joomla is only mentioned here. */
             final class Example
             {

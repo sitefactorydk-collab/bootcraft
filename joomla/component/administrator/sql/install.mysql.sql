@@ -1,4 +1,4 @@
-CREATE TABLE IF NOT EXISTS `#__sfpagebuilder_pages` (
+CREATE TABLE IF NOT EXISTS `#__bootcraft_pages` (
   `id` int unsigned NOT NULL AUTO_INCREMENT,
   `asset_id` int unsigned NOT NULL DEFAULT 0,
   `title` varchar(255) NOT NULL DEFAULT '',
@@ -26,7 +26,7 @@ CREATE TABLE IF NOT EXISTS `#__sfpagebuilder_pages` (
   KEY `idx_checked_out` (`checked_out`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 DEFAULT COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS `#__sfpagebuilder_connections` (
+CREATE TABLE IF NOT EXISTS `#__bootcraft_connections` (
   `id` int unsigned NOT NULL AUTO_INCREMENT,
   `user_id` int unsigned NOT NULL,
   `client` char(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
@@ -39,7 +39,7 @@ CREATE TABLE IF NOT EXISTS `#__sfpagebuilder_connections` (
   KEY `idx_user_id` (`user_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 DEFAULT COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS `#__sfpagebuilder_keys` (
+CREATE TABLE IF NOT EXISTS `#__bootcraft_keys` (
   `fingerprint` char(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
   `connection_id` int unsigned NOT NULL,
   `kind` varchar(10) NOT NULL,
@@ -51,7 +51,7 @@ CREATE TABLE IF NOT EXISTS `#__sfpagebuilder_keys` (
   KEY `idx_expires` (`expires`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 DEFAULT COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS `#__sfpagebuilder_elements` (
+CREATE TABLE IF NOT EXISTS `#__bootcraft_elements` (
   `id` int unsigned NOT NULL AUTO_INCREMENT,
   `type` varchar(80) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
   `approved` mediumtext NULL,
@@ -67,7 +67,7 @@ CREATE TABLE IF NOT EXISTS `#__sfpagebuilder_elements` (
   UNIQUE KEY `idx_type` (`type`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 DEFAULT COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS `#__sfpagebuilder_settings` (
+CREATE TABLE IF NOT EXISTS `#__bootcraft_settings` (
   `name` varchar(50) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
   `value` mediumtext NOT NULL,
   `revision` char(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
@@ -76,7 +76,7 @@ CREATE TABLE IF NOT EXISTS `#__sfpagebuilder_settings` (
   PRIMARY KEY (`name`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 DEFAULT COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS `#__sfpagebuilder_sections` (
+CREATE TABLE IF NOT EXISTS `#__bootcraft_sections` (
   `id` int unsigned NOT NULL AUTO_INCREMENT,
   `title` varchar(100) NOT NULL,
   `content` mediumtext NOT NULL,

@@ -1,5 +1,5 @@
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
@@ -60,7 +60,7 @@ export function mediaControl(
   const isImage = kind === 'image';
   const error = errorText();
   const id = uniqueId();
-  const preview = h('img', { class: 'sfpb-thumbnail', alt: '' });
+  const preview = h('img', { class: 'bootcraft-thumbnail', alt: '' });
   const input = h('input', {
     type: 'text',
     inputmode: 'url',
@@ -157,10 +157,10 @@ export function mediaControl(
 
   return h(
     'div',
-    { class: 'sfpb-field sfpb-media', role: 'group', 'aria-labelledby': id },
-    h('span', { class: 'sfpb-label', id }, label),
+    { class: 'bootcraft-field bootcraft-media', role: 'group', 'aria-labelledby': id },
+    h('span', { class: 'bootcraft-label', id }, label),
     preview,
-    h('div', { class: 'sfpb-actions' }, media?.choose === undefined ? null : choose, remove),
+    h('div', { class: 'bootcraft-actions' }, media?.choose === undefined ? null : choose, remove),
     labelled(translate('fileAddress'), input),
     error,
   );

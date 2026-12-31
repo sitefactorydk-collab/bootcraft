@@ -1,22 +1,22 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
 
-namespace Sitefactory\SFPageBuilder\Administrator\Controller;
+namespace Sitefactory\Bootcraft\Administrator\Controller;
 
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\Controller\BaseController;
-use Sitefactory\SFPageBuilder\Administrator\Extension\SFPageBuilderComponent;
-use Sitefactory\SFPageBuilder\Administrator\Helper\JsonAnswer;
-use Sitefactory\SFPageBuilder\Administrator\Model\LibraryModel;
-use Sitefactory\SFPageBuilder\Administrator\Model\PageModel;
-use Sitefactory\SFPageBuilder\Elements\InvalidPage;
-use Sitefactory\SFPageBuilder\Elements\Templates;
-use Sitefactory\SFPageBuilder\Mcp\Refused;
+use Sitefactory\Bootcraft\Administrator\Extension\BootcraftComponent;
+use Sitefactory\Bootcraft\Administrator\Helper\JsonAnswer;
+use Sitefactory\Bootcraft\Administrator\Model\LibraryModel;
+use Sitefactory\Bootcraft\Administrator\Model\PageModel;
+use Sitefactory\Bootcraft\Elements\InvalidPage;
+use Sitefactory\Bootcraft\Elements\Templates;
+use Sitefactory\Bootcraft\Mcp\Refused;
 
 defined('_JEXEC') or die;
 
@@ -30,7 +30,7 @@ class LibraryController extends BaseController
     /**
      * @var string
      */
-    protected $option = 'com_sfpagebuilder';
+    protected $option = 'com_bootcraft';
 
     public function all(): void
     {
@@ -38,7 +38,7 @@ class LibraryController extends BaseController
             $templates = [];
 
             foreach (Templates::all() as $name => $template) {
-                $key         = 'COM_SFPAGEBUILDER_TEMPLATE_' . strtoupper(str_replace('-', '_', $name));
+                $key         = 'COM_BOOTCRAFT_TEMPLATE_' . strtoupper(str_replace('-', '_', $name));
                 $templates[] = [
                     'id'          => $name,
                     'title'       => $this->translate("{$key}_TITLE", $template['title']),
@@ -61,7 +61,7 @@ class LibraryController extends BaseController
     {
         $this->run(function (): array {
             $template = Templates::all()[$this->input->post->getCmd('template', '')]
-                ?? throw new Refused(Text::_('COM_SFPAGEBUILDER_LIBRARY_ERROR_NOT_FOUND'));
+                ?? throw new Refused(Text::_('COM_BOOTCRAFT_LIBRARY_ERROR_NOT_FOUND'));
 
             return $this->component()->describe($this->component()->getPageReader()->readStored($template['page']));
         });
@@ -103,7 +103,7 @@ class LibraryController extends BaseController
         $library = $this->getModel('Library', 'Administrator', ['ignore_request' => true]);
 
         if (!$library->mayUse()) {
-            $this->answer(403, ['problems' => []], Text::_('COM_SFPAGEBUILDER_LIBRARY_ERROR_NOT_ALLOWED'));
+            $this->answer(403, ['problems' => []], Text::_('COM_BOOTCRAFT_LIBRARY_ERROR_NOT_ALLOWED'));
 
             return;
         }
@@ -118,7 +118,7 @@ class LibraryController extends BaseController
             $this->answer(
                 422,
                 ['problems' => PageModel::describeProblems($e->problems)],
-                Text::_('COM_SFPAGEBUILDER_LIBRARY_ERROR_INVALID')
+                Text::_('COM_BOOTCRAFT_LIBRARY_ERROR_INVALID')
             );
 
             return;
@@ -132,8 +132,8 @@ class LibraryController extends BaseController
         return $this->app->getLanguage()->hasKey($key) ? Text::_($key) : $english;
     }
 
-    private function component(): SFPageBuilderComponent
+    private function component(): BootcraftComponent
     {
-        return $this->app->bootComponent('com_sfpagebuilder');
+        return $this->app->bootComponent('com_bootcraft');
     }
 }

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
@@ -11,25 +11,25 @@ defined('_JEXEC') or die;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Router\Route;
-use Sitefactory\SFPageBuilder\Administrator\Element\ElementRepository;
-use Sitefactory\SFPageBuilder\Mcp\ElementRecord;
+use Sitefactory\Bootcraft\Administrator\Element\ElementRepository;
+use Sitefactory\Bootcraft\Mcp\ElementRecord;
 
-/** @var \Sitefactory\SFPageBuilder\Administrator\View\Elements\HtmlView $this */
+/** @var \Sitefactory\Bootcraft\Administrator\View\Elements\HtmlView $this */
 
-$action   = Route::_('index.php?option=com_sfpagebuilder&view=elements');
+$action   = Route::_('index.php?option=com_bootcraft&view=elements');
 $statuses = [
-    ElementRecord::DRAFT    => ['COM_SFPAGEBUILDER_ELEMENT_STATUS_DRAFT', 'bg-warning text-dark'],
-    ElementRecord::CHANGED  => ['COM_SFPAGEBUILDER_ELEMENT_STATUS_CHANGED', 'bg-warning text-dark'],
-    ElementRecord::APPROVED => ['COM_SFPAGEBUILDER_ELEMENT_STATUS_APPROVED', 'bg-success'],
+    ElementRecord::DRAFT    => ['COM_BOOTCRAFT_ELEMENT_STATUS_DRAFT', 'bg-warning text-dark'],
+    ElementRecord::CHANGED  => ['COM_BOOTCRAFT_ELEMENT_STATUS_CHANGED', 'bg-warning text-dark'],
+    ElementRecord::APPROVED => ['COM_BOOTCRAFT_ELEMENT_STATUS_APPROVED', 'bg-success'],
 ];
 ?>
-<p><?php echo Text::_('COM_SFPAGEBUILDER_ELEMENTS_INTRO'); ?></p>
+<p><?php echo Text::_('COM_BOOTCRAFT_ELEMENTS_INTRO'); ?></p>
 
 <?php foreach ($this->damaged as $type => [$problem, $revision]) :
-    $delete = Text::sprintf('COM_SFPAGEBUILDER_ELEMENT_DELETE_NAMED', $type);
+    $delete = Text::sprintf('COM_BOOTCRAFT_ELEMENT_DELETE_NAMED', $type);
     ?>
     <div class="alert alert-danger">
-        <p><?php echo $this->escape(Text::sprintf('COM_SFPAGEBUILDER_ELEMENT_PROBLEM', $type, $problem)); ?></p>
+        <p><?php echo $this->escape(Text::sprintf('COM_BOOTCRAFT_ELEMENT_PROBLEM', $type, $problem)); ?></p>
         <?php if ($this->canDelete) : ?>
             <form action="<?php echo $action; ?>" method="post">
                 <input type="hidden" name="task" value="element.delete">
@@ -43,16 +43,16 @@ $statuses = [
 <?php endforeach; ?>
 
 <?php if ($this->records === []) : ?>
-    <p><?php echo Text::_('COM_SFPAGEBUILDER_ELEMENTS_NONE'); ?></p>
+    <p><?php echo Text::_('COM_BOOTCRAFT_ELEMENTS_NONE'); ?></p>
 <?php else : ?>
     <table class="table">
-        <caption class="visually-hidden"><?php echo Text::_('COM_SFPAGEBUILDER_ELEMENTS'); ?></caption>
+        <caption class="visually-hidden"><?php echo Text::_('COM_BOOTCRAFT_ELEMENTS'); ?></caption>
         <thead>
             <tr>
-                <th scope="col"><?php echo Text::_('COM_SFPAGEBUILDER_ELEMENT'); ?></th>
+                <th scope="col"><?php echo Text::_('COM_BOOTCRAFT_ELEMENT'); ?></th>
                 <th scope="col"><?php echo Text::_('JSTATUS'); ?></th>
-                <th scope="col"><?php echo Text::_('COM_SFPAGEBUILDER_ELEMENT_PAGES'); ?></th>
-                <th scope="col"><?php echo Text::_('COM_SFPAGEBUILDER_HEADING_MODIFIED'); ?></th>
+                <th scope="col"><?php echo Text::_('COM_BOOTCRAFT_ELEMENT_PAGES'); ?></th>
+                <th scope="col"><?php echo Text::_('COM_BOOTCRAFT_HEADING_MODIFIED'); ?></th>
             </tr>
         </thead>
         <tbody>
@@ -63,7 +63,7 @@ $statuses = [
                 ?>
                 <tr>
                     <th scope="row">
-                        <a href="<?php echo Route::_("index.php?option=com_sfpagebuilder&view=element&name=$name"); ?>">
+                        <a href="<?php echo Route::_("index.php?option=com_bootcraft&view=element&name=$name"); ?>">
                             <?php echo $this->escape($definition->title); ?>
                         </a>
                         <div class="small fw-normal"><?php echo $this->escape($definition->description); ?></div>
@@ -78,10 +78,10 @@ $statuses = [
 <?php endif; ?>
 
 <?php if ($this->canImport) : ?>
-    <h2 class="mt-5"><?php echo Text::_('COM_SFPAGEBUILDER_ELEMENT_IMPORT_TITLE'); ?></h2>
-    <p><?php echo Text::_('COM_SFPAGEBUILDER_ELEMENT_IMPORT_DESC'); ?></p>
+    <h2 class="mt-5"><?php echo Text::_('COM_BOOTCRAFT_ELEMENT_IMPORT_TITLE'); ?></h2>
+    <p><?php echo Text::_('COM_BOOTCRAFT_ELEMENT_IMPORT_DESC'); ?></p>
     <form action="<?php echo $action; ?>" method="post" enctype="multipart/form-data" class="col-lg-6">
-        <label class="form-label" for="element-file"><?php echo Text::_('COM_SFPAGEBUILDER_ELEMENT_FILE'); ?></label>
+        <label class="form-label" for="element-file"><?php echo Text::_('COM_BOOTCRAFT_ELEMENT_FILE'); ?></label>
         <input
             class="form-control mb-3"
             type="file"
@@ -93,7 +93,7 @@ $statuses = [
         <input type="hidden" name="task" value="element.import">
         <?php echo HTMLHelper::_('form.token'); ?>
         <button class="btn btn-primary" type="submit">
-            <?php echo Text::_('COM_SFPAGEBUILDER_ELEMENT_IMPORT'); ?>
+            <?php echo Text::_('COM_BOOTCRAFT_ELEMENT_IMPORT'); ?>
         </button>
     </form>
 <?php endif; ?>

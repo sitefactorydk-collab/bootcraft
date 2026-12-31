@@ -1,5 +1,5 @@
 /**
- * @package    SFPageBuilder
+ * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
  * @license    GPL-2.0-or-later
  */
@@ -19,7 +19,7 @@ const windows = new WeakSet<Element>();
  * together with them, or stand behind the dark background.
  */
 document.addEventListener('show.bs.modal', ({ target }) => {
-  if (target instanceof Element && (windows.has(target) || target.matches('.sfpb-modal > .modal'))) {
+  if (target instanceof Element && (windows.has(target) || target.matches('.bootcraft-modal > .modal'))) {
     windows.add(target);
     document.body.append(target, end);
   }
