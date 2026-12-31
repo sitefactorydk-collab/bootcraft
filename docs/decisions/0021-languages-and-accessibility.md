@@ -35,5 +35,8 @@ Nobody has tested with one yet. [The tasks are ready](../user-tests/2.6b-screen-
 | On phones, the notice before a video was cut off, together with the button to load it | Serious |
 | With high contrast in Windows, the selected tab, the current slide, the selected layer and the bar of a progress bar could not be seen | Serious |
 | With a zoom of 400 percent, only the buttons at the top of the editor were left on the screen | Serious |
+| In Safari, the preview for a tablet showed the page as on a phone, if scrollbars are always visible | Serious |
+| In Safari, a new list in the text editor stayed empty, and the text went above it | Serious |
+| In Safari, icons that were found with the search could not be reached with the Tab key | Serious |
 | Descriptions in the list of elements were cut off, and only the mouse could show the rest | Minor |
 | Not accessibility: in full Chrome, an `<iframe>` in raw HTML opened a connection to its server while editing, before the policy blocked it. Nothing was loaded or sent. Earlier handovers took the failing test for a problem of the workspace. | Medium |

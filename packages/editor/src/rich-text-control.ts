@@ -101,14 +101,15 @@ export function richTextControl(
     const typed = textBeforeCursor(area);
     command(name);
 
-    // Chrome and Safari leave the new list inside its old paragraph. Safari loses the cursor when the list comes out,
-    // and Chrome moves it to the start of the line.
+    // Chrome and Safari leave the new list inside its old paragraph. Chrome moves the cursor to the start of the line, and
+    // Safari loses it when the list comes out.
     const cursor = area.ownerDocument.getSelection();
-    const { anchorNode, anchorOffset, focusNode, focusOffset } = cursor ?? {};
+    const { anchorNode, anchorOffset = 0, focusNode, focusOffset = 0 } = cursor ?? {};
     area.querySelectorAll(':scope > p > :is(ul, ol)').forEach((list) => list.parentElement?.replaceWith(list));
 
-    if (anchorNode != null && focusNode != null && area.contains(anchorNode) && area.contains(focusNode)) {
-      cursor?.setBaseAndExtent(anchorNode, anchorOffset ?? 0, focusNode, focusOffset ?? 0);
+    // Only if it is lost, because setting it makes Chrome forget that bold was just switched off.
+    if (anchorNode != null && focusNode != null && !area.ownerDocument.queryCommandState(name)) {
+      cursor?.setBaseAndExtent(anchorNode, anchorOffset, focusNode, focusOffset);
     }
 
     if (typed > 0) {
