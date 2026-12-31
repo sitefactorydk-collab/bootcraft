@@ -28,7 +28,7 @@ Use: `Not started`, `In progress`, `Blocked` or `Done`.
 | 2.4 Interactive elements | Done | 0.13.1 | 31 December 2026 |
 | 2.5 Revisions, saved sections and templates | Done | 0.14.1 | 31 December 2026 |
 | 2.6a Beta: name, updates and security | Done | 0.15.1 | 31 December 2026 |
-| 2.6b Beta: guide, languages and accessibility | Not started | | |
+| 2.6b Beta: guide, languages and accessibility | In progress | 0.16.0 | |
 | 2.6c Beta: release and test | Not started | | |
 | **Phase 3: Joomla integration** | | | |
 | 3.1 Articles | Not started | | |
@@ -256,7 +256,11 @@ If the project holds copies of `PLAN.md` or `README.md`, replace them with the n
 
 **Needs:** 2.6a
 
-**Build:** user guide, German and Danish translations, and an accessibility check with a screen reader and in Safari.
+**Build:** [user guide](docs/guide.md), German and Danish translations, and an accessibility check with a screen reader and in WebKit, the engine of Safari ([decision 0021](docs/decisions/0021-languages-and-accessibility.md)).
+
+**Decided by the project owner on 31 December 2026:** he reads the German and the Danish texts himself. Tests in WebKit replace the test in Safari, because nobody has a Mac. The release notes must say so.
+
+**Still open:** the project owner has not read the texts yet, and nobody has been found for the [test with a screen reader](docs/user-tests/2.6b-screen-reader.md).
 
 **Done when:**
 - The guide covers everything that a tester needs, from installing to reporting a problem.
@@ -416,7 +420,7 @@ If the project holds copies of `PLAN.md` or `README.md`, replace them with the n
 
 Add ideas here instead of extending the current milestone.
 
-- Defaults of texts in the language of the site, for example the heading of a new FAQ.
+- Defaults of texts in the language of the site, for example "Load video" or the heading of a new FAQ. The guide tells people to change them.
 - Drag entries of lists with the mouse.
 - Smart Search plugin, so visitors can find the text of pages.
 - Categories for pages.
@@ -427,7 +431,7 @@ Add ideas here instead of extending the current milestone.
 - A `composer.lock` file, so everyone tests with identical tool versions.
 - Separate help texts for people and for AI assistants in element definitions.
 - Import and export of a single page as JSON for developers, now that the settings form has no JSON field.
-- Browser tests in WebKit (Safari).
+- A test in Safari itself, on a Mac and an iPhone. GitHub also offers computers with macOS.
 - Keep bold and italic when pasting from Google Docs, which marks them with styles instead of tags.
 - Clean up what Firefox leaves behind in the text editor: spaces that do not break the line, and empty lines after pasting.
 - AI access: register apps with Client ID Metadata Documents, the successor of today's way. Decided: before 1.0, and by June 2027, see decision 0009.
@@ -464,5 +468,5 @@ Add ideas here instead of extending the current milestone.
 - Pages: tell somebody in the editor at once when an administrator has released the page, not only when saving.
 - Library: rename a saved section, replace it with a new version, categories, and save whole pages as templates.
 - Library: let AI apps use saved sections and templates.
-- Page templates in German and Danish. Their names and descriptions can be translated already, their texts not yet.
+- Page templates in German and Danish. Their names and descriptions are translated, their texts not yet.
 - Links to other pages that do not depend on Joomla's addresses, for import, export and WordPress (3.3, 5.2).
