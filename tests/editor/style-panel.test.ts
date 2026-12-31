@@ -21,7 +21,7 @@ let answer: (design: Design) => DesignResult;
 const saveDesign = vi.fn(async (design: Design) => answer(design));
 const host: Host = {
   translate,
-  save: async (page) => ({ ok: true, page }),
+  save: async (page) => ({ ok: true, page, revision: '' }),
   saveDesign,
   canvasStyles: async () => ({ head: '', htmlAttributes: {}, bodyAttributes: {}, rootClass: '' }),
   close: vi.fn(),

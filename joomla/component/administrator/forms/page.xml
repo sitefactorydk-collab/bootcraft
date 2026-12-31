@@ -2,6 +2,8 @@
 <form>
     <fieldset name="details">
         <field name="id" type="hidden" default="0" filter="integer"/>
+        <!-- What the user has seen, so that nobody overwrites what somebody else has saved. -->
+        <field name="seenSettings" type="hidden" filter="alnum"/>
         <field name="title" type="text" label="JGLOBAL_TITLE" required="true" maxlength="255"/>
         <field
             name="alias"

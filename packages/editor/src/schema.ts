@@ -225,7 +225,7 @@ export class Elements {
    */
   constructor(
     readonly schema: Schema,
-    readonly unavailable: ReadonlySet<string> = new Set(),
+    readonly unavailable: Set<string> = new Set(),
     private readonly mayUseHtml = false,
   ) {
     const all = new Map(schema.elements.map((definition) => [definition.type, definition]));

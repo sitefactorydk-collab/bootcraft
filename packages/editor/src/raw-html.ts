@@ -48,7 +48,7 @@ export function rawFrame(document: Document, code: string, id: string, context: 
 }
 
 /** What the policy does not cover, such as contacting another server in advance, is taken out. */
-function cleaned(code: string): string {
+export function cleaned(code: string): string {
   // Nothing in a template element is loaded or run.
   const template = document.createElement('template');
   template.innerHTML = code;
@@ -59,7 +59,8 @@ function cleaned(code: string): string {
   return template.innerHTML;
 }
 
-function emptyPage(head: string): string {
+/** A tag that lets a page load files only from this website, and no scripts. */
+export function onlyOwnFiles(): string {
   const own = location.origin;
   const policy = [
     "default-src 'none'",
@@ -72,8 +73,12 @@ function emptyPage(head: string): string {
     "form-action 'none'",
   ].join('; ');
 
+  return `<meta http-equiv="Content-Security-Policy" content="${policy}">`;
+}
+
+function emptyPage(head: string): string {
   return (
-    `<!DOCTYPE html><html><head><meta http-equiv="Content-Security-Policy" content="${policy}">${head}` +
+    `<!DOCTYPE html><html><head>${onlyOwnFiles()}${head}` +
     '<style>html,body{height:auto!important;min-height:0!important;margin:0!important;padding:0!important;' +
     'background:none!important;overflow:hidden!important}body{display:flow-root!important}</style>' +
     '</head><body></body></html>'

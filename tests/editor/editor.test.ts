@@ -53,7 +53,7 @@ async function open(...content: Page['root'][number][]) {
 beforeEach(() => {
   container = document.createElement('div');
   document.body.replaceChildren(container);
-  answer = (page) => ({ ok: true, page });
+  answer = (page) => ({ ok: true, page, revision: '' });
   save.mockClear();
   localStorage.clear();
 });
@@ -264,7 +264,7 @@ describe('the editor', () => {
       const copy = structuredClone(page);
       Object.assign(copy.root[0]?.children[0]?.props ?? {}, { text: 'Filtered' });
 
-      return { ok: true, page: copy };
+      return { ok: true, page: copy, revision: '' };
     };
     const text = () => editor.getPage().root[0]?.children[0]?.props.text;
 
@@ -611,9 +611,9 @@ describe('the editor', () => {
       expect(host.close).not.toHaveBeenCalled();
       expect(get('.sfpb-alert').textContent).toContain('No');
 
-      answer = (page) => ({ ok: true, page });
+      answer = (page) => ({ ok: true, page, revision: '' });
       await close('Save');
-      expect(save).toHaveBeenLastCalledWith(editor.getPage());
+      expect(save).toHaveBeenLastCalledWith(editor.getPage(), '');
       expect(host.close).toHaveBeenCalledOnce();
 
       button('Duplicate').click();

@@ -53,7 +53,7 @@ describe('the frame for raw HTML', () => {
 
 describe('raw HTML in the editor', () => {
   let container: HTMLElement;
-  const save = vi.fn(async (page: Page) => ({ ok: true as const, page }));
+  const save = vi.fn(async (page: Page) => ({ ok: true as const, page, revision: '' }));
   const raw = () => createNode('html', elements, { code: '<b onclick="x()">Code</b>', askFirst: false, title: 'Map' });
   const section = (...children: PageNode[]) => createNode('section', elements, {}, children);
   const get = <T extends HTMLElement>(selector: string) => container.querySelector(selector) as T;

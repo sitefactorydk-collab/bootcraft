@@ -14,6 +14,7 @@ use Joomla\CMS\MVC\Controller\BaseController;
 use Joomla\CMS\Router\Route;
 use Sitefactory\SFPageBuilder\Administrator\Ai\Gate;
 use Sitefactory\SFPageBuilder\Administrator\Element\ElementRepository;
+use Sitefactory\SFPageBuilder\Administrator\Model\PageModel;
 
 defined('_JEXEC') or die;
 
@@ -51,6 +52,20 @@ class DisplayController extends BaseController
             $this->setRedirect(Route::_('index.php?option=com_sfpagebuilder&view=pages', false));
 
             return $this;
+        }
+
+        // The address of the editor may be opened again after somebody else has taken the page over.
+        if ($this->input->getCmd('view') === 'page' && $this->input->getCmd('layout') === 'builder') {
+            /** @var PageModel $model */
+            $model = $this->getModel('Page', 'Administrator', ['ignore_request' => true]);
+            $other = $model->reservedBy($id);
+
+            if ($other !== null) {
+                $this->setMessage(PageController::describeReservation($other), 'warning');
+                $this->setRedirect(Route::_('index.php?option=com_sfpagebuilder&view=pages', false));
+
+                return $this;
+            }
         }
 
         // Without AI access, the screen still opens and says how to switch it on.

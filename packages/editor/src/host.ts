@@ -11,12 +11,16 @@ import type { Design } from './schema';
 export const TEXTS = {
   addedElement: '%s added',
   addColumn: 'Add column',
+  addedStored: '%s added to the page',
   addElement: 'Add %s',
   addRow: 'Add row',
+  addToPage: 'Add to page',
   allScreens: 'All screens',
   bold: 'Bold',
   bulletList: 'Bulleted list',
   cancel: 'Cancel',
+  cannotAddStored:
+    'This cannot be added here. It contains an element that is not available, or raw HTML that you may not use.',
   cannotChoose: 'The media manager did not answer. You can type the address of the file.',
   cannotCopy: 'This cannot be copied, because it contains an element that is not available.',
   cannotCopyHtml: 'This cannot be copied, because it contains raw HTML, and you do not have the permission for it.',
@@ -28,10 +32,18 @@ export const TEXTS = {
   chooseVideo: 'Choose video',
   close: 'Close',
   colorsAndFonts: 'Colours and fonts',
+  conflictHelp:
+    'Your changes are still here. If you show the other version, Undo brings yours back. If you replace it, the changes of the other person disappear from the page.',
+  conflictOpen:
+    '%s has been working on this page since %s. You can save when it is closed there. Until then, your changes stay in this window.',
+  conflictOpenTitle: 'Somebody else is working on this page',
+  conflictSaved: '%s saved this page on %s, after you had opened it. Your version was not saved.',
+  conflictTitle: 'Somebody else has changed this page',
   content: 'Inside this element',
   contentElements: 'Content',
   copied: '%s copied',
   copy: 'Copy',
+  currentVersion: '%s (saved last)',
   cut: 'Cut',
   delete: 'Delete',
   deleteColumn: 'Delete column',
@@ -39,6 +51,8 @@ export const TEXTS = {
   deletedElement: '%s deleted',
   deletedFont: 'Deleted font',
   deleteRow: 'Delete row',
+  deleteStored: 'Delete from the library',
+  deleteStoredSure: 'Press again to delete it for good',
   designHelp:
     'For the whole website. A change reaches every page at once, also published ones. If you delete a colour or font, elements that use it get that of the template.',
   designSaved: 'Colours and fonts saved',
@@ -82,12 +96,14 @@ export const TEXTS = {
   layers: 'Layers',
   layersHelp: 'Everything on the page. Drag an element to move it.',
   layoutElements: 'Layout',
+  libraryHelp: 'What you add becomes a copy. You can change it freely, and later changes here do not reach it.',
   link: 'Link',
   linkApply: 'Apply',
   linkNewTab: 'Open in a new tab',
   linkRemove: 'Remove link',
   linkUrl: 'Address',
   loadFailed: 'The editor could not be loaded.',
+  loading: 'Loading…',
   maxItems: 'There can be no more than %s entries.',
   moreElements: 'More elements',
   move: 'Move',
@@ -97,9 +113,11 @@ export const TEXTS = {
   moveRowDown: 'Move row down',
   moveRowUp: 'Move row up',
   moveUp: 'Move up',
+  nameOfSection: 'Name',
   nextArea: 'Go to the next area of the editor',
   noIcon: 'No icon',
   noFonts: 'There are no global fonts yet. They are added under Colours and fonts.',
+  noSections: 'There are no saved sections yet. Select a section on a page, and choose Save to library.',
   notDropped: '%s was not added. Let go where a line shows its new place.',
   nothingFound: 'No element found.',
   nothingToRedo: 'There is nothing to redo.',
@@ -107,39 +125,54 @@ export const TEXTS = {
   notNumber: 'Enter a whole number from %s to %s.',
   notSaved: 'Not saved',
   notSet: 'Not set',
+  noVersions: 'There are no versions yet. From now on, one is kept every time the page is saved.',
   numberList: 'Numbered list',
+  openLibrary: 'Saved sections and templates',
   ownColor: 'Own colour',
   ownValue: 'Different from here',
   page: 'Page',
   pageContent: 'On this page',
   pageSettings: 'Page settings',
+  pageTemplates: 'Page templates',
   paragraph: 'Paragraph',
   paragraphStyle: 'Paragraph style',
   paste: 'Paste',
   path: 'Position on the page',
   phone: 'Phone',
   pickColor: 'Choose a colour',
+  preview: 'Preview',
   quote: 'Quote',
   redo: 'Redo',
   redone: 'Redone',
   removeFile: 'Remove',
+  replaceOther: 'Replace it with mine',
+  restore: 'Restore this version',
+  restored: 'Version of %s restored. Save to keep it, or undo.',
   sameAsSmaller: 'Same as smaller screens',
   save: 'Save',
   saveChanged: 'Saved. The site has removed formatting that you are not allowed to use.',
   saved: 'Saved',
+  savedSections: 'Saved sections',
   saveFailed: 'The page could not be saved. Your changes are still here.',
+  saveSection: 'Save to library',
+  saveSectionHelp: 'Everybody who works on pages can then add this section to other pages.',
   saving: 'Saving…',
   screenFrom: 'From %s px',
   screenSize: '%s (%s px)',
   search: 'Search',
   searchIcon: 'Search for an icon',
+  sectionDeleted: '%s deleted from the library',
+  sectionSaved: '%s saved to the library',
   selectElement: 'Select an element on the page to change it. Double-click a text to write on the page.',
   selectParent: 'Select the element around it',
   settings: 'Settings',
   shortcuts: 'Keyboard shortcuts',
   shortcutsHelp: 'While you type, the keys for elements belong to the text.',
   showElement: 'Show element',
+  showOther: 'Show the other version',
   siteColor: 'Colour of the site',
+  somebody: 'Somebody',
+  startWithTemplate: 'Start with a template',
   style: 'Style',
   styleScreen: 'Screen size',
   styleScreenHelp: 'Values apply from this size upwards.',
@@ -159,6 +192,9 @@ export const TEXTS = {
   unsavedQuestion: 'This page has changes that are not saved.',
   unsavedTitle: 'Save your changes?',
   useFile: 'Use this file',
+  versions: 'Versions',
+  versionsHelp: 'A restored version is put into the editor. Visitors see it when you save.',
+  versionsOff: 'Versions are switched off in the options of the page builder, so no new ones are kept.',
   viewPage: 'View page',
   wide: 'Large desktop',
   write: 'Write in the element',
@@ -177,7 +213,79 @@ export interface Problem {
 
 export type SaveResult =
   /** The page as it was stored. The CMS may have removed formatting. */
-  { ok: true; page: Page } | { ok: false; message: string; problems: Problem[] };
+  | { ok: true; page: Page; revision: string }
+  /** With a conflict, nothing is wrong with the page, but somebody else has saved it or is working on it. */
+  | { ok: false; message: string; problems: Problem[]; conflict?: Conflict };
+
+/** What the editor can show of a page that it has not opened: another version, a saved section or a template. */
+export interface StoredPage {
+  page: Page;
+  /** The ids of elements that cannot be used as they were saved. */
+  unavailable: string[];
+  /** What visitors would get, and the CSS for its styles. */
+  html: string;
+  css: string;
+}
+
+export interface Conflict {
+  /** Name of the other person. It can be empty. */
+  by: string;
+  /** When that person has saved or opened the page, in ISO 8601. */
+  date: string;
+  /** Whether that person is working on it now. Then nobody else can save. */
+  isOpen: boolean;
+  /** The revision of what is stored now. */
+  revision: string;
+  /** What is stored now, or null if it is damaged. */
+  stored: StoredPage | null;
+}
+
+export interface Version {
+  id: string;
+  date: string;
+  by: string;
+  /** Whether it is what is stored now. */
+  isCurrent: boolean;
+}
+
+/**
+ * The versions of this page that the CMS has kept.
+ *
+ * Every method throws an error with a message for the user if it fails.
+ */
+export interface Versions {
+  /** The newest first. "isOn" says whether new ones are kept. */
+  list(): Promise<{ isOn: boolean; versions: Version[] }>;
+  read(id: string): Promise<StoredPage>;
+}
+
+export interface SavedSection {
+  id: string;
+  title: string;
+  date: string;
+  by: string;
+  mayDelete: boolean;
+}
+
+export interface PageTemplate {
+  id: string;
+  title: string;
+  description: string;
+}
+
+/** What can be added to any page. Every method throws an error with a message for the user if it fails. */
+export interface Library {
+  list(): Promise<{ sections: SavedSection[]; templates: PageTemplate[] }>;
+  readSection(id: string): Promise<StoredPage>;
+  readTemplate(id: string): Promise<StoredPage>;
+  removeSection(id: string): Promise<void>;
+  /**
+   * Left out if the user may not save sections.
+   *
+   * @param page A page with nothing but the section.
+   */
+  addSection?(title: string, page: Page): Promise<void>;
+}
 
 export type DesignResult =
   /** The colours and fonts as they were stored, and as CSS variables. */
@@ -213,8 +321,16 @@ export interface MediaLibrary {
 /** What the editor needs from the CMS around it. */
 export interface Host {
   translate: Translate;
-  /** Never throws. If the page could not be saved, the editor keeps it. */
-  save(page: Page): Promise<SaveResult>;
+  /**
+   * Never throws. If the page could not be saved, the editor keeps it.
+   *
+   * @param revision What the user has seen last. If the CMS has something else by now, it must not save the page, but
+   *                 answer with a conflict. So nobody overwrites the work of somebody else without knowing it.
+   */
+  save(page: Page, revision: string): Promise<SaveResult>;
+  /** Left out if the CMS keeps no versions. */
+  versions?: Versions;
+  library?: Library;
   /** Saves the global colours and fonts. Left out if the user may not change them. Never throws. */
   saveDesign?(design: Design): Promise<DesignResult>;
   canvasStyles(): Promise<CanvasStyles>;

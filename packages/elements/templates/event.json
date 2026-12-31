@@ -1,0 +1,811 @@
+{
+    "title": "Event",
+    "description": "Date and place, a programme for two days, and practical information.",
+    "page": {
+        "schemaVersion": 2,
+        "root": [
+            {
+                "id": "e1",
+                "type": "section",
+                "version": 1,
+                "props": {},
+                "styles": {
+                    "paddingTop": {
+                        "base": 40,
+                        "md": 80
+                    },
+                    "paddingBottom": {
+                        "base": 40,
+                        "md": 80
+                    },
+                    "textColor": {
+                        "base": "#ffffff"
+                    },
+                    "backgroundColor": {
+                        "base": "#1c2430"
+                    }
+                },
+                "children": [
+                    {
+                        "id": "e2",
+                        "type": "badge",
+                        "version": 1,
+                        "props": {
+                            "text": "Date of the event",
+                            "icon": "calendar-event",
+                            "color": "light",
+                            "shape": "pill"
+                        },
+                        "styles": {
+                            "marginBottom": {
+                                "base": 16
+                            }
+                        },
+                        "children": []
+                    },
+                    {
+                        "id": "e3",
+                        "type": "heading",
+                        "version": 1,
+                        "props": {
+                            "text": "Name of your event",
+                            "level": 1,
+                            "align": {
+                                "base": "start"
+                            }
+                        },
+                        "styles": {
+                            "fontSize": {
+                                "base": 34,
+                                "md": 50
+                            },
+                            "lineHeight": {
+                                "base": 115
+                            },
+                            "marginBottom": {
+                                "base": 16
+                            }
+                        },
+                        "children": []
+                    },
+                    {
+                        "id": "e4",
+                        "type": "text",
+                        "version": 1,
+                        "props": {
+                            "content": "<p>Say in one or two sentences what happens, and whom it is for.</p>",
+                            "align": {
+                                "base": "start"
+                            }
+                        },
+                        "styles": {
+                            "fontSize": {
+                                "base": 18,
+                                "md": 20
+                            },
+                            "lineHeight": {
+                                "base": 155
+                            }
+                        },
+                        "children": []
+                    },
+                    {
+                        "id": "e5",
+                        "type": "button-group",
+                        "version": 1,
+                        "props": {
+                            "buttons": [
+                                {
+                                    "label": "Register",
+                                    "link": {
+                                        "url": "mailto:info@example.com",
+                                        "newTab": false
+                                    },
+                                    "color": "light",
+                                    "style": "solid"
+                                }
+                            ],
+                            "size": "large",
+                            "align": {
+                                "base": "start"
+                            }
+                        },
+                        "styles": {
+                            "marginTop": {
+                                "base": 24
+                            }
+                        },
+                        "children": []
+                    }
+                ]
+            },
+            {
+                "id": "e6",
+                "type": "section",
+                "version": 1,
+                "props": {},
+                "styles": {
+                    "paddingTop": {
+                        "base": 40,
+                        "md": 80
+                    },
+                    "paddingBottom": {
+                        "base": 40,
+                        "md": 80
+                    }
+                },
+                "children": [
+                    {
+                        "id": "e7",
+                        "type": "heading",
+                        "version": 1,
+                        "props": {
+                            "text": "At a glance",
+                            "level": 2,
+                            "align": {
+                                "base": "start"
+                            }
+                        },
+                        "styles": {
+                            "marginBottom": {
+                                "base": 32
+                            }
+                        },
+                        "children": []
+                    },
+                    {
+                        "id": "e8",
+                        "type": "row",
+                        "version": 1,
+                        "props": {
+                            "gap": {
+                                "base": "large"
+                            },
+                            "verticalAlign": {
+                                "base": "stretch"
+                            },
+                            "horizontalAlign": {
+                                "base": "start"
+                            }
+                        },
+                        "children": [
+                            {
+                                "id": "e9",
+                                "type": "column",
+                                "version": 1,
+                                "props": {
+                                    "span": {
+                                        "base": 12,
+                                        "md": 4
+                                    }
+                                },
+                                "children": [
+                                    {
+                                        "id": "e10",
+                                        "type": "icon",
+                                        "version": 1,
+                                        "props": {
+                                            "icon": "geo-alt",
+                                            "size": {
+                                                "base": 36
+                                            },
+                                            "align": {
+                                                "base": "start"
+                                            }
+                                        },
+                                        "styles": {
+                                            "marginBottom": {
+                                                "base": 12
+                                            }
+                                        },
+                                        "children": []
+                                    },
+                                    {
+                                        "id": "e11",
+                                        "type": "heading",
+                                        "version": 1,
+                                        "props": {
+                                            "text": "Place",
+                                            "level": 3,
+                                            "align": {
+                                                "base": "start"
+                                            }
+                                        },
+                                        "styles": {
+                                            "fontSize": {
+                                                "base": 20
+                                            }
+                                        },
+                                        "children": []
+                                    },
+                                    {
+                                        "id": "e12",
+                                        "type": "text",
+                                        "version": 1,
+                                        "props": {
+                                            "content": "<p>Name of the venue, street and town.</p>",
+                                            "align": {
+                                                "base": "start"
+                                            }
+                                        },
+                                        "children": []
+                                    }
+                                ]
+                            },
+                            {
+                                "id": "e13",
+                                "type": "column",
+                                "version": 1,
+                                "props": {
+                                    "span": {
+                                        "base": 12,
+                                        "md": 4
+                                    }
+                                },
+                                "children": [
+                                    {
+                                        "id": "e14",
+                                        "type": "icon",
+                                        "version": 1,
+                                        "props": {
+                                            "icon": "clock",
+                                            "size": {
+                                                "base": 36
+                                            },
+                                            "align": {
+                                                "base": "start"
+                                            }
+                                        },
+                                        "styles": {
+                                            "marginBottom": {
+                                                "base": 12
+                                            }
+                                        },
+                                        "children": []
+                                    },
+                                    {
+                                        "id": "e15",
+                                        "type": "heading",
+                                        "version": 1,
+                                        "props": {
+                                            "text": "Time",
+                                            "level": 3,
+                                            "align": {
+                                                "base": "start"
+                                            }
+                                        },
+                                        "styles": {
+                                            "fontSize": {
+                                                "base": 20
+                                            }
+                                        },
+                                        "children": []
+                                    },
+                                    {
+                                        "id": "e16",
+                                        "type": "text",
+                                        "version": 1,
+                                        "props": {
+                                            "content": "<p>When it starts and ends, and when the doors open.</p>",
+                                            "align": {
+                                                "base": "start"
+                                            }
+                                        },
+                                        "children": []
+                                    }
+                                ]
+                            },
+                            {
+                                "id": "e17",
+                                "type": "column",
+                                "version": 1,
+                                "props": {
+                                    "span": {
+                                        "base": 12,
+                                        "md": 4
+                                    }
+                                },
+                                "children": [
+                                    {
+                                        "id": "e18",
+                                        "type": "icon",
+                                        "version": 1,
+                                        "props": {
+                                            "icon": "ticket-perforated",
+                                            "size": {
+                                                "base": 36
+                                            },
+                                            "align": {
+                                                "base": "start"
+                                            }
+                                        },
+                                        "styles": {
+                                            "marginBottom": {
+                                                "base": 12
+                                            }
+                                        },
+                                        "children": []
+                                    },
+                                    {
+                                        "id": "e19",
+                                        "type": "heading",
+                                        "version": 1,
+                                        "props": {
+                                            "text": "Tickets",
+                                            "level": 3,
+                                            "align": {
+                                                "base": "start"
+                                            }
+                                        },
+                                        "styles": {
+                                            "fontSize": {
+                                                "base": 20
+                                            }
+                                        },
+                                        "children": []
+                                    },
+                                    {
+                                        "id": "e20",
+                                        "type": "text",
+                                        "version": 1,
+                                        "props": {
+                                            "content": "<p>What they cost, and where to get them.</p>",
+                                            "align": {
+                                                "base": "start"
+                                            }
+                                        },
+                                        "children": []
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": "e21",
+                "type": "section",
+                "version": 1,
+                "props": {},
+                "styles": {
+                    "paddingTop": {
+                        "base": 40,
+                        "md": 80
+                    },
+                    "paddingBottom": {
+                        "base": 40,
+                        "md": 80
+                    },
+                    "backgroundColor": {
+                        "base": "#f1f4f7"
+                    },
+                    "textColor": {
+                        "base": "#1c2430"
+                    }
+                },
+                "children": [
+                    {
+                        "id": "e22",
+                        "type": "heading",
+                        "version": 1,
+                        "props": {
+                            "text": "Programme",
+                            "level": 2,
+                            "align": {
+                                "base": "start"
+                            }
+                        },
+                        "styles": {
+                            "marginBottom": {
+                                "base": 24
+                            }
+                        },
+                        "children": []
+                    },
+                    {
+                        "id": "e23",
+                        "type": "tabs",
+                        "version": 1,
+                        "props": {
+                            "look": "underline",
+                            "name": "Programme"
+                        },
+                        "children": [
+                            {
+                                "id": "e24",
+                                "type": "tab",
+                                "version": 1,
+                                "props": {
+                                    "title": "First day"
+                                },
+                                "styles": {
+                                    "paddingTop": {
+                                        "base": 24
+                                    }
+                                },
+                                "children": [
+                                    {
+                                        "id": "e25",
+                                        "type": "table",
+                                        "version": 1,
+                                        "props": {
+                                            "caption": "Programme: First day",
+                                            "rows": [
+                                                {
+                                                    "cells": [
+                                                        {
+                                                            "text": "Time"
+                                                        },
+                                                        {
+                                                            "text": "What"
+                                                        },
+                                                        {
+                                                            "text": "Where"
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "cells": [
+                                                        {
+                                                            "text": "10 am"
+                                                        },
+                                                        {
+                                                            "text": "Doors open"
+                                                        },
+                                                        {
+                                                            "text": "Entrance"
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "cells": [
+                                                        {
+                                                            "text": "11 am"
+                                                        },
+                                                        {
+                                                            "text": "Welcome"
+                                                        },
+                                                        {
+                                                            "text": "Main hall"
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "cells": [
+                                                        {
+                                                            "text": "1 pm"
+                                                        },
+                                                        {
+                                                            "text": "Lunch"
+                                                        },
+                                                        {
+                                                            "text": "Garden"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        "children": []
+                                    }
+                                ]
+                            },
+                            {
+                                "id": "e26",
+                                "type": "tab",
+                                "version": 1,
+                                "props": {
+                                    "title": "Second day"
+                                },
+                                "styles": {
+                                    "paddingTop": {
+                                        "base": 24
+                                    }
+                                },
+                                "children": [
+                                    {
+                                        "id": "e27",
+                                        "type": "table",
+                                        "version": 1,
+                                        "props": {
+                                            "caption": "Programme: Second day",
+                                            "rows": [
+                                                {
+                                                    "cells": [
+                                                        {
+                                                            "text": "Time"
+                                                        },
+                                                        {
+                                                            "text": "What"
+                                                        },
+                                                        {
+                                                            "text": "Where"
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "cells": [
+                                                        {
+                                                            "text": "10 am"
+                                                        },
+                                                        {
+                                                            "text": "Guided tour"
+                                                        },
+                                                        {
+                                                            "text": "Meeting point"
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "cells": [
+                                                        {
+                                                            "text": "12 noon"
+                                                        },
+                                                        {
+                                                            "text": "Workshops"
+                                                        },
+                                                        {
+                                                            "text": "Rooms 1 to 3"
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "cells": [
+                                                        {
+                                                            "text": "4 pm"
+                                                        },
+                                                        {
+                                                            "text": "Goodbye"
+                                                        },
+                                                        {
+                                                            "text": "Main hall"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        "children": []
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": "e28",
+                "type": "section",
+                "version": 1,
+                "props": {},
+                "styles": {
+                    "paddingTop": {
+                        "base": 40,
+                        "md": 80
+                    },
+                    "paddingBottom": {
+                        "base": 40,
+                        "md": 80
+                    }
+                },
+                "children": [
+                    {
+                        "id": "e29",
+                        "type": "row",
+                        "version": 1,
+                        "props": {
+                            "gap": {
+                                "base": "large"
+                            },
+                            "verticalAlign": {
+                                "base": "stretch"
+                            },
+                            "horizontalAlign": {
+                                "base": "center"
+                            }
+                        },
+                        "children": [
+                            {
+                                "id": "e30",
+                                "type": "column",
+                                "version": 1,
+                                "props": {
+                                    "span": {
+                                        "base": 12,
+                                        "lg": 8
+                                    }
+                                },
+                                "children": [
+                                    {
+                                        "id": "e31",
+                                        "type": "heading",
+                                        "version": 1,
+                                        "props": {
+                                            "text": "Good to know",
+                                            "level": 2,
+                                            "align": {
+                                                "base": "start"
+                                            }
+                                        },
+                                        "styles": {
+                                            "marginBottom": {
+                                                "base": 24
+                                            }
+                                        },
+                                        "children": []
+                                    },
+                                    {
+                                        "id": "e32",
+                                        "type": "accordion",
+                                        "version": 1,
+                                        "props": {
+                                            "onlyOne": false
+                                        },
+                                        "children": [
+                                            {
+                                                "id": "e33",
+                                                "type": "accordion-item",
+                                                "version": 1,
+                                                "props": {
+                                                    "title": "Can I bring children?",
+                                                    "level": 3,
+                                                    "open": true
+                                                },
+                                                "children": [
+                                                    {
+                                                        "id": "e34",
+                                                        "type": "text",
+                                                        "version": 1,
+                                                        "props": {
+                                                            "content": "<p>Say from which age on, and what there is for them.</p>",
+                                                            "align": {
+                                                                "base": "start"
+                                                            }
+                                                        },
+                                                        "children": []
+                                                    }
+                                                ]
+                                            },
+                                            {
+                                                "id": "e35",
+                                                "type": "accordion-item",
+                                                "version": 1,
+                                                "props": {
+                                                    "title": "Is the venue accessible?",
+                                                    "level": 3,
+                                                    "open": false
+                                                },
+                                                "children": [
+                                                    {
+                                                        "id": "e36",
+                                                        "type": "text",
+                                                        "version": 1,
+                                                        "props": {
+                                                            "content": "<p>Describe entrances, toilets and seats, and name a contact.</p>",
+                                                            "align": {
+                                                                "base": "start"
+                                                            }
+                                                        },
+                                                        "children": []
+                                                    }
+                                                ]
+                                            },
+                                            {
+                                                "id": "e37",
+                                                "type": "accordion-item",
+                                                "version": 1,
+                                                "props": {
+                                                    "title": "What if the weather is bad?",
+                                                    "level": 3,
+                                                    "open": false
+                                                },
+                                                "children": [
+                                                    {
+                                                        "id": "e38",
+                                                        "type": "text",
+                                                        "version": 1,
+                                                        "props": {
+                                                            "content": "<p>Say what happens then, and where people can find out.</p>",
+                                                            "align": {
+                                                                "base": "start"
+                                                            }
+                                                        },
+                                                        "children": []
+                                                    }
+                                                ]
+                                            }
+                                        ]
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": "e39",
+                "type": "section",
+                "version": 1,
+                "props": {},
+                "styles": {
+                    "paddingTop": {
+                        "base": 40,
+                        "md": 56
+                    },
+                    "paddingBottom": {
+                        "base": 40,
+                        "md": 56
+                    },
+                    "textColor": {
+                        "base": "#ffffff"
+                    },
+                    "backgroundColor": {
+                        "base": "#1c2430"
+                    }
+                },
+                "children": [
+                    {
+                        "id": "e40",
+                        "type": "heading",
+                        "version": 1,
+                        "props": {
+                            "text": "See you there?",
+                            "level": 2,
+                            "align": {
+                                "base": "center"
+                            }
+                        },
+                        "children": []
+                    },
+                    {
+                        "id": "e41",
+                        "type": "text",
+                        "version": 1,
+                        "props": {
+                            "content": "<p>Say until when people can register.</p>",
+                            "align": {
+                                "base": "center"
+                            }
+                        },
+                        "styles": {
+                            "fontSize": {
+                                "base": 18,
+                                "md": 20
+                            },
+                            "lineHeight": {
+                                "base": 155
+                            }
+                        },
+                        "children": []
+                    },
+                    {
+                        "id": "e42",
+                        "type": "button-group",
+                        "version": 1,
+                        "props": {
+                            "buttons": [
+                                {
+                                    "label": "Register",
+                                    "link": {
+                                        "url": "mailto:info@example.com",
+                                        "newTab": false
+                                    },
+                                    "color": "light",
+                                    "style": "solid"
+                                }
+                            ],
+                            "size": "large",
+                            "align": {
+                                "base": "center"
+                            }
+                        },
+                        "styles": {
+                            "marginTop": {
+                                "base": 24
+                            }
+                        },
+                        "children": []
+                    }
+                ]
+            }
+        ]
+    }
+}

@@ -22,6 +22,7 @@ use Sitefactory\SFPageBuilder\Administrator\AddOn\AddOns;
 use Sitefactory\SFPageBuilder\Administrator\Controller\PageController;
 use Sitefactory\SFPageBuilder\Administrator\Extension\SFPageBuilderComponent;
 use Sitefactory\SFPageBuilder\Administrator\Model\DesignModel;
+use Sitefactory\SFPageBuilder\Administrator\Model\LibraryModel;
 use Sitefactory\SFPageBuilder\Administrator\Model\PageModel;
 use Sitefactory\SFPageBuilder\Elements\EditorSchema;
 use Sitefactory\SFPageBuilder\Elements\InvalidPage;
@@ -107,16 +108,21 @@ class HtmlView extends BaseHtmlView
         $site      = Uri::root();
         /** @var DesignModel $design */
         $design = $component->getMVCFactory()->createModel('Design', 'Administrator', ['ignore_request' => true]);
+        /** @var LibraryModel $library */
+        $library = $component->getMVCFactory()->createModel('Library', 'Administrator', ['ignore_request' => true]);
         $component->getAddOns()->loadLanguages();
 
         $document->addScriptOptions('com_sfpagebuilder.editor', [
             'id'           => $id,
             'token'        => Session::getFormToken(),
+            // What this window shows. Saving fails if somebody else has saved the page since then.
+            'revision'     => PageModel::contentRevision((string) $this->item->content),
             'schema'       => (new EditorSchema($component->getElements(), self::translate(...)))->toArray(),
             'design'       => $design->describe() + ['mayChange' => $design->mayChange()],
             'unavailable'  => $unavailable ?? [],
             // Only for the look of the editor. The server checks it on every save.
             'mayUseHtml'   => $model->mayUseHtml(),
+            'mayStore'     => $library->mayAdd(),
             'editUrl'      => Route::_(PageController::getEditorUrl($id), false),
             'settingsUrl'  => Route::_("index.php?option=com_sfpagebuilder&task=page.edit&id=$id", false),
             'formUrl'      => Route::_('index.php?option=com_sfpagebuilder', false),

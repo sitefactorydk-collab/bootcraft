@@ -5,14 +5,18 @@
  */
 
 import type {
+  Conflict,
   Design,
   DesignResult,
   Host,
+  Library,
   Page,
   Problem,
   SaveResult,
   Schema,
+  StoredPage,
   TextKey,
+  Versions,
 } from '../../packages/editor/src/index';
 import { createEditor, TEXTS } from '../../packages/editor/src/index';
 import type { MediaOptions } from './media';
@@ -23,12 +27,16 @@ import { readStyles } from './styles';
 interface Options {
   id: number;
   token: string;
+  /** Belongs to the page that this window has got. */
+  revision: string;
   schema: Schema;
   /** The global colours and fonts. The revision belongs to what this window has seen last. */
   design: { design: Design; css: string; revision: string; mayChange: boolean };
   /** The ids of elements that cannot be used as they were saved. */
   unavailable: string[];
   mayUseHtml: boolean;
+  /** Whether the user may put sections into the library. */
+  mayStore: boolean;
   /** Opens this page in the editor again. */
   editUrl: string;
   settingsUrl: string;
@@ -122,14 +130,51 @@ async function send<T>(options: Options, task: string, fields: Record<string, st
   return answer ?? { success: false, message: Joomla.Text._('COM_SFPAGEBUILDER_EDITOR_NO_ANSWER', text), data: null };
 }
 
-async function save(options: Options, page: Page): Promise<SaveResult> {
-  const { success, message, data } = await send<{ page: Page }>(options, 'page.saveContent', {
-    content: JSON.stringify(page),
-  });
+async function save(options: Options, page: Page, revision: string): Promise<SaveResult> {
+  const { success, message, data } = await send<{ page: Page; revision: string; conflict: Conflict }>(
+    options,
+    'page.saveContent',
+    { content: JSON.stringify(page), revision },
+  );
 
-  return success && data?.page !== undefined
-    ? { ok: true, page: data.page }
-    : { ok: false, message: message ?? '', problems: data?.problems ?? [] };
+  return success && data?.page !== undefined && data.revision !== undefined
+    ? { ok: true, page: data.page, revision: data.revision }
+    : {
+        ok: false,
+        message: message ?? '',
+        problems: data?.problems ?? [],
+        ...(data?.conflict === undefined ? {} : { conflict: data.conflict }),
+      };
+}
+
+/** The same as send(), but it throws if the task has failed. */
+async function get<T>(options: Options, task: string, fields: Record<string, string> = {}): Promise<T> {
+  const { success, message, data } = await send<T>(options, task, fields);
+
+  if (!success || data === null) {
+    throw new Error([message ?? '', ...(data?.problems ?? []).map((problem) => problem.message)].join(' '));
+  }
+
+  return data as T;
+}
+
+function versionsOf(options: Options): Versions {
+  return {
+    list: () => get(options, 'page.versions'),
+    read: (version) => get<StoredPage>(options, 'page.version', { version }),
+  };
+}
+
+function libraryOf(options: Options): Library {
+  return {
+    list: () => get(options, 'library.all'),
+    readSection: (section) => get<StoredPage>(options, 'library.section', { section }),
+    readTemplate: (template) => get<StoredPage>(options, 'library.template', { template }),
+    removeSection: (section) => get(options, 'library.remove', { section }),
+    ...(options.mayStore
+      ? { addSection: (title, page) => get(options, 'library.add', { title, content: JSON.stringify(page) }) }
+      : {}),
+  };
 }
 
 async function saveDesign(options: Options, design: Design): Promise<DesignResult> {
@@ -168,7 +213,9 @@ async function start(container: HTMLElement): Promise<void> {
   const options = Joomla.getOptions(OPTIONS);
   const host: Host = {
     translate,
-    save: (page) => save(options, page),
+    save: (page, revision) => save(options, page, revision),
+    versions: versionsOf(options),
+    library: libraryOf(options),
     ...(options.design.mayChange ? { saveDesign: (design: Design) => saveDesign(options, design) } : {}),
     canvasStyles: () => readStyles(options.canvasUrl, options.bootstrapUrl),
     close: () => close(options),
@@ -179,8 +226,8 @@ async function start(container: HTMLElement): Promise<void> {
 
   try {
     const page = JSON.parse(container.dataset.page ?? '') as Page;
-    const { schema, unavailable, mayUseHtml, design } = options;
-    await createEditor(container, { page, schema, host, unavailable, mayUseHtml, design });
+    const { schema, unavailable, mayUseHtml, design, revision } = options;
+    await createEditor(container, { page, schema, host, unavailable, mayUseHtml, design, revision });
   } catch (error) {
     container.textContent = translate('loadFailed');
     throw error;

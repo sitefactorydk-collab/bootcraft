@@ -42,10 +42,14 @@ interface PageStore
     /**
      * @param array{title?: string, alias?: string, description?: string} $settings Only what changes.
      * @param string|null                                                 $content  Null leaves it as it is.
+     * @param string                                                      $revision PageRecord::revision() of what the
+     *                                                                              assistant has read. If the page is
+     *                                                                              another one when it is saved,
+     *                                                                              nothing may be saved.
      *
      * @throws Refused
      */
-    public function update(int $id, array $settings, ?string $content): PageRecord;
+    public function update(int $id, array $settings, ?string $content, string $revision): PageRecord;
 
     /**
      * @throws Refused

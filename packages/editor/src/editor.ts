@@ -6,7 +6,7 @@
 
 import type { Component, Editor } from 'grapesjs';
 import type { Content } from './adapter';
-import { childrenOf, contentOf, isElement, toComponent, toNode, toPage } from './adapter';
+import { childrenOf, COMPONENT_TYPE, contentOf, isElement, toComponent, toNode, toPage } from './adapter';
 import type { Device } from './canvas';
 import { DEVICES, fit, isOnPage, move, rootUnderPointer, setCss, SETTLE_TIME, show, startCanvas } from './canvas';
 import { isAllowed, LABEL, redraw, reveal, spotsOf } from './canvas-element';
@@ -14,11 +14,12 @@ import { copy, copyOf, paste, whyNotCopy } from './clipboard';
 import type { TextControl, Tools } from './controls';
 import { firstControl, settingsForm } from './controls';
 import { changeDesign } from './design-dialog';
+import { chooseStored } from './choose-stored';
 import { ask } from './dialog';
-import { h } from './dom';
+import { h, uniqueId } from './dom';
 import { elementList } from './element-list';
 import { History } from './history';
-import type { Host, Problem } from './host';
+import type { CanvasStyles, Conflict, Host, Problem, StoredPage } from './host';
 import { LayerTree } from './layer-tree';
 import type { Page, PageNode } from './page';
 import { createForUser, createNode, isSamePage } from './page';
@@ -46,8 +47,8 @@ const MESSAGE_TIME = 6000;
  * The full-screen editor: elements and layers on the left, the page in the middle, settings on the right.
  *
  * The option "unavailable" holds the ids of elements that the server cannot use as they were saved, "mayUseHtml" says
- * whether the user has the permission for raw HTML, and "design" holds the global colours and fonts, also as CSS
- * variables.
+ * whether the user has the permission for raw HTML, "design" holds the global colours and fonts, also as CSS variables,
+ * and "revision" is what the CMS wants back when it saves the page.
  */
 export async function createEditor(
   container: HTMLElement,
@@ -58,10 +59,11 @@ export async function createEditor(
     unavailable?: string[];
     mayUseHtml?: boolean;
     design?: { design: Design; css: string };
+    revision?: string;
   },
 ): Promise<PageEditor> {
   const elements = new Elements(options.schema, new Set(options.unavailable), options.mayUseHtml);
-  const shell = new Shell(container, elements, options.host, options.page, options.design);
+  const shell = new Shell(container, elements, options.host, options.page, options.design, options.revision);
   await shell.start();
 
   return shell;
@@ -69,6 +71,7 @@ export async function createEditor(
 
 class Shell implements PageEditor {
   private editor!: Editor;
+  private styles!: CanvasStyles;
   private isSaving = false;
   private readonly richText: RichText;
 
@@ -93,9 +96,16 @@ class Shell implements PageEditor {
     /** The page as the server has it. */
     private saved: Page,
     private design: { design: Design; css: string } = { design: { colors: [], fonts: [] }, css: '' },
+    /** Belongs to what the user has seen last of what the server has. */
+    private revision = '',
   ) {
     this.richText = new RichText(elements.schema);
-    this.emptyHint = h('p', { class: 'sfpb-empty', hidden: true }, host.translate('emptyPage'));
+    this.emptyHint = h(
+      'div',
+      { class: 'sfpb-empty', hidden: true },
+      h('p', {}, host.translate('emptyPage')),
+      this.libraryButton('startWithTemplate', true),
+    );
     this.history = new History(saved);
     this.saveButton = this.button('save', { class: 'sfpb-primary' });
     this.undoButton = this.button('undo');
@@ -124,12 +134,15 @@ class Shell implements PageEditor {
       ...tabs(host.translate('elements'), [
         {
           title: host.translate('elements'),
-          content: elementList(elements, host.translate, {
-            add: (type) => this.add(type),
-            startDrag: (type, event) => this.startDrag(type, event),
-            // Nothing was dropped if there is no effect, for example after Escape.
-            endDrag: (event) => this.editor.Blocks.endDrag(event.dataTransfer?.dropEffect === 'none'),
-          }),
+          content: [
+            this.libraryButton('openLibrary'),
+            ...elementList(elements, host.translate, {
+              add: (type) => this.add(type),
+              startDrag: (type, event) => this.startDrag(type, event),
+              // Nothing was dropped if there is no effect, for example after Escape.
+              endDrag: (event) => this.editor.Blocks.endDrag(event.dataTransfer?.dropEffect === 'none'),
+            }),
+          ].filter((item) => item !== null),
         },
         {
           title: host.translate('layers'),
@@ -164,8 +177,15 @@ class Shell implements PageEditor {
       ),
     );
 
-    const styles = await this.host.canvasStyles();
-    this.editor = await startCanvas(this.canvas, this.saved, this.elements, styles, translate, this.host.media?.url);
+    this.styles = await this.host.canvasStyles();
+    this.editor = await startCanvas(
+      this.canvas,
+      this.saved,
+      this.elements,
+      this.styles,
+      translate,
+      this.host.media?.url,
+    );
 
     setCss(this.editor, 'design', this.design.css);
     this.addCommands();
@@ -224,19 +244,25 @@ class Shell implements PageEditor {
     this.alert.replaceChildren();
     this.showStatus(translate('saving'));
 
-    const result = await this.host.save(sent);
+    const result = await this.host.save(sent, this.revision);
 
     this.isSaving = false;
     this.saveButton.removeAttribute('aria-disabled');
 
     if (!result.ok) {
       this.showStatus(translate('notSaved'));
+
+      if (result.conflict !== undefined) {
+        return this.solve(result.conflict);
+      }
+
       this.showProblems(result.message, result.problems, sent);
 
       return false;
     }
 
     this.saved = result.page;
+    this.revision = result.revision;
 
     // The site may have removed formatting. Show that, unless the user has gone on working in the meantime.
     if (!isSamePage(result.page, sent) && isSamePage(this.getPage(), sent)) {
@@ -253,6 +279,225 @@ class Shell implements PageEditor {
     this.showStatus(translate(isSaved ? 'saved' : 'unsaved'));
 
     return isSaved;
+  }
+
+  /**
+   * Somebody else has saved the page in the meantime, or is working on it. The user decides what happens.
+   *
+   * @returns Whether everything is saved now.
+   */
+  private async solve(conflict: Conflict): Promise<boolean> {
+    const { translate } = this.host;
+    const { by, date, isOpen, revision, stored } = conflict;
+    const isChanged = revision !== this.revision;
+    const answer = await ask<'stay' | 'theirs' | 'replace'>(
+      this.container,
+      translate(isOpen ? 'conflictOpenTitle' : 'conflictTitle'),
+      [
+        h(
+          'p',
+          {},
+          translate(isOpen ? 'conflictOpen' : 'conflictSaved', by || translate('somebody'), this.formatDate(date)),
+        ),
+        isOpen ? '' : h('p', {}, translate('conflictHelp')),
+      ],
+      [
+        { text: translate('keepEditing'), value: 'stay', isPrimary: true },
+        ...(stored === null || !isChanged ? [] : [{ text: translate('showOther'), value: 'theirs' as const }]),
+        ...(isOpen ? [] : [{ text: translate('replaceOther'), value: 'replace' as const }]),
+      ],
+    );
+
+    if (answer === 'replace') {
+      this.revision = revision;
+
+      return this.store();
+    }
+
+    if (answer === 'theirs' && stored !== null) {
+      this.showStored(stored);
+      this.saved = stored.page;
+      this.revision = revision;
+      this.showState();
+    }
+
+    return false;
+  }
+
+  /** Puts another page into the editor. It is one step in the history. */
+  private showStored({ page, unavailable }: StoredPage): void {
+    this.stopWriting();
+    this.commit();
+    unavailable.forEach((id) => this.elements.unavailable.add(id));
+    this.select(undefined);
+    show(this.editor, page, this.elements);
+    this.changeKey = null;
+    this.commit();
+    this.renderPanel();
+    this.editor.refresh();
+  }
+
+  private formatDate(date: string): string {
+    const { lang } = document.documentElement;
+
+    return new Intl.DateTimeFormat(lang || undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(
+      new Date(date),
+    );
+  }
+
+  private async showVersions(): Promise<void> {
+    const { translate, versions } = this.host;
+
+    if (versions === undefined) {
+      return;
+    }
+
+    this.stopWriting();
+    const chosen = await chooseStored(this.container, translate, this.styles, {
+      title: translate('versions'),
+      action: translate('restore'),
+      list: async () => {
+        const { isOn, versions: all } = await versions.list();
+
+        return {
+          help: translate(isOn ? (all.length === 0 ? 'noVersions' : 'versionsHelp') : 'versionsOff'),
+          entries: all.map(({ id, date, by, isCurrent }) => ({
+            title: isCurrent ? translate('currentVersion', this.formatDate(date)) : this.formatDate(date),
+            details: by || translate('somebody'),
+            read: () => versions.read(id),
+          })),
+        };
+      },
+    });
+
+    if (chosen !== null) {
+      this.showStored(chosen.stored);
+      this.tell(translate('restored', chosen.entry.title));
+    }
+  }
+
+  /** A button that opens the library, or null if there is none. */
+  private libraryButton(text: 'openLibrary' | 'startWithTemplate', templatesFirst = false): HTMLElement | null {
+    return this.host.library === undefined
+      ? null
+      : h(
+          'button',
+          { type: 'button', class: 'sfpb-library', click: () => void this.showLibrary(templatesFirst) },
+          this.host.translate(text),
+        );
+  }
+
+  private async showLibrary(templatesFirst: boolean): Promise<void> {
+    const { translate, library } = this.host;
+
+    if (library === undefined) {
+      return;
+    }
+
+    this.stopWriting();
+    const chosen = await chooseStored(this.container, translate, this.styles, {
+      title: translate('openLibrary'),
+      action: translate('addToPage'),
+      list: async () => {
+        const { sections, templates } = await library.list();
+        const saved = sections.map(({ id, title, date, by, mayDelete }) => ({
+          group: translate('savedSections'),
+          title,
+          details: `${by || translate('somebody')}, ${this.formatDate(date)}`,
+          read: () => library.readSection(id),
+          ...(mayDelete ? { remove: () => library.removeSection(id) } : {}),
+        }));
+        const ours = templates.map(({ id, title, description }) => ({
+          group: translate('pageTemplates'),
+          title,
+          details: description,
+          read: () => library.readTemplate(id),
+        }));
+
+        return {
+          help: `${translate('libraryHelp')}${sections.length === 0 ? ` ${translate('noSections')}` : ''}`,
+          entries: templatesFirst ? [...ours, ...saved] : [...saved, ...ours],
+        };
+      },
+      check: ({ page, unavailable }) =>
+        unavailable.length > 0 || page.root.some((node) => whyNotCopy(node, this.elements) !== null)
+          ? translate('cannotAddStored')
+          : null,
+    });
+
+    if (chosen !== null) {
+      this.addStored(chosen.stored.page);
+      this.tell(translate('addedStored', chosen.entry.title));
+    }
+  }
+
+  /** Adds copies of all sections after the one in which something is selected, or at the end. */
+  private addStored(page: Page): void {
+    const { selected, wrapper } = this;
+    const sections = childrenOf(wrapper);
+    const near = sections.find((section) => section === selected || selected?.parents().includes(section) === true);
+    const at = near === undefined ? sections.length : near.index() + 1;
+    let added: Component[] = [];
+
+    this.act(() => (added = page.root.map((node, i) => this.insert(copyOf(node), { parent: wrapper, at: at + i }))));
+    this.select(added[0]);
+  }
+
+  /** Asks for a name, and puts the selected section into the library. */
+  private async saveSection(component: Component): Promise<void> {
+    const { translate, library } = this.host;
+    this.stopWriting();
+    const node = toNode(component);
+    const reason = whyNotCopy(node, this.elements);
+
+    if (reason !== null) {
+      this.tell(translate(reason));
+
+      return;
+    }
+
+    const first = component.findType(COMPONENT_TYPE).find((inner) => contentOf(inner).type === 'heading');
+    const id = uniqueId();
+    const name = h('input', { type: 'text', id, maxlength: 100, autofocus: true });
+    name.value = String((first && contentOf(first).props.text) ?? '').slice(0, 100);
+    const alert = h('div', { role: 'alert', class: 'sfpb-error' });
+
+    const store = async (): Promise<boolean> => {
+      alert.replaceChildren();
+
+      try {
+        await library?.addSection?.(name.value, { schemaVersion: this.elements.schema.schemaVersion, root: [node] });
+
+        return true;
+      } catch (error) {
+        alert.textContent = (error as Error).message;
+
+        return false;
+      }
+    };
+
+    const isSaved = await ask(
+      this.container,
+      translate('saveSection'),
+      [
+        h('p', { class: 'sfpb-help' }, translate('saveSectionHelp')),
+        h(
+          'div',
+          { class: 'sfpb-field' },
+          h('label', { class: 'sfpb-label', for: id }, translate('nameOfSection')),
+          name,
+        ),
+        alert,
+      ],
+      [
+        { text: translate('save'), value: true, isPrimary: true, before: store },
+        { text: translate('cancel'), value: false },
+      ],
+    );
+
+    if (isSaved === true) {
+      this.tell(translate('sectionSaved', name.value.trim()));
+    }
   }
 
   private get wrapper(): Component {
@@ -869,6 +1114,7 @@ class Shell implements PageEditor {
       h('div', { class: 'sfpb-history' }, this.undoButton, this.redoButton),
       h('label', { class: 'sfpb-devices' }, translate('device'), this.deviceSelect),
       this.status,
+      host.versions === undefined ? null : button(translate('versions'), () => void this.showVersions()),
       host.saveDesign === undefined ? null : button(translate('colorsAndFonts'), () => void this.changeDesign()),
       this.button('shortcuts'),
       host.viewUrl === undefined
@@ -1251,6 +1497,13 @@ class Shell implements PageEditor {
       this.button('copy'),
       this.button('paste'),
       this.button('delete'),
+      this.host.library?.addSection === undefined || !this.elements.allows(null, contentOf(component).type)
+        ? null
+        : h(
+            'button',
+            { type: 'button', click: () => void this.saveSection(component) },
+            this.host.translate('saveSection'),
+          ),
     );
   }
 

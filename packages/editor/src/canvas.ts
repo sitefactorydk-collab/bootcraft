@@ -12,7 +12,7 @@ import type { CanvasStyles, Translate } from './host';
 import type { ResolveMedia } from './media';
 import { asStored } from './media';
 import type { Page, PageNode } from './page';
-import { isSame } from './page';
+import { isSame, isUnavailable } from './page';
 import { RAW, updateRawFrames } from './raw-html';
 import { escape } from './rich-text';
 import { WRITING } from './writing';
@@ -158,10 +158,8 @@ export function show(editor: Editor, page: Page, elements: Elements): Component 
   }
 
   const update = (component: Component, node: PageNode): void => {
-    const { unavailable } = contentOf(component);
-
-    // It is kept as it is, so it cannot be different.
-    if (unavailable !== null) {
+    // It is the same, or another one would have been made.
+    if (contentOf(component).unavailable !== null) {
       return;
     }
 
@@ -180,14 +178,26 @@ export function show(editor: Editor, page: Page, elements: Elements): Component 
     updateAll(component, children);
   };
 
+  /** Whether the component can become this element. One that is not available here can only stay as it is. */
+  const isFor = (component: Component, node: PageNode): boolean => {
+    const { type, unavailable } = contentOf(component);
+
+    return (
+      type === node.type &&
+      (unavailable !== null) === isUnavailable(node, elements) &&
+      (unavailable === null || unavailable === node || isSame(unavailable, node))
+    );
+  };
+
   const updateAll = (parent: Component, nodes: PageNode[]): void => {
-    const wanted = new Map(nodes.map((node) => [node.id, node.type]));
+    const wanted = new Map(nodes.map((node) => [node.id, node]));
     const existing = new Map<string, Component>();
 
     for (const child of childrenOf(parent)) {
-      const { id, type } = contentOf(child);
+      const { id } = contentOf(child);
+      const node = wanted.get(id);
 
-      if (wanted.get(id) === type && !existing.has(id)) {
+      if (node !== undefined && isFor(child, node) && !existing.has(id)) {
         existing.set(id, child);
       } else {
         child.remove();
@@ -306,11 +316,11 @@ function fragment(html: string): DocumentFragment {
   return template.content;
 }
 
-function frameContent({ htmlAttributes, bodyAttributes }: CanvasStyles): string {
+export function frameContent({ htmlAttributes, bodyAttributes }: CanvasStyles, head = ''): string {
   const write = (attributes: Record<string, string>) =>
     Object.entries(attributes)
       .map(([name, value]) => ` ${name}="${escape(value)}"`)
       .join('');
 
-  return `<!DOCTYPE html><html${write(htmlAttributes)}><head></head><body${write(bodyAttributes)}></body></html>`;
+  return `<!DOCTYPE html><html${write(htmlAttributes)}><head>${head}</head><body${write(bodyAttributes)}></body></html>`;
 }

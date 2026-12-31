@@ -84,5 +84,6 @@ $title = Text::_($id ? 'COM_SFPAGEBUILDER_PAGE_EDIT_TITLE' : 'COM_SFPAGEBUILDER_
     </div>
 
     <?php echo $this->form->getInput('id'); ?>
+    <?php echo $this->form->getInput('seenSettings'); ?>
     <?php echo $this->form->renderControlFields(); ?>
 </form>

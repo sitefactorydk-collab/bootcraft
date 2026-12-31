@@ -38,7 +38,7 @@ async function open(...children: PageNode[]): Promise<void> {
     schema: elements.schema,
     host: {
       translate,
-      save: async (page) => ({ ok: true, page }),
+      save: async (page) => ({ ok: true, page, revision: '' }),
       canvasStyles: async () => ({ head: '', htmlAttributes: {}, bodyAttributes: {}, rootClass: '' }),
       close: () => {},
     },

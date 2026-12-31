@@ -1,0 +1,499 @@
+{
+    "title": "Contact",
+    "description": "How to reach you, opening hours, and how to find you.",
+    "page": {
+        "schemaVersion": 2,
+        "root": [
+            {
+                "id": "e1",
+                "type": "section",
+                "version": 1,
+                "props": {},
+                "styles": {
+                    "paddingTop": {
+                        "base": 40,
+                        "md": 80
+                    },
+                    "paddingBottom": {
+                        "base": 40,
+                        "md": 80
+                    },
+                    "backgroundColor": {
+                        "base": "#f1f4f7"
+                    },
+                    "textColor": {
+                        "base": "#1c2430"
+                    }
+                },
+                "children": [
+                    {
+                        "id": "e2",
+                        "type": "heading",
+                        "version": 1,
+                        "props": {
+                            "text": "How to reach us",
+                            "level": 1,
+                            "align": {
+                                "base": "start"
+                            }
+                        },
+                        "styles": {
+                            "fontSize": {
+                                "base": 34,
+                                "md": 50
+                            },
+                            "lineHeight": {
+                                "base": 115
+                            },
+                            "marginBottom": {
+                                "base": 16
+                            }
+                        },
+                        "children": []
+                    },
+                    {
+                        "id": "e3",
+                        "type": "text",
+                        "version": 1,
+                        "props": {
+                            "content": "<p>Say when you can be reached best, and how fast you answer.</p>",
+                            "align": {
+                                "base": "start"
+                            }
+                        },
+                        "styles": {
+                            "fontSize": {
+                                "base": 18,
+                                "md": 20
+                            },
+                            "lineHeight": {
+                                "base": 155
+                            }
+                        },
+                        "children": []
+                    }
+                ]
+            },
+            {
+                "id": "e4",
+                "type": "section",
+                "version": 1,
+                "props": {},
+                "styles": {
+                    "paddingTop": {
+                        "base": 40,
+                        "md": 80
+                    },
+                    "paddingBottom": {
+                        "base": 40,
+                        "md": 80
+                    }
+                },
+                "children": [
+                    {
+                        "id": "e5",
+                        "type": "row",
+                        "version": 1,
+                        "props": {
+                            "gap": {
+                                "base": "large"
+                            },
+                            "verticalAlign": {
+                                "base": "stretch"
+                            },
+                            "horizontalAlign": {
+                                "base": "start"
+                            }
+                        },
+                        "children": [
+                            {
+                                "id": "e6",
+                                "type": "column",
+                                "version": 1,
+                                "props": {
+                                    "span": {
+                                        "base": 12,
+                                        "md": 6
+                                    }
+                                },
+                                "children": [
+                                    {
+                                        "id": "e7",
+                                        "type": "heading",
+                                        "version": 1,
+                                        "props": {
+                                            "text": "Contact",
+                                            "level": 2,
+                                            "align": {
+                                                "base": "start"
+                                            }
+                                        },
+                                        "children": []
+                                    },
+                                    {
+                                        "id": "e8",
+                                        "type": "list",
+                                        "version": 1,
+                                        "props": {
+                                            "marker": "icon",
+                                            "icon": "chevron-right",
+                                            "gap": "medium",
+                                            "items": [
+                                                {
+                                                    "text": "01234 567890",
+                                                    "link": {
+                                                        "url": "tel:01234567890",
+                                                        "newTab": false
+                                                    }
+                                                },
+                                                {
+                                                    "text": "info@example.com",
+                                                    "link": {
+                                                        "url": "mailto:info@example.com",
+                                                        "newTab": false
+                                                    }
+                                                },
+                                                {
+                                                    "text": "Street 1, 12345 Town"
+                                                }
+                                            ]
+                                        },
+                                        "children": []
+                                    }
+                                ]
+                            },
+                            {
+                                "id": "e9",
+                                "type": "column",
+                                "version": 1,
+                                "props": {
+                                    "span": {
+                                        "base": 12,
+                                        "md": 6
+                                    }
+                                },
+                                "children": [
+                                    {
+                                        "id": "e10",
+                                        "type": "heading",
+                                        "version": 1,
+                                        "props": {
+                                            "text": "Opening hours",
+                                            "level": 2,
+                                            "align": {
+                                                "base": "start"
+                                            }
+                                        },
+                                        "children": []
+                                    },
+                                    {
+                                        "id": "e11",
+                                        "type": "table",
+                                        "version": 1,
+                                        "props": {
+                                            "caption": "Opening hours",
+                                            "headerRow": true,
+                                            "headerColumn": true,
+                                            "rows": [
+                                                {
+                                                    "cells": [
+                                                        {
+                                                            "text": "Day"
+                                                        },
+                                                        {
+                                                            "text": "Open"
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "cells": [
+                                                        {
+                                                            "text": "Monday to Friday"
+                                                        },
+                                                        {
+                                                            "text": "9 am to 5 pm"
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "cells": [
+                                                        {
+                                                            "text": "Saturday"
+                                                        },
+                                                        {
+                                                            "text": "10 am to 2 pm"
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "cells": [
+                                                        {
+                                                            "text": "Sunday"
+                                                        },
+                                                        {
+                                                            "text": "Closed"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        "children": []
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": "e12",
+                "type": "section",
+                "version": 1,
+                "props": {},
+                "styles": {
+                    "paddingTop": {
+                        "base": 40,
+                        "md": 80
+                    },
+                    "paddingBottom": {
+                        "base": 40,
+                        "md": 80
+                    },
+                    "backgroundColor": {
+                        "base": "#f1f4f7"
+                    },
+                    "textColor": {
+                        "base": "#1c2430"
+                    }
+                },
+                "children": [
+                    {
+                        "id": "e13",
+                        "type": "heading",
+                        "version": 1,
+                        "props": {
+                            "text": "How to find us",
+                            "level": 2,
+                            "align": {
+                                "base": "start"
+                            }
+                        },
+                        "styles": {
+                            "marginBottom": {
+                                "base": 32
+                            }
+                        },
+                        "children": []
+                    },
+                    {
+                        "id": "e14",
+                        "type": "row",
+                        "version": 1,
+                        "props": {
+                            "gap": {
+                                "base": "large"
+                            },
+                            "verticalAlign": {
+                                "base": "stretch"
+                            },
+                            "horizontalAlign": {
+                                "base": "start"
+                            }
+                        },
+                        "children": [
+                            {
+                                "id": "e15",
+                                "type": "column",
+                                "version": 1,
+                                "props": {
+                                    "span": {
+                                        "base": 12,
+                                        "md": 4
+                                    }
+                                },
+                                "children": [
+                                    {
+                                        "id": "e16",
+                                        "type": "icon",
+                                        "version": 1,
+                                        "props": {
+                                            "icon": "car-front",
+                                            "size": {
+                                                "base": 36
+                                            },
+                                            "align": {
+                                                "base": "start"
+                                            }
+                                        },
+                                        "styles": {
+                                            "marginBottom": {
+                                                "base": 12
+                                            }
+                                        },
+                                        "children": []
+                                    },
+                                    {
+                                        "id": "e17",
+                                        "type": "heading",
+                                        "version": 1,
+                                        "props": {
+                                            "text": "By car",
+                                            "level": 3,
+                                            "align": {
+                                                "base": "start"
+                                            }
+                                        },
+                                        "styles": {
+                                            "fontSize": {
+                                                "base": 20
+                                            }
+                                        },
+                                        "children": []
+                                    },
+                                    {
+                                        "id": "e18",
+                                        "type": "text",
+                                        "version": 1,
+                                        "props": {
+                                            "content": "<p>Name the exit and the car park. Say if parking costs money.</p>",
+                                            "align": {
+                                                "base": "start"
+                                            }
+                                        },
+                                        "children": []
+                                    }
+                                ]
+                            },
+                            {
+                                "id": "e19",
+                                "type": "column",
+                                "version": 1,
+                                "props": {
+                                    "span": {
+                                        "base": 12,
+                                        "md": 4
+                                    }
+                                },
+                                "children": [
+                                    {
+                                        "id": "e20",
+                                        "type": "icon",
+                                        "version": 1,
+                                        "props": {
+                                            "icon": "bus-front",
+                                            "size": {
+                                                "base": 36
+                                            },
+                                            "align": {
+                                                "base": "start"
+                                            }
+                                        },
+                                        "styles": {
+                                            "marginBottom": {
+                                                "base": 12
+                                            }
+                                        },
+                                        "children": []
+                                    },
+                                    {
+                                        "id": "e21",
+                                        "type": "heading",
+                                        "version": 1,
+                                        "props": {
+                                            "text": "By bus or train",
+                                            "level": 3,
+                                            "align": {
+                                                "base": "start"
+                                            }
+                                        },
+                                        "styles": {
+                                            "fontSize": {
+                                                "base": 20
+                                            }
+                                        },
+                                        "children": []
+                                    },
+                                    {
+                                        "id": "e22",
+                                        "type": "text",
+                                        "version": 1,
+                                        "props": {
+                                            "content": "<p>Name the stop, and how long the walk is.</p>",
+                                            "align": {
+                                                "base": "start"
+                                            }
+                                        },
+                                        "children": []
+                                    }
+                                ]
+                            },
+                            {
+                                "id": "e23",
+                                "type": "column",
+                                "version": 1,
+                                "props": {
+                                    "span": {
+                                        "base": 12,
+                                        "md": 4
+                                    }
+                                },
+                                "children": [
+                                    {
+                                        "id": "e24",
+                                        "type": "icon",
+                                        "version": 1,
+                                        "props": {
+                                            "icon": "universal-access",
+                                            "size": {
+                                                "base": 36
+                                            },
+                                            "align": {
+                                                "base": "start"
+                                            }
+                                        },
+                                        "styles": {
+                                            "marginBottom": {
+                                                "base": 12
+                                            }
+                                        },
+                                        "children": []
+                                    },
+                                    {
+                                        "id": "e25",
+                                        "type": "heading",
+                                        "version": 1,
+                                        "props": {
+                                            "text": "Without steps",
+                                            "level": 3,
+                                            "align": {
+                                                "base": "start"
+                                            }
+                                        },
+                                        "styles": {
+                                            "fontSize": {
+                                                "base": 20
+                                            }
+                                        },
+                                        "children": []
+                                    },
+                                    {
+                                        "id": "e26",
+                                        "type": "text",
+                                        "version": 1,
+                                        "props": {
+                                            "content": "<p>Say where the entrance without steps is, and whom to call for help.</p>",
+                                            "align": {
+                                                "base": "start"
+                                            }
+                                        },
+                                        "children": []
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    }
+}

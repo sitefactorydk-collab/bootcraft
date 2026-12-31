@@ -15,6 +15,8 @@ namespace Sitefactory\SFPageBuilder\Mcp;
  */
 final class PageRecord
 {
+    public const CHANGED = 'The page has changed since you read it. Read it again with get_page.';
+
     public const PUBLISHED = 'published';
 
     public const UNPUBLISHED = 'unpublished';

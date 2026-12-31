@@ -20,6 +20,7 @@ use Joomla\Database\DatabaseInterface;
 use Joomla\Database\ParameterType;
 use Joomla\Event\DispatcherInterface;
 use RuntimeException;
+use Sitefactory\SFPageBuilder\Administrator\Page\PageHistory;
 
 defined('_JEXEC') or die;
 
@@ -103,6 +104,21 @@ class PageTable extends Table implements CurrentUserInterface
         $this->modified_by = $user;
 
         return parent::store($updateNulls);
+    }
+
+    /**
+     * @param   mixed  $pk  The id, or null for this page.
+     */
+    public function delete($pk = null): bool
+    {
+        $id        = (int) ($pk ?? $this->id);
+        $isDeleted = parent::delete($pk);
+
+        if ($isDeleted) {
+            (new PageHistory($this->getDatabase()))->forget($id);
+        }
+
+        return $isDeleted;
     }
 
     protected function _getAssetName(): string

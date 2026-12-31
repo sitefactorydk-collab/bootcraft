@@ -23,8 +23,8 @@ final class PackageTest extends TestCase
     private const VERSION = '9.8.7';
 
     private const SHARED = [
-        'elements/definitions', 'elements/resources', 'elements/src', 'elements/src/Setting', 'mcp/resources',
-        'mcp/src', 'mcp/src/Http', 'mcp/src/OAuth', 'renderer/src',
+        'elements/definitions', 'elements/resources', 'elements/src', 'elements/src/Setting', 'elements/templates',
+        'mcp/resources', 'mcp/src', 'mcp/src/Http', 'mcp/src/OAuth', 'renderer/src',
     ];
 
     private static string $directory;
@@ -225,6 +225,7 @@ final class PackageTest extends TestCase
         $used = array_diff($used, [
             'COM_SFPAGEBUILDER_PAGES', 'COM_SFPAGEBUILDER_PROBLEM_', 'COM_SFPAGEBUILDER_EDITOR_',
             'COM_SFPAGEBUILDER_ELEMENT_', 'COM_SFPAGEBUILDER_ELEMENT_HEADING_SETTINGS_LEVEL_TITLE',
+            'COM_SFPAGEBUILDER_TEMPLATE_',
         ]);
 
         foreach (['PUBLISHED', 'UNPUBLISHED', 'TRASHED', 'DELETED', 'CHECKED_IN'] as $action) {

@@ -1,0 +1,704 @@
+{
+    "title": "About us",
+    "description": "Your story, what matters to you, and the people behind it.",
+    "page": {
+        "schemaVersion": 2,
+        "root": [
+            {
+                "id": "e1",
+                "type": "section",
+                "version": 1,
+                "props": {},
+                "styles": {
+                    "paddingTop": {
+                        "base": 40,
+                        "md": 80
+                    },
+                    "paddingBottom": {
+                        "base": 40,
+                        "md": 80
+                    },
+                    "backgroundColor": {
+                        "base": "#f1f4f7"
+                    },
+                    "textColor": {
+                        "base": "#1c2430"
+                    }
+                },
+                "children": [
+                    {
+                        "id": "e2",
+                        "type": "row",
+                        "version": 1,
+                        "props": {
+                            "gap": {
+                                "base": "large"
+                            },
+                            "verticalAlign": {
+                                "base": "stretch"
+                            },
+                            "horizontalAlign": {
+                                "base": "start"
+                            }
+                        },
+                        "children": [
+                            {
+                                "id": "e3",
+                                "type": "column",
+                                "version": 1,
+                                "props": {
+                                    "span": {
+                                        "base": 12,
+                                        "lg": 8
+                                    }
+                                },
+                                "children": [
+                                    {
+                                        "id": "e4",
+                                        "type": "heading",
+                                        "version": 1,
+                                        "props": {
+                                            "text": "The people behind the name",
+                                            "level": 1,
+                                            "align": {
+                                                "base": "start"
+                                            }
+                                        },
+                                        "styles": {
+                                            "fontSize": {
+                                                "base": 34,
+                                                "md": 50
+                                            },
+                                            "lineHeight": {
+                                                "base": 115
+                                            },
+                                            "marginBottom": {
+                                                "base": 16
+                                            }
+                                        },
+                                        "children": []
+                                    },
+                                    {
+                                        "id": "e5",
+                                        "type": "text",
+                                        "version": 1,
+                                        "props": {
+                                            "content": "<p>Introduce yourself in two or three sentences. Visitors want to know who they are dealing with.</p>",
+                                            "align": {
+                                                "base": "start"
+                                            }
+                                        },
+                                        "styles": {
+                                            "fontSize": {
+                                                "base": 18,
+                                                "md": 20
+                                            },
+                                            "lineHeight": {
+                                                "base": 155
+                                            }
+                                        },
+                                        "children": []
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": "e6",
+                "type": "section",
+                "version": 1,
+                "props": {},
+                "styles": {
+                    "paddingTop": {
+                        "base": 40,
+                        "md": 80
+                    },
+                    "paddingBottom": {
+                        "base": 40,
+                        "md": 80
+                    }
+                },
+                "children": [
+                    {
+                        "id": "e7",
+                        "type": "row",
+                        "version": 1,
+                        "props": {
+                            "gap": {
+                                "base": "large"
+                            },
+                            "verticalAlign": {
+                                "base": "stretch"
+                            },
+                            "horizontalAlign": {
+                                "base": "start"
+                            }
+                        },
+                        "children": [
+                            {
+                                "id": "e8",
+                                "type": "column",
+                                "version": 1,
+                                "props": {
+                                    "span": {
+                                        "base": 12,
+                                        "md": 6
+                                    }
+                                },
+                                "children": [
+                                    {
+                                        "id": "e9",
+                                        "type": "heading",
+                                        "version": 1,
+                                        "props": {
+                                            "text": "How it started",
+                                            "level": 2,
+                                            "align": {
+                                                "base": "start"
+                                            }
+                                        },
+                                        "children": []
+                                    },
+                                    {
+                                        "id": "e10",
+                                        "type": "text",
+                                        "version": 1,
+                                        "props": {
+                                            "content": "<p>Tell how it began, and why. A small detail makes a story easier to remember than a list of dates.</p><p>Then say where you are today.</p>",
+                                            "align": {
+                                                "base": "start"
+                                            }
+                                        },
+                                        "children": []
+                                    }
+                                ]
+                            },
+                            {
+                                "id": "e11",
+                                "type": "column",
+                                "version": 1,
+                                "props": {
+                                    "span": {
+                                        "base": 12,
+                                        "md": 6
+                                    }
+                                },
+                                "children": [
+                                    {
+                                        "id": "e12",
+                                        "type": "heading",
+                                        "version": 1,
+                                        "props": {
+                                            "text": "What we work on now",
+                                            "level": 2,
+                                            "align": {
+                                                "base": "start"
+                                            }
+                                        },
+                                        "children": []
+                                    },
+                                    {
+                                        "id": "e13",
+                                        "type": "text",
+                                        "version": 1,
+                                        "props": {
+                                            "content": "<p>Describe your work as you would explain it to a neighbour.</p><p>Mention what you are proud of, and what comes next.</p>",
+                                            "align": {
+                                                "base": "start"
+                                            }
+                                        },
+                                        "children": []
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": "e14",
+                "type": "section",
+                "version": 1,
+                "props": {},
+                "styles": {
+                    "paddingTop": {
+                        "base": 40,
+                        "md": 80
+                    },
+                    "paddingBottom": {
+                        "base": 40,
+                        "md": 80
+                    },
+                    "backgroundColor": {
+                        "base": "#f1f4f7"
+                    },
+                    "textColor": {
+                        "base": "#1c2430"
+                    }
+                },
+                "children": [
+                    {
+                        "id": "e15",
+                        "type": "heading",
+                        "version": 1,
+                        "props": {
+                            "text": "What matters to us",
+                            "level": 2,
+                            "align": {
+                                "base": "start"
+                            }
+                        },
+                        "styles": {
+                            "marginBottom": {
+                                "base": 32
+                            }
+                        },
+                        "children": []
+                    },
+                    {
+                        "id": "e16",
+                        "type": "row",
+                        "version": 1,
+                        "props": {
+                            "gap": {
+                                "base": "large"
+                            },
+                            "verticalAlign": {
+                                "base": "stretch"
+                            },
+                            "horizontalAlign": {
+                                "base": "start"
+                            }
+                        },
+                        "children": [
+                            {
+                                "id": "e17",
+                                "type": "column",
+                                "version": 1,
+                                "props": {
+                                    "span": {
+                                        "base": 12,
+                                        "md": 4
+                                    }
+                                },
+                                "children": [
+                                    {
+                                        "id": "e18",
+                                        "type": "icon",
+                                        "version": 1,
+                                        "props": {
+                                            "icon": "heart",
+                                            "size": {
+                                                "base": 36
+                                            },
+                                            "align": {
+                                                "base": "start"
+                                            }
+                                        },
+                                        "styles": {
+                                            "marginBottom": {
+                                                "base": 12
+                                            }
+                                        },
+                                        "children": []
+                                    },
+                                    {
+                                        "id": "e19",
+                                        "type": "heading",
+                                        "version": 1,
+                                        "props": {
+                                            "text": "A value",
+                                            "level": 3,
+                                            "align": {
+                                                "base": "start"
+                                            }
+                                        },
+                                        "styles": {
+                                            "fontSize": {
+                                                "base": 20
+                                            }
+                                        },
+                                        "children": []
+                                    },
+                                    {
+                                        "id": "e20",
+                                        "type": "text",
+                                        "version": 1,
+                                        "props": {
+                                            "content": "<p>Explain what it means in daily work, not only the word.</p>",
+                                            "align": {
+                                                "base": "start"
+                                            }
+                                        },
+                                        "children": []
+                                    }
+                                ]
+                            },
+                            {
+                                "id": "e21",
+                                "type": "column",
+                                "version": 1,
+                                "props": {
+                                    "span": {
+                                        "base": 12,
+                                        "md": 4
+                                    }
+                                },
+                                "children": [
+                                    {
+                                        "id": "e22",
+                                        "type": "icon",
+                                        "version": 1,
+                                        "props": {
+                                            "icon": "tree",
+                                            "size": {
+                                                "base": 36
+                                            },
+                                            "align": {
+                                                "base": "start"
+                                            }
+                                        },
+                                        "styles": {
+                                            "marginBottom": {
+                                                "base": 12
+                                            }
+                                        },
+                                        "children": []
+                                    },
+                                    {
+                                        "id": "e23",
+                                        "type": "heading",
+                                        "version": 1,
+                                        "props": {
+                                            "text": "Another value",
+                                            "level": 3,
+                                            "align": {
+                                                "base": "start"
+                                            }
+                                        },
+                                        "styles": {
+                                            "fontSize": {
+                                                "base": 20
+                                            }
+                                        },
+                                        "children": []
+                                    },
+                                    {
+                                        "id": "e24",
+                                        "type": "text",
+                                        "version": 1,
+                                        "props": {
+                                            "content": "<p>Give an example of a decision that it has led to.</p>",
+                                            "align": {
+                                                "base": "start"
+                                            }
+                                        },
+                                        "children": []
+                                    }
+                                ]
+                            },
+                            {
+                                "id": "e25",
+                                "type": "column",
+                                "version": 1,
+                                "props": {
+                                    "span": {
+                                        "base": 12,
+                                        "md": 4
+                                    }
+                                },
+                                "children": [
+                                    {
+                                        "id": "e26",
+                                        "type": "icon",
+                                        "version": 1,
+                                        "props": {
+                                            "icon": "chat-dots",
+                                            "size": {
+                                                "base": 36
+                                            },
+                                            "align": {
+                                                "base": "start"
+                                            }
+                                        },
+                                        "styles": {
+                                            "marginBottom": {
+                                                "base": 12
+                                            }
+                                        },
+                                        "children": []
+                                    },
+                                    {
+                                        "id": "e27",
+                                        "type": "heading",
+                                        "version": 1,
+                                        "props": {
+                                            "text": "A third value",
+                                            "level": 3,
+                                            "align": {
+                                                "base": "start"
+                                            }
+                                        },
+                                        "styles": {
+                                            "fontSize": {
+                                                "base": 20
+                                            }
+                                        },
+                                        "children": []
+                                    },
+                                    {
+                                        "id": "e28",
+                                        "type": "text",
+                                        "version": 1,
+                                        "props": {
+                                            "content": "<p>Three are enough. Nobody remembers ten.</p>",
+                                            "align": {
+                                                "base": "start"
+                                            }
+                                        },
+                                        "children": []
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": "e29",
+                "type": "section",
+                "version": 1,
+                "props": {},
+                "styles": {
+                    "paddingTop": {
+                        "base": 40,
+                        "md": 80
+                    },
+                    "paddingBottom": {
+                        "base": 40,
+                        "md": 80
+                    }
+                },
+                "children": [
+                    {
+                        "id": "e30",
+                        "type": "heading",
+                        "version": 1,
+                        "props": {
+                            "text": "Our team",
+                            "level": 2,
+                            "align": {
+                                "base": "start"
+                            }
+                        },
+                        "styles": {
+                            "marginBottom": {
+                                "base": 32
+                            }
+                        },
+                        "children": []
+                    },
+                    {
+                        "id": "e31",
+                        "type": "row",
+                        "version": 1,
+                        "props": {
+                            "gap": {
+                                "base": "large"
+                            },
+                            "verticalAlign": {
+                                "base": "stretch"
+                            },
+                            "horizontalAlign": {
+                                "base": "start"
+                            }
+                        },
+                        "children": [
+                            {
+                                "id": "e32",
+                                "type": "column",
+                                "version": 1,
+                                "props": {
+                                    "span": {
+                                        "base": 12,
+                                        "sm": 6,
+                                        "md": 4
+                                    }
+                                },
+                                "children": [
+                                    {
+                                        "id": "e33",
+                                        "type": "card",
+                                        "version": 1,
+                                        "props": {
+                                            "title": "First name",
+                                            "level": 3,
+                                            "text": "<p>What this person does, and what to ask them about.</p>",
+                                            "buttonLabel": "",
+                                            "link": {
+                                                "url": "",
+                                                "newTab": false
+                                            },
+                                            "fill": true
+                                        },
+                                        "children": []
+                                    }
+                                ]
+                            },
+                            {
+                                "id": "e34",
+                                "type": "column",
+                                "version": 1,
+                                "props": {
+                                    "span": {
+                                        "base": 12,
+                                        "sm": 6,
+                                        "md": 4
+                                    }
+                                },
+                                "children": [
+                                    {
+                                        "id": "e35",
+                                        "type": "card",
+                                        "version": 1,
+                                        "props": {
+                                            "title": "Second name",
+                                            "level": 3,
+                                            "text": "<p>What this person does, and what to ask them about.</p>",
+                                            "buttonLabel": "",
+                                            "link": {
+                                                "url": "",
+                                                "newTab": false
+                                            },
+                                            "fill": true
+                                        },
+                                        "children": []
+                                    }
+                                ]
+                            },
+                            {
+                                "id": "e36",
+                                "type": "column",
+                                "version": 1,
+                                "props": {
+                                    "span": {
+                                        "base": 12,
+                                        "sm": 6,
+                                        "md": 4
+                                    }
+                                },
+                                "children": [
+                                    {
+                                        "id": "e37",
+                                        "type": "card",
+                                        "version": 1,
+                                        "props": {
+                                            "title": "Third name",
+                                            "level": 3,
+                                            "text": "<p>What this person does, and what to ask them about.</p>",
+                                            "buttonLabel": "",
+                                            "link": {
+                                                "url": "",
+                                                "newTab": false
+                                            },
+                                            "fill": true
+                                        },
+                                        "children": []
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": "e38",
+                "type": "section",
+                "version": 1,
+                "props": {},
+                "styles": {
+                    "paddingTop": {
+                        "base": 40,
+                        "md": 56
+                    },
+                    "paddingBottom": {
+                        "base": 40,
+                        "md": 56
+                    },
+                    "textColor": {
+                        "base": "#ffffff"
+                    },
+                    "backgroundColor": {
+                        "base": "#1c2430"
+                    }
+                },
+                "children": [
+                    {
+                        "id": "e39",
+                        "type": "heading",
+                        "version": 1,
+                        "props": {
+                            "text": "Work with us",
+                            "level": 2,
+                            "align": {
+                                "base": "center"
+                            }
+                        },
+                        "children": []
+                    },
+                    {
+                        "id": "e40",
+                        "type": "text",
+                        "version": 1,
+                        "props": {
+                            "content": "<p>Say who you are looking for, or invite people to visit you.</p>",
+                            "align": {
+                                "base": "center"
+                            }
+                        },
+                        "styles": {
+                            "fontSize": {
+                                "base": 18,
+                                "md": 20
+                            },
+                            "lineHeight": {
+                                "base": 155
+                            }
+                        },
+                        "children": []
+                    },
+                    {
+                        "id": "e41",
+                        "type": "button-group",
+                        "version": 1,
+                        "props": {
+                            "buttons": [
+                                {
+                                    "label": "Write to us",
+                                    "link": {
+                                        "url": "mailto:info@example.com",
+                                        "newTab": false
+                                    },
+                                    "color": "light",
+                                    "style": "solid"
+                                }
+                            ],
+                            "size": "large",
+                            "align": {
+                                "base": "center"
+                            }
+                        },
+                        "styles": {
+                            "marginTop": {
+                                "base": 24
+                            }
+                        },
+                        "children": []
+                    }
+                ]
+            }
+        ]
+    }
+}

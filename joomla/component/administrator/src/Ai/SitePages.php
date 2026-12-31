@@ -116,9 +116,21 @@ final class SitePages implements PageStore
         return $this->get($this->save($data + ['id' => 0, 'published' => 0, 'content' => $content]));
     }
 
-    public function update(int $id, array $settings, ?string $content): PageRecord
+    public function update(int $id, array $settings, ?string $content, string $revision): PageRecord
     {
+        $stored = $this->model()->getTable();
+        $stored->load($id);
         $page = $this->get($id);
+
+        if ($page->revision() !== $revision) {
+            throw new Refused(PageRecord::CHANGED);
+        }
+
+        // If somebody saves the page between here and there, PageModel finds out.
+        $seen = [
+            'seenContent'  => PageModel::contentRevision((string) $stored->content),
+            'seenSettings' => PageModel::settingsRevision($stored),
+        ];
         $data = $settings === [] ? [] : $this->validate($settings, [
             'id' => $id, 'title' => $page->title, 'alias' => $page->alias, 'language' => $page->language,
         ]);
@@ -126,7 +138,9 @@ final class SitePages implements PageStore
         // Only what changes, so that everything else stays as it is.
         $data = array_intersect_key($data, array_flip(array_intersect_key(self::COLUMNS, $settings)));
 
-        return $this->get($this->save(['id' => $id] + $data + ($content === null ? [] : ['content' => $content])));
+        $data = ['id' => $id] + $seen + $data + ($content === null ? [] : ['content' => $content]);
+
+        return $this->get($this->save($data));
     }
 
     public function setPublished(int $id, bool $published): PageRecord
@@ -191,6 +205,10 @@ final class SitePages implements PageStore
 
         if ($model->save($data)) {
             return (int) $model->getState('page.id');
+        }
+
+        if ($model->getConflict() !== null) {
+            throw new Refused(PageRecord::CHANGED);
         }
 
         $problems = array_map(

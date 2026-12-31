@@ -73,9 +73,13 @@ final class MemoryPages implements PageStore
         return $this->save(count($this->records) + 1, $settings + ['alias' => 'new'], $content, 'unpublished');
     }
 
-    public function update(int $id, array $settings, ?string $content): PageRecord
+    public function update(int $id, array $settings, ?string $content, string $revision): PageRecord
     {
         $page = $this->get($id);
+
+        if ($page->revision() !== $revision) {
+            throw new Refused(PageRecord::CHANGED);
+        }
 
         return $this->save($id, $settings + [
             'title' => $page->title, 'alias' => $page->alias, 'description' => $page->description,

@@ -1,0 +1,677 @@
+{
+    "title": "Services",
+    "description": "What you offer, how it works step by step, and answers to common questions.",
+    "page": {
+        "schemaVersion": 2,
+        "root": [
+            {
+                "id": "e1",
+                "type": "section",
+                "version": 1,
+                "props": {},
+                "styles": {
+                    "paddingTop": {
+                        "base": 40,
+                        "md": 80
+                    },
+                    "paddingBottom": {
+                        "base": 40,
+                        "md": 80
+                    },
+                    "backgroundColor": {
+                        "base": "#f1f4f7"
+                    },
+                    "textColor": {
+                        "base": "#1c2430"
+                    }
+                },
+                "children": [
+                    {
+                        "id": "e2",
+                        "type": "heading",
+                        "version": 1,
+                        "props": {
+                            "text": "What we can do for you",
+                            "level": 1,
+                            "align": {
+                                "base": "center"
+                            }
+                        },
+                        "styles": {
+                            "fontSize": {
+                                "base": 34,
+                                "md": 50
+                            },
+                            "lineHeight": {
+                                "base": 115
+                            },
+                            "marginBottom": {
+                                "base": 16
+                            }
+                        },
+                        "children": []
+                    },
+                    {
+                        "id": "e3",
+                        "type": "text",
+                        "version": 1,
+                        "props": {
+                            "content": "<p>One sentence that connects everything on this page.</p>",
+                            "align": {
+                                "base": "center"
+                            }
+                        },
+                        "styles": {
+                            "fontSize": {
+                                "base": 18,
+                                "md": 20
+                            },
+                            "lineHeight": {
+                                "base": 155
+                            }
+                        },
+                        "children": []
+                    }
+                ]
+            },
+            {
+                "id": "e4",
+                "type": "section",
+                "version": 1,
+                "props": {},
+                "styles": {
+                    "paddingTop": {
+                        "base": 40,
+                        "md": 80
+                    },
+                    "paddingBottom": {
+                        "base": 40,
+                        "md": 80
+                    }
+                },
+                "children": [
+                    {
+                        "id": "e5",
+                        "type": "row",
+                        "version": 1,
+                        "props": {
+                            "gap": {
+                                "base": "medium"
+                            },
+                            "verticalAlign": {
+                                "base": "stretch"
+                            },
+                            "horizontalAlign": {
+                                "base": "start"
+                            }
+                        },
+                        "children": [
+                            {
+                                "id": "e6",
+                                "type": "column",
+                                "version": 1,
+                                "props": {
+                                    "span": {
+                                        "base": 12,
+                                        "md": 6,
+                                        "lg": 4
+                                    }
+                                },
+                                "children": [
+                                    {
+                                        "id": "e7",
+                                        "type": "card",
+                                        "version": 1,
+                                        "props": {
+                                            "title": "First service",
+                                            "level": 2,
+                                            "text": "<p>What is included, who it suits, and how long it takes.</p>",
+                                            "buttonLabel": "Ask about it",
+                                            "link": {
+                                                "url": "mailto:info@example.com",
+                                                "newTab": false
+                                            },
+                                            "fill": true
+                                        },
+                                        "children": []
+                                    }
+                                ]
+                            },
+                            {
+                                "id": "e8",
+                                "type": "column",
+                                "version": 1,
+                                "props": {
+                                    "span": {
+                                        "base": 12,
+                                        "md": 6,
+                                        "lg": 4
+                                    }
+                                },
+                                "children": [
+                                    {
+                                        "id": "e9",
+                                        "type": "card",
+                                        "version": 1,
+                                        "props": {
+                                            "title": "Second service",
+                                            "level": 2,
+                                            "text": "<p>Name the result, not only the work. That is what people buy.</p>",
+                                            "buttonLabel": "Ask about it",
+                                            "link": {
+                                                "url": "mailto:info@example.com",
+                                                "newTab": false
+                                            },
+                                            "fill": true
+                                        },
+                                        "children": []
+                                    }
+                                ]
+                            },
+                            {
+                                "id": "e10",
+                                "type": "column",
+                                "version": 1,
+                                "props": {
+                                    "span": {
+                                        "base": 12,
+                                        "md": 6,
+                                        "lg": 4
+                                    }
+                                },
+                                "children": [
+                                    {
+                                        "id": "e11",
+                                        "type": "card",
+                                        "version": 1,
+                                        "props": {
+                                            "title": "Third service",
+                                            "level": 2,
+                                            "text": "<p>If prices start somewhere, say so. It saves time for everybody.</p>",
+                                            "buttonLabel": "Ask about it",
+                                            "link": {
+                                                "url": "mailto:info@example.com",
+                                                "newTab": false
+                                            },
+                                            "fill": true
+                                        },
+                                        "children": []
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": "e12",
+                "type": "section",
+                "version": 1,
+                "props": {},
+                "styles": {
+                    "paddingTop": {
+                        "base": 40,
+                        "md": 80
+                    },
+                    "paddingBottom": {
+                        "base": 40,
+                        "md": 80
+                    },
+                    "backgroundColor": {
+                        "base": "#f1f4f7"
+                    },
+                    "textColor": {
+                        "base": "#1c2430"
+                    }
+                },
+                "children": [
+                    {
+                        "id": "e13",
+                        "type": "heading",
+                        "version": 1,
+                        "props": {
+                            "text": "How it works",
+                            "level": 2,
+                            "align": {
+                                "base": "start"
+                            }
+                        },
+                        "styles": {
+                            "marginBottom": {
+                                "base": 32
+                            }
+                        },
+                        "children": []
+                    },
+                    {
+                        "id": "e14",
+                        "type": "row",
+                        "version": 1,
+                        "props": {
+                            "gap": {
+                                "base": "large"
+                            },
+                            "verticalAlign": {
+                                "base": "stretch"
+                            },
+                            "horizontalAlign": {
+                                "base": "start"
+                            }
+                        },
+                        "children": [
+                            {
+                                "id": "e15",
+                                "type": "column",
+                                "version": 1,
+                                "props": {
+                                    "span": {
+                                        "base": 12,
+                                        "md": 4
+                                    }
+                                },
+                                "children": [
+                                    {
+                                        "id": "e16",
+                                        "type": "badge",
+                                        "version": 1,
+                                        "props": {
+                                            "text": "Step 1",
+                                            "shape": "pill"
+                                        },
+                                        "styles": {
+                                            "marginBottom": {
+                                                "base": 12
+                                            }
+                                        },
+                                        "children": []
+                                    },
+                                    {
+                                        "id": "e17",
+                                        "type": "heading",
+                                        "version": 1,
+                                        "props": {
+                                            "text": "You get in touch",
+                                            "level": 3,
+                                            "align": {
+                                                "base": "start"
+                                            }
+                                        },
+                                        "styles": {
+                                            "fontSize": {
+                                                "base": 20
+                                            }
+                                        },
+                                        "children": []
+                                    },
+                                    {
+                                        "id": "e18",
+                                        "type": "text",
+                                        "version": 1,
+                                        "props": {
+                                            "content": "<p>Say what people should have ready, such as measurements or a date.</p>",
+                                            "align": {
+                                                "base": "start"
+                                            }
+                                        },
+                                        "children": []
+                                    }
+                                ]
+                            },
+                            {
+                                "id": "e19",
+                                "type": "column",
+                                "version": 1,
+                                "props": {
+                                    "span": {
+                                        "base": 12,
+                                        "md": 4
+                                    }
+                                },
+                                "children": [
+                                    {
+                                        "id": "e20",
+                                        "type": "badge",
+                                        "version": 1,
+                                        "props": {
+                                            "text": "Step 2",
+                                            "shape": "pill"
+                                        },
+                                        "styles": {
+                                            "marginBottom": {
+                                                "base": 12
+                                            }
+                                        },
+                                        "children": []
+                                    },
+                                    {
+                                        "id": "e21",
+                                        "type": "heading",
+                                        "version": 1,
+                                        "props": {
+                                            "text": "We make a plan",
+                                            "level": 3,
+                                            "align": {
+                                                "base": "start"
+                                            }
+                                        },
+                                        "styles": {
+                                            "fontSize": {
+                                                "base": 20
+                                            }
+                                        },
+                                        "children": []
+                                    },
+                                    {
+                                        "id": "e22",
+                                        "type": "text",
+                                        "version": 1,
+                                        "props": {
+                                            "content": "<p>Say when they get an answer, and what it contains.</p>",
+                                            "align": {
+                                                "base": "start"
+                                            }
+                                        },
+                                        "children": []
+                                    }
+                                ]
+                            },
+                            {
+                                "id": "e23",
+                                "type": "column",
+                                "version": 1,
+                                "props": {
+                                    "span": {
+                                        "base": 12,
+                                        "md": 4
+                                    }
+                                },
+                                "children": [
+                                    {
+                                        "id": "e24",
+                                        "type": "badge",
+                                        "version": 1,
+                                        "props": {
+                                            "text": "Step 3",
+                                            "shape": "pill"
+                                        },
+                                        "styles": {
+                                            "marginBottom": {
+                                                "base": 12
+                                            }
+                                        },
+                                        "children": []
+                                    },
+                                    {
+                                        "id": "e25",
+                                        "type": "heading",
+                                        "version": 1,
+                                        "props": {
+                                            "text": "We get to work",
+                                            "level": 3,
+                                            "align": {
+                                                "base": "start"
+                                            }
+                                        },
+                                        "styles": {
+                                            "fontSize": {
+                                                "base": 20
+                                            }
+                                        },
+                                        "children": []
+                                    },
+                                    {
+                                        "id": "e26",
+                                        "type": "text",
+                                        "version": 1,
+                                        "props": {
+                                            "content": "<p>Say what happens on the day, and afterwards.</p>",
+                                            "align": {
+                                                "base": "start"
+                                            }
+                                        },
+                                        "children": []
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": "e27",
+                "type": "section",
+                "version": 1,
+                "props": {},
+                "styles": {
+                    "paddingTop": {
+                        "base": 40,
+                        "md": 80
+                    },
+                    "paddingBottom": {
+                        "base": 40,
+                        "md": 80
+                    }
+                },
+                "children": [
+                    {
+                        "id": "e28",
+                        "type": "row",
+                        "version": 1,
+                        "props": {
+                            "gap": {
+                                "base": "large"
+                            },
+                            "verticalAlign": {
+                                "base": "stretch"
+                            },
+                            "horizontalAlign": {
+                                "base": "center"
+                            }
+                        },
+                        "children": [
+                            {
+                                "id": "e29",
+                                "type": "column",
+                                "version": 1,
+                                "props": {
+                                    "span": {
+                                        "base": 12,
+                                        "lg": 8
+                                    }
+                                },
+                                "children": [
+                                    {
+                                        "id": "e30",
+                                        "type": "heading",
+                                        "version": 1,
+                                        "props": {
+                                            "text": "Common questions",
+                                            "level": 2,
+                                            "align": {
+                                                "base": "start"
+                                            }
+                                        },
+                                        "styles": {
+                                            "marginBottom": {
+                                                "base": 24
+                                            }
+                                        },
+                                        "children": []
+                                    },
+                                    {
+                                        "id": "e31",
+                                        "type": "accordion",
+                                        "version": 1,
+                                        "props": {
+                                            "onlyOne": false
+                                        },
+                                        "children": [
+                                            {
+                                                "id": "e32",
+                                                "type": "accordion-item",
+                                                "version": 1,
+                                                "props": {
+                                                    "title": "What does it cost?",
+                                                    "level": 3,
+                                                    "open": true
+                                                },
+                                                "children": [
+                                                    {
+                                                        "id": "e33",
+                                                        "type": "text",
+                                                        "version": 1,
+                                                        "props": {
+                                                            "content": "<p>Give a price, a range, or what the price depends on.</p>",
+                                                            "align": {
+                                                                "base": "start"
+                                                            }
+                                                        },
+                                                        "children": []
+                                                    }
+                                                ]
+                                            },
+                                            {
+                                                "id": "e34",
+                                                "type": "accordion-item",
+                                                "version": 1,
+                                                "props": {
+                                                    "title": "How soon can you start?",
+                                                    "level": 3,
+                                                    "open": false
+                                                },
+                                                "children": [
+                                                    {
+                                                        "id": "e35",
+                                                        "type": "text",
+                                                        "version": 1,
+                                                        "props": {
+                                                            "content": "<p>Give a normal waiting time, and what to do if it is urgent.</p>",
+                                                            "align": {
+                                                                "base": "start"
+                                                            }
+                                                        },
+                                                        "children": []
+                                                    }
+                                                ]
+                                            },
+                                            {
+                                                "id": "e36",
+                                                "type": "accordion-item",
+                                                "version": 1,
+                                                "props": {
+                                                    "title": "Where do you work?",
+                                                    "level": 3,
+                                                    "open": false
+                                                },
+                                                "children": [
+                                                    {
+                                                        "id": "e37",
+                                                        "type": "text",
+                                                        "version": 1,
+                                                        "props": {
+                                                            "content": "<p>Name the towns or the distance that you cover.</p>",
+                                                            "align": {
+                                                                "base": "start"
+                                                            }
+                                                        },
+                                                        "children": []
+                                                    }
+                                                ]
+                                            }
+                                        ]
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": "e38",
+                "type": "section",
+                "version": 1,
+                "props": {},
+                "styles": {
+                    "paddingTop": {
+                        "base": 40,
+                        "md": 56
+                    },
+                    "paddingBottom": {
+                        "base": 40,
+                        "md": 56
+                    },
+                    "textColor": {
+                        "base": "#ffffff"
+                    },
+                    "backgroundColor": {
+                        "base": "#1c2430"
+                    }
+                },
+                "children": [
+                    {
+                        "id": "e39",
+                        "type": "heading",
+                        "version": 1,
+                        "props": {
+                            "text": "Not sure what you need?",
+                            "level": 2,
+                            "align": {
+                                "base": "center"
+                            }
+                        },
+                        "children": []
+                    },
+                    {
+                        "id": "e40",
+                        "type": "text",
+                        "version": 1,
+                        "props": {
+                            "content": "<p>Invite people to ask. Many do not dare to.</p>",
+                            "align": {
+                                "base": "center"
+                            }
+                        },
+                        "styles": {
+                            "fontSize": {
+                                "base": 18,
+                                "md": 20
+                            },
+                            "lineHeight": {
+                                "base": 155
+                            }
+                        },
+                        "children": []
+                    },
+                    {
+                        "id": "e41",
+                        "type": "button-group",
+                        "version": 1,
+                        "props": {
+                            "buttons": [
+                                {
+                                    "label": "Ask a question",
+                                    "link": {
+                                        "url": "mailto:info@example.com",
+                                        "newTab": false
+                                    },
+                                    "color": "light",
+                                    "style": "solid"
+                                }
+                            ],
+                            "size": "large",
+                            "align": {
+                                "base": "center"
+                            }
+                        },
+                        "styles": {
+                            "marginTop": {
+                                "base": 24
+                            }
+                        },
+                        "children": []
+                    }
+                ]
+            }
+        ]
+    }
+}

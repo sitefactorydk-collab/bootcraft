@@ -17,12 +17,14 @@ use Joomla\Database\DatabaseInterface;
 use Sitefactory\SFPageBuilder\Administrator\AddOn\AddOns;
 use Sitefactory\SFPageBuilder\Administrator\Model\DesignModel;
 use Sitefactory\SFPageBuilder\Elements\Design;
+use Sitefactory\SFPageBuilder\Elements\Node;
 use Sitefactory\SFPageBuilder\Elements\Page;
 use Sitefactory\SFPageBuilder\Elements\PageReader;
 use Sitefactory\SFPageBuilder\Elements\Registry;
 use Sitefactory\SFPageBuilder\Renderer\LinkResolver;
 use Sitefactory\SFPageBuilder\Renderer\PageRenderer;
 use Sitefactory\SFPageBuilder\Renderer\PlainLinks;
+use Sitefactory\SFPageBuilder\Site\Service\SiteLinks;
 use Sitefactory\SFPageBuilder\Site\Service\SiteMedia;
 use Throwable;
 
@@ -64,6 +66,23 @@ class SFPageBuilderComponent extends MVCComponent implements RouterServiceInterf
         $css = $this->getRenderer(new PlainLinks())->css($page);
 
         return (str_contains($css . $html, 'var(--sfpb-') ? $this->getDesign()->css() : '') . $css;
+    }
+
+    /**
+     * A stored page for the editor: what it can put on the page, and what visitors would get.
+     *
+     * @return array{page: mixed, unavailable: string[], html: string, css: string}
+     */
+    public function describe(Page $page): array
+    {
+        $html = $this->getRenderer(new SiteLinks())->render($page);
+
+        return [
+            'page'        => json_decode($page->toJson()),
+            'unavailable' => array_map(static fn (Node $node): string => $node->id, $page->unavailable()),
+            'html'        => $html,
+            'css'         => $this->getCss($page, $html),
+        ];
     }
 
     public function getPageReader(): PageReader

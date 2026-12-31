@@ -529,7 +529,7 @@ final class Tools
             ? PageContent::fromElements($this->registry, $arguments->elements)->toJson()
             : null;
 
-        return $this->describe($this->pages->update($arguments->id, $settings, $content));
+        return $this->describe($this->pages->update($arguments->id, $settings, $content, $arguments->revision));
     }
 
     /**
@@ -544,7 +544,7 @@ final class Tools
         );
         $content->edit($arguments->operations);
 
-        return $this->describe($this->pages->update($page->id, [], $content->toJson()));
+        return $this->describe($this->pages->update($page->id, [], $content->toJson(), $arguments->revision));
     }
 
     /**
@@ -573,7 +573,7 @@ final class Tools
         }
 
         if ($page->revision() !== $arguments->revision) {
-            throw new Refused('The page has changed since you read it. Read it again with get_page.');
+            throw new Refused(PageRecord::CHANGED);
         }
 
         return $page;

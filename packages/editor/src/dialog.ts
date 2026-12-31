@@ -24,6 +24,7 @@ export function ask<T>(
   title: string,
   content: (Node | string)[],
   choices: Choice<T>[],
+  className = '',
 ): Promise<T | null> {
   return new Promise((resolve) => {
     let answer: T | null = null;
@@ -31,7 +32,7 @@ export function ask<T>(
     const dialog = h(
       'dialog',
       {
-        class: 'sfpb-dialog',
+        class: `sfpb-dialog ${className}`.trimEnd(),
         'aria-labelledby': id,
         close: () => {
           dialog.remove();

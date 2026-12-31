@@ -9,14 +9,18 @@ export type { PageEditor } from './editor';
 export { TEXTS } from './host';
 export type {
   CanvasStyles,
+  Conflict,
   DesignResult,
   Host,
+  Library,
   MediaKind,
   MediaLibrary,
   Problem,
   SaveResult,
+  StoredPage,
   TextKey,
   Translate,
+  Versions,
 } from './host';
 export type { Page, PageNode } from './page';
 export type { Design, Schema } from './schema';
