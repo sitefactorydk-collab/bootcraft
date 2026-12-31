@@ -59,26 +59,14 @@ const CANVAS_CSS = `
 
 /**
  * Safari takes a scrollbar off the width that it compares with breakpoints. The preview of a tablet would show the page
- * as on a phone. So such a scrollbar is hidden there. The mouse wheel and the keyboard still scroll.
+ * as on a phone. So the scrollbar is hidden there. The mouse wheel and the keyboard still scroll.
+ *
+ * This must be there before the page, because the rule does not reach a scrollbar that exists already.
  */
-function hideMisleadingScrollbar(page: Document): void {
-  const view = page.defaultView;
-  const { style } = page.documentElement;
-
-  if (view === null || typeof view.matchMedia !== 'function') {
-    return;
-  }
-
-  style.overflowY = 'scroll';
-  const isMisleading = !view.matchMedia(`(min-width: ${view.innerWidth}px)`).matches;
-  style.removeProperty('overflow-y');
-
-  if (isMisleading) {
-    const rule = page.createElement('style');
-    rule.textContent = '::-webkit-scrollbar { width: 0; height: 0 }';
-    page.head.append(rule);
-  }
-}
+const FRAME_CSS =
+  /AppleWebKit/.test(navigator.userAgent) && !/Chrome|Chromium|jsdom/.test(navigator.userAgent)
+    ? '::-webkit-scrollbar { width: 0; height: 0 }'
+    : '';
 
 /**
  * Starts GrapesJS with nothing but its canvas: no panels, no storage, no shortcuts, and no contact with other servers.
@@ -115,7 +103,7 @@ export function startCanvas(
     assetManager: custom,
     protectedCss: '',
     canvasCss: CANVAS_CSS,
-    canvas: { frameContent: frameContent(styles), frameStyle: '', allowExternalDrop: false },
+    canvas: { frameContent: frameContent(styles), frameStyle: FRAME_CSS, allowExternalDrop: false },
     deviceManager: {
       default: 'desktop',
       devices: Object.entries(DEVICES).map(([id, width]) => ({ id, name: id, width: `${width}px` })),
@@ -154,7 +142,6 @@ export function startCanvas(
       // and the frames that GrapesJS draws around elements have to follow.
       const { head } = editor.Canvas.getDocument() as Document;
       head.append(head.ownerDocument.importNode(fragment(styles.head), true));
-      hideMisleadingScrollbar(head.ownerDocument);
       const sheets = [...head.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')];
       sheets.forEach((link) => link.addEventListener('load', () => editor.refresh()));
 

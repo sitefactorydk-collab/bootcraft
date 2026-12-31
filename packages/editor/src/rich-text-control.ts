@@ -368,6 +368,8 @@ function inParagraphs(area: HTMLElement): HTMLElement {
   const nodes = [...copy.childNodes];
   copy.replaceChildren();
   nodes.forEach(add);
+  // Safari leaves an empty list behind a text that was pasted over it.
+  copy.querySelectorAll('ul, ol').forEach((list) => list.textContent?.trim() === '' && list.remove());
 
   return copy;
 }
