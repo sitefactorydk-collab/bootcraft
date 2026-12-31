@@ -28,7 +28,7 @@ Use: `Not started`, `In progress`, `Blocked` or `Done`.
 | 2.4 Interactive elements | Done | 0.13.1 | 31 December 2026 |
 | 2.5 Revisions, saved sections and templates | Done | 0.14.1 | 31 December 2026 |
 | 2.6a Beta: name, updates and security | Done | 0.15.1 | 31 December 2026 |
-| 2.6b Beta: guide and accessibility | In progress | 0.16.0 | |
+| 2.6b Beta: guide and accessibility | In progress | 0.16.1 | |
 | 2.6c Beta: release and test | Not started | | |
 | **Phase 3: Joomla integration** | | | |
 | 3.1 Articles | Not started | | |
@@ -256,14 +256,15 @@ If the project holds copies of `PLAN.md` or `README.md`, replace them with the n
 
 **Needs:** 2.6a
 
-**Build:** [user guide](docs/guide.md) and an accessibility check with a screen reader and in WebKit, the engine of Safari ([decision 0021](docs/decisions/0021-accessibility-and-english-only.md)).
+**Build:** [user guide](docs/guide.md), language files that others can translate, and an accessibility check with a screen reader and in WebKit, the engine of Safari ([decision 0021](docs/decisions/0021-accessibility-and-english-only.md)).
 
-**Decided by the project owner on 31 December 2026:** the component is only in English. Tests in WebKit replace the test in Safari, because nobody has a Mac. The release notes must say so.
+**Decided by the project owner on 31 December 2026:** the component is only in English, and all texts are in Joomla's language files so that others can [translate it](docs/translating.md). Tests in WebKit replace the test in Safari, because nobody has a Mac. The release notes must say so.
 
 **Still open:** nobody has been found for the [test with a screen reader](docs/user-tests/2.6b-screen-reader.md).
 
 **Done when:**
 - The guide covers everything that a tester needs, from installing to reporting a problem.
+- Every text has a constant in the English language file, a test proves it, and a translation can be installed.
 - The accessibility check has no open serious problems.
 
 ### 2.6c Beta: release and test

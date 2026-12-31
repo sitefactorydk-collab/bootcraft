@@ -13,8 +13,13 @@ const ADMIN = '/administrator/index.php';
 export class Administration {
   constructor(readonly page: Page) {}
 
-  async logIn(page: Page = this.page): Promise<void> {
+  async logIn(page: Page = this.page, language?: string): Promise<void> {
     await page.goto(ADMIN);
+
+    if (language !== undefined) {
+      await page.locator('select[name="lang"]').selectOption(language);
+    }
+
     await page.locator('input[name="username"]').fill('admin');
     await page.locator('input[name="passwd"]').fill(process.env.BOOTCRAFT_PASSWORD ?? 'Local-test-12345');
     await page.locator('#btn-login-submit').click();

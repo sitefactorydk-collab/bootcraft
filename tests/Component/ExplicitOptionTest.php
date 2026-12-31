@@ -21,7 +21,7 @@ use RecursiveIteratorIterator;
  */
 final class ExplicitOptionTest extends TestCase
 {
-    public function testControllersAndModelsSetTheirOption(): void
+    public function testControllersDispatchersAndModelsSetTheirOption(): void
     {
         $root    = dirname(__DIR__, 2) . '/joomla/component';
         $checked = 0;
@@ -32,7 +32,7 @@ final class ExplicitOptionTest extends TestCase
         );
 
         foreach ($files as $file) {
-            if (!preg_match('#[/\\\\]src[/\\\\](Controller|Model)[/\\\\].+\.php$#', $file->getPathname())) {
+            if (!preg_match('#[/\\\\]src[/\\\\](Controller|Dispatcher|Model)[/\\\\].+\.php$#', $file->getPathname())) {
                 continue;
             }
 

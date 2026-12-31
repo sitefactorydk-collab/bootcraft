@@ -223,6 +223,13 @@ if [ $# -gt 0 ]; then
     echo "Browsers: $*"
     joomla extension:install --path="$FAQ_ZIP" >"$WORK/out" || { cat "$WORK/out" >&2; fail 'the FAQ installs'; }
     cp "$REPO"/tests/fixtures/media/* "$SITE/images/"
+    # A translation, made as docs/translating.md says.
+    php "$REPO/tests/joomla/languages.php" "$SITE"
+    (cd "$REPO/tests/fixtures/translation" && php -r '$zip = new ZipArchive(); $zip->open($argv[1], ZipArchive::CREATE);
+        foreach (["bootcraft_da-DK.xml", "da-DK/com_bootcraft.ini"] as $file) { $zip->addFile($file); }
+        $zip->close();' "$WORK/translation.zip")
+    joomla extension:install --path="$WORK/translation.zip" >"$WORK/out" \
+        || { cat "$WORK/out" >&2; fail 'a translation installs'; }
     # On the first login, Joomla's welcome tour leaves the page that was opened.
     sql 'UPDATE t_guidedtours SET autostart = 0'
     # This plugin contacts Joomla's servers, and reports an error if the browser moves on before the answer.

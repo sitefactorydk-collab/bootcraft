@@ -7,7 +7,9 @@
 
 The project owner has decided on 31 December 2026 that the component is only in English. The plan asked for German and Danish, too.
 
-- Everything stays ready for translations: no text is in the code, and a language file can translate the texts of elements with keys that start with `COM_BOOTCRAFT_ELEMENT_`. So users can translate Bootcraft with Joomla's language overrides.
+- Others must be able to translate it easily. So all texts are in Joomla's language files with constants, also those of elements, styles, icons and page templates. [Translate Bootcraft](../translating.md) explains how.
+- The texts of elements are defined in `packages/elements`, which knows no CMS. `composer texts` copies them into the English language file, and `LanguageFileTest` fails if the two differ.
+- Joomla leaves out the language files of a component if a translation is in its own language folder. Texts that the translation lacks would then show as constants. The two `Dispatcher` classes load ours first. On the screen "Options", Joomla does this itself, and constants can still appear.
 - Complete translations into both languages were made, but nobody has read them. They are in the Git history, in commit `6f018c3`, together with a test that no text is missing.
 
 ## Accessibility

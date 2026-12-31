@@ -204,7 +204,7 @@ One entry for each older version. Steps run in order:
 
 ## Translations
 
-The texts in a definition are English. In Joomla, a language file can translate them. The key consists of the type, the place and the name: `COM_BOOTCRAFT_ELEMENT_HEADING_TITLE`, `COM_BOOTCRAFT_ELEMENT_HEADING_SETTINGS_LEVEL_DESCRIPTION`, `COM_BOOTCRAFT_ELEMENT_HEADING_SETTINGS_LEVEL_OPTIONS_1`. For `vendor/faq`, it starts with `COM_BOOTCRAFT_ELEMENT_VENDOR_FAQ_`. Groups and lists follow the same pattern: `…_GROUPS_DESIGN_TITLE`, `…_SETTINGS_QUESTIONS_ITEM_TITLE`, `…_SETTINGS_QUESTIONS_ITEM_SETTINGS_ANSWER_TITLE`.
+The texts in a definition are English. In Joomla, a language file can translate them. For our own elements, `composer texts` writes all keys into the English language file, see [Translate Bootcraft](translating.md). The key consists of the type, the place and the name: `COM_BOOTCRAFT_ELEMENT_HEADING_TITLE`, `COM_BOOTCRAFT_ELEMENT_HEADING_SETTINGS_LEVEL_DESCRIPTION`, `COM_BOOTCRAFT_ELEMENT_HEADING_SETTINGS_LEVEL_OPTIONS_1`. For `vendor/faq`, it starts with `COM_BOOTCRAFT_ELEMENT_VENDOR_FAQ_`. Groups and lists follow the same pattern: `…_GROUPS_DESIGN_TITLE`, `…_SETTINGS_QUESTIONS_ITEM_TITLE`, `…_SETTINGS_QUESTIONS_ITEM_SETTINGS_ANSWER_TITLE`.
 
 ## Rules for anything that reads templates
 

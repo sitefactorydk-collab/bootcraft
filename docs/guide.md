@@ -247,7 +247,7 @@ The [FAQ](../examples/joomla/plg_bootcraft_examplefaq) is an example. `composer 
 
 - Pages stand alone. Using the editor in Joomla articles, modules or custom fields comes later, and so do a header and footer, forms, popups and dynamic content.
 - Pages cannot be exported or imported, or moved to another website.
-- The administration and the editor are only in English. Your pages can be in any language.
+- The administration and the editor are only in English. Your pages can be in any language. If you want to translate Bootcraft, see [Translate Bootcraft](translating.md).
 - A page can belong to one language, in its settings, but translated pages cannot be linked with each other.
 - Joomla's search does not find the text of pages.
 - Content plugins, such as `{loadposition}`, do not work on pages.

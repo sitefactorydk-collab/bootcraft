@@ -47,6 +47,7 @@ This is the overview. See [PLAN.md](PLAN.md) for the detailed milestones and cur
 - [x] Undo and redo
 - [x] Versions of every page, and a warning before somebody overwrites the work of somebody else
 - [x] Saved sections and page templates
+- [x] All texts in Joomla's language files, ready for translations
 - [x] Automatic accessibility checks (WCAG 2.2 AA) for pages and the editor
 
 ### 3. Joomla integration
@@ -123,6 +124,7 @@ build/             Scripts for the editor, the installable ZIP and the JSON Sche
 tests/             Tests for PHP and the editor, the install test on a real Joomla site, and tests in real browsers
 docs/
   guide.md         User guide, from installing to reporting a problem
+  translating.md   How to translate Bootcraft into another language
   add-ons.md       How to make an add-on for Joomla
   element-definitions.md  Everything that an element can contain
   decisions/       Records of major technical decisions
@@ -152,6 +154,8 @@ composer check     # Check code style and run the unit tests for PHP (compile th
 npm run check      # Check types and code style, and run the tests for the editor
 npm run format     # Format the TypeScript code
 npm run icons      # Make the icons again after a change of build/icons.txt
+
+composer texts     # After a change to texts in packages/elements: write them into the English language file
 
 composer schema && npm run test:schema   # Export the page format as JSON Schema and check it
 ```

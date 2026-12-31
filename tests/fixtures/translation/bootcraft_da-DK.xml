@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<extension type="file" method="upgrade">
+    <name>Bootcraft: Danish</name>
+    <version>1.0.0</version>
+    <description>Danish translation of Bootcraft</description>
+    <fileset>
+        <files folder="da-DK" target="administrator/language/da-DK">
+            <file>com_bootcraft.ini</file>
+        </files>
+    </fileset>
+</extension>
