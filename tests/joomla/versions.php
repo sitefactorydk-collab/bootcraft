@@ -115,10 +115,12 @@ closePage($manager, $id);
 
 setVersions(1, 3);
 foreach (['A', 'B', 'C', 'D'] as $text) {
-    saveContent($admin, $id, heading($text));
+    saveContent($admin, $id, heading("Text $text"));
 }
 check('only as many are kept as the options say', versions($id) === 3
-    && (int) value('SELECT COUNT(*) FROM #__history WHERE version_data LIKE ?', ['%"D%']) === 1);
+    && (int) value("SELECT COUNT(*) FROM #__history WHERE item_id = ? AND version_data REGEXP 'Text [BCD]'", [
+        "com_sfpagebuilder.page.$id",
+    ]) === 3);
 setVersions(0, 3);
 $answer = saveContent($admin, $id, heading('E'));
 check('they can be switched off', $answer['success'] && versions($id) === 3);
