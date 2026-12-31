@@ -52,6 +52,8 @@ test('build, change and save a page with the keyboard alone', async ({ administr
   // From the top of the page, without ever using the mouse.
   await tabTo(page.getByRole('tab', { name: 'Elements' }));
   await keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Saved sections and templates' })).toBeFocused();
+  await keyboard.press('Tab');
   await expect(page.getByLabel('Search')).toBeFocused();
   await keyboard.type('subheading');
   await expect(editor.item('Text')).toBeVisible();
