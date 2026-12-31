@@ -522,6 +522,10 @@
   margin-top: 8px;
 }
 
+.sfpb-choose-more :empty {
+  margin-inline-end: -12px;
+}
+
 .sfpb .sfpb-library {
   min-height: 32px;
   padding: 4px 10px;

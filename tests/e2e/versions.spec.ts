@@ -74,7 +74,7 @@ test('tells who has saved the page in another window', async ({ administration, 
   await editor.canvas.getByRole('heading').click();
   await editor.text.fill('From this window');
   await page.keyboard.press('ControlOrMeta+s');
-  const dialog = page.getByRole('dialog', { name: 'Somebody else has changed this page' });
+  const dialog = page.getByRole('dialog', { name: 'This page has been changed in the meantime' });
   await expect(dialog).toContainText('Admin saved this page on');
   await expect(dialog.getByRole('button', { name: 'Keep editing' })).toBeFocused();
   await page.keyboard.press('Enter');

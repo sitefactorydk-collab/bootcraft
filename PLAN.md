@@ -432,4 +432,10 @@ Add ideas here instead of extending the current milestone.
 - Styles: copy the look of one element to another.
 - Global sizes for spacing and texts, next to the global colours and fonts.
 - Fonts that the website stores itself and loads for global fonts.
+- Versions: show what is different between two of them, give one a name, and keep one for good.
+- Versions of the settings of a page, and of the global colours and fonts.
+- Pages: tell somebody in the editor at once when an administrator has released the page, not only when saving.
+- Library: rename a saved section, replace it with a new version, categories, and save whole pages as templates.
+- Library: let AI apps use saved sections and templates.
+- Page templates in German and Danish. Their names and descriptions can be translated already, their texts not yet.
 - Links to other pages that do not depend on Joomla's addresses, for import, export and WordPress (3.3, 5.2).

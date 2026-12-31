@@ -45,8 +45,8 @@ This is the overview. See [PLAN.md](PLAN.md) for the detailed milestones and cur
 - [x] Images, galleries, videos and background images, with the Joomla media manager
 - [x] Search for elements, layers, copy and paste, writing on the page, and keyboard shortcuts
 - [x] Undo and redo
-- [ ] Revisions
-- [ ] Saved sections
+- [x] Versions of every page, and a warning before somebody overwrites the work of somebody else
+- [x] Saved sections and page templates
 
 ### 3. Joomla integration
 - [ ] Use the builder in articles
@@ -105,7 +105,8 @@ A small page looks like this:
 
 ```text
 packages/          Code shared by every CMS
-  elements/        Element definitions with their CSS and JavaScript, page format, validation and JSON Schema
+  elements/        Element definitions with their CSS and JavaScript, page templates, page format, validation and
+                   JSON Schema
   renderer/        PHP renderer with no CMS code
   editor/          Visual editor in TypeScript, with GrapesJS as its canvas
   mcp/             MCP server for AI apps: protocol, tools, sign-in, and the guide for making elements
@@ -165,6 +166,24 @@ Add **Accordion**, **Tabs** or **Carousel**, and you get two items to begin with
 In the preview, press a tab, a dot of the carousel, a title of the accordion or the button of a modal to see and change what is inside. **Layers** shows everything at once. What you open there is not saved: visitors always begin with the first tab and the first slide, and an accordion item is only open if you switch on **Open at the beginning**.
 
 Slides only move by themselves if you switch it on, and visitors can stop them. These elements use the Bootstrap scripts that come with Joomla. If your template loads its own copy of Bootstrap's scripts as well, accordions may not close any more. Ask its maker to use Joomla's copy.
+
+### Versions
+
+Every time you save the content of a page, it is kept as a version. **Versions** at the top of the editor lists them with a preview. **Restore this version** puts one into the editor. Visitors see it when you save, and **Undo** takes it back. A version holds the content of the page, not its title, address or status.
+
+Under **Options > Versions**, you can switch versions off and choose how many are kept. By default, it is 50 for each page. If you delete a page, its versions are deleted, too.
+
+### Several people
+
+While somebody works on a page, nobody else can open it. The list of pages shows a lock and the name. If somebody has left a page open by mistake, a user who may check in items of others can press the lock.
+
+If the page has been saved in another window or by somebody else in the meantime, the editor does not save over it. It tells you who it was, and you decide: keep editing, look at the other version, or replace it. The settings of a page do the same.
+
+### Saved sections and page templates
+
+**Saved sections and templates** above the list of elements opens the library. On an empty page, there is also **Start with a template**. Six templates come with the page builder: home page, about us, services, contact, event, and questions and answers.
+
+To save a section of your own, select it and choose **Save to library**. Everybody who works on pages can then add it. What you add is a copy: later changes do not reach other pages. Saving a section needs the permission **Create**. You can delete your own sections, and with the permission **Delete** also those of others.
 
 ### Raw HTML
 
@@ -227,7 +246,7 @@ If you disable or uninstall an add-on, pages keep its content. Visitors see it a
 
 The [FAQ](examples/joomla/plg_sfpagebuilder_examplefaq) is an example. `composer build` makes its ZIP, too. To make your own, see [docs/add-ons.md](docs/add-ons.md).
 
-**Uninstalling SF Page Builder also deletes all pages and custom elements.** To remove it, uninstall the **SF Page Builder** package under **System > Manage > Extensions**.
+**Uninstalling SF Page Builder also deletes all pages with their versions, saved sections and custom elements.** To remove it, uninstall the **SF Page Builder** package under **System > Manage > Extensions**.
 
 ## Development
 
@@ -252,7 +271,7 @@ The editor tests also run PHP, because they compare the preview with the public 
 
 The version and display name are set in `project.json`.
 
-To test everything on a new Joomla site, from the update to the pages, their permissions, raw HTML, AI access, add-ons and custom elements, compile the editor with `npm run build`, create an empty MySQL or MariaDB database and run this on Linux, macOS or WSL:
+To test everything on a new Joomla site, from the update to the pages, their versions and permissions, raw HTML, AI access, add-ons and custom elements, compile the editor with `npm run build`, create an empty MySQL or MariaDB database and run this on Linux, macOS or WSL:
 
 ```bash
 DB_USER=root DB_PASS=root DB_NAME=sfpb_test tests/joomla/install-cycle.sh 6.2.2

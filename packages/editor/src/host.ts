@@ -38,7 +38,7 @@ export const TEXTS = {
     '%s has been working on this page since %s. You can save when it is closed there. Until then, your changes stay in this window.',
   conflictOpenTitle: 'Somebody else is working on this page',
   conflictSaved: '%s saved this page on %s, after you had opened it. Your version was not saved.',
-  conflictTitle: 'Somebody else has changed this page',
+  conflictTitle: 'This page has been changed in the meantime',
   content: 'Inside this element',
   contentElements: 'Content',
   copied: '%s copied',
