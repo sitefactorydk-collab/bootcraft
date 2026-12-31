@@ -116,8 +116,8 @@ jobs:
           done
           echo 'The database did not start' >&2
           exit 1
-      - run: npx playwright install --with-deps chromium firefox
-      - run: tests/joomla/install-cycle.sh ${{ matrix.joomla }} chromium firefox
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - run: tests/joomla/install-cycle.sh ${{ matrix.joomla }} chromium firefox webkit
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

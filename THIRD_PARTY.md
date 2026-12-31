@@ -23,6 +23,7 @@ These are not part of the ZIP. Composer and npm also install the packages they d
 | [PHP_CodeSniffer](https://github.com/PHPCSStandards/PHP_CodeSniffer) | 3.13 | BSD-3-Clause | Code style |
 | [Ajv](https://github.com/ajv-validator/ajv) | 8.21.0 | MIT | Checking the exported JSON Schema |
 | [esbuild](https://github.com/evanw/esbuild) | 0.28.2 | MIT | Compiling the editor |
+| [axe-core](https://github.com/dequelabs/axe-core) | 4.14.1 | MPL-2.0 | Accessibility checks in the browser tests |
 | [Vitest](https://github.com/vitest-dev/vitest) | 5.1.2 | MIT | Editor tests |
 | [jsdom](https://github.com/jsdom/jsdom) | 31.3.0 | MIT | A browser without a window, for the editor tests |
 | [Prettier](https://github.com/prettier/prettier) | 3.10.3 | MIT | Code format |

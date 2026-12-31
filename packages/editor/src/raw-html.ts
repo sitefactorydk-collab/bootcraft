@@ -56,6 +56,15 @@ export function cleaned(code: string): string {
     .querySelectorAll('meta, base, link:not([rel="stylesheet" i])')
     .forEach((element) => element.remove());
 
+  // Chrome connects to the server of a frame before it asks the policy, which then blocks the frame anyway.
+  template.content.querySelectorAll('iframe').forEach((frame) => {
+    frame.removeAttribute('src');
+
+    if (frame.srcdoc !== '') {
+      frame.srcdoc = cleaned(frame.srcdoc);
+    }
+  });
+
   return template.innerHTML;
 }
 

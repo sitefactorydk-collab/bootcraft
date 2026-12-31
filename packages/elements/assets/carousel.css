@@ -180,3 +180,10 @@
     display: none;
   }
 }
+
+/* High contrast in Windows takes the background away. */
+@media (forced-colors: active) {
+  .bootcraft-carousel .carousel-indicators .active::before {
+    border-width: 0.375rem;
+  }
+}

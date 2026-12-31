@@ -37,9 +37,11 @@
   aspect-ratio: 9 / 16;
 }
 
-/* On small screens, the notice needs more space than the video, and the box grows with it. */
+/* On small screens, the notice needs more space than the video, and the box grows with it. With "hidden", it would keep
+   its shape and cut off the button. */
 .bootcraft-video-consent {
   display: grid;
+  overflow: clip;
   place-items: center;
 }
 

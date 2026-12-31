@@ -43,5 +43,7 @@ export default defineConfig({
       },
     },
     { name: 'firefox', use: { ...devices['Desktop Firefox'], viewport: { width: 1600, height: 900 } } },
+    // The engine of Safari, but not Safari itself.
+    { name: 'webkit', use: { ...devices['Desktop Safari'], viewport: { width: 1600, height: 900 } } },
   ],
 });

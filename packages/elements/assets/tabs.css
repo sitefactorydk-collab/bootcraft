@@ -23,3 +23,13 @@
     opacity: 1;
   }
 }
+
+/* High contrast in Windows takes the background away, and every tab would look the same. */
+@media (forced-colors: active) {
+  .bootcraft-tabs > .nav > * > .nav-link.active,
+  .bootcraft-tabs > .nav > .nav-link.active {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+}

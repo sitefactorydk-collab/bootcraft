@@ -6,9 +6,9 @@
 # HTML, updates.php updates through Joomla, ai.php tests AI access, addons.php tests add-ons, and elements.php tests elements that are made on the website.
 #
 # Usage:   tests/joomla/install-cycle.sh <joomla-version> [browser ...]
-# Example: tests/joomla/install-cycle.sh 6.2.2 chromium firefox
+# Example: tests/joomla/install-cycle.sh 6.2.2 chromium firefox webkit
 #
-# With browsers, it also runs the tests in tests/e2e. Install them first: npx playwright install chromium firefox
+# With browsers, it also runs the tests in tests/e2e. Install them first: npx playwright install chromium firefox webkit
 #
 # Compile the editor first: npm ci && npm run build
 #

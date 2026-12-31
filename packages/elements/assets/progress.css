@@ -26,3 +26,15 @@
 .bootcraft-progress .progress {
   box-shadow: inset 0 0 0 1px #767676;
 }
+
+/* High contrast in Windows takes the background away, and the bar with it. */
+@media (forced-colors: active) {
+  .bootcraft-progress .progress {
+    border: 1px solid CanvasText;
+  }
+
+  .bootcraft-progress .progress-bar {
+    background: Highlight;
+    forced-color-adjust: none;
+  }
+}

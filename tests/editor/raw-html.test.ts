@@ -39,6 +39,8 @@ describe('the frame for raw HTML', () => {
     '<link rel="preconnect" href="https://example.com">',
     '<LINK REL="dns-prefetch" HREF="//example.com">',
     '<div><p><link rel=prefetch href="//example.com"></p></div>',
+    '<iframe src="https://example.com/map"></iframe>',
+    '<iframe srcdoc="<p>A</p><iframe src=&quot;https://example.com&quot;></iframe>"></iframe>',
   ])('leaves out what a policy does not cover: %s', (code) => {
     expect(frameOf(code).getAttribute(RAW)).not.toContain('example.com');
   });

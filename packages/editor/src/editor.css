@@ -346,7 +346,7 @@
   font-weight: 600;
 }
 
-/* The whole text is in the tooltip. */
+/* The whole text is in the tooltip, and shown for the keyboard. */
 .bootcraft .bootcraft-description {
   display: -webkit-box;
   overflow: hidden;
@@ -356,6 +356,10 @@
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   line-clamp: 2;
+}
+
+.bootcraft [role='button']:focus-visible .bootcraft-description {
+  display: block;
 }
 
 .bootcraft-tree {
@@ -1072,5 +1076,61 @@ fieldset.bootcraft-setting .bootcraft-label {
 @media (max-width: 900px) {
   .bootcraft-main {
     grid-template-columns: 180px minmax(0, 1fr) 260px;
+  }
+}
+
+/* With a large zoom, the areas stand below each other, and the whole editor scrolls. Next to each other, none of them
+   would have any room left. */
+@media (max-width: 640px), (max-height: 380px) {
+  .bootcraft {
+    overflow: auto;
+  }
+
+  .bootcraft-main {
+    flex: none;
+  }
+
+  .bootcraft-stage {
+    height: max(60vh, 240px);
+  }
+
+  .bootcraft-side {
+    max-height: 100vh;
+  }
+}
+
+@media (max-width: 640px) {
+  .bootcraft-main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bootcraft-side:first-child,
+  .bootcraft-side:last-child {
+    border-inline: 0;
+    border-block: 1px solid var(--bootcraft-line);
+  }
+}
+
+/* High contrast in Windows takes all backgrounds away, so what is selected needs another sign. */
+@media (forced-colors: active) {
+  .bootcraft .bootcraft-tabs button {
+    border-bottom-color: Canvas;
+  }
+
+  .bootcraft .bootcraft-tabs button[aria-selected='true'] {
+    border-bottom-color: Highlight;
+  }
+
+  .bootcraft-tree [aria-selected='true'] > .bootcraft-layer,
+  .bootcraft :is(.bootcraft-bar, .bootcraft-panel) button[aria-pressed='true'],
+  .bootcraft .bootcraft-buttons input:checked + span,
+  .bootcraft :is(.bootcraft-icon-list, .bootcraft-choices) label:has(:checked) {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+
+  .bootcraft-tree [aria-selected='true'] > .bootcraft-layer .bootcraft-toggle::before {
+    border-color: HighlightText;
   }
 }

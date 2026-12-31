@@ -21,6 +21,7 @@
     "@playwright/test": "1.66.1",
     "@types/node": "22.20.8",
     "ajv": "8.21.0",
+    "axe-core": "4.14.1",
     "bootstrap-icons": "1.13.2",
     "esbuild": "0.28.2",
     "eslint": "10.17.0",
