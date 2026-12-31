@@ -28,7 +28,7 @@ Use: `Not started`, `In progress`, `Blocked` or `Done`.
 | 2.4 Interactive elements | Done | 0.13.1 | 31 December 2026 |
 | 2.5 Revisions, saved sections and templates | Done | 0.14.1 | 31 December 2026 |
 | 2.6a Beta: name, updates and security | Done | 0.15.1 | 31 December 2026 |
-| 2.6b Beta: guide, languages and accessibility | In progress | 0.16.0 | |
+| 2.6b Beta: guide and accessibility | In progress | 0.16.0 | |
 | 2.6c Beta: release and test | Not started | | |
 | **Phase 3: Joomla integration** | | | |
 | 3.1 Articles | Not started | | |
@@ -252,19 +252,18 @@ If the project holds copies of `PLAN.md` or `README.md`, replace them with the n
 - An update through Joomla works on the development site, from the real address.
 - The decision about Client ID Metadata Documents is made.
 
-### 2.6b Beta: guide, languages and accessibility
+### 2.6b Beta: guide and accessibility
 
 **Needs:** 2.6a
 
-**Build:** [user guide](docs/guide.md), German and Danish translations, and an accessibility check with a screen reader and in WebKit, the engine of Safari ([decision 0021](docs/decisions/0021-languages-and-accessibility.md)).
+**Build:** [user guide](docs/guide.md) and an accessibility check with a screen reader and in WebKit, the engine of Safari ([decision 0021](docs/decisions/0021-accessibility-and-english-only.md)).
 
-**Decided by the project owner on 31 December 2026:** he reads the German and the Danish texts himself. Tests in WebKit replace the test in Safari, because nobody has a Mac. The release notes must say so.
+**Decided by the project owner on 31 December 2026:** the component is only in English. Tests in WebKit replace the test in Safari, because nobody has a Mac. The release notes must say so.
 
-**Still open:** the project owner has not read the texts yet, and nobody has been found for the [test with a screen reader](docs/user-tests/2.6b-screen-reader.md).
+**Still open:** nobody has been found for the [test with a screen reader](docs/user-tests/2.6b-screen-reader.md).
 
 **Done when:**
 - The guide covers everything that a tester needs, from installing to reporting a problem.
-- No text is missing in German or Danish, a test proves it, and a native speaker has read each.
 - The accessibility check has no open serious problems.
 
 ### 2.6c Beta: release and test
@@ -468,5 +467,5 @@ Add ideas here instead of extending the current milestone.
 - Pages: tell somebody in the editor at once when an administrator has released the page, not only when saving.
 - Library: rename a saved section, replace it with a new version, categories, and save whole pages as templates.
 - Library: let AI apps use saved sections and templates.
-- Page templates in German and Danish. Their names and descriptions are translated, their texts not yet.
+- German and Danish. The translations are ready but not read by anybody, see decision 0021. The texts of page templates would still be missing.
 - Links to other pages that do not depend on Joomla's addresses, for import, export and WordPress (3.3, 5.2).

@@ -47,7 +47,6 @@ This is the overview. See [PLAN.md](PLAN.md) for the detailed milestones and cur
 - [x] Undo and redo
 - [x] Versions of every page, and a warning before somebody overwrites the work of somebody else
 - [x] Saved sections and page templates
-- [x] English, German and Danish
 - [x] Automatic accessibility checks (WCAG 2.2 AA) for pages and the editor
 
 ### 3. Joomla integration

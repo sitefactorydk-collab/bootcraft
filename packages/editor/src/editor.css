@@ -1057,13 +1057,9 @@ fieldset.bootcraft-setting .bootcraft-label {
   border: 1px solid var(--bootcraft-line);
 }
 
-/* So that "Save" stays in the first line on most screens, also in German. */
-@media (max-width: 1650px) {
-  .bootcraft-bar select {
-    max-width: 150px;
-  }
-
-  .bootcraft-bar :is(h1, .bootcraft-devices span) {
+/* So that "Save" stays in the first line on most screens. */
+@media (max-width: 1500px) {
+  .bootcraft-bar h1 {
     position: absolute;
     width: 1px;
     height: 1px;

@@ -1,6 +1,6 @@
 # User guide
 
-This guide is for everybody who tries the beta of Bootcraft: from installing it to reporting a problem. The names of buttons are the English ones. The editor is also in German and Danish.
+This guide is for everybody who tries the beta of Bootcraft: from installing it to reporting a problem.
 
 - [Before you begin](#before-you-begin)
 - [Install, update and uninstall](#install-update-and-uninstall)
@@ -16,7 +16,6 @@ This guide is for everybody who tries the beta of Bootcraft: from installing it 
 - [Several people](#several-people)
 - [Pages that everybody can use](#pages-that-everybody-can-use)
 - [Options and permissions](#options-and-permissions)
-- [Languages](#languages)
 - [AI apps, custom elements and add-ons](#ai-apps-custom-elements-and-add-ons)
 - [What the beta cannot do yet](#what-the-beta-cannot-do-yet)
 - [If something does not work](#if-something-does-not-work)
@@ -205,14 +204,6 @@ Joomla's usual permissions apply: Create, Delete, Edit, Edit State and Edit Own.
 
 At first, only Super Users have these six. **Use Raw HTML**, **Approve Elements** and **Use Custom Code** are for people whom you trust completely.
 
-## Languages
-
-The administration and the editor are in English, German and Danish. They follow the language that you choose when you log in, or in your user profile. German and Danish must be installed in Joomla first, under **System > Install > Languages**.
-
-If you find a wrong or strange word, please [report it](#report-a-problem) like any other problem.
-
-A page can belong to one language, in its settings. Linking translated pages with each other does not work yet.
-
 ## AI apps, custom elements and add-ons
 
 You need none of this to build pages.
@@ -256,6 +247,8 @@ The [FAQ](../examples/joomla/plg_bootcraft_examplefaq) is an example. `composer 
 
 - Pages stand alone. Using the editor in Joomla articles, modules or custom fields comes later, and so do a header and footer, forms, popups and dynamic content.
 - Pages cannot be exported or imported, or moved to another website.
+- The administration and the editor are only in English. Your pages can be in any language.
+- A page can belong to one language, in its settings, but translated pages cannot be linked with each other.
 - Joomla's search does not find the text of pages.
 - Content plugins, such as `{loadposition}`, do not work on pages.
 - Pictures for a gallery must be chosen one by one.

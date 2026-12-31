@@ -1115,7 +1115,7 @@ class Shell implements PageEditor {
       { class: 'bootcraft-bar' },
       h('h1', {}, translate('editor')),
       h('div', { class: 'bootcraft-history' }, this.undoButton, this.redoButton),
-      h('label', { class: 'bootcraft-devices' }, h('span', {}, translate('device')), this.deviceSelect),
+      h('label', { class: 'bootcraft-devices' }, translate('device'), this.deviceSelect),
       this.status,
       host.versions === undefined ? null : button(translate('versions'), () => void this.showVersions()),
       host.saveDesign === undefined ? null : button(translate('colorsAndFonts'), () => void this.changeDesign()),

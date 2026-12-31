@@ -1,17 +1,14 @@
-# 21. Languages and accessibility checks
+# 21. Accessibility checks, and English only
 
 - **Date:** 31 December 2026
 - **Status:** accepted
 
-## Languages
+## English only
 
-- German uses "Sie", as Joomla's own German texts do. Danish uses "du".
-- The texts of our elements stay English in `packages/elements`, because `packages/` knows no CMS. The German and Danish ones are in the language files of the component. `ElementText::key()` makes the key from the place in the definition. The same English word can so be translated in two ways: "Start" is a direction for a text, and a button for a carousel.
-- `tests/Build/TranslationTest.php` asks the editor for every text that it wants, and fails if one is missing, no longer used, or has other placeholders. **A new text must be translated at once.**
-- There is no English file for the texts of elements. It would be a second copy.
-- `tests/joomla/languages.php` adds both languages to a test site. Joomla's own texts stay English there, because its language packages come from other servers.
+The project owner has decided on 31 December 2026 that the component is only in English. The plan asked for German and Danish, too.
 
-**Not translated:** words that elements bring for visitors, such as "Load video", and the example texts of page templates. They become part of the page, so they need another solution. Both are under "Later ideas".
+- Everything stays ready for translations: no text is in the code, and a language file can translate the texts of elements with keys that start with `COM_BOOTCRAFT_ELEMENT_`. So users can translate Bootcraft with Joomla's language overrides.
+- Complete translations into both languages were made, but nobody has read them. They are in the Git history, in commit `6f018c3`, together with a test that no text is missing.
 
 ## Accessibility
 

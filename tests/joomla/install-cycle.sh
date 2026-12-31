@@ -223,7 +223,6 @@ if [ $# -gt 0 ]; then
     echo "Browsers: $*"
     joomla extension:install --path="$FAQ_ZIP" >"$WORK/out" || { cat "$WORK/out" >&2; fail 'the FAQ installs'; }
     cp "$REPO"/tests/fixtures/media/* "$SITE/images/"
-    php "$REPO/tests/joomla/languages.php" "$SITE"
     # On the first login, Joomla's welcome tour leaves the page that was opened.
     sql 'UPDATE t_guidedtours SET autostart = 0'
     # This plugin contacts Joomla's servers, and reports an error if the browser moves on before the answer.

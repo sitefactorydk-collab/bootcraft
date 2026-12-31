@@ -21,7 +21,6 @@ use Joomla\CMS\Uri\Uri;
 use Sitefactory\Bootcraft\Administrator\AddOn\AddOns;
 use Sitefactory\Bootcraft\Administrator\Controller\PageController;
 use Sitefactory\Bootcraft\Administrator\Extension\BootcraftComponent;
-use Sitefactory\Bootcraft\Administrator\Helper\ElementText;
 use Sitefactory\Bootcraft\Administrator\Model\DesignModel;
 use Sitefactory\Bootcraft\Administrator\Model\LibraryModel;
 use Sitefactory\Bootcraft\Administrator\Model\PageModel;
@@ -157,11 +156,16 @@ class HtmlView extends BaseHtmlView
         }
     }
 
-    private static function translate(string $path, string $english): string
+    /**
+     * Titles in element definitions are English. A language file can translate them: "heading.settings.level.title"
+     * becomes COM_BOOTCRAFT_ELEMENT_HEADING_SETTINGS_LEVEL_TITLE.
+     */
+    private static function translate(string $key, string $english): string
     {
-        $key = ElementText::key($path);
+        $words = preg_replace(['/(?<=[a-z0-9])(?=[A-Z])/', '/[^A-Za-z0-9]+/'], '_', $key);
+        $name  = 'COM_BOOTCRAFT_ELEMENT_' . strtoupper((string) $words);
 
-        return Factory::getApplication()->getLanguage()->hasKey($key) ? Text::_($key) : $english;
+        return Factory::getApplication()->getLanguage()->hasKey($name) ? Text::_($name) : $english;
     }
 
     private function getPublicUrl(): ?string
