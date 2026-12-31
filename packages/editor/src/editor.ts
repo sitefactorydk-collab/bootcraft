@@ -337,12 +337,11 @@ class Shell implements PageEditor {
     this.editor.refresh();
   }
 
-  private formatDate(date: string): string {
+  /** With seconds, two versions of the same minute can be told apart. */
+  private formatDate(date: string, timeStyle: 'short' | 'medium' = 'short'): string {
     const { lang } = document.documentElement;
 
-    return new Intl.DateTimeFormat(lang || undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(
-      new Date(date),
-    );
+    return new Intl.DateTimeFormat(lang || undefined, { dateStyle: 'medium', timeStyle }).format(new Date(date));
   }
 
   private async showVersions(): Promise<void> {
@@ -362,7 +361,9 @@ class Shell implements PageEditor {
         return {
           help: translate(isOn ? (all.length === 0 ? 'noVersions' : 'versionsHelp') : 'versionsOff'),
           entries: all.map(({ id, date, by, isCurrent }) => ({
-            title: isCurrent ? translate('currentVersion', this.formatDate(date)) : this.formatDate(date),
+            title: isCurrent
+              ? translate('currentVersion', this.formatDate(date, 'medium'))
+              : this.formatDate(date, 'medium'),
             details: by || translate('somebody'),
             read: () => versions.read(id),
           })),

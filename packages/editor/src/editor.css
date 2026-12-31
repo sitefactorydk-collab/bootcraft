@@ -488,6 +488,7 @@
 
 .sfpb-choices input {
   flex: none;
+  align-self: flex-start;
   margin: 3px 0 0;
   accent-color: var(--sfpb-accent);
 }
