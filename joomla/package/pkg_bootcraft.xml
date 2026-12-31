@@ -6,7 +6,7 @@
     <creationDate>2026-12</creationDate>
     <copyright>(C) 2026 Sitefactory</copyright>
     <license>GNU General Public License version 2 or later; see LICENSE</license>
-    <authorUrl>https://github.com/sitefactorydk-collab/sf-page-builder</authorUrl>
+    <authorUrl>https://github.com/sitefactorydk-collab/bootcraft</authorUrl>
     <version>{{VERSION}}</version>
     <description>PKG_BOOTCRAFT_XML_DESCRIPTION</description>
     <blockChildUninstall>true</blockChildUninstall>

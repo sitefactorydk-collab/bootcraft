@@ -9,7 +9,7 @@ Technical names: component `com_bootcraft`, table prefix `#__bootcraft_`, PHP na
 1. **Now:** a Joomla component that becomes a complete alternative to SP Page Builder.
 2. **Later:** a WordPress plugin that becomes a complete alternative to Elementor, using the same editor, page format and renderer.
 
-Repository: https://github.com/sitefactorydk-collab/sf-page-builder (branch `main`)
+Repository: https://github.com/sitefactorydk-collab/bootcraft (branch `main`)
 
 Work on Joomla only until I say the WordPress phase has started. Still, never make a choice that ties shared code to Joomla.
 

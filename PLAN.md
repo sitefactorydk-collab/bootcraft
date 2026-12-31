@@ -2,7 +2,7 @@
 
 The plan has five phases, split into milestones. **Each milestone is worked on in its own chat.** The Git repository and this file carry the work from one chat to the next.
 
-- **Repository:** https://github.com/sitefactorydk-collab/sf-page-builder
+- **Repository:** https://github.com/sitefactorydk-collab/bootcraft
 - **Current milestone:** 2.6a
 
 ## Status
@@ -27,7 +27,7 @@ Use: `Not started`, `In progress`, `Blocked` or `Done`.
 | 2.3b Other content elements | Done | 0.12.0 | 30 December 2026 |
 | 2.4 Interactive elements | Done | 0.13.1 | 31 December 2026 |
 | 2.5 Revisions, saved sections and templates | Done | 0.14.1 | 31 December 2026 |
-| 2.6a Beta: name, updates and security | In progress | | |
+| 2.6a Beta: name, updates and security | In progress | 0.15.1 | |
 | 2.6b Beta: guide, languages and accessibility | Not started | | |
 | 2.6c Beta: release and test | Not started | | |
 | **Phase 3: Joomla integration** | | | |
@@ -430,7 +430,7 @@ Add ideas here instead of extending the current milestone.
 - Browser tests in WebKit (Safari).
 - Keep bold and italic when pasting from Google Docs, which marks them with styles instead of tags.
 - Clean up what Firefox leaves behind in the text editor: spaces that do not break the line, and empty lines after pasting.
-- AI access: register apps with Client ID Metadata Documents, the successor of today's way. Proposed: before 1.0, see decision 0009.
+- AI access: register apps with Client ID Metadata Documents, the successor of today's way. Decided: before 1.0, and by June 2027, see decision 0009.
 - Before 1.0: a security review by an independent person, and a test with people outside the project. The beta has neither.
 - Custom elements: an editor for them in the administration, and earlier versions.
 - Definitions: say which setting names an entry of a list. Now it is always the first text, such as the year in a timeline.
