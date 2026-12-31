@@ -34,6 +34,7 @@ Use: `Not started`, `In progress`, `Blocked` or `Done`.
 | 3.3 Multilingual sites, import and export | Not started | | |
 | 3.4 Stable release 1.0 | Not started | | |
 | **Phase 4: Advanced features** | | | |
+| 4.0 Header and footer | Not started | | |
 | 4.1 Dynamic content | Not started | | |
 | 4.2 Loops and detail pages | Not started | | |
 | 4.3 Form builder | Not started | | |
@@ -283,6 +284,28 @@ If the project holds copies of `PLAN.md` or `README.md`, replace them with the n
 
 **Purpose:** match what people pay for in SP Page Builder Pro.
 
+### 4.0 Header and footer
+
+**Needs:** 3.2
+
+**Why:** with a header and footer from the same editor, the page builder can make a whole website, as Elementor Pro does.
+
+**Build:**
+- A screen "Header and footer": design them in the editor, and choose where each one appears: everywhere, or on certain menu items or in certain languages.
+- The module positions `sfpb-header` and `sfpb-footer`, which a template includes with `<jdoc:include type="modules" name="sfpb-header" style="none" />`. Existing positions of other templates can be used, too. A plugin fills the position, so nobody has to create a module.
+- New elements: menu with a version for small screens, logo, search, language switcher and login. Menus come through an interface, so that WordPress can use the element in 5.3.
+- A header that stays at the top while scrolling, and a real page as the background in the editor.
+- Optional: a very simple template of our own.
+
+**Not** new types of `jdoc:include`: Joomla has no official way to add them, and stops with an error if a type is missing. It also makes the style sheets and scripts before such a tag, but after modules.
+
+**Done when:**
+- A header with a menu and a footer can be designed without code, and appear on the chosen pages in Cassiopeia and in a simple template.
+- The menu works by keyboard, with a screen reader and on small screens.
+- If the page builder is switched off, the website still works, only without this header and footer.
+
+**First step:** test in Joomla 5.4 and 6 whether a plugin can fill a position without a module in the database.
+
 ### 4.1 Dynamic content
 
 **Build:** connect element settings to articles, custom fields, users and site data, plus custom content collections.
@@ -341,7 +364,9 @@ If the project holds copies of `PLAN.md` or `README.md`, replace them with the n
 
 ### 5.3 Theme builder
 
-**Build:** headers, footers, single and archive templates, with rules for where they apply.
+**Needs:** 4.0
+
+**Build:** headers and footers with the elements of 4.0, single and archive templates, with rules for where they apply.
 
 **Done when:** it works with both block themes and classic themes.
 

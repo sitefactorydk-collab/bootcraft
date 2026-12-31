@@ -56,6 +56,7 @@ This is the overview. See [PLAN.md](PLAN.md) for the detailed milestones and cur
 - [ ] Template import and export
 
 ### 4. Advanced features
+- [ ] Header and footer made in the editor
 - [ ] Dynamic content and loops
 - [ ] Form builder
 - [ ] Popups
