@@ -41,4 +41,40 @@ final class LanguageFileTest extends TestCase
         self::assertSame(array_unique($keys), $keys);
         self::assertCount(count($keys), parse_ini_file(LANGUAGE_FILE, false, INI_SCANNER_RAW) ?: []);
     }
+
+    /**
+     * The script that translators and AI agents check their work with.
+     */
+    public function testTheCheckForTranslationsFindsMistakes(): void
+    {
+        [$code, $output] = self::check(LANGUAGE_FILE);
+        self::assertSame(0, $code, $output);
+        self::assertStringContainsString(' 0 problems', $output);
+
+        $file = (string) tempnam(sys_get_temp_dir(), 'bootcraft');
+        file_put_contents($file, strtr((string) file_get_contents(LANGUAGE_FILE), [
+            'COM_BOOTCRAFT_EDITOR_SAVE="Save"'       => 'COM_BOOTCRAFT_EDITOR_SAVE="Say "yes""',
+            'COM_BOOTCRAFT_EDITOR_ADD_ELEMENT="Add %s"' => 'COM_BOOTCRAFT_EDITOR_ADD_ELEMENT="Add"',
+            'COM_BOOTCRAFT_EDITOR_CUT='              => 'COM_BOOTCRAFT_EDITOR_KUT=',
+        ]));
+        [$code, $output] = self::check($file);
+        unlink($file);
+
+        self::assertSame(1, $code);
+        self::assertStringContainsString('cannot be read: COM_BOOTCRAFT_EDITOR_SAVE=', $output);
+        self::assertStringContainsString('EDITOR_ADD_ELEMENT needs exactly these placeholders: %s', $output);
+        self::assertStringContainsString('unknown constant: COM_BOOTCRAFT_EDITOR_KUT', $output);
+        self::assertStringContainsString('missing: COM_BOOTCRAFT_EDITOR_CUT=', $output);
+    }
+
+    /**
+     * @return array{int, string}
+     */
+    private static function check(string $file): array
+    {
+        $script = dirname(__DIR__, 2) . '/build/check-translation.php';
+        exec(implode(' ', array_map('escapeshellarg', [PHP_BINARY, $script, $file])), $output, $code);
+
+        return [$code, implode("\n", $output)];
+    }
 }
