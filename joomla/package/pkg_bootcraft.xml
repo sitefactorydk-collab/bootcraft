@@ -17,6 +17,8 @@
     </files>
     <languages folder="language">
         <language tag="en-GB">en-GB/pkg_bootcraft.sys.ini</language>
+        <language tag="da-DK">da-DK/pkg_bootcraft.sys.ini</language>
+        <language tag="de-DE">de-DE/pkg_bootcraft.sys.ini</language>
     </languages>
     <!-- The build script fills this in if project.json has an update server. -->
     {{UPDATE_SERVERS}}

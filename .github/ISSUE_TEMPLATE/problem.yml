@@ -1,0 +1,57 @@
+name: Problem
+description: Something does not work, or a text is wrong or hard to understand.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Security problems do not belong here.** Write to security@sitefactory.dk instead.
+        This page is public. Please leave out passwords, names and anything private, also in pictures.
+  - type: textarea
+    id: steps
+    attributes:
+      label: What did you do?
+      description: Step by step, so that somebody else can do the same.
+      placeholder: |
+        1. I added a carousel to an empty page.
+        2. I pressed ...
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What did you expect, and what happened instead?
+      description: A picture often helps. Drop it here.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version of Bootcraft
+      description: You find it under System > Manage > Extensions.
+    validations:
+      required: true
+  - type: input
+    id: joomla
+    attributes:
+      label: Versions of Joomla and PHP
+      description: You find them under System > System Information.
+      placeholder: Joomla 6.2.2, PHP 8.4
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+      description: Also name a screen reader or another aid, if you use one.
+      placeholder: Firefox on Windows
+  - type: input
+    id: template
+    attributes:
+      label: Template, and extensions that change pages
+      placeholder: Cassiopeia
+  - type: textarea
+    id: console
+    attributes:
+      label: Messages of the browser
+      description: Only if the editor does not work. Press F12, open "Console", repeat what you did, and copy the red lines.
+      render: text

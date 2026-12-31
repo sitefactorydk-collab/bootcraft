@@ -61,6 +61,7 @@ export function iconControl(
       const picture = iconSvg(document, name, schema);
 
       return {
+        input,
         element: h('label', { title, class: picture === null ? 'bootcraft-icon-none' : '' }, input, picture ?? title),
         words: `${title} ${words}`.toLowerCase(),
       };
@@ -79,9 +80,12 @@ export function iconControl(
         const wanted = search.value.trim().toLowerCase().split(/\s+/);
         let found = 0;
 
-        for (const { element, words } of options) {
+        for (const { input, element, words } of options) {
           element.hidden = !wanted.every((word) => words.includes(word));
           found += element.hidden ? 0 : 1;
+          // In Safari, the Tab key goes only to the chosen one of a group. If that is hidden, it would reach none.
+          input.name = element.hidden ? '' : group;
+          input.checked = input.value === current;
         }
 
         result.textContent = search.value.trim() === '' ? '' : translate('elementsFound', String(found));

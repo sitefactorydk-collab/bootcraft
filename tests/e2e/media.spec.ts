@@ -213,7 +213,7 @@ test('a gallery is made in the editor and enlarged with the keyboard', async ({ 
   await expect(large).toHaveCount(0);
 });
 
-test('a video from the website plays, and has captions', async ({ administration, page }) => {
+test('a video from the website plays, and has captions', async ({ administration, browserName, page }) => {
   const editor = await administration.createPage(title);
   await editor.item('Video').click();
   await editor.panel.getByLabel('Address of the file').first().fill('images/film.webm');
@@ -226,6 +226,12 @@ test('a video from the website plays, and has captions', async ({ administration
   await expect(video).toHaveAttribute('aria-label', 'A box');
   await expect(video).toHaveJSProperty('videoWidth', 160);
   await expect(video).toHaveJSProperty('paused', true);
+
+  // In Safari, the settings of the device decide whether captions are on. Visitors can choose them in the video.
+  if (browserName === 'webkit') {
+    await video.evaluate((element: HTMLVideoElement) => ((element.textTracks[0] as TextTrack).mode = 'showing'));
+  }
+
   expect(await video.evaluate((element: HTMLVideoElement) => element.textTracks[0]?.mode)).toBe('showing');
   await video.evaluate((element: HTMLVideoElement) => element.play());
   await expect(video).toHaveJSProperty('ended', true);

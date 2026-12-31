@@ -1,0 +1,299 @@
+# User guide
+
+This guide is for everybody who tries the beta of Bootcraft: from installing it to reporting a problem. The names of buttons are the English ones. The editor is also in German and Danish.
+
+- [Before you begin](#before-you-begin)
+- [Install, update and uninstall](#install-update-and-uninstall)
+- [Your first page](#your-first-page)
+- [The editor](#the-editor)
+- [Elements](#elements)
+- [Styles, colours and fonts](#styles-colours-and-fonts)
+- [Images and videos](#images-and-videos)
+- [Accordion, tabs, carousel and modal](#accordion-tabs-carousel-and-modal)
+- [Raw HTML](#raw-html)
+- [Saved sections and page templates](#saved-sections-and-page-templates)
+- [Versions](#versions)
+- [Several people](#several-people)
+- [Pages that everybody can use](#pages-that-everybody-can-use)
+- [Options and permissions](#options-and-permissions)
+- [Languages](#languages)
+- [AI apps, custom elements and add-ons](#ai-apps-custom-elements-and-add-ons)
+- [What the beta cannot do yet](#what-the-beta-cannot-do-yet)
+- [If something does not work](#if-something-does-not-work)
+- [Report a problem](#report-a-problem)
+
+## Before you begin
+
+**Use the beta on test websites only.** Its security was checked by the makers, not by anybody independent, and pages made with it are not promised to survive every change before version 1.0.
+
+You need:
+
+- Joomla 5.4 or 6, with PHP 8.1 or later. Joomla 6 itself needs PHP 8.3.
+- The user rights of a Super User, to install it.
+- A recent backup of the website, if there is anything on it that you want to keep.
+- A computer with a current version of Chrome, Edge, Firefox or Safari. Pages work on every device, but the editor is made for a large screen.
+
+## Install, update and uninstall
+
+**Install:**
+
+1. Download the ZIP. Its address is in the announcement of the version. Do not unpack it.
+2. Open **System > Install > Extensions > Upload Package File**, and drop the ZIP there.
+3. Open **Components > Bootcraft**. An empty list of pages means that everything is ready.
+
+**Update:** Joomla finds new versions itself and shows them under **System > Update > Extensions**. If a new version is not there yet, press **Check For Updates**. Make a backup first. Your pages stay as they are.
+
+An older version cannot be installed over a newer one. To go back, restore the backup.
+
+**Uninstall:** Open **System > Manage > Extensions**, search for Bootcraft, and uninstall the entry of the type **Package**. **This also deletes all pages with their versions, saved sections and custom elements.** Menu items that show these pages stay, and must be deleted by hand.
+
+## Your first page
+
+1. Open **Components > Bootcraft** and press **New**. Enter a title, then choose **Edit page content**. This saves the page and opens the editor.
+2. Choose **Start with a template**, or drag elements from the left onto the page. You can also just press an element.
+3. Select something on the page. Its settings are on the right. Double-click a text to write directly on the page.
+4. Press **Save**. **View page** at the top shows the page as visitors see it.
+5. Press **Close**. To make the page part of your website, open **Menus > Main Menu > New**. As **Menu Item Type**, choose **Bootcraft > Page**, and then select your page.
+
+A new page is published at once, but nobody finds it before there is a link or a menu item. To work on it in peace, set its **Status** to **Unpublished**.
+
+In the list of pages, the title opens the settings: address (alias), status, access level, language, dates for publishing, and the description for search engines. **Edit content** below the title opens the editor directly.
+
+To delete a page, move it to the trash first. Then open **Filter Options**, set the status to **Trashed**, select the page and choose **Delete**. This cannot be undone.
+
+## The editor
+
+| Area | What it does |
+|---|---|
+| Top | Undo and redo, preview size, versions, colours and fonts, view page, page settings, close and save |
+| Left, **Elements** | Everything that you can add, with a search |
+| Left, **Layers** | Everything on the page as a tree. Drag to move something, or find what is hidden |
+| Middle | The page. What you see is what visitors get, except that scripts do not run |
+| Right, **Settings** and **Style** | Whatever belongs to the selected element |
+
+**How a page is built:** a page is a list of sections. A section goes across the whole page and has a background of its own. Inside are elements, or a row with columns to put things next to each other. If you drop an element on an empty page, it gets its section by itself.
+
+**Columns:** the grid is 12 units wide. Two columns with 6 units each stand next to each other. Each column has its own **Width** for larger screens, so the same columns can be below each other on a phone and next to each other on a computer.
+
+**Preview size** at the top shows the page as on a phone, a tablet or a computer. It changes only what you see.
+
+### Copying, closing and the keyboard
+
+Copied elements can also be pasted into other pages of the same website. If you close the editor with changes that are not saved, it asks what to do with them.
+
+Everything also works with the keyboard. **Keyboard shortcuts** at the top lists the keys. The most important ones:
+
+| Keys | |
+|---|---|
+| Ctrl+Z, Ctrl+Shift+Z | Undo, redo |
+| Ctrl+C, Ctrl+X, Ctrl+V, Ctrl+D | Copy, cut, paste, duplicate the selected element |
+| Alt+Up, Alt+Down | Move it |
+| Esc | Select the element around it |
+| F2 | Write in it |
+| F6 | Go to the next area of the editor |
+| Ctrl+S | Save |
+
+On a Mac, use ⌘ instead of Ctrl.
+
+If you use a large zoom, the areas of the editor stand below each other instead of next to each other.
+
+## Elements
+
+| Element | For |
+|---|---|
+| Section, Row, Column | The layout of the page |
+| Heading, Text, Quote | Texts. Double-click to write on the page |
+| List | Short points with an icon, a bullet or a number. Write them on the right |
+| Button, Button group | Links that should stand out |
+| Image, Gallery, Video, Icon | Pictures and films, see [Images and videos](#images-and-videos) |
+| Card | A box with an image, a title, a text and a button |
+| Alert, Badge | Something that visitors should notice |
+| Table | Prices, opening hours and other data. You can paste cells from a spreadsheet |
+| Divider, Spacer | A line or some space between two parts |
+| Accordion, Tabs, Carousel, Modal | Content that opens or changes, see [below](#accordion-tabs-carousel-and-modal) |
+| Progress bar, Counter | Numbers |
+| Raw HTML | Your own code, see [Raw HTML](#raw-html) |
+
+Every setting explains itself in a short text below it. An element without content says so in the preview, and visitors do not see it.
+
+Some elements bring their own words for visitors, for example "Load video" or "Next slide". They are always English at first. **If your page is in another language, change them in the settings of the element.**
+
+## Styles, colours and fonts
+
+Select an element and open **Style** on the right: spacing, text, background, border, shadow and visibility. Values for **All screens** apply everywhere. For larger screens, choose a **Screen size** first. The preview then changes to that size.
+
+**Colours and fonts** at the top holds the global colours and fonts of the website. Add for example a colour "Brand", and choose it for texts and backgrounds. If you change it later, it changes on every page at once, also on published ones. This needs the permission **Edit Colours and Fonts**. At first, only Super Users have it.
+
+If you hide an element on some screens, it is also hidden in the preview. You find it under **Layers**.
+
+## Images and videos
+
+**Image**, **Gallery** and **Video** are in the list of elements. **Choose image** opens Joomla's media manager. Users who may not open it can type the address of a file instead. Always fill in the **Alternative text**, unless the image is only decoration.
+
+Every element can also have a background image, under **Style > Background**.
+
+Videos can be files of the website, or on YouTube or Vimeo. Paste the address of the video, and visitors see a notice first. **Nothing is loaded from YouTube or Vimeo until they press the button**, and the answer is not stored. Mention these providers in your privacy policy.
+
+Joomla does not accept captions (`.vtt`) by itself. To upload them, open **Content > Media > Options**, and add `vtt` to **Allowed Extensions** and **Legal Document Extensions**, and `text/vtt` to **Legal MIME Types**. If your website sends a Content Security Policy, it must allow frames from `www.youtube-nocookie.com` and `player.vimeo.com`.
+
+## Accordion, tabs, carousel and modal
+
+Add **Accordion**, **Tabs** or **Carousel**, and you get two items to begin with. Select one of them to put other elements inside. **Accordion item**, **Tab** and **Slide** in the list of elements add more.
+
+In the preview, press a tab, a dot of the carousel, a title of the accordion or the button of a modal to see and change what is inside. **Layers** shows everything at once. What you open there is not saved: visitors always begin with the first tab and the first slide, and an accordion item is only open if you switch on **Open at the beginning**.
+
+Slides only move by themselves if you switch it on, and visitors can stop them. These elements use the Bootstrap scripts that come with Joomla. If your template loads its own copy of Bootstrap's scripts as well, accordions may not close any more. Ask its maker to use Joomla's copy.
+
+## Raw HTML
+
+**Raw HTML** puts your own code on a page, for example a map or a form of another provider. It can hold scripts, which can do everything that the person looking at the page can do. So it needs the permission **Use Raw HTML**, and at first only Super Users have it. Users without it can edit the rest of such a page, and move or delete the raw HTML, but not change or copy it.
+
+**Ask visitors first** is on by default: visitors see a notice, and nothing of the code is used until they agree. Switch it off if the code loads nothing from other websites. In the editor, scripts never run, and nothing is loaded from other websites, so look at the page itself to see the result. More: [decision 0015](decisions/0015-raw-html-and-other-content-elements.md).
+
+## Saved sections and page templates
+
+**Saved sections and templates** above the list of elements opens the library. On an empty page, there is also **Start with a template**. Six templates come with the page builder: home page, about us, services, contact, event, and questions and answers.
+
+To save a section of your own, select it and choose **Save to library**. Everybody who works on pages can then add it. What you add is a copy: later changes do not reach other pages. Saving a section needs the permission **Create**. You can delete your own sections, and with the permission **Delete** also those of others.
+
+The example texts of the templates are only in English so far.
+
+## Versions
+
+Every time you save the content of a page, it is kept as a version. **Versions** at the top of the editor lists them with a preview. **Restore this version** puts one into the editor. Visitors see it when you save, and **Undo** takes it back. A version holds the content of the page, not its title, address or status.
+
+Under **Options > Versions**, you can switch versions off and choose how many are kept. By default, it is 50 for each page. If you delete a page, its versions are deleted, too.
+
+## Several people
+
+While somebody works on a page, nobody else can open it. The list of pages shows a lock and the name. If somebody has left a page open by mistake, a user who may check in items of others can press the lock.
+
+If the page has been saved in another window or by somebody else in the meantime, the editor does not save over it. It tells you who it was, and you decide: keep editing, look at the other version, or replace it. The settings of a page do the same.
+
+## Pages that everybody can use
+
+Bootcraft makes HTML that works with the keyboard and with screen readers. Some things only you can do:
+
+- **Headings:** one heading 1 for the title of the page, heading 2 for its parts, heading 3 for parts within those. Do not skip a level because you like the size. The size is under **Style > Text**.
+- **Images:** write in the **Alternative text** what the image shows. Leave it empty only if the image is decoration.
+- **Links and buttons:** say where they go. "See the menu" is better than "Click here".
+- **Colours:** texts need enough contrast to what is behind them, at least 4.5 to 1. The editor does not warn you yet. Be careful with texts on images.
+- **Videos:** add captions if somebody speaks.
+- **Carousels:** put nothing important on the later slides, and do not let them move by themselves without a reason.
+
+## Options and permissions
+
+**Components > Bootcraft > Options** has these settings:
+
+| Tab | Setting | At first |
+|---|---|---|
+| Display | **Load Bootstrap CSS.** Pages need the CSS of Bootstrap 5. **Automatic** loads it only if your template does not have it. Choose **Never** if it is loaded twice, and **Always** if pages have no design | Automatic |
+| Versions | Whether versions are kept, and how many for each page | On, 50 |
+| AI access | **Allow AI Apps to Connect** | Off |
+| Permissions | What every group of users may do | See below |
+
+Joomla's usual permissions apply: Create, Delete, Edit, Edit State and Edit Own. To open Bootcraft at all, a group needs **Access Administration Interface**. These are its own ones:
+
+| Permission | Allows |
+|---|---|
+| Edit Colours and Fonts | Changing the global colours and fonts of the website |
+| Use Raw HTML | Adding and changing raw HTML, which can hold scripts |
+| Connect AI Apps | Connecting an AI app that acts for the user |
+| Create Elements | Making and importing custom elements as drafts |
+| Approve Elements | Approving and deleting custom elements |
+| Use Custom Code | Saving and approving elements with JavaScript |
+
+At first, only Super Users have these six. **Use Raw HTML**, **Approve Elements** and **Use Custom Code** are for people whom you trust completely.
+
+## Languages
+
+The administration and the editor are in English, German and Danish. They follow the language that you choose when you log in, or in your user profile. German and Danish must be installed in Joomla first, under **System > Install > Languages**.
+
+If you find a wrong or strange word, please [report it](#report-a-problem) like any other problem.
+
+A page can belong to one language, in its settings. Linking translated pages with each other does not work yet.
+
+## AI apps, custom elements and add-ons
+
+You need none of this to build pages.
+
+### Connect an AI app
+
+AI access is off by default. It needs https.
+
+1. Under **Components > Bootcraft > Options > AI access**, switch on **Allow AI Apps to Connect**. Other users than Super Users also need the permission **Connect AI Apps**.
+2. Open **Components > Bootcraft > AI access** and copy the address.
+3. In your AI app, add a connector (also called MCP server) with this address. In Claude, this is a custom connector.
+4. The app opens your site. Log in if asked, check who is asking, and choose what the app may do: only read, create and change unpublished pages, or also publish.
+
+The app has your permissions and never more. It cannot delete pages. If you tick **Also make new elements**, it can make elements as well, see below. **Also use raw HTML** lets it put scripts on pages, so leave it off unless you need it. You can withdraw its access on the same screen at any time. How it works, and what the risks are: [decision 0009](decisions/0009-ai-access.md).
+
+If an app cannot connect, check that the plugin **Web Services - Bootcraft** is enabled, and that nothing in front of the site blocks `/api/index.php/v1/bootcraft/`.
+
+### Custom elements
+
+If no element does what you need, an AI app can make one. Tell it what you want, for example "a price list with highlighted entries".
+
+1. Connect the app with **Also make new elements** ticked. An app that is connected already must be connected again.
+2. The app makes a draft and gives you its address. You also find it under **Components > Bootcraft > Custom elements**.
+3. Look at the preview, and choose **Approve**. The element is now in the editor, and the app can use it on pages.
+
+If the app changes the element later, pages keep the approved version until you approve the change.
+
+On the same screen, you can export an element as a file, and import it on another website. If you delete an element, pages keep its content but do not show it.
+
+Three permissions belong to this: **Create Elements**, **Approve Elements**, and **Use Custom Code** for elements with JavaScript. At first, only Super Users have them. What elements can contain, and what the risks are: [decision 0011](decisions/0011-custom-elements.md).
+
+### Add-ons
+
+An add-on brings more elements. Install its ZIP under **System > Install > Extensions**, and enable it under **System > Manage > Plugins** if it does not do that itself. If an add-on has a mistake, the page list says so.
+
+If you disable or uninstall an add-on, pages keep its content. Visitors see it again when the add-on is back.
+
+The [FAQ](../examples/joomla/plg_bootcraft_examplefaq) is an example. `composer build` makes its ZIP, too. To make your own, see [docs/add-ons.md](add-ons.md).
+
+## What the beta cannot do yet
+
+- Pages stand alone. Using the editor in Joomla articles, modules or custom fields comes later, and so do a header and footer, forms, popups and dynamic content.
+- Pages cannot be exported or imported, or moved to another website.
+- Joomla's search does not find the text of pages.
+- Content plugins, such as `{loadposition}`, do not work on pages.
+- Pictures for a gallery must be chosen one by one.
+- Texts in lists, tabs and accordion titles can only be written on the right, not on the page.
+- In the preview, links can have another colour than on the page.
+- A carousel inside a carousel, and a modal inside a modal, do not work.
+- The editor is not made for phones.
+
+The plan is in [PLAN.md](../PLAN.md).
+
+## If something does not work
+
+| What you see | What to do |
+|---|---|
+| The page has no design, and columns are below each other everywhere | Set **Options > Display > Load Bootstrap CSS** to **Always** |
+| The whole website looks different while a Bootcraft page is open | Your template has its own Bootstrap. Set the same option to **Never** |
+| A change is not visible to visitors | Did you press **Save**? Is the page published? Then clear the cache under **System > Clear Cache**, and reload the page with Ctrl+F5 |
+| "Not saved" in the editor | Do not close the window. If you were logged out, log in again in another tab, and save again |
+| A page has a lock in the list | Somebody has it open, see [Several people](#several-people) |
+| An accordion or modal does not open | Another copy of Bootstrap's scripts is loaded, see [above](#accordion-tabs-carousel-and-modal) |
+| A video or map shows only a notice | That is intended. Visitors must agree first |
+| **View page** is missing at the top | The page is not published |
+| A page made worse by mistake | **Undo**, or restore an earlier one under **Versions** |
+| The editor stays empty | Reload it. If it stays empty, please report it with the messages of the browser, as described below |
+
+## Report a problem
+
+**Security problems** belong in an email to **security@sitefactory.dk** and never in public. See [SECURITY.md](../SECURITY.md).
+
+**Everything else** belongs into the [list of issues on GitHub](https://github.com/sitefactorydk-collab/bootcraft/issues/new/choose). Look first whether somebody has reported it already. You need a free account there. Issues are public, so leave out passwords, names and anything private, also in pictures.
+
+Please write:
+
+1. **What you did,** step by step, so that somebody else can do the same.
+2. **What you expected, and what happened instead.** A picture often helps.
+3. **Versions:** Bootcraft, Joomla and PHP. Joomla shows the last two under **System > System Information**, and the first one under **System > Manage > Extensions**.
+4. **Browser and device,** for example Firefox on Windows. If you use a screen reader or another aid, name it, too.
+5. **Your template,** and other extensions that change pages.
+6. **Messages of the browser,** if the editor does not work: press F12, open **Console**, repeat what you did, and copy the red lines.
+
+Ideas and unclear texts are welcome, too. If you had to search for something, that is worth a report.

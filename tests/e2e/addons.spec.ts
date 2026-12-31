@@ -156,7 +156,9 @@ test('visitors open, search and link to questions', async ({ administration, pag
   const visitor = await browser.newContext({ viewport: { width: 1280, height: 600 }, locale: 'en-GB' });
   const site = await visitor.newPage();
   const errors: Error[] = [];
-  site.on('pageerror', (error) => errors.push(error));
+  // WebKit reports it as an error if a size changes again while sizes are measured. It then measures once more.
+  const isHarmless = ({ message }: Error) => message.startsWith('ResizeObserver loop completed');
+  site.on('pageerror', (error) => isHarmless(error) || errors.push(error));
   const address = `${baseURL}/index.php?option=com_bootcraft&view=page&id=${id}`;
   await site.goto(address);
 
