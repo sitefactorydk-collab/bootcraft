@@ -3,7 +3,7 @@
 # Installs, updates and uninstalls the package on a new, real Joomla site and checks every step.
 # In between, pages.php tests the pages themselves, versions.php their versions, two people on one page and saved sections,
 # design.php their styles, media.php images and videos, html.php raw
-# HTML, ai.php tests AI access, addons.php tests add-ons, and elements.php tests elements that are made on the website.
+# HTML, updates.php updates through Joomla, ai.php tests AI access, addons.php tests add-ons, and elements.php tests elements that are made on the website.
 #
 # Usage:   tests/joomla/install-cycle.sh <joomla-version> [browser ...]
 # Example: tests/joomla/install-cycle.sh 6.2.2 chromium firefox
@@ -211,6 +211,16 @@ echo 'New installation'
 joomla extension:install --path="$NEW_ZIP" >"$WORK/out" || { cat "$WORK/out" >&2; fail 'installs'; }
 expect 'the tables are the same as after an update' "$STRUCTURE_AFTER_UPDATE" "$(table_structure)"
 check_screen 'No pages have been created yet'
+
+# Its own versions, because the real address must not be used here.
+mkdir "$SITE/updates"
+UPDATES=(--update-server="http://127.0.0.1:$PORT/updates/updates.xml" --downloads="http://127.0.0.1:$PORT/updates")
+php "$REPO/build/build.php" --output="$WORK/feed" --version=99.0.0 "${UPDATES[@]}" >/dev/null
+php "$REPO/build/build.php" --output="$SITE/updates" --version=99.0.1 "${UPDATES[@]}" >/dev/null
+sleep 2
+joomla extension:install --path="$WORK/feed/pkg_sfpagebuilder-99.0.0.zip" >"$WORK/out" \
+    || { cat "$WORK/out" >&2; fail 'installs with an update server'; }
+php "$REPO/tests/joomla/updates.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" 99.0.1 || fail 'update server'
 
 if [ $# -gt 0 ]; then
     echo "Browsers: $*"

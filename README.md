@@ -269,7 +269,7 @@ To use the renderer or write an element, see [packages/README.md](packages/READM
 
 The editor tests also run PHP, because they compare the preview with the public page.
 
-The version and display name are set in `project.json`.
+The version and display name are set in `project.json`. If `updateServer` holds an address there, `composer build` also writes `dist/updates.xml`. Publish it at that address, together with the ZIP of the same build. See [decision 0018](docs/decisions/0018-update-server.md).
 
 To test everything on a new Joomla site, from the update to the pages, their versions and permissions, raw HTML, AI access, add-ons and custom elements, compile the editor with `npm run build`, create an empty MySQL or MariaDB database and run this on Linux, macOS or WSL:
 

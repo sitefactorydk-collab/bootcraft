@@ -1,4 +1,6 @@
 {
     "displayName": "SF Page Builder",
-    "version": "0.14.1"
+    "version": "0.14.1",
+    "updateServer": "",
+    "downloads": "https://github.com/sitefactorydk-collab/sf-page-builder/releases/download/v{version}"
 }

@@ -3,7 +3,7 @@
 The plan has five phases, split into milestones. **Each milestone is worked on in its own chat.** The Git repository and this file carry the work from one chat to the next.
 
 - **Repository:** https://github.com/sitefactorydk-collab/sf-page-builder
-- **Current milestone:** 2.6
+- **Current milestone:** 2.6a
 
 ## Status
 
@@ -27,7 +27,9 @@ Use: `Not started`, `In progress`, `Blocked` or `Done`.
 | 2.3b Other content elements | Done | 0.12.0 | 30 December 2026 |
 | 2.4 Interactive elements | Done | 0.13.1 | 31 December 2026 |
 | 2.5 Revisions, saved sections and templates | Done | 0.14.1 | 31 December 2026 |
-| 2.6 Public beta | Not started | | |
+| 2.6a Beta: name, updates and security | In progress | | |
+| 2.6b Beta: guide, languages and accessibility | Not started | | |
+| 2.6c Beta: review, release and testers | Not started | | |
 | **Phase 3: Joomla integration** | | | |
 | 3.1 Articles | Not started | | |
 | 3.2 Module and custom fields | Not started | | |
@@ -238,13 +240,37 @@ If the project holds copies of `PLAN.md` or `README.md`, replace them with the n
 
 **Done when:** an earlier version can be restored, two people cannot overwrite each other unnoticed, and a saved section can be used on another page.
 
-### 2.6 Public beta
+### 2.6a Beta: name, updates and security
 
-**Build:** user guide, German and Danish translations, Joomla update server, and accessibility, speed and security checks.
+**Why 2.6 is split:** the name appears in the update file, the guide and every translation, so it comes first. The last part depends on people outside the project.
+
+**Build:** the final name, also in the technical names, Joomla update server ([decision 0018](docs/decisions/0018-update-server.md)), security contact, the decision about AI access ([decision 0009](docs/decisions/0009-ai-access.md)), and speed and security checks.
 
 **Done when:**
-- The final name is chosen and checked for conflicts.
+- The final name is chosen, checked for conflicts and used everywhere.
 - A security contact is published.
+- An update through Joomla works on the development site, from the real address.
+- The decision about Client ID Metadata Documents is made.
+
+### 2.6b Beta: guide, languages and accessibility
+
+**Needs:** 2.6a
+
+**Build:** user guide, German and Danish translations, and an accessibility check with a screen reader and in Safari.
+
+**Done when:**
+- The guide covers everything that a tester needs, from installing to reporting a problem.
+- No text is missing in German or Danish, a test proves it, and a native speaker has read each.
+- The accessibility check has no open serious problems.
+
+### 2.6c Beta: review, release and testers
+
+**Needs:** 2.6b
+
+**Build:** an independent security review, fixes, the release, and a test with people outside the project.
+
+**Done when:**
+- Somebody other than the developer has reviewed the security, or the project owner has decided to release without it and the beta says so.
 - The beta can be installed and updated through Joomla.
 - Several people outside the project have built a page with it.
 
@@ -395,15 +421,14 @@ Add ideas here instead of extending the current milestone.
 - "Save as copy" and changing several pages at once in the page list.
 - Joomla's action log for changes to pages.
 - Content plugins such as `{loadposition}` on pages.
-- German and Danish language files. Only English exists so far.
+- Update server: separate betas from stable versions after 1.0, see decision 0018.
 - A `composer.lock` file, so everyone tests with identical tool versions.
-- An update server, so Joomla can offer new versions itself (needed by the public beta).
 - Separate help texts for people and for AI assistants in element definitions.
 - Import and export of a single page as JSON for developers, now that the settings form has no JSON field.
 - Browser tests in WebKit (Safari).
 - Keep bold and italic when pasting from Google Docs, which marks them with styles instead of tags.
 - Clean up what Firefox leaves behind in the text editor: spaces that do not break the line, and empty lines after pasting.
-- AI access: register apps with Client ID Metadata Documents, the successor of today's way. Decide before 2.6, see decision 0009.
+- AI access: register apps with Client ID Metadata Documents, the successor of today's way. Proposed: before 1.0, see decision 0009.
 - AI access: end the connections of a user whose password changes.
 - Custom elements: an editor for them in the administration, and earlier versions.
 - Definitions: say which setting names an entry of a list. Now it is always the first text, such as the year in a timeline.

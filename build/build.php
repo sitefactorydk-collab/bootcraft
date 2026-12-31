@@ -5,12 +5,15 @@
  *
  * The editor must be compiled first: npm ci && npm run build
  *
- * Usage: php build/build.php [--version=X.Y.Z] [--output=directory]
+ * Usage: php build/build.php [--version=X.Y.Z] [--output=directory] [--update-server=address] [--downloads=address]
  *
  * It also builds the example add-ons in examples/joomla, each as a ZIP of its own with the version in its manifest.
  *
  * The version and display name come from project.json and replace the {{VERSION}} and
  * {{DISPLAY_NAME}} markers in the XML, INI and JSON files. --version is for testing updates.
+ *
+ * If project.json has an "updateServer", it also writes updates.xml, which must be published at that address.
+ * "downloads" is the folder that will hold the ZIP. The options for both are for tests.
  *
  * @package    SFPageBuilder
  * @copyright  (C) 2026 Sitefactory
@@ -18,6 +21,8 @@
  */
 
 declare(strict_types=1);
+
+require __DIR__ . '/update-feed.php';
 
 const ROOT = __DIR__ . '/..';
 
@@ -137,10 +142,12 @@ function createZip(string $target, string $source, array $markers, array $extra 
 }
 
 try {
-    $options = getopt('', ['version:', 'output:']);
+    $options = getopt('', ['version:', 'output:', 'update-server:', 'downloads:']);
     $project = json_decode((string) file_get_contents(ROOT . '/project.json'), true, 8, JSON_THROW_ON_ERROR);
     $version = $options['version'] ?? $project['version'];
     $output  = $options['output'] ?? ROOT . '/dist';
+    $updates = $options['update-server'] ?? $project['updateServer'];
+    $folder  = str_replace('{version}', $version, $options['downloads'] ?? $project['downloads']);
 
     if (!preg_match('/^\d+\.\d+\.\d+(-[a-z]+\d*)?$/', $version)) {
         throw new RuntimeException("Invalid version: $version");
@@ -150,11 +157,19 @@ try {
         throw new RuntimeException('displayName is empty or contains a character that is not allowed');
     }
 
+    if ($updates !== '' && (!isUpdateAddress($updates) || !isUpdateAddress($folder))) {
+        throw new RuntimeException('updateServer and downloads must be addresses with https');
+    }
+
     if (!is_dir($output) && !mkdir($output, 0777, true)) {
         throw new RuntimeException("Cannot create $output");
     }
 
-    $markers   = ['{{VERSION}}' => $version, '{{DISPLAY_NAME}}' => $project['displayName']];
+    $markers   = [
+        '{{VERSION}}'        => $version,
+        '{{DISPLAY_NAME}}'   => $project['displayName'],
+        '{{UPDATE_SERVERS}}' => updateServers($updates, $project['displayName']),
+    ];
     $component = "$output/com_sfpagebuilder.zip";
     $plugin    = "$output/plg_webservices_sfpagebuilder.zip";
     $package   = "$output/pkg_sfpagebuilder-$version.zip";
@@ -171,6 +186,16 @@ try {
     unlink($plugin);
 
     echo 'Built ', basename($package), ' in ', realpath($output), PHP_EOL;
+
+    // An older file would announce another ZIP.
+    @unlink("$output/updates.xml");
+
+    if ($updates !== '') {
+        $download = rtrim($folder, '/') . '/' . basename($package);
+        file_put_contents("$output/updates.xml", updateFeed($package, $download, $project['displayName'], $version));
+
+        echo "Built updates.xml for $updates", PHP_EOL;
+    }
 
     foreach (glob(ROOT . '/examples/joomla/plg_*', GLOB_ONLYDIR) ?: [] as $source) {
         $name     = basename($source);
