@@ -3,7 +3,7 @@
 # Installs, updates and uninstalls the package on a new, real Joomla site and checks every step.
 # The update starts from an earlier version that was published. upgrade.php makes content in it and compares it afterwards.
 # In between, pages.php tests the pages themselves, versions.php their versions, two people on one page and saved sections,
-# articles.php Joomla's articles, design.php styles, media.php images and videos, html.php raw HTML, updates.php updates
+# articles.php Joomla's articles, modules.php modules, fields.php custom fields, design.php styles, media.php images and videos, html.php raw HTML, updates.php updates
 # through Joomla, ai.php AI access, addons.php add-ons, and elements.php elements that are made on the website.
 #
 # Usage:   tests/joomla/install-cycle.sh <joomla-version> [browser ...]
@@ -28,7 +28,7 @@ DB_NAME="${DB_NAME:-bootcraft_test}"
 PORT="${PORT:-8090}"
 
 # The version that the update starts from: the last one that was published.
-OLD_COMMIT="${OLD_COMMIT:-v1.0.0-beta1}"
+OLD_COMMIT="${OLD_COMMIT:-v1.0.0-beta2}"
 
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 WORK="$(mktemp -d)"
@@ -63,6 +63,7 @@ count_records() {
     sql "SELECT (SELECT COUNT(*) FROM t_extensions WHERE element LIKE '%bootcraft%')
               + (SELECT COUNT(*) FROM t_assets WHERE name LIKE '%bootcraft%')
               + (SELECT COUNT(*) FROM t_menu WHERE link LIKE '%bootcraft%')
+              + (SELECT COUNT(*) FROM t_modules WHERE module LIKE '%bootcraft%')
               + (SELECT COUNT(*) FROM t_schemas s LEFT JOIN t_extensions e USING (extension_id)
                  WHERE e.extension_id IS NULL)
               + (SELECT COUNT(*) FROM t_history WHERE item_id LIKE '%bootcraft%')"
@@ -70,6 +71,11 @@ count_records() {
 
 # The plugin for AI apps, or that for articles.
 plugin_enabled() { sql "SELECT enabled FROM t_extensions WHERE type = 'plugin' AND element = 'bootcraft' AND folder = '$1'"; }
+
+# The newest file with changes of the database, which is the version that Joomla remembers.
+database_version() { # folder of the code
+    basename "$(find "$1/joomla/component/administrator/sql/updates/mysql" -name '*.sql' | sort -V | tail -1)" .sql
+}
 
 installed_version() {
     sql "SELECT JSON_UNQUOTE(JSON_EXTRACT(manifest_cache, '\$.version')) FROM t_extensions WHERE element = '$1'"
@@ -159,7 +165,7 @@ echo 'Install'
 joomla extension:install --path="$OLD_ZIP" >"$WORK/out" || { cat "$WORK/out" >&2; fail 'installs'; }
 expect 'package is registered' "$OLD_VERSION" "$(installed_version pkg_bootcraft)"
 expect 'component is registered' "$OLD_VERSION" "$(installed_version com_bootcraft)"
-expect 'database version is recorded' 0.15.0 "$(sql "SELECT version_id FROM t_schemas JOIN t_extensions USING (extension_id) WHERE element = 'com_bootcraft'")"
+expect 'database version is recorded' "$(database_version "$OLD")" "$(sql "SELECT version_id FROM t_schemas JOIN t_extensions USING (extension_id) WHERE element = 'com_bootcraft'")"
 expect 'administration menu item exists' 1 "$(sql "SELECT COUNT(*) FROM t_menu WHERE client_id = 1 AND link LIKE '%option=com_bootcraft%'")"
 log_in
 check_screen 'No pages have been created yet'
@@ -180,18 +186,33 @@ expect 'package has the new version' "$NEW_VERSION" "$(installed_version pkg_boo
 expect 'component has the new version' "$NEW_VERSION" "$(installed_version com_bootcraft)"
 expect 'component keeps its record' "$ID_BEFORE" "$(sql "SELECT extension_id FROM t_extensions WHERE element = 'com_bootcraft'")"
 expect 'there is still one menu item' 1 "$(sql "SELECT COUNT(*) FROM t_menu WHERE client_id = 1 AND link LIKE '%option=com_bootcraft%'")"
-expect 'database is up to date' "$(basename "$(find "$REPO/joomla/component/administrator/sql/updates/mysql" -name '*.sql' | sort -V | tail -1)" .sql)" \
+expect 'database is up to date' "$(database_version "$REPO")" \
     "$(sql "SELECT version_id FROM t_schemas JOIN t_extensions USING (extension_id) WHERE element = 'com_bootcraft'")"
 expect 'the plugin for AI apps is installed and switched on' 1 "$(plugin_enabled webservices)"
 expect 'the plugin for articles is installed and switched on' 1 "$(plugin_enabled system)"
-# PHP can keep Joomla's old list of namespaces for some seconds after an update. The website must not break.
+expect 'the module is installed and switched on' 1 \
+    "$(sql "SELECT enabled FROM t_extensions WHERE type = 'module' AND element = 'mod_bootcraft'")"
+# PHP can keep Joomla's old list of namespaces for some seconds after an update. The website must not break. Somebody
+# may already have published a module by then.
+sql "INSERT INTO t_modules (title, module, position, published, access, showtitle, params, client_id, language)
+     VALUES ('New', 'mod_bootcraft', 'top-a', 1, 1, 0, '{}', 0, '*')"
+MODULE="$(sql 'SELECT MAX(id) FROM t_modules')"
+sql "INSERT INTO t_modules_menu (moduleid, menuid) VALUES ($MODULE, 0)"
+sql "INSERT INTO t_bootcraft_modules (module_id, content, modified) VALUES ($MODULE, '{\"schemaVersion\":2,\"root\":[
+     {\"id\":\"s1\",\"type\":\"section\",\"version\":1,\"props\":{},\"children\":[{\"id\":\"h1\",\"type\":\"heading\",
+     \"version\":1,\"props\":{\"text\":\"In a module\"},\"children\":[]}]}]}', NOW())"
 NAMESPACES="$SITE/administrator/cache/autoload_psr4.php"
 curl -s -o /dev/null "http://127.0.0.1:$PORT/"
 grep -q 'Bootcraft\\\\Plugin\\\\System' "$NAMESPACES" || fail 'Joomla knows the namespace of the plugin'
-sed -i.bak '/Bootcraft\\\\Plugin\\\\System/d' "$NAMESPACES"
+grep -q 'Bootcraft\\\\Module\\\\Layout' "$NAMESPACES" || fail 'Joomla knows the namespace of the module'
+sed -i.bak -e '/Bootcraft\\\\Plugin\\\\System/d' -e '/Bootcraft\\\\Module\\\\Layout/d' "$NAMESPACES"
 sleep 3
 expect 'the website works before Joomla knows the new plugin' 200 \
     "$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$PORT/")"
+expect 'and shows a module' 1 "$(curl -s "http://127.0.0.1:$PORT/" | grep -c 'In a module' || true)"
+sql "DELETE FROM t_modules WHERE id = $MODULE"
+sql "DELETE FROM t_modules_menu WHERE moduleid = $MODULE"
+sql 'DELETE FROM t_bootcraft_modules'
 rm "$NAMESPACES" "$NAMESPACES.bak"
 sleep 3
 STRUCTURE_AFTER_UPDATE="$(table_structure)"
@@ -202,6 +223,8 @@ check_screen 'No pages have been created yet'
 php "$REPO/tests/joomla/pages.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" || fail 'pages'
 php "$REPO/tests/joomla/versions.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" || fail 'versions and the library'
 php "$REPO/tests/joomla/articles.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" || fail 'articles'
+php "$REPO/tests/joomla/modules.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" || fail 'modules'
+php "$REPO/tests/joomla/fields.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" || fail 'custom fields'
 php "$REPO/tests/joomla/design.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" || fail 'styles'
 php "$REPO/tests/joomla/media.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" || fail 'media'
 php "$REPO/tests/joomla/html.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" || fail 'raw HTML'

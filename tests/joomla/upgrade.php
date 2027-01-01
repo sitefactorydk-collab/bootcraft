@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Tests that an update keeps what people have made with an earlier version: pages, their versions, global colours and
- * saved sections.
+ * Tests that an update keeps what people have made with an earlier version: pages, articles, their versions, global
+ * colours and saved sections.
  *
  * install-cycle.sh runs this twice, before and after the update. Afterwards, everything is deleted again:
  * php tests/joomla/upgrade.php <site directory> <site address> <administrator password> before <state file> <pages>
@@ -19,7 +19,7 @@ declare(strict_types=1);
 
 require __DIR__ . '/site.php';
 
-const HISTORY = "SELECT COUNT(*) FROM #__history WHERE item_id LIKE 'com_bootcraft.page.%'";
+const HISTORY = "SELECT COUNT(*) FROM #__history WHERE item_id LIKE 'com_bootcraft.%'";
 const COLORS = ['colors' => [['id' => 'brand', 'title' => 'Brand', 'value' => '#0b6b61']], 'fonts' => []];
 
 /**
@@ -27,10 +27,11 @@ const COLORS = ['colors' => [['id' => 'brand', 'title' => 'Brand', 'value' => '#
  *
  * @return string[]
  */
-function shown(Browser $visitor, int $id): array
+function shown(Browser $visitor, int $id, string $kind = 'page'): array
 {
-    $html = $visitor->get("index.php?option=com_bootcraft&view=page&id=$id");
-    check("page $id opens", $visitor->status === 200, (string) $visitor->status);
+    $option = $kind === 'page' ? 'com_bootcraft' : 'com_content';
+    $html   = $visitor->get("index.php?option=$option&view=$kind&id=$id");
+    check("$kind $id opens", $visitor->status === 200, (string) $visitor->status);
 
     $document = new DOMDocument();
     $document->loadHTML('<?xml encoding="UTF-8">' . $html, LIBXML_NOERROR);
@@ -46,6 +47,32 @@ function shown(Browser $visitor, int $id): array
     return $shown;
 }
 
+/**
+ * Saves the layout of an article, made from what the editor gets.
+ *
+ * @param string|null $content By default, the layout that it has.
+ *
+ * @return array{success: bool, message: ?string, data: ?array<string, mixed>}
+ */
+function saveArticle(Browser $admin, int $id, ?string $content = null): array
+{
+    $html    = $admin->get("administrator/index.php?option=com_bootcraft&task=article.edit&id=$id");
+    $options = editorOptions($html);
+    $answer  = callTask($admin, 'article.saveContent', $options['token'] ?? 'none', [
+        'id' => $id, 'content' => $content ?? editorPage($html), 'revision' => $options['revision'] ?? '',
+    ]);
+    $admin->post('administrator/index.php?option=com_bootcraft', [
+        'task' => 'article.cancel', 'id' => $id, $options['token'] ?? 'none' => 1,
+    ]);
+
+    return $answer;
+}
+
+function layoutOf(int $id): ?string
+{
+    return value('SELECT content FROM #__bootcraft_articles WHERE article_id = ?', [$id]);
+}
+
 [$directory, $address, $password] = site($argv);
 [, , , , $when, $file]            = $argv;
 
@@ -55,13 +82,32 @@ $admin->logIn('admin', $password);
 
 if ($when === 'before') {
     echo "Content from the earlier version\n";
-    $pages = [];
+    $pages    = [];
+    $articles = [];
+    // The first beta had no articles.
+    $has      = sql("SHOW TABLES LIKE '%bootcraft_articles'") !== [];
 
     foreach (glob("$argv[6]/*.json") ?: [] as $sample) {
         $name = basename($sample, '.json');
         save($admin, 0, ['title' => "Before $name", 'content' => (string) file_get_contents($sample)]);
         $id = newest();
         $pages[$id] = ['name' => $name, 'content' => column($id, 'content'), 'shown' => shown($visitor, $id)];
+
+        if (!$has) {
+            continue;
+        }
+
+        sql("INSERT INTO #__content (title, alias, introtext, `fulltext`, state, catid, created, modified, publish_up,"
+            . " access, language, images, urls, attribs, metadata, metakey, metadesc) VALUES (?, ?, '', '', 1, 2,"
+            . " '2026-01-01', '2026-01-01', '2026-01-01', 1, '*', '{}', '{}', '{}', '{}', '', '')", [
+            "Before $name", "before-$name",
+        ]);
+        $id     = (int) value('SELECT MAX(id) FROM #__content');
+        $answer = saveArticle($admin, $id, (string) file_get_contents($sample));
+        check("an article with $name is saved", $answer['success'], json_encode($answer));
+        $articles[$id] = [
+            'name' => $name, 'content' => layoutOf($id), 'shown' => shown($visitor, $id, 'article'),
+        ];
     }
 
     check('there are sample pages', count($pages) > 5);
@@ -75,7 +121,9 @@ if ($when === 'before') {
     $answer = callTask($admin, 'design.save', $token, ['design' => json_encode(COLORS), 'revision' => '']);
     check('a global colour is saved', $answer['success'], json_encode($answer));
 
-    file_put_contents($file, json_encode(['pages' => $pages, 'history' => value(HISTORY)], JSON_THROW_ON_ERROR));
+    file_put_contents($file, json_encode([
+        'pages' => $pages, 'articles' => $articles, 'history' => value(HISTORY),
+    ], JSON_THROW_ON_ERROR));
     check('', true);
 }
 
@@ -93,6 +141,16 @@ foreach ($state['pages'] as $id => $page) {
     check("$name: it can be saved", $answer['success'], json_encode($answer));
     closePage($admin, $id);
     check("$name: visitors still see the same", shown($visitor, $id) === $page['shown']);
+}
+
+foreach ($state['articles'] as $id => $article) {
+    $name = "article with {$article['name']}";
+    check("$name: the stored layout is the same", layoutOf($id) === $article['content']);
+    check("$name: visitors see the same", shown($visitor, $id, 'article') === $article['shown']);
+    $answer = saveArticle($admin, $id);
+    check("$name: it can be opened and saved", $answer['success'], json_encode($answer));
+    check("$name: visitors still see the same", layoutOf($id) === $article['content']
+        && shown($visitor, $id, 'article') === $article['shown']);
 }
 
 $token  = $admin->token(LIST_VIEW);
@@ -113,6 +171,12 @@ check('visitors get the global colour', has(
 foreach (array_keys($state['pages']) as $id) {
     act($admin, 'trash', $id);
     act($admin, 'delete', $id);
+}
+
+foreach (array_keys($state['articles']) as $id) {
+    sql('DELETE FROM #__content WHERE id = ?', [$id]);
+    sql('DELETE FROM #__bootcraft_articles WHERE article_id = ?', [$id]);
+    sql('DELETE FROM #__history WHERE item_id = ?', ["com_bootcraft.article.$id"]);
 }
 
 sql('DELETE FROM #__bootcraft_settings');

@@ -66,8 +66,8 @@ final class IdPrefixTest extends TestCase
     {
         $ids = new PageIds('module1-');
 
-        self::assertSame('m1-question', $ids->claim('question'));
-        self::assertSame('m1-question-2', $ids->claim('question'));
+        self::assertSame('module1-question', $ids->claim('question'));
+        self::assertSame('module1-question-2', $ids->claim('question'));
         self::assertSame('question', (new PageIds())->claim('question'));
     }
 
