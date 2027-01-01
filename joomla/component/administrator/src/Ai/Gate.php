@@ -15,6 +15,7 @@ use Joomla\CMS\User\User;
 use Joomla\Database\DatabaseInterface;
 use Sitefactory\Bootcraft\Mcp\OAuth\Addresses;
 use Sitefactory\Bootcraft\Mcp\OAuth\AuthorizationServer;
+use Sitefactory\Bootcraft\Mcp\OAuth\TrustedApps;
 
 defined('_JEXEC') or die;
 
@@ -68,7 +69,20 @@ abstract class Gate
             self::addresses(),
             new ConnectionStore($db),
             (string) Factory::getApplication()->get('secret'),
-            time()
+            time(),
+            new TrustedApps(new AppDocumentLoader(), self::trustedDomains())
         );
+    }
+
+    /**
+     * @return string[]
+     */
+    private static function trustedDomains(): array
+    {
+        $options = ComponentHelper::getParams('com_bootcraft');
+
+        return AppDocumentLoader::isPossible() && (int) $options->get('ai_described_apps', 1) === 1
+            ? TrustedApps::readDomains((string) $options->get('ai_apps', implode(',', TrustedApps::DOMAINS)))
+            : [];
     }
 }

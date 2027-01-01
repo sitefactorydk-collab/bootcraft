@@ -17,6 +17,8 @@ use Sitefactory\Bootcraft\Mcp\OAuth\Addresses;
 use Sitefactory\Bootcraft\Mcp\OAuth\AuthorizationServer;
 use Sitefactory\Bootcraft\Mcp\OAuth\Client;
 use Sitefactory\Bootcraft\Mcp\OAuth\Connection;
+use Sitefactory\Bootcraft\Mcp\OAuth\PublicAddress;
+use Sitefactory\Bootcraft\Mcp\OAuth\TrustedApps;
 use Sitefactory\Bootcraft\Mcp\Refused;
 
 final class AuthorizationServerTest extends TestCase
@@ -25,6 +27,8 @@ final class AuthorizationServerTest extends TestCase
 
     private const CALLBACK = 'https://claude.ai/api/mcp/auth_callback';
 
+    private const APP = 'https://claude.ai/oauth/app';
+
     private const VERIFIER = 'dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk';
 
     private const SECRET = 'a-secret-of-this-test-only';
@@ -32,6 +36,8 @@ final class AuthorizationServerTest extends TestCase
     private MemoryConnections $connections;
 
     private int $now = 1_800_000_000;
+
+    private ?TrustedApps $apps = null;
 
     protected function setUp(): void
     {
@@ -276,6 +282,189 @@ final class AuthorizationServerTest extends TestCase
         self::assertFalse(Access::allows(Access::DRAFT . ' ' . Access::HTML, Access::ELEMENTS));
     }
 
+    public function testAnAppCanPublishItsDescriptionInsteadOfRegistering(): void
+    {
+        $metadata = fn (): array => json_decode($this->server()->serverMetadata()->body, true);
+        self::assertFalse($metadata()['client_id_metadata_document_supported']);
+
+        $documents  = new MemoryDocuments([self::APP => self::description()]);
+        $this->apps = new TrustedApps($documents, []);
+        self::assertFalse($metadata()['client_id_metadata_document_supported']);
+        $this->apps = new TrustedApps($documents, ['claude.ai']);
+        self::assertTrue($metadata()['client_id_metadata_document_supported']);
+        self::assertSame(['none'], $metadata()['token_endpoint_auth_methods_supported']);
+        self::assertStringEndsWith('/oauth/register', $metadata()['registration_endpoint']);
+
+        $query   = ['client_id' => self::APP] + $this->query();
+        $request = $this->server()->readAuthorization($query);
+        self::assertSame(['Claude', 'claude.ai'], [$request->client->name, $request->client->domain]);
+        self::assertSame([self::APP], $documents->loaded);
+        parse_str((string) parse_url($this->server()->approve($request, 42, Access::DRAFT), PHP_URL_QUERY), $answer);
+
+        // Strangers can ask for keys, so nothing is loaded there.
+        $other = 'https://claude.ai/oauth/other';
+        self::assertSame('invalid_grant', $this->exchange($answer['code'], $other)['error']);
+        $keys = $this->exchange($answer['code'], self::APP);
+        self::assertSame(42, $this->authenticate($keys['access_token'])?->userId);
+        self::assertSame('invalid_grant', $this->refresh($keys, $other)['error']);
+        $keys = $this->refresh($keys, self::APP);
+        self::assertNotNull($this->authenticate($keys['access_token']));
+        self::assertSame([self::APP], $documents->loaded);
+
+        // A domain that is taken off the list gets no new keys.
+        $this->apps = new TrustedApps($documents, ['vscode.dev']);
+        self::assertSame('invalid_client', $this->refresh($keys, self::APP)['error']);
+        $this->apps = null;
+        self::assertSame('invalid_client', $this->refresh($keys, self::APP)['error']);
+    }
+
+    public function testAppsThatHaveRegisteredStillWorkNextToIt(): void
+    {
+        $this->apps = new TrustedApps(new MemoryDocuments([]), TrustedApps::DOMAINS);
+        [$keys, $id] = $this->connect();
+        self::assertArrayHasKey('access_token', $this->refresh($keys, $id));
+        self::assertNull($this->server()->readAuthorization($this->query())->client->domain);
+    }
+
+    public function testOnlyAddressesOnTheListAreLoaded(): void
+    {
+        $documents  = new MemoryDocuments([]);
+        $this->apps = new TrustedApps($documents, ['claude.ai']);
+        $wrong      = [
+            'http://claude.ai/app', 'HTTPS://claude.ai/app', 'https://evil.example/app', 'https://www.claude.ai/app',
+            'https://claude.ai.evil.example/app', 'https://claude.ai@evil.example/app', 'https://claude.ai:8080/app',
+            'https://claude.ai', 'https://claude.ai/', 'https://claude.ai/app?next=https://evil.example',
+            'https://claude.ai/app#a', 'https://claude.ai/../app', 'https://claude.ai/a/./b', 'https://claude.ai/a/..',
+            'https://claude.ai/%2e%2e/app', "https://claude.ai/app\n", 'https://claude.ai\\@evil.example/app',
+            'https://127.0.0.1/app', 'https://[::1]/app', 'https://claude.ai//app',
+            'https://claude.ai/' . str_repeat('a', 500),
+        ];
+
+        foreach ($wrong as $id) {
+            try {
+                $this->server()->readAuthorization(['client_id' => $id] + $this->query());
+                self::fail($id);
+            } catch (Refused $e) {
+                self::assertMatchesRegularExpression('/not allowed|does not accept/', $e->getMessage(), $id);
+            }
+        }
+
+        self::assertSame([], $documents->loaded);
+    }
+
+    /**
+     * @dataProvider badDescriptions
+     */
+    public function testBadDescriptionsAreRefused(string $json, string $reason): void
+    {
+        $this->apps = new TrustedApps(new MemoryDocuments([self::APP => $json]), ['claude.ai']);
+        $this->expectException(Refused::class);
+        $this->expectExceptionMessageMatches("/$reason/");
+        $this->server()->readAuthorization(['client_id' => self::APP] + $this->query());
+    }
+
+    /**
+     * @return array<string, array{string, string}>
+     */
+    public static function badDescriptions(): array
+    {
+        return [
+            'no JSON'             => ['<html>', 'no valid description'],
+            'no object'           => ['"a"', 'no valid description'],
+            'of another app'      => [
+                self::description(['client_id' => 'https://claude.ai/oauth/other']), 'no valid description',
+            ],
+            'without an id'       => [self::description(['client_id' => null]), 'no valid description'],
+            'with a secret'       => [self::description(['client_secret' => 'a']), 'holds a secret'],
+            'needs a signature'   => [
+                self::description(['token_endpoint_auth_method' => 'private_key_jwt']), 'not supported',
+            ],
+            'needs one of two'    => [
+                self::description(['token_endpoint_auth_methods_supported' => ['private_key_jwt', 'tls_client_auth']]),
+                'not supported',
+            ],
+            'no answers'          => [self::description(['redirect_uris' => []]), 'names no address'],
+            'answers not a list'  => [self::description(['redirect_uris' => self::CALLBACK]), 'names no address'],
+            'unsafe answers only' => [
+                self::description(['redirect_uris' => ['http://claude.ai/a', 'app://callback', 1]]), 'names no address',
+            ],
+            'another answer'      => [
+                self::description(['redirect_uris' => ['https://claude.ai/other']]), 'has not registered',
+            ],
+        ];
+    }
+
+    public function testWhatRealDescriptionsHold(): void
+    {
+        $read = static fn (array $change): Client => Client::fromDocument(self::APP, self::description($change));
+
+        // ChatGPT names both ways to sign in, and its own first.
+        self::assertSame('Claude', $read([
+            'token_endpoint_auth_method'            => 'private_key_jwt',
+            'token_endpoint_auth_methods_supported' => ['private_key_jwt', 'none'],
+        ])->name);
+        // Visual Studio Code: a program with a fixed port, and a website.
+        $client = $read(['redirect_uris' => ['http://127.0.0.1:33418/', 'https://vscode.dev/redirect']]);
+        self::assertTrue($client->mayRedirectTo('http://127.0.0.1:50000/'));
+        self::assertTrue($client->mayRedirectTo('https://vscode.dev/redirect'));
+        self::assertFalse($client->mayRedirectTo('http://127.0.0.1:50000/other'));
+        // Addresses for other purposes do no harm, and cannot be used.
+        $client = $read(['redirect_uris' => ['app://callback', self::CALLBACK]]);
+        self::assertFalse($client->mayRedirectTo('app://callback'));
+        self::assertSame('Cl aude', $read(['client_name' => "Cl\u{202E}aude\u{200B}"])->name);
+        self::assertSame('', $read(['client_name' => ['a']])->name);
+    }
+
+    public function testTheListOfDomains(): void
+    {
+        self::assertSame(
+            ['claude.ai', 'a-b.example.com', 'xn--exmple-cua.com'],
+            TrustedApps::readDomains(" Claude.ai,a-b.example.com;\nhttps://claude.ai/oauth  xn--exmple-cua.com")
+        );
+        self::assertSame([], TrustedApps::readDomains(
+            'localhost 127.0.0.1 [::1] 10.1 *.example.com .com a..com -a.com exämple.com claude.ai:443 @a.com a.com.'
+        ));
+        self::assertSame(TrustedApps::DOMAINS, TrustedApps::readDomains(implode(', ', TrustedApps::DOMAINS)));
+    }
+
+    public function testAddressesInsideNetworksAreNotPublic(): void
+    {
+        foreach (
+            [
+                '127.0.0.1', '10.0.0.1', '172.16.0.1', '192.168.1.1', '169.254.169.254', '0.0.0.0', '100.64.0.1',
+                '100.127.255.255', '192.0.0.1', '198.19.0.1', '203.0.113.5', '224.0.0.1', '255.255.255.255', '::1',
+                '::',
+                '::ffff:127.0.0.1', '::ffff:8.8.8.8', '64:ff9b::7f00:1', 'fe80::1', 'fc00::1', 'fd12::1', 'ff02::1',
+                '2002:7f00:1::', '2001:0:1::', '2001:db8::1', 'claude.ai', '', '2130706433', '0x7f.1',
+            ] as $ip
+        ) {
+            self::assertFalse(PublicAddress::is($ip), $ip);
+        }
+
+        foreach (
+            [
+                '8.8.8.8', '100.63.255.255', '100.128.0.1', '160.79.104.10', '172.32.0.1', '223.255.255.1',
+                '2607:6bc0::10', '2a00:1450:4001::200e', '2001:4860:4860::8888',
+            ] as $ip
+        ) {
+            self::assertTrue(PublicAddress::is($ip), $ip);
+        }
+    }
+
+    /**
+     * @param array<string, mixed> $change
+     */
+    private static function description(array $change = []): string
+    {
+        return (string) json_encode($change + [
+            'client_id'                  => self::APP,
+            'client_name'                => 'Claude',
+            'redirect_uris'              => [self::CALLBACK],
+            'grant_types'                => ['authorization_code', 'refresh_token'],
+            'token_endpoint_auth_method' => 'none',
+        ]);
+    }
+
     /**
      * @return array{array<string, mixed>, string} The keys, and the id of the app.
      */
@@ -360,6 +549,8 @@ final class AuthorizationServerTest extends TestCase
 
     private function server(): AuthorizationServer
     {
-        return new AuthorizationServer(new Addresses(self::BASE), $this->connections, self::SECRET, $this->now);
+        $addresses = new Addresses(self::BASE);
+
+        return new AuthorizationServer($addresses, $this->connections, self::SECRET, $this->now, $this->apps);
     }
 }

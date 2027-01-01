@@ -12,7 +12,9 @@ declare(strict_types=1);
  * Tests AI access on a real Joomla site: connecting, permissions, pages, and withdrawing access.
  *
  * install-cycle.sh runs this after pages.php. By hand, on a test site only, because it creates and changes pages, users
- * and options: php tests/joomla/ai.php <site directory> <site address> <administrator password>
+ * and options: php tests/joomla/ai.php <site directory> <site address> <administrator password> [<port> <log>]
+ *
+ * The last two belong to app-site.php. Without them, apps that describe themselves are not tested.
  */
 
 require __DIR__ . '/site.php';
@@ -21,6 +23,42 @@ require __DIR__ . '/app.php';
 function connections(): int
 {
     return (int) value('SELECT COUNT(*) FROM #__bootcraft_connections');
+}
+
+/**
+ * Sets the proxy of Joomla. The web server keeps the old configuration for up to two seconds.
+ */
+function setProxy(string $port): void
+{
+    global $directory;
+
+    $file    = "$directory/configuration.php";
+    $content = (string) file_get_contents($file);
+    $content = (string) preg_replace('/^\s*public \$proxy_(?:enable|host|port) .*\n/m', '', $content);
+    $proxy   = $port === '' ? '' : "    public \$proxy_enable = true;\n    public \$proxy_host = '127.0.0.1';\n"
+        . "    public \$proxy_port = '$port';\n";
+    chmod($file, 0644);
+    file_put_contents($file, substr_replace($content, $proxy, (int) strrpos($content, '}'), 0));
+    sleep(3);
+}
+
+/**
+ * Saves the options as the form does.
+ */
+function saveAppOptions(Browser $admin, int $described, string $domains): void
+{
+    $path = 'administrator/index.php?option=com_config&view=component&component=com_bootcraft';
+    $id   = (int) value("SELECT extension_id FROM #__extensions WHERE element = 'com_bootcraft'");
+    $html = $admin->get($path);
+    preg_match('/name="([0-9a-f]{32})" value="1"/', $html, $token);
+    $admin->post($path, [
+        'task' => 'component.apply', 'id' => $id, 'component' => 'com_bootcraft', $token[1] ?? 'none' => 1,
+        'jform' => ['load_bootstrap' => 'auto', 'save_history' => 1, 'history_limit' => 50, 'ai_access' => 1,
+            'ai_described_apps' => $described, 'ai_apps' => $domains],
+    ]);
+    $saved = json_decode((string) value("SELECT params FROM #__extensions WHERE element = 'com_bootcraft'"), true);
+    check("the options are saved: $described, $domains", ($saved['ai_apps'] ?? null) === $domains
+        && (int) ($saved['ai_described_apps'] ?? -1) === $described, json_encode($saved));
 }
 
 [$directory, $address, $password] = site($argv);
@@ -284,6 +322,67 @@ check('keys expire', $app->status === 401);
 $app->exchange(['grant_type' => 'refresh_token', 'refresh_token' => $app->refreshKey]);
 $app->use('list_pages');
 check('and are then renewed', $app->status === 200);
+
+if (isset($argv[5])) {
+    echo "Apps that describe themselves\n";
+    [, , , , $port, $log] = $argv;
+    $asked = static fn (): array => is_file($log) ? file($log, FILE_IGNORE_NEW_LINES) : [];
+    setProxy($port);
+    $open = static fn (App $app, Browser $browser): string
+        => $browser->get(substr($app->start(), strlen($address) + 1));
+
+    $known = new App($base, '', 'https://vscode.dev/oauth/app.json');
+    $html  = $open($known, new Browser($address));
+    check('nothing is loaded for somebody who is not logged in', has($html, 'name="passwd"') && $asked() === []);
+    $open($known, $manager);
+    check('nor for a user without the permission', $manager->status === 403 && $asked() === []);
+    $html = $open($known, $admin);
+    check('the question shows the name, escaped', has($html, 'Allow &quot;Known &lt;b&gt;app&lt;/b&gt;&quot;'));
+    check('and where the name comes from', has($html, 'The name of the app comes from:', 'vscode.dev</strong>'));
+    check('it was loaded once', $asked() === ['https://vscode.dev/oauth/app.json'], json_encode($asked()));
+    $keys = connect($known, $admin, 'pages:draft');
+    check('the app gets its keys', isset($keys['access_token']), json_encode($keys));
+    $count = count($asked());
+    $known->use('list_pages');
+    check('and can work', $known->status === 200, (string) $known->status);
+    $keys = $known->exchange(['grant_type' => 'refresh_token', 'refresh_token' => $known->refreshKey]);
+    check('keys can be renewed, and nothing is loaded for it', isset($keys['access_token'])
+        && count($asked()) === $count, json_encode($keys));
+    check('the list of apps shows it', has($admin->get(AI_VIEW), 'Known &lt;b&gt;app&lt;/b&gt;'));
+
+    foreach (['moved', 'missing', 'page', 'large'] as $name) {
+        $html = $open(new App($base, '', "https://vscode.dev/$name.json"), $admin);
+        check("a description that is not right is refused: $name", has($html, 'could not load the description')
+            && !has($html, 'ai.allow') && $asked()[count($asked()) - 1] === "https://vscode.dev/$name.json");
+    }
+
+    $html = $open(new App($base, '', 'https://vscode.dev/other.json'), $admin);
+    check('so is that of another app', has($html, 'no valid description') && !has($html, 'ai.allow'));
+    $count = count($asked());
+    $html  = $open(new App($base, '', 'https://evil.example/app.json'), $admin);
+    check('other domains are not even asked', has($html, 'does not accept apps from evil.example')
+        && !has($html, 'ai.allow') && count($asked()) === $count);
+
+    saveAppOptions($admin, 1, 'evil.example');
+    $keys = $known->exchange(['grant_type' => 'refresh_token', 'refresh_token' => $known->refreshKey]);
+    check('a domain that is taken off the list gets no new keys', $known->status === 401, json_encode($keys));
+    check('one that is added is accepted', has(
+        $open(new App($base, '', 'https://evil.example/app.json'), $admin),
+        'ai.allow'
+    ));
+    saveAppOptions($admin, 0, 'evil.example');
+    $server = $known->send('GET', "$base/.well-known/openid-configuration");
+    check('if it is switched off, apps register again', $server['client_id_metadata_document_supported'] === false);
+    connect($app, $admin, 'pages:draft');
+    $app->use('list_pages');
+    check('which works', $app->status === 200);
+    setProxy('');
+    sql("UPDATE #__extensions SET params = JSON_REMOVE(params, '$.ai_apps', '$.ai_described_apps')"
+        . " WHERE element = 'com_bootcraft'");
+    clearCache();
+    $server = $known->send('GET', "$base/.well-known/openid-configuration");
+    check('without these options, the known apps are accepted', $server['client_id_metadata_document_supported']);
+}
 
 echo "Withdrawing\n";
 $html = $admin->get(AI_VIEW);

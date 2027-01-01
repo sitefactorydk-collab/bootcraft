@@ -2,7 +2,7 @@
 
 /**
  * Tests that an update keeps what people have made with an earlier version: pages, articles, modules, their
- * versions, global colours and saved sections.
+ * versions, global colours, saved sections, custom elements and connected AI apps.
  *
  * install-cycle.sh runs this twice, before and after the update. Afterwards, everything is deleted again:
  * php tests/joomla/upgrade.php <site directory> <site address> <administrator password> before <state file> <pages>
@@ -18,6 +18,7 @@
 declare(strict_types=1);
 
 require __DIR__ . '/site.php';
+require __DIR__ . '/app.php';
 
 const HISTORY = "SELECT COUNT(*) FROM #__history WHERE item_id LIKE 'com_bootcraft.%'";
 const COLORS = ['colors' => [['id' => 'brand', 'title' => 'Brand', 'value' => '#0b6b61']], 'fonts' => []];
@@ -79,6 +80,21 @@ function saveAttached(Browser $admin, string $kind, int $id, ?string $content = 
 function layoutOf(int $id, string $kind = 'article'): ?string
 {
     return value("SELECT content FROM #__bootcraft_{$kind}s WHERE {$kind}_id = ?", [$id]);
+}
+
+/**
+ * What visitors get from the page with the custom element, and its CSS.
+ *
+ * @return string[]
+ */
+function shownElement(Browser $visitor, int $id): array
+{
+    $html = $visitor->get("index.php?option=com_bootcraft&view=page&id=$id");
+    check('the page with the custom element opens', $visitor->status === 200, (string) $visitor->status);
+    preg_match('~<div class="custom-price-list".*?</ul>~s', $html, $list);
+    preg_match('~\.custom-price-list[^<]*~', $html, $css);
+
+    return [$list[0] ?? '', $css[0] ?? ''];
 }
 
 [$directory, $address, $password] = site($argv);
@@ -144,7 +160,31 @@ if ($when === 'before') {
     $answer = callTask($admin, 'design.save', $token, ['design' => json_encode(COLORS), 'revision' => '']);
     check('a global colour is saved', $answer['success'], json_encode($answer));
 
+    setAccess(1);
+    $app = new App("$address/" . API);
+    connect($app, $admin, 'pages:publish', true);
+    $guide = (string) file_get_contents("$argv[6]/../../../packages/mcp/resources/element-guide.md");
+    preg_match('/```json\n(.*?)```/s', $guide, $match);
+    $app->use('create_custom_element', json_decode($match[1] ?? '', true) ?: []);
+    $html = $admin->get('administrator/index.php?option=com_bootcraft&view=element&name=price-list');
+    preg_match('/name="revision" value="([0-9a-f]{32})"/', $html, $revision);
+    preg_match('/name="([0-9a-f]{32})" value="1"/', $html, $token);
+    $admin->post('administrator/index.php?option=com_bootcraft&view=elements', [
+        'task' => 'element.approve', 'name' => 'price-list', 'revision' => $revision[1] ?? '', $token[1] ?? '' => 1,
+    ]);
+    $made = $app->use('create_page', ['title' => 'Before custom', 'elements' => [
+        ['type' => 'section', 'children' => [['type' => 'custom/price-list', 'props' => [
+            'heading' => 'Prices before', 'items' => [['name' => 'Haircut', 'price' => '45']],
+        ]]]],
+    ]]);
+    check('a custom element is made and used', isset($made['id']), json_encode($made));
+    $app->use('set_page_status', ['id' => $made['id'] ?? 0, 'status' => 'published']);
+    $custom = ['id' => $made['id'] ?? 0, 'shown' => shownElement($visitor, $made['id'] ?? 0)];
+    check('visitors see it with its CSS', has($custom['shown'][0], 'Prices before', 'Haircut')
+        && $custom['shown'][1] !== '', json_encode($custom));
+
     file_put_contents($file, json_encode([
+        'custom' => $custom, 'app' => ['client' => $app->clientId, 'key' => $app->refreshKey],
         'pages' => $pages, 'articles' => $articles, 'modules' => $modules,
         'shownModules' => $modules === [] ? [] : shown($visitor, 0, 'module'), 'history' => value(HISTORY),
     ], JSON_THROW_ON_ERROR));
@@ -192,6 +232,21 @@ if ($state['modules'] !== []) {
     check('visitors still see the same in all modules', shown($visitor, 0, 'module') === $state['shownModules']);
 }
 
+$custom = $state['custom'];
+check('visitors see the same custom element', shownElement($visitor, $custom['id']) === $custom['shown']);
+$app = new App("$address/" . API);
+$app->start();
+$app->clientId = $state['app']['client'];
+$app->exchange(['grant_type' => 'refresh_token', 'refresh_token' => $state['app']['key']]);
+$page = $app->use('get_page', ['id' => $custom['id']]);
+check('the AI app is still connected', ($page['title'] ?? '') === 'Before custom', json_encode($page));
+$stored = editorPage(openEditor($admin, $custom['id']));
+$answer = saveContent($admin, $custom['id'], $stored);
+check('the editor opens and saves the page with the custom element', $answer['success']
+    && has($stored, 'Prices before'), json_encode($answer));
+closePage($admin, $custom['id']);
+check('visitors still see the same custom element', shownElement($visitor, $custom['id']) === $custom['shown']);
+
 $token  = $admin->token(LIST_VIEW);
 $answer = callTask($admin, 'library.all', $token);
 $first  = $answer['data']['sections'][0] ?? [];
@@ -207,7 +262,7 @@ check('visitors get the global colour', has(
 ));
 
 // The other tests expect a site without any content.
-foreach (array_keys($state['pages']) as $id) {
+foreach ([...array_keys($state['pages']), $custom['id']] as $id) {
     act($admin, 'trash', $id);
     act($admin, 'delete', $id);
 }
@@ -226,6 +281,10 @@ foreach (array_keys($state['modules']) as $id) {
 }
 
 sql('DELETE FROM #__bootcraft_settings');
+sql('DELETE FROM #__bootcraft_elements');
+sql('DELETE FROM #__bootcraft_keys');
+sql('DELETE FROM #__bootcraft_connections');
+setAccess(0);
 check('everything is deleted again', countPages() === 0
     && (int) value('SELECT COUNT(*) FROM #__bootcraft_sections') === 0 && (int) value(HISTORY) === 0);
 

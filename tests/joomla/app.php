@@ -35,8 +35,14 @@ final class App
     /** @var array<string, mixed> */
     private array $server = [];
 
-    public function __construct(private readonly string $address, private readonly string $name = 'Test <b>app</b>')
-    {
+    /**
+     * @param string $document Where the app describes itself. Without it, the app registers.
+     */
+    public function __construct(
+        private readonly string $address,
+        private readonly string $name = 'Test <b>app</b>',
+        private readonly string $document = ''
+    ) {
         $this->verifier = bin2hex(random_bytes(32));
     }
 
@@ -55,10 +61,11 @@ final class App
             throw new RuntimeException('The metadata does not fit');
         }
 
-        $client = $this->send('POST', $this->server['registration_endpoint'], (string) json_encode([
-            'client_name' => $this->name, 'redirect_uris' => ['http://localhost/callback'],
-        ]));
-        $this->clientId = $client['client_id'];
+        $this->clientId = $this->document !== '' ? $this->document : $this->send(
+            'POST',
+            $this->server['registration_endpoint'],
+            (string) json_encode(['client_name' => $this->name, 'redirect_uris' => ['http://localhost/callback']])
+        )['client_id'];
 
         return $this->server['authorization_endpoint'] . '?' . http_build_query([
             'response_type' => 'code', 'client_id' => $this->clientId, 'redirect_uri' => CALLBACK, 'state' => 'a b',

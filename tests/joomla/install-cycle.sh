@@ -27,15 +27,18 @@ DB_PASS="${DB_PASS:-root}"
 DB_NAME="${DB_NAME:-bootcraft_test}"
 PORT="${PORT:-8090}"
 
-# The version that the update starts from: the last one that was published.
-OLD_COMMIT="${OLD_COMMIT:-v1.0.0-beta3}"
+# The version that the update starts from: the last one that was published. With ONLY_UPDATE=1, everything after the
+# update is left out, to test the update from an older version: OLD_COMMIT=v1.0.0-beta1 ONLY_UPDATE=1
+OLD_COMMIT="${OLD_COMMIT:-v1.0.0-beta4}"
 
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 WORK="$(mktemp -d)"
 SITE="$WORK/site"
 ADMIN="http://127.0.0.1:$PORT/administrator/index.php"
 ADMIN_PASSWORD='Local-test-12345'
+APPS_PORT=$((PORT + 2))
 SERVER_PID=''
+APPS_PID=''
 OTHER_PID=''
 
 stop_server() { # process id, or nothing
@@ -51,6 +54,7 @@ stop_server() { # process id, or nothing
 cleanup() {
     stop_server "$SERVER_PID"
     stop_server "$OTHER_PID"
+    stop_server "$APPS_PID"
     rm -rf "$WORK"
 }
 trap cleanup EXIT
@@ -167,8 +171,15 @@ new_site() { # folder, prefix of its tables, port
 new_site "$SITE" t_ "$PORT"
 joomla --version | grep -q "$JOOMLA_VERSION" || fail "site runs Joomla $JOOMLA_VERSION"
 
+# The websites of AI apps, with a certificate that only the test site trusts. See app-site.php.
+openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj '/CN=Test' -keyout "$WORK/apps.key" -out "$WORK/apps.crt" \
+    -addext 'subjectAltName=DNS:vscode.dev,DNS:evil.example' 2>/dev/null
+cat "$WORK/apps.crt" "$WORK/apps.key" >"$WORK/apps.pem"
+php "$REPO/tests/joomla/app-site.php" "$APPS_PORT" "$WORK/apps.pem" "$WORK/apps.log" &
+APPS_PID=$!
+
 # Browsers ask for many files at once.
-PHP_CLI_SERVER_WORKERS=4 php -S "127.0.0.1:$PORT" -t "$SITE" >"$WORK/server.log" 2>&1 &
+PHP_CLI_SERVER_WORKERS=4 php -d "openssl.cafile=$WORK/apps.crt" -S "127.0.0.1:$PORT" -t "$SITE" >"$WORK/server.log" 2>&1 &
 SERVER_PID=$!
 for _ in $(seq 20); do curl -s -o /dev/null "http://127.0.0.1:$PORT/" && break; sleep 0.5; done
 
@@ -231,6 +242,20 @@ php "$REPO/tests/joomla/upgrade.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PA
     || fail 'the update keeps all content'
 check_screen 'No pages have been created yet'
 
+no_php_messages() {
+    if grep -qE 'PHP (Warning|Notice|Deprecated|Fatal)' "$WORK/server.log"; then
+        grep -E 'PHP (Warning|Notice|Deprecated|Fatal)' "$WORK/server.log" >&2
+        fail 'no PHP messages in the server log'
+    fi
+    pass 'no PHP messages in the server log'
+}
+
+if [ -n "${ONLY_UPDATE:-}" ]; then
+    no_php_messages
+    echo "Passed the update from $OLD_COMMIT on Joomla $JOOMLA_VERSION"
+    exit 0
+fi
+
 php "$REPO/tests/joomla/pages.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" || fail 'pages'
 php "$REPO/tests/joomla/versions.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" || fail 'versions and the library'
 php "$REPO/tests/joomla/articles.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" || fail 'articles'
@@ -239,7 +264,7 @@ php "$REPO/tests/joomla/fields.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PAS
 php "$REPO/tests/joomla/design.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" || fail 'styles'
 php "$REPO/tests/joomla/media.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" || fail 'media'
 php "$REPO/tests/joomla/html.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" || fail 'raw HTML'
-php "$REPO/tests/joomla/ai.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" || fail 'AI access'
+php "$REPO/tests/joomla/ai.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" "$APPS_PORT" "$WORK/apps.log" || fail 'AI access'
 php "$REPO/tests/joomla/addons.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" "$FAQ_ZIP" || fail 'add-ons'
 php "$REPO/tests/joomla/elements.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" || fail 'custom elements'
 
@@ -316,10 +341,6 @@ if [ $# -gt 0 ]; then
         npm run test:e2e -- "${@/#/--project=}") || fail 'browser tests'
 fi
 
-if grep -qE 'PHP (Warning|Notice|Deprecated|Fatal)' "$WORK/server.log"; then
-    grep -E 'PHP (Warning|Notice|Deprecated|Fatal)' "$WORK/server.log" >&2
-    fail 'no PHP messages in the server log'
-fi
-pass 'no PHP messages in the server log'
+no_php_messages
 
 echo "Passed on Joomla $JOOMLA_VERSION"

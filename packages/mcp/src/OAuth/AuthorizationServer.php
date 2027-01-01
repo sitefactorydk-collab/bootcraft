@@ -38,13 +38,15 @@ final class AuthorizationServer
     private const MAX_REGISTRATION = 20_000;
 
     /**
-     * @param string $secret A long random text that only this website knows.
+     * @param string           $secret A long random text that only this website knows.
+     * @param TrustedApps|null $apps   Without it, apps can only connect after they have registered.
      */
     public function __construct(
         private readonly Addresses $addresses,
         private readonly Connections $connections,
         private readonly string $secret,
-        private readonly int $now
+        private readonly int $now,
+        private readonly ?TrustedApps $apps = null
     ) {
         if (strlen($secret) < 16) {
             throw new Refused('The website has no secret key, so AI apps cannot connect.');
@@ -76,6 +78,8 @@ final class AuthorizationServer
             'token_endpoint_auth_methods_supported'          => ['none'],
             'code_challenge_methods_supported'               => ['S256'],
             'authorization_response_iss_parameter_supported' => true,
+            // Apps that know this way then use it, and no longer register. Registering stays for all others.
+            'client_id_metadata_document_supported'          => $this->apps?->areAccepted() ?? false,
             // We issue no identity tokens. Apps find this document where OpenID Connect expects it, and many then
             // insist on these three.
             'jwks_uri'                                       => $this->addresses->keys(),
@@ -110,6 +114,8 @@ final class AuthorizationServer
      * Checks what an app asks for. A mistake is shown to the user and never sent to an address, because everything
      * here can come from a stranger.
      *
+     * This can load the description of the app, so call it only for a user who may connect apps.
+     *
      * @param array<string, mixed> $query
      *
      * @throws Refused
@@ -117,7 +123,7 @@ final class AuthorizationServer
     public function readAuthorization(array $query): Authorization
     {
         $query  = array_filter($query, 'is_string');
-        $client = Client::fromId($query['client_id'] ?? '', $this->secret);
+        $client = $this->findClient($query['client_id'] ?? '');
         $target = $query['redirect_uri'] ?? '';
 
         if (!$client->mayRedirectTo($target)) {
@@ -195,7 +201,7 @@ final class AuthorizationServer
         $form = array_filter($form, 'is_string');
 
         try {
-            $client = Client::fromId($form['client_id'] ?? '', $this->secret);
+            $client = $this->nameClient($form['client_id'] ?? '');
         } catch (Refused $e) {
             return self::error(401, 'invalid_client', $e->getMessage());
         }
@@ -306,6 +312,38 @@ final class AuthorizationServer
         }
 
         return $this->issuePair($key->connection);
+    }
+
+    /**
+     * @throws Refused
+     */
+    private function findClient(string $id): Client
+    {
+        if (!TrustedApps::isAddress($id)) {
+            return Client::fromId($id, $this->secret);
+        }
+
+        return $this->apps?->load($id) ?? throw new Refused('The app has to register here first.');
+    }
+
+    /**
+     * The same without loading anything, because strangers can send such an id. The connection says what it may do.
+     *
+     * @throws Refused If the domain was taken off the list, among others.
+     */
+    private function nameClient(string $id): Client
+    {
+        if (!TrustedApps::isAddress($id)) {
+            return Client::fromId($id, $this->secret);
+        }
+
+        if ($this->apps === null) {
+            throw new Refused('The app has to register here first.');
+        }
+
+        $this->apps->check($id);
+
+        return Client::fromAddress($id);
     }
 
     private function issuePair(Connection $connection): Response

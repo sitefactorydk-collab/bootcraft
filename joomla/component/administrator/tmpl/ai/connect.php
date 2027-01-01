@@ -65,10 +65,19 @@ $additions = [
                     <?php echo $this->escape(Text::_('COM_BOOTCRAFT_AI_SENT_TO')); ?>
                     <strong class="text-break"><?php echo $this->escape($this->request->host()); ?></strong>
                 </p>
+                <?php if ($this->request->client->domain !== null) : ?>
+                    <p>
+                        <?php echo $this->escape(Text::_('COM_BOOTCRAFT_AI_KNOWN')); ?>
+                        <strong class="text-break"><?php echo $this->escape($this->request->client->domain); ?></strong>
+                    </p>
+                <?php endif; ?>
                 <p class="mb-0">
-                    <?php echo Text::_($this->request->isLocal()
-                        ? 'COM_BOOTCRAFT_AI_WARNING_LOCAL'
-                        : 'COM_BOOTCRAFT_AI_WARNING'); ?>
+                    <?php echo Text::_(match (true) {
+                        // Any program can pretend to be another one there, also with a description.
+                        $this->request->isLocal()                => 'COM_BOOTCRAFT_AI_WARNING_LOCAL',
+                        $this->request->client->domain !== null  => 'COM_BOOTCRAFT_AI_WARNING_KNOWN',
+                        default                                  => 'COM_BOOTCRAFT_AI_WARNING',
+                    }); ?>
                 </p>
             </div>
             <form

@@ -14,10 +14,12 @@ use JsonException;
 use Sitefactory\Bootcraft\Mcp\Refused;
 
 /**
- * An AI app that wants to connect.
+ * An AI app that wants to connect. There are two ways to make itself known, and neither gives any access. Only a user
+ * can do that.
  *
- * Any app may register, without a login. To keep strangers from filling the database, nothing is stored: the id that
- * the app gets is its own data, signed by us. Registering gives no access. Only a user can do that.
+ * - The app publishes a description of itself, and its id is the address of it. See TrustedApps.
+ * - The app registers here, without a login. To keep strangers from filling the database, nothing is stored: the id
+ *   that the app gets is its own data, signed by us.
  */
 final class Client
 {
@@ -28,12 +30,15 @@ final class Client
     private const MAX_LENGTH = 1500;
 
     /**
-     * @param string[] $redirectUris
+     * @param string[]    $redirectUris
+     * @param string|null $domain       Where the app publishes its description. Null if it has registered here, and
+     *                                  then anybody can have made up its name.
      */
     private function __construct(
         public readonly string $id,
         public readonly string $name,
-        public readonly array $redirectUris
+        public readonly array $redirectUris,
+        public readonly ?string $domain = null
     ) {
     }
 
@@ -56,9 +61,7 @@ final class Client
             }
         }
 
-        // Letters that cannot be seen, or that change the direction of the text, could fake another name.
-        $name = is_string($name) ? (string) preg_replace('/[\p{C}\p{Z}]+/u', ' ', $name) : '';
-        $name = trim(implode('', array_slice(preg_split('//u', $name, -1, PREG_SPLIT_NO_EMPTY), 0, self::MAX_NAME)));
+        $name = self::cleanName($name);
         $data = self::encode((string) json_encode(
             [$name, $redirectUris],
             JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE
@@ -90,6 +93,52 @@ final class Client
         }
 
         return new self($id, $name, $redirectUris);
+    }
+
+    /**
+     * @param string $id   The address of the description, which TrustedApps has checked.
+     * @param string $json What was found there.
+     *
+     * @throws Refused
+     */
+    public static function fromDocument(string $id, string $json): self
+    {
+        $data = json_decode($json, true, 16);
+
+        // Somebody could have copied the description of another app.
+        if (!is_array($data) || ($data['client_id'] ?? null) !== $id) {
+            throw new Refused('The address of the app has no valid description of it (client_id).');
+        }
+
+        if (isset($data['client_secret']) || isset($data['client_secret_expires_at'])) {
+            throw new Refused('The description of the app holds a secret, which is not allowed.');
+        }
+
+        // We check no signatures of apps, and say so in our own description. The app must agree to that.
+        $methods = $data['token_endpoint_auth_methods_supported'] ?? [$data['token_endpoint_auth_method'] ?? 'none'];
+
+        if (!is_array($methods) || !in_array('none', $methods, true)) {
+            throw new Refused('The app insists on a way to sign in that is not supported (auth_method).');
+        }
+
+        // An app can have others for other purposes, such as a program on a phone. They are never used here.
+        $uris = is_array($data['redirect_uris'] ?? null) ? $data['redirect_uris'] : [];
+        $uris = array_values(array_filter($uris, static fn (mixed $uri): bool
+            => is_string($uri) && self::isAllowed($uri)));
+
+        if ($uris === []) {
+            throw new Refused('The description of the app names no address for the answer (redirect_uris).');
+        }
+
+        return new self($id, self::cleanName($data['client_name'] ?? ''), $uris, (string) parse_url($id, PHP_URL_HOST));
+    }
+
+    /**
+     * An app that only has to prove which connection is its own. Nothing but the id is known.
+     */
+    public static function fromAddress(string $id): self
+    {
+        return new self($id, '', [], (string) parse_url($id, PHP_URL_HOST));
     }
 
     /**
@@ -134,6 +183,16 @@ final class Client
         // Only plain characters, so that the user is shown exactly the host that the browser goes to.
         return preg_match('~^[a-zA-Z0-9:/?&=%._\~+,;@!$\'()*\[\]-]+$~D', $uri) === 1
             && (self::isLocal($uri) || preg_match('~^https://[a-zA-Z0-9.-]+(?::\d{1,5})?(?:[/?]|$)~D', $uri) === 1);
+    }
+
+    /**
+     * Letters that cannot be seen, or that change the direction of the text, could fake another name.
+     */
+    private static function cleanName(mixed $name): string
+    {
+        $name = is_string($name) ? (string) preg_replace('/[\p{C}\p{Z}]+/u', ' ', $name) : '';
+
+        return trim(implode('', array_slice(preg_split('//u', $name, -1, PREG_SPLIT_NO_EMPTY), 0, self::MAX_NAME)));
     }
 
     private static function withoutPort(string $uri): string
