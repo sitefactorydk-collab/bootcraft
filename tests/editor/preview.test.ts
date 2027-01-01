@@ -129,6 +129,8 @@ function valuesOf(setting: Setting): unknown[] {
       return [{ src: '' }, { src: 'images/a' }];
     case 'icon':
       return ['', 'star', 'telephone-fill'];
+    case 'field':
+      return ['', 'opening-hours', 'empty', 'deleted'];
     case 'embed':
       return ['', 'youtube:M7lc1UVf-VE', 'vimeo:76979871:abcdef1234'];
     case 'list': {

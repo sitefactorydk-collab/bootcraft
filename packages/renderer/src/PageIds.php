@@ -18,9 +18,17 @@ final class PageIds
     /** @var array<string, true> */
     private array $used = [];
 
+    /**
+     * @param string $prefix Goes in front of every id, see Page::withIdPrefix().
+     */
+    public function __construct(private readonly string $prefix = '')
+    {
+    }
+
     public function claim(string $wanted): string
     {
-        $id = $wanted;
+        $wanted = $this->prefix . $wanted;
+        $id     = $wanted;
 
         for ($number = 2; isset($this->used["#$id"]); $number++) {
             $id = "$wanted-$number";

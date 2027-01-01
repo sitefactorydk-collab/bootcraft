@@ -219,6 +219,28 @@ final class PackageTest extends TestCase
         }
     }
 
+    public function testTheModuleIsComplete(): void
+    {
+        $file = self::$directory . '/module.zip';
+        file_put_contents($file, self::$package['packages/mod_bootcraft.zip']);
+        $module   = self::readZip($file);
+        $manifest = $this->manifest($module, 'mod_bootcraft.xml');
+        $folders  = array_map(strval(...), iterator_to_array($manifest->files->folder, false));
+        $present  = array_unique(array_map(static fn (string $path): string => explode('/', $path)[0], array_keys(
+            array_filter($module, static fn (string $path): bool => str_contains($path, '/'), ARRAY_FILTER_USE_KEY)
+        )));
+
+        self::assertSame(self::VERSION, (string) $manifest->version);
+        self::assertEqualsCanonicalizing($present, $folders);
+        self::assertArrayHasKey('services/provider.php', $module);
+
+        foreach (['mod_bootcraft.ini', 'mod_bootcraft.sys.ini'] as $name) {
+            $texts = $module["language/en-GB/$name"] ?? '';
+            self::assertStringContainsString((string) $manifest->description . '="', $texts);
+            self::assertStringNotContainsString('{{', $texts);
+        }
+    }
+
     public function testLicenceIsIncluded(): void
     {
         self::assertStringContainsString('GNU GENERAL PUBLIC LICENSE', self::$package['LICENSE']);

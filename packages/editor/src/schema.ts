@@ -4,6 +4,8 @@
  * @license    GPL-2.0-or-later
  */
 
+import type { FieldValue } from './host';
+
 /**
  * What EditorSchema.php sends: the element definitions and the rules of the page format.
  */
@@ -128,6 +130,7 @@ export interface Setting {
     | 'file'
     | 'embed'
     | 'icon'
+    | 'field'
     | 'list';
   title: string;
   description: string;
@@ -190,6 +193,9 @@ export interface TemplateNode {
   /** The setting with the file of an image, a video or its captions. */
   source?: string;
   poster?: string;
+  /** The setting with the name of a custom field, and the one that says whether its label is shown. */
+  field?: string;
+  fieldLabel?: string;
   classes?: ClassEntry[];
   attributes?: Record<string, AttributeValue>;
   variables?: Record<string, { setting: string; unit?: string }>;
@@ -222,11 +228,13 @@ export class Elements {
   /**
    * @param unavailable The ids of the elements that the server cannot use as they were saved.
    * @param mayUseHtml  Whether the user may add and change raw HTML. The server checks it on every save.
+   * @param fields      The custom fields that can be shown, or undefined if there cannot be any here.
    */
   constructor(
     readonly schema: Schema,
     readonly unavailable: Set<string> = new Set(),
     private readonly mayUseHtml = false,
+    readonly fields?: FieldValue[],
   ) {
     const all = new Map(schema.elements.map((definition) => [definition.type, definition]));
     const layout = [...schema.root];
@@ -274,6 +282,13 @@ export class Elements {
   /** Whether the user may only move, style and delete elements of this type. */
   isLocked(type: string): boolean {
     return !this.mayUseHtml && this.get(type)?.settings.some((setting) => setting.type === 'html') === true;
+  }
+
+  /** Whether elements of this type make sense here. Those that are on the page already stay. */
+  isOffered(type: string): boolean {
+    const needsFields = this.get(type)?.settings.some((setting) => setting.type === 'field') === true;
+
+    return !this.isLocked(type) && (this.fields !== undefined || !needsFields);
   }
 
   all(): Definition[] {

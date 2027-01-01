@@ -23,12 +23,12 @@ use Sitefactory\Bootcraft\Elements\EditorSchema;
 defined('_JEXEC') or die;
 
 /**
- * Loads the editor and hands it what it needs to know, for a page or an article.
+ * Loads the editor and hands it what it needs to know, for a page, an article or a module.
  */
 final class EditorScreen
 {
     /**
-     * @param   array<string, mixed>  $own  What is different between a page and an article. See Options in
+     * @param   array<string, mixed>  $own  What is different between pages, articles and modules. See Options in
      *                                      joomla/editor/main.ts.
      */
     public static function prepare(HtmlDocument $document, array $own): void

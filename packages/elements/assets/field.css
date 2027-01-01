@@ -1,0 +1,14 @@
+/* What a field shows comes from the website, for example an image in its original size. */
+.bootcraft-custom-field {
+  overflow-wrap: break-word;
+}
+
+.bootcraft-custom-field img,
+.bootcraft-custom-field video {
+  max-width: 100%;
+  height: auto;
+}
+
+.bootcraft-custom-field iframe {
+  max-width: 100%;
+}

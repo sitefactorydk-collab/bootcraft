@@ -24,25 +24,31 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\Log\Log;
 use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\CMS\Table\Content;
+use Joomla\CMS\Table\Module;
 use Joomla\Database\DatabaseAwareTrait;
 use Joomla\Database\ParameterType;
 use Joomla\Event\Event;
 use Joomla\Event\Priority;
 use Joomla\Event\SubscriberInterface;
 use Joomla\Registry\Registry;
+use Sitefactory\Bootcraft\Administrator\Article\ArticleFields;
 use Sitefactory\Bootcraft\Administrator\Article\Layouts;
 use Sitefactory\Bootcraft\Administrator\Article\OpenButton;
 use Sitefactory\Bootcraft\Administrator\Controller\ArticleController;
+use Sitefactory\Bootcraft\Administrator\Controller\ModuleController;
 use Sitefactory\Bootcraft\Administrator\Extension\BootcraftComponent;
 use Sitefactory\Bootcraft\Administrator\Model\ArticleModel;
+use Sitefactory\Bootcraft\Administrator\Model\ModuleModel;
+use Sitefactory\Bootcraft\Administrator\Module\Layouts as ModuleLayouts;
 use Sitefactory\Bootcraft\Elements\InvalidPage;
 use Sitefactory\Bootcraft\Site\Service\BootstrapCss;
+use WeakMap;
 
 defined('_JEXEC') or die;
 
 /**
- * Connects Joomla's articles with the component: visitors see the layout of an article instead of its text, and the
- * form for articles has a button for the editor.
+ * Connects Joomla's articles and modules with the component: visitors see the layout of an article instead of its text,
+ * and the form for articles has a button for the editor. Copies of articles and modules get the layout, too.
  *
  * Only the page of the article itself is different. Lists, feeds, search and web services read the text, which is a
  * readable copy of the layout. If this plugin or the component is switched off, everybody sees that text.
@@ -53,13 +59,18 @@ final class Bootcraft extends CMSPlugin implements SubscriberInterface
 {
     use DatabaseAwareTrait;
 
-    /** The class around the layout. It is also how this plugin recognises a page from the cache. */
+    /** The class around every layout. It is also how this plugin recognises one that comes from the cache. */
+    private const CONTENT = 'com-bootcraft-page';
+
     private const MARK = 'com-bootcraft-article';
 
     /** The layout of an article that is being copied with "Save as Copy". */
     private ?int $copiedFrom = null;
 
     private bool $isBatchCopy = false;
+
+    /** @var WeakMap<Module, int> Which module was loaded into a table last. */
+    private ?WeakMap $loadedModules = null;
 
     public static function getSubscribedEvents(): array
     {
@@ -74,6 +85,9 @@ final class Bootcraft extends CMSPlugin implements SubscriberInterface
             'onContentAfterDelete'          => 'afterDelete',
             'onBeforeBatch'                 => 'beforeBatch',
             'onTableAfterStore'             => 'afterStore',
+            'onTableAfterLoad'              => 'afterLoad',
+            'onExtensionAfterSave'          => 'afterModuleSave',
+            'onExtensionAfterDelete'        => 'afterModuleDelete',
         ];
     }
 
@@ -129,13 +143,13 @@ final class Bootcraft extends CMSPlugin implements SubscriberInterface
             return;
         }
 
-        $article->text = '<div class="com-bootcraft-page ' . self::MARK . "\">\n"
-            . $component->show($page, $document) . "\n</div>";
+        $article->text = '<div class="' . self::CONTENT . ' ' . self::MARK . "\">\n"
+            . $component->show($page, $document, new ArticleFields($article)) . "\n</div>";
     }
 
     /**
      * Joomla keeps the pages of articles in its cache, but not whether the template brings Bootstrap's CSS. So this
-     * looks at every page with a layout.
+     * looks at every page with a layout, also of a module that stands inside an article.
      */
     public function loadBootstrap(BeforeCompileHeadEvent $event): void
     {
@@ -145,7 +159,7 @@ final class Bootcraft extends CMSPlugin implements SubscriberInterface
             $this->getApplication() instanceof SiteApplication
             && $document instanceof HtmlDocument
             && self::isOn()
-            && str_contains((string) $document->getBuffer('component'), self::MARK)
+            && str_contains((string) $document->getBuffer('component'), self::CONTENT)
         ) {
             BootstrapCss::complete(
                 $document,
@@ -279,7 +293,7 @@ final class Bootcraft extends CMSPlugin implements SubscriberInterface
         $action = $app->getInput()->post->getCmd('bootcraft_action', '');
 
         if ($action === 'open') {
-            $app->setUserState(ArticleController::SAVED, $id);
+            $app->setUserState(ArticleController::savedKey(), $id);
         } elseif ($action === 'switch-off' && OpenButton::isAllowed()) {
             $this->layouts()->switchOff($id);
         }
@@ -305,6 +319,8 @@ final class Bootcraft extends CMSPlugin implements SubscriberInterface
      */
     public function afterStore(Event $event): void
     {
+        $this->copyModule($event);
+
         if (!$this->isBatchCopy || !$event instanceof AfterStoreEvent || !$event->getArgument('result')) {
             return;
         }
@@ -328,6 +344,91 @@ final class Bootcraft extends CMSPlugin implements SubscriberInterface
 
                 return;
             }
+        }
+    }
+
+    /**
+     * Joomla copies a module by loading it, and storing it again without its number. No event names both, so this
+     * remembers what was loaded.
+     */
+    public function afterLoad(Event $event): void
+    {
+        $module = $event->getArgument('subject');
+
+        if ($module instanceof Module && $event->getArgument('result')) {
+            $this->loadedModules ??= new WeakMap();
+            $this->loadedModules[$module] = (int) $module->id;
+        }
+    }
+
+    private function copyModule(Event $event): void
+    {
+        $module = $event->getArgument('subject');
+
+        if (
+            !$module instanceof Module
+            || $module->module !== ModuleLayouts::MODULE
+            || !$event->getArgument('result')
+            || !self::isOn()
+        ) {
+            return;
+        }
+
+        $original = $this->loadedModules[$module] ?? 0;
+
+        if ($original > 0 && $original !== (int) $module->id) {
+            $this->copyModuleLayout($original, (int) $module->id);
+        }
+    }
+
+    public function afterModuleSave(Event $event): void
+    {
+        $app = $this->getApplication();
+
+        if (
+            !$event instanceof AfterSaveEvent
+            || $event->getContext() !== ModuleModel::CONTEXT
+            || $event->getItem()->module !== ModuleLayouts::MODULE
+            || !$app->isClient('administrator')
+            || $app->getInput()->getCmd('option') !== 'com_modules'
+            || !self::isOn()
+        ) {
+            return;
+        }
+
+        $id = (int) $event->getItem()->id;
+
+        if ($this->isSaveAsCopy()) {
+            $this->copyModuleLayout($app->getInput()->getInt('id', 0), $id);
+        } elseif ($app->getInput()->post->getCmd('bootcraft_action', '') === 'open') {
+            // Joomla has checked the form token and the permission for the module.
+            $app->setUserState(ModuleController::savedKey(), $id);
+        }
+    }
+
+    public function afterModuleDelete(Event $event): void
+    {
+        if (
+            $event instanceof AfterDeleteEvent
+            && $event->getContext() === ModuleModel::CONTEXT
+            && $event->getItem()->module === ModuleLayouts::MODULE
+            && self::isOn()
+        ) {
+            // It makes the code of the component known to Joomla.
+            $this->component();
+            (new ModuleLayouts($this->getDatabase()))->forget((int) $event->getItem()->id);
+        }
+    }
+
+    private function copyModuleLayout(int $from, int $to): void
+    {
+        /** @var ModuleModel $model */
+        $model = $this->component()->getMVCFactory()
+            ->createModel('Module', 'Administrator', ['ignore_request' => true]);
+
+        if ($from > 0 && $from !== $to && $model->copyLayout($from, $to) === false) {
+            $this->loadTexts();
+            $this->getApplication()->enqueueMessage(Text::_('COM_BOOTCRAFT_MODULE_COPIED_WITHOUT_LAYOUT'), 'warning');
         }
     }
 

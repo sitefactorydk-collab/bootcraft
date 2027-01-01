@@ -11,6 +11,7 @@ export type {
   CanvasStyles,
   Conflict,
   DesignResult,
+  FieldValue,
   Host,
   Library,
   MediaKind,

@@ -86,7 +86,7 @@ test('builds an article, shows it, and goes back to the text', async ({ administ
   await expect(page.locator('#jform_title')).toHaveValue(title);
   await expect(page.getByText('This article is made with Bootcraft.')).toBeVisible();
   await expect(page.locator('#jform_articletext_ifr')).toHaveCount(0);
-  expect(await mistakes(page, '#item-form [data-bootcraft-article="switch-off"]')).toEqual([]);
+  expect(await mistakes(page, '#item-form [data-bootcraft-switch-off]')).toEqual([]);
 
   // Back to the text. Joomla's editor may write the HTML in its own way, but it says the same.
   await administration.press(page.getByRole('button', { name: 'Use the normal text editor' }));

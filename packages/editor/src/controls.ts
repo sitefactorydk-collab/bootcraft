@@ -7,7 +7,7 @@
 import { h, uniqueId } from './dom';
 import { iconControl } from './icon-control';
 import { tableControl } from './table-control';
-import type { MediaLibrary, Translate } from './host';
+import type { FieldValue, MediaLibrary, Translate } from './host';
 import { embedControl, mediaControl } from './media-control';
 import { defaults } from './page';
 import type { RichText } from './rich-text';
@@ -35,6 +35,8 @@ export interface Tools {
   design?: Design | undefined;
   /** The files of the website. */
   media?: MediaLibrary | undefined;
+  /** The custom fields to choose from. */
+  fields?: FieldValue[] | undefined;
 }
 
 type Change = (value: unknown) => void;
@@ -179,6 +181,8 @@ function field(
     }
     case 'icon':
       return iconControl(label, String(value), onChange, tools, describedBy);
+    case 'field':
+      return customField(label, String(value), onChange, tools, describedBy);
     case 'embed':
       return embedControl(label, String(value), onChange, tools, describedBy);
     case 'html':
@@ -354,6 +358,38 @@ export function select(
   input.value = index < 0 ? '' : String(index);
 
   return labelled(label, input);
+}
+
+/** One of the custom fields of the article. A name that is not among them stays until somebody chooses another one. */
+function customField(
+  label: string,
+  value: string,
+  onChange: Change,
+  { fields, translate }: Tools,
+  describedBy?: string,
+): HTMLElement {
+  const known = (fields ?? []).map(({ name, title }) => ({ name, title }));
+
+  if (value !== '' && known.every(({ name }) => name !== value)) {
+    known.push({ name: value, title: translate('fieldMissing', value) });
+  }
+
+  const input = h(
+    'select',
+    { id: uniqueId(), 'aria-describedby': describedBy, change: () => onChange(input.value) },
+    h('option', { value: '' }, translate('chooseField')),
+    ...known.map(({ name, title }) => h('option', { value: name }, title)),
+  );
+  input.value = value;
+
+  const note = fields === undefined ? 'noFieldsHere' : fields.length === 0 ? 'noFields' : null;
+
+  return h(
+    'div',
+    {},
+    labelled(label, input),
+    note === null ? null : h('p', { class: 'bootcraft-help' }, translate(note)),
+  );
 }
 
 function buttons(setting: Setting, label: string, value: unknown, onChange: Change, describedBy?: string): HTMLElement {

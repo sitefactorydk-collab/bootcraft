@@ -187,6 +187,9 @@ try {
         createZip("$output/$plugin", ROOT . "/joomla/plugins/$group/bootcraft", $markers);
     }
 
+    $parts['packages/mod_bootcraft.zip'] = "$output/mod_bootcraft.zip";
+    createZip("$output/mod_bootcraft.zip", ROOT . '/joomla/modules/mod_bootcraft', $markers);
+
     createZip($package, ROOT . '/joomla/package', $markers, $parts);
 
     // Only the package is meant to be installed.

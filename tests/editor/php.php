@@ -23,6 +23,7 @@ use Sitefactory\Bootcraft\Elements\PageReader;
 use Sitefactory\Bootcraft\Elements\Registry;
 use Sitefactory\Bootcraft\Elements\RichText;
 use Sitefactory\Bootcraft\Mcp\ElementTools;
+use Sitefactory\Bootcraft\Renderer\FieldValues;
 use Sitefactory\Bootcraft\Renderer\PageRenderer;
 
 require __DIR__ . '/../../vendor/autoload.php';
@@ -36,9 +37,21 @@ preg_match('/```json\n(.*?)```/s', ElementTools::guide(), $match);
 $example = json_decode($match[1], false, 64, JSON_THROW_ON_ERROR);
 $registry->add(CustomElement::make($example->name, ElementTools::fromLists($example), $example->css, '')->definition);
 
+// The same as in helpers.ts.
+$fields = new class () implements FieldValues {
+    public function field(string $name, bool $withLabel): string
+    {
+        return match ($name) {
+            'opening-hours' => ($withLabel ? '<i>Opening hours:</i> ' : '') . '<span>9 &amp; <b>10</b></span>',
+            'empty'         => $withLabel ? '' : ' ',
+            default         => '',
+        };
+    }
+};
+
 $task   = $argv[1] ?? '';
 $reader = new PageReader($registry);
-$pages  = new PageRenderer($registry);
+$pages  = new PageRenderer($registry, fields: $fields);
 $read   = static fn (string $json): Page => $reader->read($json, mayUseHtml: true);
 $input  = $task === 'schema' ? [] : json_decode((string) stream_get_contents(STDIN), true, 512, JSON_THROW_ON_ERROR);
 

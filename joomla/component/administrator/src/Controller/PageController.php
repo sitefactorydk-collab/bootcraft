@@ -104,7 +104,7 @@ class PageController extends FormController
         );
     }
 
-    private static function kind(): string
+    protected static function kind(): string
     {
         return 'page';
     }

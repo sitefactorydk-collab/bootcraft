@@ -8,7 +8,6 @@
 
 namespace Sitefactory\Bootcraft\Administrator\Model;
 
-use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Event\Model\PrepareDataEvent;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Helper\TagsHelper;
@@ -20,15 +19,12 @@ use Joomla\Component\Content\Administrator\Model\ArticleModel as ContentModel;
 use Joomla\Database\ParameterType;
 use Joomla\Event\DispatcherInterface;
 use Sitefactory\Bootcraft\Administrator\Article\Layouts;
-use Sitefactory\Bootcraft\Administrator\Extension\BootcraftComponent;
 use Sitefactory\Bootcraft\Administrator\Page\Conflict;
 use Sitefactory\Bootcraft\Administrator\Page\EditableContent;
 use Sitefactory\Bootcraft\Administrator\Page\PageHistory;
-use Sitefactory\Bootcraft\Administrator\Page\SaveLock;
+use Sitefactory\Bootcraft\Administrator\Page\SavesContent;
 use Sitefactory\Bootcraft\Elements\HtmlImport;
 use Sitefactory\Bootcraft\Elements\InvalidPage;
-use Sitefactory\Bootcraft\Elements\Page;
-use Sitefactory\Bootcraft\Elements\Problem;
 use Throwable;
 
 defined('_JEXEC') or die;
@@ -39,6 +35,8 @@ defined('_JEXEC') or die;
  */
 class ArticleModel extends BaseDatabaseModel implements EditableContent
 {
+    use SavesContent;
+
     public const CONTEXT = 'com_content.article';
 
     /** What PrepareDataEvent may add, but must not come back: Joomla keeps these values if they are not given. */
@@ -48,14 +46,6 @@ class ArticleModel extends BaseDatabaseModel implements EditableContent
      * @var string
      */
     protected $option = 'com_bootcraft';
-
-    /** @var Problem[] */
-    private array $problems = [];
-
-    private ?Conflict $conflict = null;
-
-    /** @var array{content: string, revision: string} */
-    private array $saved = ['content' => '', 'revision' => ''];
 
     /**
      * Joomla's rule for articles. "Edit own" is enough for articles that the user has created.
@@ -73,14 +63,6 @@ class ArticleModel extends BaseDatabaseModel implements EditableContent
             $user->authorise('core.edit.own', $asset)
             && (int) $this->article($id)?->created_by === (int) $user->id
         );
-    }
-
-    /**
-     * Whether raw HTML can be added and changed here. Without it, what is in the article already can stay.
-     */
-    public function mayUseHtml(): bool
-    {
-        return (bool) $this->getCurrentUser()->authorise(PageModel::HTML, $this->option);
     }
 
     public function reservedBy(int $id): ?Conflict
@@ -113,14 +95,6 @@ class ArticleModel extends BaseDatabaseModel implements EditableContent
     }
 
     /**
-     * @throws InvalidPage
-     */
-    public function readContent(string $content): Page
-    {
-        return $this->component()->getPageReader()->readStored($content);
-    }
-
-    /**
      * What the article could start with in the editor if visitors do not see a layout now.
      *
      * @return  array{layout: ?string, text: ?string, lost: string[]}  The layout that it had before, and its text as a
@@ -149,39 +123,6 @@ class ArticleModel extends BaseDatabaseModel implements EditableContent
         $article = $this->article($id);
 
         return $article !== null && $this->layouts()->row($id)?->text === Layouts::fingerprint($article);
-    }
-
-    public function saveContent(int $id, string $content, string $seen): bool
-    {
-        $this->problems = [];
-        $this->conflict = null;
-
-        $isSaved = SaveLock::run(
-            $this->getDatabase(),
-            "article-$id",
-            fn (): bool => $this->saveNow($id, $content, $seen)
-        );
-
-        if ($isSaved === null) {
-            $this->setError(Text::_('COM_BOOTCRAFT_ERROR_PAGE_BUSY'));
-        }
-
-        return $isSaved === true;
-    }
-
-    public function getSaved(): array
-    {
-        return $this->saved;
-    }
-
-    public function getConflict(): ?Conflict
-    {
-        return $this->conflict;
-    }
-
-    public function getProblems(): array
-    {
-        return PageModel::describeProblems($this->problems);
     }
 
     /**
@@ -228,20 +169,20 @@ class ArticleModel extends BaseDatabaseModel implements EditableContent
             return null;
         }
 
-        try {
-            $page = $this->component()->getPageReader()->read(
-                $content,
-                null,
-                ComponentHelper::filterText(...),
-                $this->mayUseHtml()
-            );
-        } catch (InvalidPage) {
+        $page = $this->check($content, '');
+
+        if ($page === null) {
             return false;
         }
 
         $this->remember($article, $page->toJson());
 
         return true;
+    }
+
+    private static function kind(): string
+    {
+        return 'article';
     }
 
     private function saveNow(int $id, string $content, string $seen): bool
@@ -254,21 +195,11 @@ class ArticleModel extends BaseDatabaseModel implements EditableContent
             return false;
         }
 
-        $this->conflict = $this->conflictWith($article, $content, $seen);
+        // Also the layout that visitors do not see now: it was checked when it was saved.
+        $saved = $this->contentOf($id) ?: (string) $this->layouts()->row($id)?->content;
+        $page  = $this->isFree($this->conflictWith($article, $content, $seen)) ? $this->check($content, $saved) : null;
 
-        if ($this->conflict !== null) {
-            $this->setError(Text::_($this->conflict->isOpen
-                ? 'COM_BOOTCRAFT_ERROR_PAGE_RESERVED'
-                : 'COM_BOOTCRAFT_ERROR_PAGE_CHANGED'));
-
-            return false;
-        }
-
-        try {
-            $page = $this->check($id, $content);
-        } catch (InvalidPage $e) {
-            $this->problems = $e->problems;
-
+        if ($page === null) {
             return false;
         }
 
@@ -284,31 +215,6 @@ class ArticleModel extends BaseDatabaseModel implements EditableContent
         $this->cleanCache('com_content');
 
         return true;
-    }
-
-    /**
-     * Checks the content. The same rules apply as for pages.
-     *
-     * @throws InvalidPage
-     */
-    private function check(int $id, string $content): Page
-    {
-        // Also the layout that visitors do not see now: it was checked when it was saved.
-        $saved = $this->contentOf($id) ?: (string) $this->layouts()->row($id)?->content;
-
-        try {
-            $before = $saved === '' ? null : $this->readContent($saved);
-        } catch (InvalidPage) {
-            // It is damaged. The user must be able to replace it.
-            $before = null;
-        }
-
-        return $this->component()->getPageReader()->read(
-            $content,
-            $before,
-            ComponentHelper::filterText(...),
-            $this->mayUseHtml()
-        );
     }
 
     private function conflictWith(object $article, string $content, string $seen): ?Conflict
@@ -410,10 +316,5 @@ class ArticleModel extends BaseDatabaseModel implements EditableContent
     private function layouts(): Layouts
     {
         return new Layouts($this->getDatabase());
-    }
-
-    private function component(): BootcraftComponent
-    {
-        return Factory::getApplication()->bootComponent('com_bootcraft');
     }
 }

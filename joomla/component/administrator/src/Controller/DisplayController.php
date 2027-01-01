@@ -15,6 +15,7 @@ use Joomla\CMS\Router\Route;
 use Sitefactory\Bootcraft\Administrator\Ai\Gate;
 use Sitefactory\Bootcraft\Administrator\Element\ElementRepository;
 use Sitefactory\Bootcraft\Administrator\Model\ArticleModel;
+use Sitefactory\Bootcraft\Administrator\Model\ModuleModel;
 use Sitefactory\Bootcraft\Administrator\Model\PageModel;
 
 defined('_JEXEC') or die;
@@ -69,17 +70,22 @@ class DisplayController extends BaseController
             }
         }
 
-        if ($this->input->getCmd('view') === 'article') {
-            /** @var ArticleModel $article */
-            $article = $this->getModel('Article', 'Administrator', ['ignore_request' => true]);
+        $kind = $this->input->getCmd('view');
 
-            // The same for an article. Opening it again checks everything, and says what is wrong.
+        if (in_array($kind, ['article', 'module'], true)) {
+            /** @var ArticleModel|ModuleModel $model */
+            $model = $this->getModel(ucfirst($kind), 'Administrator', ['ignore_request' => true]);
+
+            // The same for an article or a module. Opening it again checks everything, and says what is wrong.
             if (
-                !$this->checkEditId('com_bootcraft.edit.article', $id)
-                || !$article->canEdit($id)
-                || $article->reservedBy($id) !== null
+                !$this->checkEditId("com_bootcraft.edit.$kind", $id)
+                || !$model->canEdit($id)
+                || $model->reservedBy($id) !== null
             ) {
-                $this->setRedirect(Route::_(ArticleController::getEditorUrl($id), false));
+                $url = $kind === 'article'
+                    ? ArticleController::getEditorUrl($id)
+                    : ModuleController::getEditorUrl($id);
+                $this->setRedirect(Route::_($url, false));
 
                 return $this;
             }

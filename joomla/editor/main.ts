@@ -8,6 +8,7 @@ import type {
   Conflict,
   Design,
   DesignResult,
+  FieldValue,
   Host,
   Library,
   Page,
@@ -25,7 +26,7 @@ import { readStyles } from './styles';
 
 /** What EditorScreen.php sends. */
 interface Options {
-  kind: 'page' | 'article';
+  kind: 'page' | 'article' | 'module';
   id: number;
   token: string;
   /** Belongs to the page that this window has got. */
@@ -49,6 +50,8 @@ interface Options {
   canvasUrl: string;
   bootstrapUrl: string;
   viewUrl: string | null;
+  /** Left out if there cannot be any. */
+  fields?: FieldValue[];
   media: MediaOptions;
 }
 
@@ -65,17 +68,17 @@ declare const Joomla: {
 
 const OPTIONS = 'com_bootcraft.editor';
 
-/** What is called differently if the editor shows an article. */
-const ARTICLE_TEXTS: Partial<Record<TextKey, string>> = {
-  editor: 'ARTICLE_EDITOR',
-  pageSettings: 'ARTICLE_SETTINGS',
-  viewPage: 'VIEW_ARTICLE',
+/** What is called differently if the editor does not show a page. */
+const OTHER_TEXTS: Record<Options['kind'], Partial<Record<TextKey, string>>> = {
+  page: {},
+  article: { editor: 'ARTICLE_EDITOR', pageSettings: 'ARTICLE_SETTINGS', viewPage: 'VIEW_ARTICLE' },
+  module: { editor: 'MODULE_EDITOR', pageSettings: 'MODULE_SETTINGS' },
 };
 
 function translate(key: TextKey, ...values: string[]): string {
   // addElement -> COM_BOOTCRAFT_EDITOR_ADD_ELEMENT
   const own = key.replace(/[A-Z]/g, (letter) => `_${letter}`).toUpperCase();
-  const name = Joomla.getOptions(OPTIONS).kind === 'article' ? (ARTICLE_TEXTS[key] ?? own) : own;
+  const name = OTHER_TEXTS[Joomla.getOptions(OPTIONS).kind][key] ?? own;
   let i = 0;
 
   return Joomla.Text._(`COM_BOOTCRAFT_EDITOR_${name}`, TEXTS[key]).replace(/%s/g, () => values[i++] ?? '');
@@ -234,6 +237,7 @@ async function start(container: HTMLElement): Promise<void> {
     media: mediaLibrary(options.media, translate, () => options.token),
     openSettings: () => location.assign(options.settingsUrl),
     ...(options.viewUrl === null ? {} : { viewUrl: options.viewUrl }),
+    ...(options.fields === undefined ? {} : { fields: options.fields }),
   };
 
   try {

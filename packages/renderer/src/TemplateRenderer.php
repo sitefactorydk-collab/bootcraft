@@ -33,7 +33,8 @@ final class TemplateRenderer
 {
     public function __construct(
         private readonly LinkResolver $links,
-        private readonly MediaResolver $media = new PlainMedia()
+        private readonly MediaResolver $media = new PlainMedia(),
+        private readonly FieldValues $fields = new NoFields()
     ) {
     }
 
@@ -120,13 +121,30 @@ final class TemplateRenderer
             return '';
         }
 
+        $field = isset($node['field']) ? $this->field($node, $scope) : null;
+
+        // Without a value, its tag would be an empty box.
+        if ($field === '') {
+            return '';
+        }
+
         $html = "<$tag" . $this->attributes($node, $scope, $isOutermost) . '>';
 
         if (in_array($tag, TemplateChecker::VOID_TAGS, true)) {
             return $html;
         }
 
-        return $html . $this->content($node['content'] ?? [], $scope, $slots) . "</$tag>";
+        return $html . ($field ?? $this->content($node['content'] ?? [], $scope, $slots)) . "</$tag>";
+    }
+
+    /**
+     * @param array<string, mixed> $node
+     */
+    private function field(array $node, Scope $scope): string
+    {
+        $name = $scope->props[$node['field']];
+
+        return $name === '' ? '' : trim($this->fields->field($name, $scope->props[$node['fieldLabel']]));
     }
 
     /**

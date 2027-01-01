@@ -22,8 +22,10 @@ use Sitefactory\Bootcraft\Elements\Node;
 use Sitefactory\Bootcraft\Elements\Page;
 use Sitefactory\Bootcraft\Elements\PageReader;
 use Sitefactory\Bootcraft\Elements\Registry;
+use Sitefactory\Bootcraft\Renderer\FieldValues;
 use Sitefactory\Bootcraft\Renderer\LinkResolver;
 use Sitefactory\Bootcraft\Renderer\MediaResolver;
+use Sitefactory\Bootcraft\Renderer\NoFields;
 use Sitefactory\Bootcraft\Renderer\PageRenderer;
 use Sitefactory\Bootcraft\Renderer\PlainLinks;
 use Sitefactory\Bootcraft\Renderer\PlainMedia;
@@ -77,9 +79,9 @@ class BootcraftComponent extends MVCComponent implements RouterServiceInterface
      *
      * @return array{page: mixed, unavailable: string[], html: string, css: string}
      */
-    public function describe(Page $page): array
+    public function describe(Page $page, FieldValues $fields = new NoFields()): array
     {
-        $html = $this->getRenderer(new SiteLinks())->render($page);
+        $html = $this->getRenderer(new SiteLinks(), fields: $fields)->render($page);
 
         return [
             'page'        => json_decode($page->toJson()),
@@ -102,17 +104,20 @@ class BootcraftComponent extends MVCComponent implements RouterServiceInterface
     /**
      * Renders a page for visitors, and loads what it needs: the CSS and JavaScript of its elements, and its styles.
      * Bootstrap's CSS is not part of it.
+     *
+     * If there are several on one page of the website, each needs a prefix for its ids. See Page::withIdPrefix().
      */
-    public function show(Page $page, HtmlDocument $document): string
+    public function show(Page $page, HtmlDocument $document, FieldValues $fields = new NoFields()): string
     {
         $assets = $document->getWebAssetManager();
         $this->getAddOns()->useFiles($assets, $page->types());
 
-        $html = $this->getRenderer(new SiteLinks())->render($page);
+        $html = $this->getRenderer(new SiteLinks(), fields: $fields)->render($page);
         $css  = $this->getCss($page, $html);
 
         if ($css !== '') {
-            $assets->addInlineStyle($css, ['name' => 'com_bootcraft.page']);
+            // A second one with the same name would replace the first.
+            $assets->addInlineStyle($css, ['name' => "com_bootcraft.{$page->idPrefix}page"]);
         }
 
         return $html;
@@ -131,7 +136,8 @@ class BootcraftComponent extends MVCComponent implements RouterServiceInterface
     public function getRenderer(
         LinkResolver $links,
         ?callable $onError = null,
-        MediaResolver $media = new SiteMedia()
+        MediaResolver $media = new SiteMedia(),
+        FieldValues $fields = new NoFields()
     ): PageRenderer {
         return new PageRenderer(
             $this->getElements(),
@@ -142,7 +148,8 @@ class BootcraftComponent extends MVCComponent implements RouterServiceInterface
                     . " in {$e->getFile()}, line {$e->getLine()}";
                 Log::add($text, Log::ERROR, 'com_bootcraft');
             },
-            $media
+            $media,
+            $fields
         );
     }
 }

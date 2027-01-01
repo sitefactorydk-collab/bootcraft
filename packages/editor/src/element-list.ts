@@ -23,7 +23,7 @@ export function elementList(elements: Elements, translate: Translate, actions: A
   ].map(({ title, has }) => {
     const items = elements
       .all()
-      .filter((definition) => has(definition) && !elements.isLocked(definition.type))
+      .filter((definition) => has(definition) && elements.isOffered(definition.type))
       .map((definition) => ({
         element: h('li', {}, item(definition, translate, actions)),
         words: simplified(`${definition.title} ${definition.description}`),

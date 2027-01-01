@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace Sitefactory\Bootcraft\Elements;
 
 use JsonException;
+use Sitefactory\Bootcraft\Elements\Setting\FieldType;
 use Sitefactory\Bootcraft\Elements\Setting\HtmlType;
 use Sitefactory\Bootcraft\Elements\Setting\Setting;
 
@@ -123,6 +124,10 @@ final class Definition
             throw new InvalidDefinition('only elements of the page builder itself can have raw HTML');
         }
 
+        if (str_contains($data['type'], '/') && self::has(FieldType::class, $settings)) {
+            throw new InvalidDefinition('only elements of the page builder itself can have custom fields');
+        }
+
         $used     = array_map(static fn (Setting $setting): ?string => $setting->group, $settings);
 
         if (array_diff(array_keys($groups), $used) !== []) {
@@ -215,7 +220,16 @@ final class Definition
      */
     private static function hasHtml(array $settings): bool
     {
-        return array_filter($settings, static fn (Setting $setting): bool => $setting->type instanceof HtmlType) !== [];
+        return self::has(HtmlType::class, $settings);
+    }
+
+    /**
+     * @param class-string           $type
+     * @param array<string, Setting> $settings
+     */
+    private static function has(string $type, array $settings): bool
+    {
+        return array_filter($settings, static fn (Setting $setting): bool => $setting->type instanceof $type) !== [];
     }
 
     public function accepts(self $child): bool

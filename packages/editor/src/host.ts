@@ -28,6 +28,7 @@ export const TEXTS = {
   canvas: 'Page preview',
   cell: 'Row %s, column %s',
   chooseCaptions: 'Choose captions',
+  chooseField: 'Choose a field',
   chooseImage: 'Choose image',
   chooseVideo: 'Choose video',
   close: 'Close',
@@ -67,6 +68,7 @@ export const TEXTS = {
   emptyElement: '%s: nothing to show yet',
   emptyPage: 'This page is empty. Drag an element here, or press one in the list.',
   emptyPlace: '%s: empty',
+  fieldMissing: '%s (not available)',
   fileAddress: 'Address of the file',
   globalColor: 'Global colour',
   hasValues: '%s (has values)',
@@ -116,6 +118,8 @@ export const TEXTS = {
   nameOfSection: 'Name',
   nextArea: 'Go to the next area of the editor',
   noIcon: 'No icon',
+  noFields: 'There are no custom fields for this article yet.',
+  noFieldsHere: 'Custom fields can only be shown in articles.',
   noFonts: 'There are no global fonts yet. They are added under Colours and fonts.',
   noSections: 'There are no saved sections yet. Select a section on a page, and choose Save to library.',
   notDropped: '%s was not added. Let go where a line shows its new place.',
@@ -318,6 +322,15 @@ export interface MediaLibrary {
   choose?(kind: MediaKind, title: string): Promise<string | null>;
 }
 
+/** A custom field that the CMS keeps for what is being edited. */
+export interface FieldValue {
+  name: string;
+  title: string;
+  /** What visitors get, without and with the label. Empty if the field has no value. */
+  html: string;
+  labelled: string;
+}
+
 /** What the editor needs from the CMS around it. */
 export interface Host {
   translate: Translate;
@@ -336,6 +349,8 @@ export interface Host {
   canvasStyles(): Promise<CanvasStyles>;
   /** Without it, the editor uses every address as it is, and nothing can be chosen. */
   media?: MediaLibrary;
+  /** Left out if what is being edited cannot have custom fields. */
+  fields?: FieldValue[];
   close(): void;
   openSettings?(): void;
   /** The address of the public page, if visitors can see it. */

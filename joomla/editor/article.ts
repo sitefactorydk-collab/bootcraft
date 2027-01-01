@@ -7,19 +7,21 @@
 /** Joomla's own functions for its forms. */
 declare const Joomla: { submitbutton(task: string, form: string, validate: boolean): void };
 
+/** The forms of Joomla that have our buttons. */
+const FORMS: Record<string, string> = { article: 'item-form', module: 'module-form' };
+
 /**
- * The buttons in Joomla's form for articles. Both save the article first. The plugin reads "bootcraft_action", and
- * Joomla goes to "return" when the article is saved.
+ * Saves the article or module first. The plugin reads "bootcraft_action", and Joomla goes to "return" when it is saved.
  */
-function press(button: HTMLElement): void {
-  const form = document.getElementById('item-form');
+function submit(kind: string, task: string, fields: Record<string, string>): void {
+  const id = FORMS[kind] ?? '';
+  const form = document.getElementById(id);
 
   if (!(form instanceof HTMLFormElement)) {
     return;
   }
 
-  const action = button.dataset.bootcraftArticle ?? '';
-  const fields = { bootcraft_action: action, ...(action === 'open' ? { return: button.dataset.next ?? '' } : {}) };
+  // Joomla's form has a field "return" of its own, and the last one counts.
   const inputs = Object.entries(fields).map(([name, value]) => {
     const input = document.createElement('input');
     input.type = 'hidden';
@@ -30,16 +32,25 @@ function press(button: HTMLElement): void {
     return input;
   });
 
-  Joomla.submitbutton(action === 'open' ? 'article.save' : 'article.apply', '#item-form', true);
+  Joomla.submitbutton(`${kind}.${task}`, `#${id}`, true);
 
   // The form is sent already, or something in it is missing. Then, the normal buttons must not do this, too.
   inputs.forEach((input) => input.remove());
 }
 
-document.addEventListener('click', (event) => {
-  const button = event.target instanceof Element ? event.target.closest('[data-bootcraft-article]') : null;
+document.addEventListener('click', ({ target }) => {
+  const button =
+    target instanceof Element ? target.closest('[data-bootcraft-open], [data-bootcraft-switch-off]') : null;
 
-  if (button instanceof HTMLElement) {
-    press(button);
+  if (!(button instanceof HTMLElement)) {
+    return;
+  }
+
+  const { bootcraftOpen, next = '' } = button.dataset;
+
+  if (bootcraftOpen === undefined) {
+    submit('article', 'apply', { bootcraft_action: 'switch-off' });
+  } else {
+    submit(bootcraftOpen, 'save', { bootcraft_action: 'open', return: next });
   }
 });

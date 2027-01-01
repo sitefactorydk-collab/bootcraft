@@ -10,7 +10,7 @@ import type { Component, Editor } from 'grapesjs';
 import { startCanvas } from '../../packages/editor/src/canvas';
 import { LABEL, OPEN, PLACEHOLDER, SLOT } from '../../packages/editor/src/canvas-element';
 import { RAW } from '../../packages/editor/src/raw-html';
-import type { Translate } from '../../packages/editor/src/index';
+import type { FieldValue, Translate } from '../../packages/editor/src/index';
 import { TEXTS } from '../../packages/editor/src/index';
 import type { Page } from '../../packages/editor/src/page';
 import type { Schema } from '../../packages/editor/src/schema';
@@ -27,7 +27,18 @@ export function php<T>(task: string, input: unknown = null): T {
   return JSON.parse(output.toString()) as T;
 }
 
-export const elements = new Elements(php<Schema>('schema'), undefined, true);
+/** The custom fields of an article. tests/editor/php.php has the same ones. */
+const fields: FieldValue[] = [
+  {
+    name: 'opening-hours',
+    title: 'Opening hours',
+    html: '<span>9 &amp; <b>10</b></span>',
+    labelled: '<i>Opening hours:</i> <span>9 &amp; <b>10</b></span>',
+  },
+  { name: 'empty', title: 'Empty', html: ' ', labelled: '' },
+];
+
+export const elements = new Elements(php<Schema>('schema'), undefined, true, fields);
 
 export const translate: Translate = (key, ...values) => {
   let i = 0;
@@ -93,7 +104,7 @@ export function previewHtml(editor: Editor): string {
     }
   }
 
-  // Raw HTML is in a frame, where it cannot do any harm.
+  // Raw HTML and the values of custom fields are in frames, where they cannot do any harm.
   for (const frame of copy.querySelectorAll<HTMLIFrameElement>(`iframe[${RAW}]`)) {
     const inside = document.createElement('template');
     inside.innerHTML = frame.getAttribute(RAW) ?? '';

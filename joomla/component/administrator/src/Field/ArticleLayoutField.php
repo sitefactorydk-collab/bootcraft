@@ -51,7 +51,7 @@ class ArticleLayoutField extends FormField
         return "<div class=\"alert alert-info\">$html<p>"
             . OpenButton::html((int) $this->form->getValue('id'), 'btn btn-primary') . '</p><p>'
             . Text::_('COM_BOOTCRAFT_ARTICLE_SWITCH_OFF_DESC') . '</p>'
-            . '<button type="button" class="btn btn-outline-primary" data-bootcraft-article="switch-off">'
+            . '<button type="button" class="btn btn-outline-primary" data-bootcraft-switch-off>'
             . Text::_('COM_BOOTCRAFT_ARTICLE_SWITCH_OFF') . '</button></div>';
     }
 }

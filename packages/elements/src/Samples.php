@@ -141,6 +141,7 @@ final class Samples
             ],
             'file'     => [['src' => ''], ['src' => 'images/a']],
             'icon'     => ['', 'star'],
+            'field'    => ['', 'opening-hours'],
             'embed'    => ['', 'youtube:M7lc1UVf-VE', 'vimeo:76979871:abcdef1234'],
         };
     }

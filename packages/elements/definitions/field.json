@@ -1,0 +1,30 @@
+{
+    "type": "field",
+    "version": 1,
+    "title": "Custom field",
+    "description": "Shows a custom field of the article, for example a price or opening hours, at this place in the layout. It only works in articles: on other pages, visitors see nothing.",
+    "group": "content",
+    "children": [],
+    "assets": { "styles": ["field.css"] },
+    "settings": {
+        "field": {
+            "type": "field",
+            "title": "Field",
+            "description": "Its value is changed in the form of the article. If the field also appears above or below the layout, switch off its automatic display in the options of the field.",
+            "default": "",
+            "example": "opening-hours"
+        },
+        "showLabel": {
+            "type": "boolean",
+            "title": "Show the label",
+            "description": "Shows the label of the field in front of its value.",
+            "default": true
+        }
+    },
+    "template": {
+        "tag": "div",
+        "classes": ["bootcraft-custom-field"],
+        "field": "field",
+        "fieldLabel": "showLabel"
+    }
+}

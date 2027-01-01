@@ -4,6 +4,7 @@
  * @license    GPL-2.0-or-later
  */
 
+import type { FieldValue } from './host';
 import type { RawContext } from './raw-html';
 import { rawFrame } from './raw-html';
 import { parse, RichText } from './rich-text';
@@ -71,7 +72,8 @@ interface Scope {
 
 /**
  * Fills in the template of an element for the preview. It must give the same HTML as TemplateRenderer.php;
- * tests/editor/preview.test.ts compares them. The only difference is raw HTML, which is in a frame.
+ * tests/editor/preview.test.ts compares them. The only difference is raw HTML and what custom fields hold, which are in
+ * frames.
  */
 export class TemplateRenderer {
   private readonly richText: RichText;
@@ -80,6 +82,7 @@ export class TemplateRenderer {
     private readonly schema: Schema,
     private readonly resolveMedia: ResolveMedia = asStored,
     private readonly raw: RawContext = { head: '', nothing: '', title: '' },
+    private readonly fields: FieldValue[] = [],
   ) {
     this.richText = new RichText(schema);
   }
@@ -97,7 +100,7 @@ export class TemplateRenderer {
     place = FIRST,
   ): Rendered | null {
     const classes = new StyleClasses(this.schema, definition, id, styles);
-    const run = new Run(document, this.schema, this.richText, id, classes, this.resolveMedia, this.raw);
+    const run = new Run(document, this.schema, this.richText, id, classes, this.resolveMedia, this.raw, this.fields);
     const [element] = run.node(definition.template, scopeOf(definition, props, place));
 
     return element === undefined
@@ -112,7 +115,7 @@ export class TemplateRenderer {
     }
 
     const classes = new StyleClasses(this.schema, definition, id);
-    const run = new Run(document, this.schema, this.richText, id, classes, this.resolveMedia, this.raw);
+    const run = new Run(document, this.schema, this.richText, id, classes, this.resolveMedia, this.raw, this.fields);
     const [element] = run.node(definition.label, scopeOf(definition, props, place));
 
     return (element as Element | undefined) ?? null;
@@ -140,6 +143,7 @@ class Run {
     private readonly styles: StyleClasses,
     private readonly resolveMedia: ResolveMedia,
     private readonly raw: RawContext,
+    private readonly fields: FieldValue[],
   ) {}
 
   node(node: TemplateNode, scope: Scope, parent?: Element): Node[] {
@@ -202,6 +206,11 @@ class Run {
       });
     }
 
+    // Without a value, its tag would be an empty box.
+    if (node.field !== undefined && this.fieldHtml(node, scope) === '') {
+      return [];
+    }
+
     // Without its file, nobody would see more than a broken image.
     return node.source !== undefined && this.address(node.source, scope) === '' ? [] : [this.tag(node, scope)];
   }
@@ -232,11 +241,25 @@ class Run {
       }
     }
 
-    if (!this.schema.voidTags.includes(tag)) {
+    if (node.field !== undefined) {
+      const title = this.fieldOf(node, scope)?.title ?? '';
+      const context = { ...this.raw, title, className: element.classList[0] ?? '' };
+      element.append(rawFrame(this.document, this.fieldHtml(node, scope), this.id, context));
+    } else if (!this.schema.voidTags.includes(tag)) {
       element.append(...(node.content ?? []).flatMap((child) => this.node(child, scope, element)));
     }
 
     return element;
+  }
+
+  private fieldOf(node: TemplateNode, scope: Scope): FieldValue | undefined {
+    return this.fields.find(({ name }) => name === scope.props[node.field as string]);
+  }
+
+  private fieldHtml(node: TemplateNode, scope: Scope): string {
+    const field = this.fieldOf(node, scope);
+
+    return (scope.props[node.fieldLabel as string] === true ? field?.labelled : field?.html)?.trim() ?? '';
   }
 
   private attributes(node: TemplateNode, scope: Scope): Map<string, string | boolean> {

@@ -37,6 +37,23 @@ final class Node
     }
 
     /**
+     * The same element with something in front of its id and those of all elements inside.
+     */
+    public function withIdPrefix(string $prefix): self
+    {
+        return new self(
+            $prefix . $this->id,
+            $this->type,
+            $this->version,
+            $this->props,
+            array_map(static fn (self $child): self => $child->withIdPrefix($prefix), $this->children),
+            $this->unavailable,
+            $this->reason,
+            $this->styles
+        );
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public function toArray(): array

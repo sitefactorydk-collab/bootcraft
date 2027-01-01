@@ -16,21 +16,31 @@ use Sitefactory\Bootcraft\Administrator\Page\Conflict;
 use Sitefactory\Bootcraft\Administrator\Page\EditableContent;
 use Sitefactory\Bootcraft\Administrator\Page\PageHistory;
 use Sitefactory\Bootcraft\Elements\InvalidPage;
+use Sitefactory\Bootcraft\Renderer\FieldValues;
+use Sitefactory\Bootcraft\Renderer\NoFields;
 
 defined('_JEXEC') or die;
 
 /**
- * What the editor calls while somebody works on a page or an article. A controller that uses this needs a method
- * model() that returns an EditableContent with the methods getError() and checkout().
+ * What the editor calls while somebody works on a page, an article or a module. A controller that uses this needs a
+ * method model() that returns an EditableContent with the methods getError() and checkout().
  */
 trait EditorTasks
 {
     use JsonAnswer;
 
     /**
-     * "page" or "article".
+     * "page", "article" or "module".
      */
-    abstract private static function kind(): string;
+    abstract protected static function kind(): string;
+
+    /**
+     * The custom fields that the content can show.
+     */
+    protected function fields(int $id): FieldValues
+    {
+        return new NoFields();
+    }
 
     /**
      * Saves only the content of a page. The editor calls this and gets JSON back.
@@ -42,7 +52,7 @@ trait EditorTasks
     {
         $id = $this->input->post->getInt('id', 0);
 
-        if (!$this->checkToken('post', false) || !$this->checkEditId('com_bootcraft.edit.' . self::kind(), $id)) {
+        if (!$this->checkToken('post', false) || !$this->checkEditId('com_bootcraft.edit.' . static::kind(), $id)) {
             $this->answer(403, null, Text::_('JINVALID_TOKEN'));
 
             return;
@@ -131,7 +141,10 @@ trait EditorTasks
         }
 
         try {
-            $this->answer(200, $this->component()->describe($this->model()->readContent($content)));
+            $this->answer(200, $this->component()->describe(
+                $this->model()->readContent($content),
+                $this->fields($id)
+            ));
         } catch (InvalidPage) {
             $this->answer(422, ['problems' => []], Text::_('COM_BOOTCRAFT_ERROR_VERSION_DAMAGED'));
         }
@@ -178,13 +191,13 @@ trait EditorTasks
             'date'     => $conflict->date,
             'isOpen'   => $conflict->isOpen,
             'revision' => $model->revisionOf($id),
-            'stored'   => $page === null ? null : $this->component()->describe($page),
+            'stored'   => $page === null ? null : $this->component()->describe($page, $this->fields($id)),
         ]], (string) $model->getError());
     }
 
     private function history(): PageHistory
     {
-        return new PageHistory(Factory::getContainer()->get(DatabaseInterface::class), self::kind());
+        return new PageHistory(Factory::getContainer()->get(DatabaseInterface::class), static::kind());
     }
 
     private function component(): BootcraftComponent

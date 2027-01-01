@@ -75,7 +75,7 @@ export async function createEditor(
     isUnsaved?: boolean;
   },
 ): Promise<PageEditor> {
-  const elements = new Elements(options.schema, new Set(options.unavailable), options.mayUseHtml);
+  const elements = new Elements(options.schema, new Set(options.unavailable), options.mayUseHtml, options.host.fields);
   const shell = new Shell(
     container,
     elements,
@@ -1495,6 +1495,7 @@ class Shell implements PageEditor {
       texts: this.texts,
       design: this.design.design,
       media: this.host.media,
+      fields: this.host.fields,
     };
   }
 

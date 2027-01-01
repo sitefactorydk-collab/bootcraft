@@ -14,8 +14,8 @@ use Sitefactory\Bootcraft\Elements\Page;
 defined('_JEXEC') or die;
 
 /**
- * Something whose content is made in the editor: a page or an article. The models implement it, so that the editor
- * works in the same way with both.
+ * Something whose content is made in the editor: a page, an article or a module. The models implement it, so that the
+ * editor works in the same way with all of them.
  */
 interface EditableContent
 {

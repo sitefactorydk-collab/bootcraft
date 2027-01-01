@@ -20,6 +20,8 @@ export interface RawContext {
   /** Shown if the HTML has nothing to see. */
   nothing: string;
   title: string;
+  /** A class for everything in the frame, if its look depends on what is around it on the page. */
+  className?: string;
 }
 
 /**
@@ -40,7 +42,7 @@ export function rawFrame(document: Document, code: string, id: string, context: 
   frame.setAttribute('sandbox', 'allow-same-origin');
   frame.setAttribute('title', context.title);
   frame.setAttribute('tabindex', '-1');
-  frame.srcdoc = emptyPage(context.head);
+  frame.srcdoc = emptyPage(context.head, context.className);
   frame.style.height = `${heights.get(id) ?? 0}px`;
   frame.addEventListener('load', () => loaded(frame, id, context.nothing));
 
@@ -85,12 +87,12 @@ export function onlyOwnFiles(): string {
   return `<meta http-equiv="Content-Security-Policy" content="${policy}">`;
 }
 
-function emptyPage(head: string): string {
+function emptyPage(head: string, className = ''): string {
   return (
     `<!DOCTYPE html><html><head>${onlyOwnFiles()}${head}` +
     '<style>html,body{height:auto!important;min-height:0!important;margin:0!important;padding:0!important;' +
     'background:none!important;overflow:hidden!important}body{display:flow-root!important}</style>' +
-    '</head><body></body></html>'
+    `</head><body class="${className}"></body></html>`
   );
 }
 

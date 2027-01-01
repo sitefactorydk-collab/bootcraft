@@ -29,9 +29,26 @@ final class Page
 
     /**
      * @param Node[] $root
+     * @param string $idPrefix See withIdPrefix().
      */
-    public function __construct(public readonly array $root)
+    public function __construct(public readonly array $root, public readonly string $idPrefix = '')
     {
+    }
+
+    /**
+     * For content that stands next to other content, such as a widget beside a page. A copy of it has the same ids, and
+     * everything that refers to an id would then reach the wrong one: styles, tabs, windows and labels.
+     *
+     * Only for showing it. What is stored keeps its ids.
+     *
+     * @param string $prefix Letters, digits and hyphens, beginning with a letter, such as "m12-".
+     */
+    public function withIdPrefix(string $prefix): self
+    {
+        return new self(
+            array_map(static fn (Node $node): Node => $node->withIdPrefix($prefix), $this->root),
+            $prefix . $this->idPrefix
+        );
     }
 
     /**

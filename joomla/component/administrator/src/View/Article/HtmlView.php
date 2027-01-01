@@ -13,6 +13,7 @@ use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Router\Route;
 use Joomla\Component\Content\Site\Helper\RouteHelper;
+use Sitefactory\Bootcraft\Administrator\Article\ArticleFields;
 use Sitefactory\Bootcraft\Administrator\Controller\ArticleController;
 use Sitefactory\Bootcraft\Administrator\Helper\EditorScreen;
 use Sitefactory\Bootcraft\Administrator\Model\ArticleModel;
@@ -69,6 +70,7 @@ class HtmlView extends BaseHtmlView
                 'mayUseHtml'  => $model->mayUseHtml(),
                 'editUrl'     => Route::_(ArticleController::getEditorUrl($id), false),
                 'settingsUrl' => Route::_("index.php?option=com_content&task=article.edit&id=$id", false),
+                'fields'      => (new ArticleFields($this->article))->describe(),
                 'viewUrl'     => (int) $this->article->state === 1 ? Route::link('site', RouteHelper::getArticleRoute(
                     "$id:{$this->article->alias}",
                     (int) $this->article->catid,

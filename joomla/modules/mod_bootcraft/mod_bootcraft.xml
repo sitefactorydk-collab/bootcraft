@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<extension type="module" client="site" method="upgrade">
+    <name>mod_bootcraft</name>
+    <author>Sitefactory</author>
+    <creationDate>2027-01</creationDate>
+    <copyright>(C) 2026 Sitefactory</copyright>
+    <license>GNU General Public License version 2 or later; see LICENSE</license>
+    <authorUrl>https://github.com/sitefactorydk-collab/bootcraft</authorUrl>
+    <version>{{VERSION}}</version>
+    <description>MOD_BOOTCRAFT_XML_DESCRIPTION</description>
+    <namespace path="src">Sitefactory\Bootcraft\Module\Layout</namespace>
+    <files>
+        <folder>language</folder>
+        <folder module="mod_bootcraft">services</folder>
+        <folder>src</folder>
+        <folder>tmpl</folder>
+    </files>
+    <config>
+        <fields name="params">
+            <fieldset name="basic" addfieldprefix="Sitefactory\Bootcraft\Administrator\Field">
+                <field name="builder" type="ModuleLayout"/>
+            </fieldset>
+            <fieldset name="advanced">
+                <field
+                    name="layout"
+                    type="modulelayout"
+                    label="JFIELD_ALT_LAYOUT_LABEL"
+                    class="form-select"
+                    validate="moduleLayout"
+                />
+                <field
+                    name="moduleclass_sfx"
+                    type="textarea"
+                    label="COM_MODULES_FIELD_MODULECLASS_SFX_LABEL"
+                    rows="3"
+                    validate="CssIdentifier"
+                />
+            </fieldset>
+        </fields>
+    </config>
+</extension>

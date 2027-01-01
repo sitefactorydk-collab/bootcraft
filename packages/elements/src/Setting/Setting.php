@@ -93,7 +93,7 @@ final class Setting
             'choice'           => ['options'],
             'list'             => ['item', 'maxItems'],
             'file'             => ['accept'],
-            'boolean', 'link', 'color', 'image', 'embed', 'icon' => [],
+            'boolean', 'link', 'color', 'image', 'embed', 'icon', 'field' => [],
             default            => throw new InvalidDefinition(
                 "$where: \"type\" must be text, richText, integer, boolean, choice, link, color, image, file, embed,"
                 . ' icon or list'
@@ -102,6 +102,10 @@ final class Setting
 
         if ($kind === 'html' && $depth > 0) {
             throw new InvalidDefinition("$where: a list cannot hold raw HTML");
+        }
+
+        if ($kind === 'field' && $depth > 0) {
+            throw new InvalidDefinition("$where: a list cannot hold custom fields");
         }
 
         $optional = [
@@ -138,6 +142,7 @@ final class Setting
             'file'     => new FileType($data['accept']),
             'embed'    => new EmbedType(),
             'icon'     => new IconType(),
+            'field'    => new FieldType(),
             'list'     => self::listType($data, $where, $depth),
         };
 

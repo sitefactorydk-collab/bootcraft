@@ -184,9 +184,9 @@ $html = $visitor->get($view($id));
 check('it is shown as always', has($html, 'Old <b>text</b> of it.') && !has($html, MARK));
 $html = $admin->get("administrator/index.php?option=com_content&task=article.edit&id=$id");
 check('the form still has the text editor', has($html, 'name="jform[articletext]"'));
-check('and a button for the editor', has($html, 'data-bootcraft-article="open"', 'Edit with Bootcraft'));
+check('and a button for the editor', has($html, 'data-bootcraft-open="article"', 'Edit with Bootcraft'));
 $html = $admin->get('administrator/index.php?option=com_content&task=article.add');
-check('the form for a new one has the button, too', has($html, 'data-bootcraft-article="open"'));
+check('the form for a new one has the button, too', has($html, 'data-bootcraft-open="article"'));
 
 echo "Opening it in the editor\n";
 $next = base64_encode("index.php?option=com_bootcraft&task=article.edit&id=$id");
@@ -467,7 +467,7 @@ check('without access to Bootcraft, nobody can use it', $manager->status === 403
 closeArticle($admin, $id);
 sql('UPDATE #__content SET checked_out = NULL, checked_out_time = NULL');
 $html = $manager->get("administrator/index.php?option=com_content&task=article.edit&id=$id");
-check('the form then has no button, and says why', !has($html, 'data-bootcraft-article')
+check('the form then has no button, and says why', !has($html, 'data-bootcraft-open')
     && has($html, 'You do not have the permission to use Bootcraft'));
 $manager->get(ARTICLES);
 sql('UPDATE #__content SET checked_out = NULL, checked_out_time = NULL');
@@ -616,7 +616,7 @@ foreach ($parts as $what => $name) {
     check('lists and feeds work', has($visitor->get($blog), 'introCACHED') && has($visitor->get($feed), 'introCACHED'));
     $html = $admin->get("administrator/index.php?option=com_content&task=article.edit&id=$id");
     check('the article has its normal form', has($html, 'name="jform[articletext]"', 'introCACHED')
-        && !has($html, 'data-bootcraft-article'));
+        && !has($html, 'data-bootcraft-open'));
     sql('UPDATE #__content SET checked_out = NULL, checked_out_time = NULL');
     enable($name[0], $name[1], 1, $name[2]);
     check('when it is back, so is the layout', has($visitor->get($view($id)), MARK, 'introCACHED'));

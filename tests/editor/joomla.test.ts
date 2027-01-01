@@ -26,6 +26,7 @@ describe('the editor in Joomla', () => {
     );
     // These belong to Joomla's part.
     const own = ['TITLE', 'NO_ANSWER', 'ARTICLE_EDITOR', 'ARTICLE_SETTINGS', 'VIEW_ARTICLE'];
+    own.push('MODULE_EDITOR', 'MODULE_SETTINGS');
 
     const keys = Object.entries(TEXTS).map(([key, text]) => [
       key.replace(/[A-Z]/g, (c) => `_${c}`).toUpperCase(),

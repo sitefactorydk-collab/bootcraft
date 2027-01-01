@@ -14,6 +14,7 @@ use Sitefactory\Bootcraft\Elements\Setting\BooleanType;
 use Sitefactory\Bootcraft\Elements\Setting\ChoiceType;
 use Sitefactory\Bootcraft\Elements\Setting\ColorType;
 use Sitefactory\Bootcraft\Elements\Setting\EmbedType;
+use Sitefactory\Bootcraft\Elements\Setting\FieldType;
 use Sitefactory\Bootcraft\Elements\Setting\FileType;
 use Sitefactory\Bootcraft\Elements\Setting\HtmlType;
 use Sitefactory\Bootcraft\Elements\Setting\IconType;
@@ -366,7 +367,9 @@ final class TemplateChecker
     private function tag(array $node, string $where, bool $isInteractive): void
     {
         $optional = ['classes', 'attributes', 'variables', 'link', 'content', 'if', 'styles', 'source', 'poster'];
-        Shape::object($node, $where, ['tag'], $optional);
+        // Others learn from the message what is possible, and that must not be this.
+        $isField  = array_key_exists('field', $node) && $this->hasField();
+        Shape::object($node, $where, $isField ? ['tag', 'field', 'fieldLabel'] : ['tag'], $optional);
 
         $tags = is_array($node['tag']) ? $this->tagMap($node['tag'], "$where/tag") : [$node['tag']];
 
@@ -400,6 +403,10 @@ final class TemplateChecker
         }
 
         $this->source($node, $tags[0], $where);
+
+        if ($isField) {
+            $this->field($node, $tags, $where, $isInteractive);
+        }
 
         foreach (Shape::list($node['classes'] ?? [], "$where/classes") as $i => $entry) {
             $this->classEntry($entry, "$where/classes/$i");
@@ -446,6 +453,34 @@ final class TemplateChecker
                 $this->node($child, "$where/content/$i", $tag, $isInteractive || $isLink || $tag === 'button');
             }
         }
+    }
+
+    /**
+     * A custom field of the CMS, which brings any HTML with it. So it needs a tag of its own where that can stand.
+     *
+     * @param array<string, mixed> $node
+     * @param string[]             $tags
+     */
+    private function field(array $node, array $tags, string $where, bool $isInteractive): void
+    {
+        $this->setting($node['field'], "$where/field", [FieldType::class]);
+        $this->setting($node['fieldLabel'], "$where/fieldLabel", [BooleanType::class]);
+
+        if (array_diff($tags, self::CONTAINERS) !== [] || $isInteractive || isset($node['content'])) {
+            throw new InvalidDefinition("$where: a tag with a \"field\" cannot have other content or be inside a link"
+                . ' or button, and must be one of: ' . implode(', ', self::CONTAINERS));
+        }
+    }
+
+    private function hasField(): bool
+    {
+        foreach ($this->settings as $setting) {
+            if ($setting->type instanceof FieldType) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

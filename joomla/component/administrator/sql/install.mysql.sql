@@ -96,3 +96,11 @@ CREATE TABLE IF NOT EXISTS `#__bootcraft_articles` (
   `modified_by` int unsigned NOT NULL DEFAULT 0,
   PRIMARY KEY (`article_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 DEFAULT COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `#__bootcraft_modules` (
+  `module_id` int unsigned NOT NULL,
+  `content` mediumtext NOT NULL,
+  `modified` datetime NOT NULL,
+  `modified_by` int unsigned NOT NULL DEFAULT 0,
+  PRIMARY KEY (`module_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 DEFAULT COLLATE=utf8mb4_unicode_ci;

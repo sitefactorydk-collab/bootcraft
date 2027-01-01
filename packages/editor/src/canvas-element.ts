@@ -148,11 +148,8 @@ export function registerElement(
   resolveMedia: ResolveMedia,
   head: string,
 ): void {
-  const templates = new TemplateRenderer(elements.schema, resolveMedia, {
-    head,
-    nothing: translate('htmlNothing'),
-    title: translate('htmlPreview'),
-  });
+  const raw = { head, nothing: translate('htmlNothing'), title: translate('htmlPreview') };
+  const templates = new TemplateRenderer(elements.schema, resolveMedia, raw, elements.fields);
   const parent = editor.Components.getType('default')?.view as unknown as ViewClass;
 
   const accepts = (source: Component, target: Component) => isAllowed(source, target, elements);
