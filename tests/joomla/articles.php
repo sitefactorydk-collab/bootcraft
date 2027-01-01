@@ -484,6 +484,22 @@ check('a copy does not pass on raw HTML to somebody without the permission', $co
     && layoutOf($copy2) === null && has((string) article($copy2, 'introtext'), 'Text next to a script')
     && has(messages($html), 'The copy has the text, but not the layout'), messages($html));
 sql('UPDATE #__content SET checked_out = NULL, checked_out_time = NULL');
+// Joomla does not check the original, because it only copies what the form sends.
+saveLayout($admin, $copy, page(element('t1', 'text', ['content' => '<p>Only for people who may edit it.</p>'])));
+closeArticle($admin, $copy);
+$denied = ['core.edit' => [$group => 0], 'core.edit.own' => [$group => 0]];
+setRules("com_content.article.$copy", $denied);
+clearCache();
+$count = (int) value('SELECT COUNT(*) FROM #__content');
+saveArticle($manager, $copy, ['title' => 'Read by a trick', 'alias' => ''], 'article.save2copy');
+$copy3 = newestArticle();
+check('who may not edit an article cannot get its text and layout as a copy', layoutOf($copy3) === null
+    && !has(article($copy3, 'introtext') . article($copy3, 'fulltext'), 'Only for people'), json_encode([
+        $count, article($copy3, 'title'), article($copy3, 'introtext'), layoutOf($copy3),
+    ]));
+setRules("com_content.article.$copy", $rules);
+clearCache();
+sql('UPDATE #__content SET checked_out = NULL, checked_out_time = NULL');
 
 echo "Two people\n";
 $first = editorOptions(openArticle($admin, $id));

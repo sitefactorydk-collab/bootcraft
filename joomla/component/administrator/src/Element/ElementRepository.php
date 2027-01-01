@@ -276,13 +276,16 @@ final class ElementRepository implements ElementStore
         return substr($type, strlen(CustomElement::VENDOR) + 1);
     }
 
+    /**
+     * How many pages, articles and modules use the element.
+     */
     private function pages(string $type): int
     {
         $db    = $this->db;
         $text  = "%\"type\":\"$type\"%";
         $count = 0;
 
-        foreach (['#__bootcraft_pages', '#__bootcraft_articles'] as $table) {
+        foreach (['#__bootcraft_pages', '#__bootcraft_articles', '#__bootcraft_modules'] as $table) {
             $query = $db->createQuery()
                 ->select('COUNT(*)')
                 ->from($db->quoteName($table))

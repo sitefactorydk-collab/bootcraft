@@ -210,7 +210,7 @@ class TransferController extends BaseController
     private function fail(Throwable $e, array $pages = []): void
     {
         Log::add("Export or import failed: $e", Log::ERROR, 'com_bootcraft');
-        $this->refuse(Text::sprintf('COM_BOOTCRAFT_TRANSFER_ERROR_FAILED', $e->getMessage()), $pages);
+        $this->refuse(Text::_('COM_BOOTCRAFT_TRANSFER_ERROR_FAILED'), $pages);
     }
 
     /**

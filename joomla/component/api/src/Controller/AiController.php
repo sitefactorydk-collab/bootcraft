@@ -185,7 +185,6 @@ class AiController extends BaseController
             $response = Response::json(500, ['error' => $e->getMessage()]);
         } catch (Throwable $e) {
             // The details are for the administrator. They could tell an app too much.
-            Log::addLogger(['text_file' => 'com_bootcraft.php'], Log::ERROR, ['com_bootcraft']);
             Log::add("AI access: $e", Log::ERROR, 'com_bootcraft');
             $response = Server::error(
                 500,

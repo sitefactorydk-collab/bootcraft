@@ -230,9 +230,7 @@ final class Bootcraft extends CMSPlugin implements SubscriberInterface
         $user = $app->getIdentity();
 
         if ($id > 0) {
-            /** @var ArticleModel $model */
-            $model = $this->component()->getMVCFactory()
-                ->createModel('Article', 'Administrator', ['ignore_request' => true]);
+            $model = $this->articleModel();
 
             if (!$model->canEdit($id) || $model->reservedBy($id) !== null) {
                 return;
@@ -261,7 +259,8 @@ final class Bootcraft extends CMSPlugin implements SubscriberInterface
 
         $id = $this->articleInForm();
 
-        if ($id > 0 && $this->hasLayout($id)) {
+        // The number comes from the browser, and Joomla does not check whether the user may see that article.
+        if ($id > 0 && $this->hasLayout($id) && $this->articleModel()->canEdit($id)) {
             $original                      = $this->article($id);
             $event->getData()->articletext = $original->fulltext === ''
                 ? $original->introtext
@@ -434,11 +433,7 @@ final class Bootcraft extends CMSPlugin implements SubscriberInterface
 
     private function copyLayout(int $from, int $to): void
     {
-        /** @var ArticleModel $model */
-        $model = $this->component()->getMVCFactory()
-            ->createModel('Article', 'Administrator', ['ignore_request' => true]);
-
-        if ($model->copyLayout($from, $to) === false) {
+        if ($this->articleModel()->copyLayout($from, $to) === false) {
             $this->loadTexts();
             $this->getApplication()->enqueueMessage(Text::_('COM_BOOTCRAFT_ARTICLE_COPIED_WITHOUT_LAYOUT'), 'warning');
         }
@@ -476,6 +471,12 @@ final class Bootcraft extends CMSPlugin implements SubscriberInterface
             ->bind(':id', $id, ParameterType::INTEGER);
 
         return $db->setQuery($query)->loadObject();
+    }
+
+    private function articleModel(): ArticleModel
+    {
+        return $this->component()->getMVCFactory()
+            ->createModel('Article', 'Administrator', ['ignore_request' => true]);
     }
 
     private function layouts(): Layouts

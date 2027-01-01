@@ -176,6 +176,12 @@ $edit = ['name' => 'price-list', 'revision' => $now['revision']];
 $text = $app->use('remove_custom_element', $edit)['refused'] ?? '';
 check('the app cannot remove an approved element', has($text, 'Only the user can delete it') && $approved(), $text);
 
+check('the screen counts the page that uses it', has($admin->get(ELEMENT_VIEW . 'price-list'), 'modules: 1.'));
+sql("INSERT INTO #__bootcraft_modules (module_id, content, modified) SELECT 99999, content, NOW() FROM "
+    . TABLE . ' WHERE id = ?', [$id]);
+check('and modules', has($admin->get(ELEMENT_VIEW . 'price-list'), 'modules: 2.'));
+sql('DELETE FROM #__bootcraft_modules WHERE module_id = 99999');
+
 echo "JavaScript and permissions\n";
 
 if ((int) value("SELECT COUNT(*) FROM #__users WHERE username = 'manager'") === 0) {

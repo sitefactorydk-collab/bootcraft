@@ -282,6 +282,19 @@ check('without the permission for raw HTML, the copy is empty', $locked !== $cop
     && layoutOf($locked) === null && has($html, 'The copy of the module is empty'), messages($html));
 saveLayout($admin, $id, $layout('ONE'));
 closeModule($admin, $id);
+// Joomla does not check the original, because it only copies what the form sends.
+setRules("com_modules.module.$id", ['core.edit' => [$group => 0]]);
+clearCache();
+saveModule($manager, $id, ['title' => 'Read by a trick'], 'module.save2copy');
+$trick = newestModule();
+check('who may not edit a module cannot get its layout as a copy', $trick > $locked && layoutOf($trick) === null);
+actOnModule($manager, 'modules.duplicate', $id);
+$tricks = newestModule();
+check('nor in the list', $tricks > $trick && layoutOf($tricks) === null);
+sql('DELETE FROM #__modules WHERE id IN (?, ?)', [$trick, $tricks]);
+setRules("com_modules.module.$id", []);
+clearCache();
+sql('UPDATE #__modules SET checked_out = NULL, checked_out_time = NULL');
 
 echo "Several layouts on one page\n";
 save($admin, 0, ['title' => 'Around', 'alias' => 'around', 'content' => $layout('PAGE')]);

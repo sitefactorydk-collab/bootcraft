@@ -13,10 +13,12 @@ use Joomla\CMS\Association\AssociationServiceTrait;
 use Joomla\CMS\Component\Router\RouterServiceInterface;
 use Joomla\CMS\Component\Router\RouterServiceTrait;
 use Joomla\CMS\Document\HtmlDocument;
+use Joomla\CMS\Extension\BootableExtensionInterface;
 use Joomla\CMS\Extension\MVCComponent;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Log\Log;
 use Joomla\Database\DatabaseInterface;
+use Psr\Container\ContainerInterface;
 use Sitefactory\Bootcraft\Administrator\AddOn\AddOns;
 use Sitefactory\Bootcraft\Administrator\Model\DesignModel;
 use Sitefactory\Bootcraft\Elements\Design;
@@ -41,12 +43,23 @@ defined('_JEXEC') or die;
 /**
  * The component. It gives every part of Joomla the same set of elements.
  */
-class BootcraftComponent extends MVCComponent implements AssociationServiceInterface, RouterServiceInterface
+class BootcraftComponent extends MVCComponent implements
+    AssociationServiceInterface,
+    BootableExtensionInterface,
+    RouterServiceInterface
 {
     use AssociationServiceTrait;
     use RouterServiceTrait;
 
     private ?AddOns $addOns = null;
+
+    /**
+     * Joomla writes what goes wrong nowhere unless somebody asks for it.
+     */
+    public function boot(ContainerInterface $container): void
+    {
+        Log::addLogger(['text_file' => 'com_bootcraft.php'], Log::ERROR | Log::WARNING, ['com_bootcraft']);
+    }
 
     public function getAddOns(): AddOns
     {

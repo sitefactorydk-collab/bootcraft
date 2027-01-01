@@ -304,9 +304,9 @@ joomla extension:remove "$(sql "SELECT extension_id FROM t_extensions WHERE elem
 expect 'no database records are left' 0 "$(count_records)"
 expect 'no tables are left' '' "$(sql "SHOW TABLES LIKE '%bootcraft%'")"
 # Joomla 6 keeps compiled language files of every extension in its own cache, so that is left out.
-# It also keeps the empty folder of a plugin group.
+# Logs stay, too: people may need them afterwards. It also keeps the empty folder of a plugin group.
 expect 'no files are left' '' "$(find "$SITE" -iname '*bootcraft*' -not -path "$SITE/administrator/cache/*" \
-    -not \( -path "$SITE/plugins/bootcraft" -empty \))"
+    -not -path "$SITE/administrator/logs/*" -not \( -path "$SITE/plugins/bootcraft" -empty \))"
 
 echo 'New installation'
 joomla extension:install --path="$NEW_ZIP" >"$WORK/out" || { cat "$WORK/out" >&2; fail 'installs'; }

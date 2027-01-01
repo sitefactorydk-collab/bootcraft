@@ -51,7 +51,6 @@ final class AppDocumentLoader implements AppDocuments
             throw $e;
         } catch (Throwable $e) {
             // The details can tell something about the network, so they are for the administrator.
-            Log::addLogger(['text_file' => 'com_bootcraft.php'], Log::ERROR, ['com_bootcraft']);
             Log::add("AI access: $url could not be loaded. {$e->getMessage()}", Log::ERROR, 'com_bootcraft');
 
             throw $this->refusal($domain);

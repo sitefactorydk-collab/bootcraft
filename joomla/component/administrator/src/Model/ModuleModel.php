@@ -95,8 +95,8 @@ class ModuleModel extends BaseDatabaseModel implements EditableContent
     }
 
     /**
-     * Gives a copy of a module the layout of the original. Whoever copies it must be allowed to save everything in it.
-     * Otherwise, the copy stays empty.
+     * Gives a copy of a module the layout of the original. Whoever copies it must be allowed to edit the original,
+     * because Joomla does not check that, and to save everything in it. Otherwise, the copy stays empty.
      *
      * @return  bool|null  Null if the original has no layout.
      */
@@ -109,7 +109,7 @@ class ModuleModel extends BaseDatabaseModel implements EditableContent
             return null;
         }
 
-        $page = $this->check($content, '');
+        $page = $this->canEdit($from) ? $this->check($content, '') : null;
 
         if ($page === null) {
             return false;
