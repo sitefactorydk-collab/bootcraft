@@ -130,7 +130,7 @@ docs/
   decisions/       Records of major technical decisions
   handovers/       Summary of each finished milestone
   releases/        Release notes of each published version
-  user-tests/      Tasks for people who try the editor, also with a screen reader
+  user-tests/      Tasks for people who try the editor, also with a screen reader, and results
 project.json       Display name and version
 PLAN.md            Milestones and current status
 THIRD_PARTY.md     Dependencies and their licences
