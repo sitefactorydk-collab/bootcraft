@@ -8,6 +8,8 @@
 
 namespace Sitefactory\Bootcraft\Administrator\Extension;
 
+use Joomla\CMS\Association\AssociationServiceInterface;
+use Joomla\CMS\Association\AssociationServiceTrait;
 use Joomla\CMS\Component\Router\RouterServiceInterface;
 use Joomla\CMS\Component\Router\RouterServiceTrait;
 use Joomla\CMS\Document\HtmlDocument;
@@ -39,8 +41,9 @@ defined('_JEXEC') or die;
 /**
  * The component. It gives every part of Joomla the same set of elements.
  */
-class BootcraftComponent extends MVCComponent implements RouterServiceInterface
+class BootcraftComponent extends MVCComponent implements AssociationServiceInterface, RouterServiceInterface
 {
+    use AssociationServiceTrait;
     use RouterServiceTrait;
 
     private ?AddOns $addOns = null;

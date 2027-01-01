@@ -11,11 +11,14 @@ namespace Sitefactory\Bootcraft\Administrator\Field;
 use Joomla\CMS\Form\Field\ListField;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
+use Joomla\Database\ParameterType;
 
 defined('_JEXEC') or die;
 
 /**
- * A list of pages to choose from, with search. The menu item type uses it.
+ * A list of pages to choose from, with search. The menu item type uses it, and the form of a page for its translations.
+ *
+ * With the attribute "language", it only has pages in this language, and not the page of the form itself.
  */
 class PageField extends ListField
 {
@@ -45,10 +48,20 @@ class PageField extends ListField
             $query->whereIn($db->quoteName('access'), $user->getAuthorisedViewLevels());
         }
 
+        $language = (string) $this->element['language'];
+
+        if ($language !== '') {
+            $itself = (int) $this->form->getValue('id');
+            $query->where($db->quoteName('language') . ' = :language')
+                ->where($db->quoteName('id') . ' != :itself')
+                ->bind(':language', $language)
+                ->bind(':itself', $itself, ParameterType::INTEGER);
+        }
+
         $options = parent::getOptions();
 
         foreach ($db->setQuery($query)->loadObjectList() as $page) {
-            $notes = $page->language === '*' ? [] : [$page->language];
+            $notes = in_array($page->language, ['*', $language], true) ? [] : [$page->language];
 
             if ((int) $page->published !== 1) {
                 // A trashed page is only listed where it is in use.

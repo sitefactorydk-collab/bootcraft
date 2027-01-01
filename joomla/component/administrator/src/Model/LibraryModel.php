@@ -85,10 +85,12 @@ class LibraryModel extends BaseDatabaseModel
     /**
      * @param   string  $content  A page with nothing but the section.
      *
+     * @return  int  The id of the section.
+     *
      * @throws  Refused
      * @throws  InvalidPage
      */
-    public function add(string $title, string $content): void
+    public function add(string $title, string $content): int
     {
         if (!$this->mayAdd()) {
             throw new Refused(Text::_('COM_BOOTCRAFT_LIBRARY_ERROR_NOT_ALLOWED'));
@@ -117,7 +119,9 @@ class LibraryModel extends BaseDatabaseModel
             'created'    => Factory::getDate()->toSql(),
             'created_by' => (int) $this->getCurrentUser()->id,
         ];
-        $this->getDatabase()->insertObject(self::TABLE, $row);
+        $this->getDatabase()->insertObject(self::TABLE, $row, 'id');
+
+        return (int) $row->id;
     }
 
     /**

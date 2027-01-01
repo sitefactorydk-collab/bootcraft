@@ -26,6 +26,7 @@ final class SharedCodeTest extends TestCase
         'elements' => [self::ROOT . 'Elements'],
         'renderer' => [self::ROOT . 'Renderer', self::ROOT . 'Elements'],
         'mcp'      => [self::ROOT . 'Mcp', self::ROOT . 'Renderer', self::ROOT . 'Elements'],
+        'transfer' => [self::ROOT . 'Transfer', self::ROOT . 'Elements'],
     ];
 
     public function testPackagesUseOnlyPhpAndEachOther(): void

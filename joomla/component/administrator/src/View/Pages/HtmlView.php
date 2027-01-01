@@ -11,6 +11,7 @@ namespace Sitefactory\Bootcraft\Administrator\View\Pages;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Form;
 use Joomla\CMS\Helper\ContentHelper;
+use Joomla\CMS\Language\Associations;
 use Joomla\CMS\Language\Multilanguage;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
@@ -20,6 +21,7 @@ use Joomla\CMS\Toolbar\ToolbarHelper;
 use Joomla\Registry\Registry;
 use Sitefactory\Bootcraft\Administrator\Element\ElementRepository;
 use Sitefactory\Bootcraft\Administrator\Extension\BootcraftComponent;
+use Sitefactory\Bootcraft\Administrator\Helper\AssociationsHelper;
 use Sitefactory\Bootcraft\Administrator\Model\PagesModel;
 
 defined('_JEXEC') or die;
@@ -42,6 +44,9 @@ class HtmlView extends BaseHtmlView
 
     /** @var array<string, mixed> */
     public array $activeFilters = [];
+
+    /** @var array<int, array<string, int>>|null Page => language => translation. Null if the website does not use them. */
+    protected ?array $translations = null;
 
     private bool $isEmptyState = false;
 
@@ -66,6 +71,10 @@ class HtmlView extends BaseHtmlView
         if (!Multilanguage::isEnabled()) {
             unset($this->activeFilters['language']);
             $this->filterForm->removeField('language', 'filter');
+        }
+
+        if (Associations::isEnabled()) {
+            $this->translations = AssociationsHelper::ofPages(array_map('intval', array_column($this->items, 'id')));
         }
 
         if ($this->isEmptyState) {
@@ -133,6 +142,16 @@ class HtmlView extends BaseHtmlView
                 ->message('JGLOBAL_CONFIRM_DELETE')
                 ->listCheck(true);
         }
+
+        if (!$this->isEmptyState) {
+            $toolbar->standardButton('export', 'COM_BOOTCRAFT_TRANSFER_EXPORT', 'transfer.choose')
+                ->icon('icon-download')
+                ->listCheck(true);
+        }
+
+        $toolbar->linkButton('transfer', 'COM_BOOTCRAFT_TRANSFER')
+            ->url(Route::_('index.php?option=com_bootcraft&view=transfer'))
+            ->icon('icon-upload');
 
         if (ElementRepository::admits($this->getCurrentUser())) {
             $toolbar->linkButton('elements', 'COM_BOOTCRAFT_ELEMENTS')

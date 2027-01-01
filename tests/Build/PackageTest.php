@@ -265,7 +265,7 @@ final class PackageTest extends TestCase
         $used = array_diff($used, [
             'COM_BOOTCRAFT_PAGES', 'COM_BOOTCRAFT_PROBLEM_', 'COM_BOOTCRAFT_EDITOR_',
             'COM_BOOTCRAFT_ELEMENT_', 'COM_BOOTCRAFT_ELEMENT_HEADING_SETTINGS_LEVEL_TITLE',
-            'COM_BOOTCRAFT_TEMPLATE_',
+            'COM_BOOTCRAFT_TEMPLATE_', 'COM_BOOTCRAFT_TRANSFER_ERROR_', 'COM_BOOTCRAFT_TRANSFER_LOOK_',
         ]);
 
         foreach (['PUBLISHED', 'UNPUBLISHED', 'TRASHED', 'DELETED', 'CHECKED_IN'] as $action) {

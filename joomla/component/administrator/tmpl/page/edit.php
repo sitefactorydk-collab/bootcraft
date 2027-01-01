@@ -8,6 +8,7 @@
 
 defined('_JEXEC') or die;
 
+use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Layout\LayoutHelper;
@@ -18,10 +19,12 @@ use Joomla\CMS\Router\Route;
 $this->getDocument()->getWebAssetManager()->useScript('keepalive')->useScript('form.validate');
 
 $id    = (int) $this->item->id;
+// Joomla's screen "Multilingual Associations" shows this form in a frame.
+$frame = Factory::getApplication()->getInput()->getCmd('tmpl') === 'component' ? '&tmpl=component' : '';
 $title = Text::_($id ? 'COM_BOOTCRAFT_PAGE_EDIT_TITLE' : 'COM_BOOTCRAFT_PAGE_NEW_TITLE');
 ?>
 <form
-    action="<?php echo Route::_('index.php?option=com_bootcraft&layout=edit&id=' . $id); ?>"
+    action="<?php echo Route::_('index.php?option=com_bootcraft&layout=edit' . $frame . '&id=' . $id); ?>"
     method="post"
     name="adminForm"
     id="page-form"
@@ -70,6 +73,21 @@ $title = Text::_($id ? 'COM_BOOTCRAFT_PAGE_EDIT_TITLE' : 'COM_BOOTCRAFT_PAGE_NEW
             </div>
         </div>
         <?php echo HTMLHelper::_('uitab.endTab'); ?>
+
+        <?php if ($this->form->getFieldset('item_associations') !== []) : ?>
+            <?php echo HTMLHelper::_(
+                'uitab.addTab',
+                'pageTab',
+                'associations',
+                Text::_('JGLOBAL_FIELDSET_ASSOCIATIONS')
+            ); ?>
+            <fieldset id="fieldset-associations" class="options-form">
+                <legend><?php echo Text::_('JGLOBAL_FIELDSET_ASSOCIATIONS'); ?></legend>
+                <p><?php echo Text::_('COM_BOOTCRAFT_ASSOCIATIONS_DESC'); ?></p>
+                <?php echo $this->form->renderFieldset('item_associations'); ?>
+            </fieldset>
+            <?php echo HTMLHelper::_('uitab.endTab'); ?>
+        <?php endif; ?>
 
         <?php if ($this->getCurrentUser()->authorise('core.admin', 'com_bootcraft')) : ?>
             <?php echo HTMLHelper::_('uitab.addTab', 'pageTab', 'permissions', Text::_('JCONFIG_PERMISSIONS_LABEL')); ?>

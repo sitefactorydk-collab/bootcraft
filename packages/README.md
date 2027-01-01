@@ -7,6 +7,7 @@ Code here is used by every CMS. It must not contain Joomla or WordPress classes,
 | `elements/` | Element definitions, page format, validation, migrations, JSON Schema | PHP only |
 | `renderer/` | Turns a page into Bootstrap 5.3 HTML | `elements/` |
 | `mcp/` | Lets AI apps work with pages: protocol, tools, sign-in and the guide for making elements | `elements/`, `renderer/` |
+| `transfer/` | Export and import: the ZIP file, and what pages refer to | `elements/` |
 | `editor/` | Visual editor in TypeScript | GrapesJS, and `EditorSchema` from `elements/` as JSON |
 
 ```php

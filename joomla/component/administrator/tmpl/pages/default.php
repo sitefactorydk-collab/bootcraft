@@ -61,6 +61,11 @@ $sort      = static fn (string $label, string $column): string
                                 <?php echo $sort('JGRID_HEADING_LANGUAGE', 'language_title'); ?>
                             </th>
                         <?php endif; ?>
+                        <?php if ($this->translations !== null) : ?>
+                            <th scope="col" class="w-10 d-none d-md-table-cell">
+                                <?php echo Text::_('COM_BOOTCRAFT_HEADING_TRANSLATIONS'); ?>
+                            </th>
+                        <?php endif; ?>
                         <th scope="col" class="w-10 d-none d-lg-table-cell">
                             <?php echo $sort('COM_BOOTCRAFT_HEADING_MODIFIED', 'a.modified'); ?>
                         </th>
@@ -132,6 +137,21 @@ $sort      = static fn (string $label, string $column): string
                             <?php if ($languages) : ?>
                                 <td class="small d-none d-md-table-cell">
                                     <?php echo LayoutHelper::render('joomla.content.language', $item); ?>
+                                </td>
+                            <?php endif; ?>
+                            <?php if ($this->translations !== null) : ?>
+                                <td class="small d-none d-md-table-cell">
+                                    <?php foreach ($this->translations[(int) $item->id] ?? [] as $tag => $other) : ?>
+                                        <a
+                                            class="badge bg-secondary"
+                                            href="<?php echo Route::_($editUrl . $other); ?>"
+                                            aria-label="<?php echo $this->escape(Text::sprintf(
+                                                'COM_BOOTCRAFT_EDIT_TRANSLATION',
+                                                $item->title,
+                                                $tag
+                                            )); ?>"
+                                        ><?php echo $this->escape($tag); ?></a>
+                                    <?php endforeach; ?>
                                 </td>
                             <?php endif; ?>
                             <td class="small d-none d-lg-table-cell">

@@ -194,6 +194,10 @@ class HtmlView extends BaseHtmlView
 
             if ($canCreate) {
                 $group->save2new('page.save2new');
+
+                if ($id) {
+                    $group->save2copy('page.save2copy');
+                }
             }
         }
 

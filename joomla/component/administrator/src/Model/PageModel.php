@@ -11,12 +11,17 @@ namespace Sitefactory\Bootcraft\Administrator\Model;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Form;
+use Joomla\CMS\Language\Associations;
+use Joomla\CMS\Language\LanguageHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Log\Log;
 use Joomla\CMS\MVC\Model\AdminModel;
 use Joomla\Database\ParameterType;
+use Joomla\String\StringHelper;
 use RuntimeException;
+use SimpleXMLElement;
 use Sitefactory\Bootcraft\Administrator\Extension\BootcraftComponent;
+use Sitefactory\Bootcraft\Administrator\Helper\AssociationsHelper;
 use Sitefactory\Bootcraft\Administrator\Page\Conflict;
 use Sitefactory\Bootcraft\Administrator\Page\EditableContent;
 use Sitefactory\Bootcraft\Administrator\Page\PageHistory;
@@ -58,6 +63,13 @@ class PageModel extends AdminModel implements EditableContent
      * @var string
      */
     public $typeAlias = 'com_bootcraft.page';
+
+    /**
+     * Joomla then saves which pages are translations of each other, and deletes it together with a page.
+     *
+     * @var string
+     */
+    protected $associationsContext = AssociationsHelper::CONTEXT;
 
     /** @var Problem[] */
     private array $problems = [];
@@ -158,7 +170,19 @@ class PageModel extends AdminModel implements EditableContent
 
         $id = (int) ($data['id'] ?? 0);
 
+        if (is_array($data['associations'] ?? null)) {
+            // After a change of the language, a page could become a translation of itself.
+            $data['associations'] = array_diff($data['associations'], [(string) $id]);
+        }
+
         if ($id < 1) {
+            $input = Factory::getApplication()->getInput();
+
+            // The form does not hold the content, so that of the original has to be added.
+            if (!isset($data['content']) && $input->getCmd('task') === 'save2copy') {
+                $data = $this->prepareCopy($input->getInt('id', 0), $data);
+            }
+
             return $this->saveNow($data);
         }
 
@@ -261,6 +285,60 @@ class PageModel extends AdminModel implements EditableContent
         );
     }
 
+    /**
+     * @param   int|null  $pk  The page.
+     */
+    public function getItem($pk = null)
+    {
+        $item = parent::getItem($pk);
+
+        if ($item && Associations::isEnabled()) {
+            $id                 = (int) $item->id;
+            $item->associations = $id < 1 ? [] : AssociationsHelper::ofPages([$id])[$id] ?? [];
+        }
+
+        return $item;
+    }
+
+    /**
+     * Adds a field for the translation into each language.
+     *
+     * @param   Form    $form   The form.
+     * @param   mixed   $data   Its values.
+     * @param   string  $group  The group of plugins that may change it.
+     */
+    protected function preprocessForm(Form $form, $data, $group = 'content'): void
+    {
+        $languages = Associations::isEnabled()
+            ? LanguageHelper::getContentLanguages(false, false, null, 'ordering', 'asc')
+            : [];
+
+        if (count($languages) > 1) {
+            $xml = new SimpleXMLElement(
+                '<form><fields name="associations"><fieldset name="item_associations"/></fields></form>'
+            );
+            $fields = $xml->fields->fieldset;
+            $fields->addAttribute('addfieldprefix', 'Sitefactory\\Bootcraft\\Administrator\\Field');
+
+            foreach ($languages as $language) {
+                $field = $fields->addChild('field');
+                $field->addAttribute('name', $language->lang_code);
+                $field->addAttribute('type', 'page');
+                $field->addAttribute('language', $language->lang_code);
+                $field->addAttribute('label', $language->title);
+                $field->addAttribute('translate_label', 'false');
+                $field->addAttribute('validate', 'options');
+                // A page is not its own translation, and one for all languages has none.
+                $field->addAttribute('showon', ".language!:$language->lang_code[AND].language!:*");
+                $field->addChild('option', 'COM_BOOTCRAFT_NO_TRANSLATION')->addAttribute('value', '');
+            }
+
+            $form->load($xml, false);
+        }
+
+        parent::preprocessForm($form, $data, $group);
+    }
+
     protected function loadFormData(): object
     {
         $data = $this->getItem();
@@ -357,6 +435,34 @@ class PageModel extends AdminModel implements EditableContent
             'core.edit.state',
             empty($record->id) ? 'com_bootcraft' : 'com_bootcraft.page.' . (int) $record->id
         );
+    }
+
+    /**
+     * What a copy of a page starts with: the same settings as in the form, and the content that is stored. The copy is
+     * not published.
+     *
+     * @param   int                   $id    The original.
+     * @param   array<string, mixed>  $data  The checked form.
+     *
+     * @return  array<string, mixed>
+     */
+    private function prepareCopy(int $id, array $data): array
+    {
+        $original = $this->row($id);
+
+        if ($original === null || !$this->canEdit($id)) {
+            return $data;
+        }
+
+        // Pages in different languages can have the same title and alias.
+        if ($data['language'] === $original->language) {
+            $data['title'] = $data['title'] === $original->title
+                ? StringHelper::increment($original->title)
+                : $data['title'];
+            $data['alias'] = $data['alias'] === $original->alias ? '' : $data['alias'];
+        }
+
+        return ['content' => $original->content, 'published' => 0] + $data;
     }
 
     private function getPageReader(): PageReader

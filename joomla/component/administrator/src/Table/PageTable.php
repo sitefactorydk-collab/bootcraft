@@ -171,6 +171,19 @@ class PageTable extends Table implements CurrentUserInterface
     }
 
     /**
+     * Whether a new page can have this alias.
+     */
+    public function isFree(string $alias, string $language): bool
+    {
+        $this->reset();
+        $this->id       = 0;
+        $this->alias    = ApplicationHelper::stringURLSafe($alias, $language);
+        $this->language = $language;
+
+        return $this->alias !== '' && $this->pageWithSameAlias() === null;
+    }
+
+    /**
      * Two languages may use the same alias. A page for all languages shares it with none.
      */
     private function pageWithSameAlias(): ?object
