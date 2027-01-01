@@ -13,11 +13,28 @@ const MODULE = '.mod-bootcraft';
 /** The site may be used for more than one run. */
 const run = Date.now().toString(36);
 
-/** All positions of Cassiopeia, except those of its error pages. tests/joomla/modules.php compares the list. */
-const POSITIONS = [
-  'topbar', 'below-top', 'menu', 'search', 'banner', 'top-a', 'top-b', 'main-top', 'main-bottom', 'breadcrumbs',
-  'sidebar-left', 'sidebar-right', 'bottom-a', 'bottom-b', 'footer', 'debug',
-]; // prettier-ignore
+/**
+ * All positions of Cassiopeia, except those of its error pages, and where the module is then. tests/joomla/modules.php
+ * compares the number with the template.
+ */
+const POSITIONS: Record<string, string> = {
+  topbar: '.container-topbar > ',
+  'below-top': '.container-below-top > ',
+  menu: '.container-nav > ',
+  search: '.container-search > ',
+  banner: '.container-banner > ',
+  'top-a': '.container-top-a > .top-a.card ',
+  'top-b': '.container-top-b > .top-b.card ',
+  'main-top': '.container-component > .main-top.card ',
+  'main-bottom': '.container-component > .main-bottom.card ',
+  breadcrumbs: '.container-component > ',
+  'sidebar-left': '.container-sidebar-left > .sidebar-left.card ',
+  'sidebar-right': '.container-sidebar-right > .sidebar-right.card ',
+  'bottom-a': '.container-bottom-a > .bottom-a.card ',
+  'bottom-b': '.container-bottom-b > .bottom-b.card ',
+  footer: 'footer.footer > .grid-child > ',
+  debug: 'body > ',
+};
 
 const element = (id: string, type: string, props: object, children: object[] = []) => ({
   id,
@@ -170,29 +187,34 @@ test('fits into every position of Cassiopeia', async ({ administration, browser,
     }; // prettier-ignore
     const form = Object.fromEntries(Object.entries(fields).map(([name, value]) => [`jform[${name}]`, value]));
     const answer = await page.request.post(`${ADMIN}?option=com_modules&layout=edit&client_id=0&id=${id}`, {
-      form: { ...form, task: 'module.save', [token]: '1' },
+      form: { ...form, 'jform[params][layout]': '_:default', task: 'module.save', [token]: '1' },
     });
-    expect(answer.ok()).toBe(true);
+    expect(await answer.text(), `saving the position ${position}`).toContain('Module saved');
   };
 
   const visitor = await (await browser.newContext()).newPage();
 
-  for (const position of POSITIONS) {
-    await put(position);
-    await visitor.goto('/');
-    await expect(visitor.locator(MODULE), position).toHaveCount(1);
+  // Other tests expect only their own layout on a page, also if this one fails.
+  try {
+    for (const [position, place] of Object.entries(POSITIONS)) {
+      await put(position);
+      await visitor.goto('/');
+      await expect(visitor.locator(MODULE), position).toHaveCount(1);
+      await expect(visitor.locator(place + MODULE), position).toHaveCount(1);
 
-    for (const width of [375, 800, 1280]) {
-      await visitor.setViewportSize({ width, height: 800 });
-      const found = await measure(visitor);
-      const where = `${position} at ${width} px`;
+      for (const width of [375, 800, 1280]) {
+        await visitor.setViewportSize({ width, height: 800 });
+        const found = await measure(visitor);
+        const where = `${position} at ${width} px`;
 
-      expect(found, where).toMatchObject({ tooWide: 0, outside: 0, hidden: 0, overlaps: [] });
-      // The content of the page keeps the space that it has beside sidebars.
-      expect(found.main[1], where).toBeGreaterThan(width === 1280 ? 600 : width * 0.9);
+        expect(found, where).toMatchObject({ tooWide: 0, outside: 0, hidden: 0, overlaps: [] });
+        // The content of the page keeps the space that it has beside sidebars.
+        expect(found.main[1], where).toBeGreaterThan(width === 1280 ? 600 : width * 0.9);
+      }
     }
+  } finally {
+    await put('', '0');
   }
 
-  await put('', '0');
   await visitor.close();
 });
