@@ -313,15 +313,18 @@ joomla extension:install --path="$NEW_ZIP" >"$WORK/out" || { cat "$WORK/out" >&2
 expect 'the tables are the same as after an update' "$STRUCTURE_AFTER_UPDATE" "$(table_structure)"
 check_screen 'No pages have been created yet'
 
-# Its own versions, because the real address must not be used here. Joomla must offer a beta like any other version.
+# Its own versions, because the real address must not be used here. A beta must only reach people who ask for betas.
 mkdir "$SITE/updates"
 UPDATES=(--update-server="http://127.0.0.1:$PORT/updates/updates.xml" --downloads="http://127.0.0.1:$PORT/updates")
-php "$REPO/build/build.php" --output="$WORK/feed" --version=99.0.0-beta1 "${UPDATES[@]}" >/dev/null
-php "$REPO/build/build.php" --output="$SITE/updates" --version=99.0.0-beta2 "${UPDATES[@]}" >/dev/null
+php "$REPO/build/build.php" --output="$WORK/feed" --version=99.0.0 "${UPDATES[@]}" >/dev/null
+php "$REPO/build/build.php" --output="$WORK/beta" --version=99.1.0-beta1 "${UPDATES[@]}" \
+    --stable="99.0.0:$(sha512sum "$WORK/feed/pkg_bootcraft-99.0.0.zip" | cut -d' ' -f1)" >/dev/null
+php "$REPO/build/build.php" --output="$SITE/updates" --version=99.0.1 "${UPDATES[@]}" >/dev/null
 sleep 2
-joomla extension:install --path="$WORK/feed/pkg_bootcraft-99.0.0-beta1.zip" >"$WORK/out" \
+joomla extension:install --path="$WORK/feed/pkg_bootcraft-99.0.0.zip" >"$WORK/out" \
     || { cat "$WORK/out" >&2; fail 'installs with an update server'; }
-php "$REPO/tests/joomla/updates.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" 99.0.0-beta2 || fail 'update server'
+php "$REPO/tests/joomla/updates.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" 99.0.1 \
+    "$WORK/beta/updates.xml" || fail 'update server'
 
 if [ $# -gt 0 ]; then
     echo "Browsers: $*"

@@ -25,6 +25,7 @@ final class PackageTest extends TestCase
     private const SHARED = [
         'elements/definitions', 'elements/resources', 'elements/src', 'elements/src/Setting', 'elements/templates',
         'mcp/resources', 'mcp/src', 'mcp/src/Http', 'mcp/src/OAuth', 'renderer/src',
+        'transfer/src',
     ];
 
     private static string $directory;
@@ -119,9 +120,43 @@ final class PackageTest extends TestCase
 
             foreach ($files as $file) {
                 $path = "administrator/packages/$folder/" . basename($file);
-                self::assertStringEqualsFile($file, self::$component[$path] ?? '', $path);
+                // Only the guard is added, and no line moves.
+                $content = str_replace(" defined('_JEXEC') or die;", '', self::$component[$path] ?? '', $guards);
+                self::assertStringEqualsFile($file, $content, $path);
+                self::assertSame(str_ends_with($file, '.php') ? 1 : 0, $guards, $path);
             }
         }
+    }
+
+    /**
+     * Joomla's directory of extensions asks for this in every PHP file.
+     */
+    public function testEveryPhpFileHasAGuardAndALicence(): void
+    {
+        $files = self::$component;
+
+        foreach (['plg_system_bootcraft', 'plg_webservices_bootcraft', 'mod_bootcraft'] as $name) {
+            $file = self::$directory . '/part.zip';
+            file_put_contents($file, self::$package["packages/$name.zip"]);
+
+            foreach (self::readZip($file) as $path => $content) {
+                $files["$name/$path"] = $content;
+            }
+        }
+
+        $files  += self::$package;
+        $checked = 0;
+
+        foreach ($files as $path => $content) {
+            if (str_ends_with($path, '.php')) {
+                self::assertStringContainsString("defined('_JEXEC') or die;", $content, $path);
+                self::assertStringContainsString('@license    GPL-2.0-or-later', $content, $path);
+                self::assertStringContainsString('@copyright  (C) ', $content, $path);
+                $checked++;
+            }
+        }
+
+        self::assertGreaterThan(180, $checked);
     }
 
     public function testEditorIsIncludedAndLoadsNothingFromElsewhere(): void

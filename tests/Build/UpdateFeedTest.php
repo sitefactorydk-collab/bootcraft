@@ -70,8 +70,37 @@ final class UpdateFeedTest extends TestCase
 
         $script = (string) file_get_contents(dirname(__DIR__, 2) . '/joomla/package/script.php');
         self::assertStringContainsString("\$minimumPhp = '$update->php_minimum'", $script);
-        // By default, Joomla hides versions that are marked as a beta.
-        self::assertFalse(isset($update->tags));
+        self::assertSame('stable', (string) $update->tags->tag);
+    }
+
+    public function testABetaIsMarkedAndTheLastStableVersionStays(): void
+    {
+        $sha  = str_repeat('a', 128);
+        $beta = ['--version=9.9.0-beta1', "--stable=9.8.7:$sha"];
+        [$exitCode, $output] = $this->build(self::SERVER, 'https://example.com/v{version}', ...$beta);
+        self::assertSame(0, $exitCode, $output);
+        $feed = new SimpleXMLElement((string) file_get_contents("$this->directory/extension.xml"));
+        $read = [];
+
+        foreach ($feed->update as $update) {
+            $read[(string) $update->version] = [
+                (string) $update->tags->tag, (string) $update->downloads->downloadurl, (string) $update->sha512,
+            ];
+        }
+
+        $file = 'pkg_bootcraft-9.9.0-beta1.zip';
+        self::assertSame([
+            '9.9.0-beta1' => [
+                'beta', "https://example.com/v9.9.0-beta1/$file", hash_file('sha512', "$this->directory/$file"),
+            ],
+            '9.8.7'       => ['stable', 'https://example.com/v9.8.7/pkg_bootcraft-9.8.7.zip', $sha],
+        ], $read);
+
+        // Without it, people who do not want betas would find nothing.
+        foreach (['9.8.7', '9.9.0:' . $sha, "9.8.7-beta1:$sha"] as $wrong) {
+            $arguments = ['--version=9.9.0-beta1', "--stable=$wrong"];
+            self::assertSame(1, $this->build(self::SERVER, 'https://example.com', ...$arguments)[0], $wrong);
+        }
     }
 
     public function testWithoutAnAddressThereIsNoUpdateServer(): void
@@ -118,12 +147,14 @@ final class UpdateFeedTest extends TestCase
     /**
      * @return array{int, string}
      */
-    private function build(string $server, string $downloads): array
+    private function build(string $server, string $downloads, string ...$more): array
     {
         exec(
             implode(' ', array_map('escapeshellarg', [
-                PHP_BINARY, dirname(__DIR__, 2) . '/build/build.php', '--version=9.8.7', "--output=$this->directory",
+                PHP_BINARY, dirname(__DIR__, 2) . '/build/build.php', "--output=$this->directory",
                 "--update-server=$server", "--downloads=$downloads",
+                // PHP gives a list if an option is there twice.
+                ...($more ?: ['--version=9.8.7']),
             ])) . ' 2>&1',
             $output,
             $exitCode

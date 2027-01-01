@@ -37,15 +37,56 @@ function updateServers(string $address): string
 }
 
 /**
- * @param string $package  The finished ZIP. The checksum is that of exactly this file, so publish it unchanged.
- * @param string $download Where Joomla gets the ZIP.
+ * How Joomla marks a version. By default, it offers only those without a mark or with "stable".
+ *
+ * @return string|null Null for a version that everybody gets.
  */
-function updateFeed(string $package, string $download, string $name, string $version): string
+function stabilityTag(string $version): ?string
+{
+    return preg_match('/-(alpha|beta|rc)\d*$/D', $version, $match) ? $match[1] : null;
+}
+
+/**
+ * @param string $package  The finished ZIP. The checksum is that of exactly this file, so publish it unchanged.
+ * @param string $folder   The address where Joomla gets the ZIP.
+ * @param array{version: string, sha512: string}|null $stable For a beta: the last version that everybody gets. It
+ *                         stays in the file, so that nobody has to wait for the next one.
+ */
+function updateFeed(string $package, string $folder, string $name, string $version, ?array $stable = null): string
 {
     $document               = new DOMDocument('1.0', 'UTF-8');
     $document->formatOutput = true;
-    $update                 = $document->appendChild($document->createElement('updates'))
-        ->appendChild($document->createElement('update'));
+    $updates                = $document->appendChild($document->createElement('updates'));
+    $versions               = [$version => (string) hash_file('sha512', $package)];
+
+    if (stabilityTag($version) !== null) {
+        if (!preg_match('/^\d+\.\d+\.\d+$/D', $stable['version'] ?? '') || strlen($stable['sha512'] ?? '') !== 128) {
+            throw new RuntimeException('A beta needs the last stable version in project.json. See decision 0018.');
+        }
+
+        if (version_compare($stable['version'], $version, '>=')) {
+            throw new RuntimeException("$version is older than the last stable version");
+        }
+
+        $versions[$stable['version']] = $stable['sha512'];
+    }
+
+    foreach ($versions as $number => $checksum) {
+        addUpdate($document, $updates, [
+            'name' => $name, 'version' => (string) $number, 'sha512' => $checksum,
+            'url'  => rtrim(str_replace('{version}', (string) $number, $folder), '/') . "/pkg_bootcraft-$number.zip",
+        ]);
+    }
+
+    return (string) $document->saveXML();
+}
+
+/**
+ * @param array{name: string, version: string, sha512: string, url: string} $entry
+ */
+function addUpdate(DOMDocument $document, DOMNode $updates, array $entry): void
+{
+    $update = $updates->appendChild($document->createElement('update'));
 
     $add = static function (DOMNode $parent, string $tag, string $text = '', array $attributes = []) use ($document) {
         $element = $parent->appendChild($document->createElement($tag));
@@ -58,20 +99,18 @@ function updateFeed(string $package, string $download, string $name, string $ver
         return $element;
     };
 
-    $add($update, 'name', $name);
-    $add($update, 'description', "$name $version");
+    $add($update, 'name', $entry['name']);
+    $add($update, 'description', "$entry[name] $entry[version]");
     $add($update, 'element', 'pkg_bootcraft');
     $add($update, 'type', 'package');
     $add($update, 'client', 'site');
-    $add($update, 'version', $version);
-    $add($add($update, 'downloads'), 'downloadurl', $download, ['type' => 'full', 'format' => 'zip']);
-    // There is no <tags> on purpose: by default, Joomla hides everything that is marked as a beta.
-    $add($update, 'sha512', (string) hash_file('sha512', $package));
+    $add($update, 'version', $entry['version']);
+    $add($add($update, 'downloads'), 'downloadurl', $entry['url'], ['type' => 'full', 'format' => 'zip']);
+    $add($add($update, 'tags'), 'tag', stabilityTag($entry['version']) ?? 'stable');
+    $add($update, 'sha512', $entry['sha512']);
     $add($update, 'maintainer', 'Sitefactory.dk');
     $add($update, 'maintainerurl', 'https://www.sitefactory.dk');
     // Joomla 5.4 and all of 6. script.php in the package checks the lowest versions again.
     $add($update, 'targetplatform', '', ['name' => 'joomla', 'version' => '(5\.4|6\.)']);
     $add($update, 'php_minimum', '8.1');
-
-    return (string) $document->saveXML();
 }

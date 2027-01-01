@@ -6,6 +6,7 @@
  * The editor must be compiled first: npm ci && npm run build
  *
  * Usage: php build/build.php [--version=X.Y.Z] [--output=directory] [--update-server=address] [--downloads=address]
+ *                            [--stable=X.Y.Z:checksum]
  *
  * It also builds the example add-ons in examples/joomla, each as a ZIP of its own with the version in its manifest.
  *
@@ -15,6 +16,9 @@
  * If project.json has an "updateServer", it also writes the file that must be published at that address.
  * "downloads" is the folder that will hold the ZIP. The options for both are for tests.
  * "none" builds a package without an update server.
+ *
+ * A beta is only offered to people who ask for betas. So the file then also names the last version for everybody, which
+ * is "stable" in project.json, or --stable=X.Y.Z:checksum for tests.
  *
  * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
@@ -73,6 +77,21 @@ function sharedFiles(): array
     }
 
     return $files;
+}
+
+/**
+ * Adds the line that stops Joomla's files from being opened directly. Joomla's directory of extensions asks for it in
+ * every PHP file. In packages/ it is missing, because that code knows no CMS. The numbers of the lines stay the same.
+ */
+function withGuard(string $code): string
+{
+    $guarded = preg_replace('/^(namespace [\w\\\\]+;)$/m', "$1 defined('_JEXEC') or die;", $code, 1, $count);
+
+    if ($count !== 1) {
+        throw new RuntimeException('A shared PHP file has no namespace');
+    }
+
+    return (string) $guarded;
 }
 
 /**
@@ -136,7 +155,11 @@ function createZip(string $target, string $source, array $markers, array $extra 
     }
 
     foreach ($extra + ['LICENSE' => ROOT . '/LICENSE'] as $path => $file) {
-        $zip->addFile($file, $path);
+        if (str_starts_with($path, 'administrator/packages/') && str_ends_with($path, '.php')) {
+            $zip->addFromString($path, withGuard((string) file_get_contents($file)));
+        } else {
+            $zip->addFile($file, $path);
+        }
     }
 
     if (!$zip->close()) {
@@ -145,16 +168,21 @@ function createZip(string $target, string $source, array $markers, array $extra 
 }
 
 try {
-    $options = getopt('', ['version:', 'output:', 'update-server:', 'downloads:']);
+    $options = getopt('', ['version:', 'output:', 'update-server:', 'downloads:', 'stable:']);
     $project = json_decode((string) file_get_contents(ROOT . '/project.json'), true, 8, JSON_THROW_ON_ERROR);
     $version = $options['version'] ?? $project['version'];
     $output  = $options['output'] ?? ROOT . '/dist';
     $updates = $options['update-server'] ?? $project['updateServer'];
     // PHP cannot tell an empty option from a missing one.
     $updates = $updates === 'none' ? '' : $updates;
-    $folder  = str_replace('{version}', $version, $options['downloads'] ?? $project['downloads']);
+    $folder  = $options['downloads'] ?? $project['downloads'];
+    $stable  = $project['stable'] ?? null;
 
-    if (!preg_match('/^\d+\.\d+\.\d+(-[a-z]+\d*)?$/', $version)) {
+    if (isset($options['stable'])) {
+        $stable = array_combine(['version', 'sha512'], explode(':', $options['stable'], 2) + [1 => '']);
+    }
+
+    if (!preg_match('/^\d+\.\d+\.\d+(-(alpha|beta|rc)\d*)?$/D', $version)) {
         throw new RuntimeException("Invalid version: $version");
     }
 
@@ -162,7 +190,9 @@ try {
         throw new RuntimeException('displayName is empty or contains a character that is not allowed');
     }
 
-    if ($updates !== '' && (!isUpdateAddress($updates) || !isUpdateAddress($folder))) {
+    $address = str_replace('{version}', $version, $folder);
+
+    if ($updates !== '' && (!isUpdateAddress($updates) || !isUpdateAddress($address))) {
         throw new RuntimeException('updateServer and downloads must be addresses with https');
     }
 
@@ -203,9 +233,8 @@ try {
     }
 
     if ($updates !== '') {
-        $download = rtrim($folder, '/') . '/' . basename($package);
-        $feed     = basename((string) parse_url($updates, PHP_URL_PATH));
-        file_put_contents("$output/$feed", updateFeed($package, $download, $project['displayName'], $version));
+        $feed = basename((string) parse_url($updates, PHP_URL_PATH));
+        file_put_contents("$output/$feed", updateFeed($package, $folder, $project['displayName'], $version, $stable));
 
         echo "Built $feed for $updates", PHP_EOL;
     }
