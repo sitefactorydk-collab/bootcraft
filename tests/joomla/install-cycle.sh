@@ -4,7 +4,7 @@
 # The update starts from an earlier version that was published. upgrade.php makes content in it and compares it afterwards.
 # In between, pages.php tests the pages themselves, versions.php their versions, two people on one page and saved sections,
 # articles.php Joomla's articles, modules.php modules, fields.php custom fields, design.php styles, media.php images and videos, html.php raw HTML, updates.php updates
-# through Joomla, ai.php AI access, addons.php add-ons, and elements.php elements that are made on the website.
+# through Joomla, transfer.php export and import between two sites, associations.php pages in several languages, ai.php AI access, addons.php add-ons, and elements.php elements that are made on the website.
 #
 # Usage:   tests/joomla/install-cycle.sh <joomla-version> [browser ...]
 # Example: tests/joomla/install-cycle.sh 6.2.2 chromium firefox webkit
@@ -28,7 +28,7 @@ DB_NAME="${DB_NAME:-bootcraft_test}"
 PORT="${PORT:-8090}"
 
 # The version that the update starts from: the last one that was published.
-OLD_COMMIT="${OLD_COMMIT:-v1.0.0-beta2}"
+OLD_COMMIT="${OLD_COMMIT:-v1.0.0-beta3}"
 
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 WORK="$(mktemp -d)"
@@ -36,15 +36,21 @@ SITE="$WORK/site"
 ADMIN="http://127.0.0.1:$PORT/administrator/index.php"
 ADMIN_PASSWORD='Local-test-12345'
 SERVER_PID=''
+OTHER_PID=''
+
+stop_server() { # process id, or nothing
+    if [ -n "$1" ]; then
+        # Its workers do not stop on their own.
+        pkill -P "$1" 2>/dev/null || true
+        kill "$1" 2>/dev/null || true
+        # It may still be writing, and the folder could then not be deleted.
+        wait "$1" 2>/dev/null || true
+    fi
+}
 
 cleanup() {
-    if [ -n "$SERVER_PID" ]; then
-        # Its workers do not stop on their own.
-        pkill -P "$SERVER_PID" 2>/dev/null || true
-        kill "$SERVER_PID" 2>/dev/null || true
-        # It may still be writing, and the folder could then not be deleted.
-        wait "$SERVER_PID" 2>/dev/null || true
-    fi
+    stop_server "$SERVER_PID"
+    stop_server "$OTHER_PID"
     rm -rf "$WORK"
 }
 trap cleanup EXIT
@@ -66,7 +72,8 @@ count_records() {
               + (SELECT COUNT(*) FROM t_modules WHERE module LIKE '%bootcraft%')
               + (SELECT COUNT(*) FROM t_schemas s LEFT JOIN t_extensions e USING (extension_id)
                  WHERE e.extension_id IS NULL)
-              + (SELECT COUNT(*) FROM t_history WHERE item_id LIKE '%bootcraft%')"
+              + (SELECT COUNT(*) FROM t_history WHERE item_id LIKE '%bootcraft%')
+              + (SELECT COUNT(*) FROM t_associations WHERE context LIKE '%bootcraft%')"
 }
 
 # The plugin for AI apps, or that for articles.
@@ -146,14 +153,18 @@ if [ -z "${JOOMLA_ZIP:-}" ]; then
     curl -fsSL --retry 3 -o "$JOOMLA_ZIP" "https://github.com/joomla/joomla-cms/releases/download/$JOOMLA_VERSION/Joomla_$JOOMLA_VERSION-Stable-Full_Package.zip"
 fi
 
-unzip -q "$JOOMLA_ZIP" -d "$SITE"
-(cd "$SITE" && php installation/joomla.php install --no-interaction --site-name='BOOTCRAFT test' \
-    --admin-user=Admin --admin-username=admin --admin-password="$ADMIN_PASSWORD" \
-    --admin-email=admin@example.test --db-type=mysqli --db-host="$DB_HOST" --db-user="$DB_USER" \
-    --db-pass="$DB_PASS" --db-name="$DB_NAME" --db-prefix=t_ --db-encryption=0) >"$WORK/install.log" 2>&1 \
-    || { cat "$WORK/install.log" >&2; fail 'Joomla installation'; }
-# PHP's own web server does not tell Joomla its address correctly, so it is set here.
-joomla config:set error_reporting=maximum "live_site=http://127.0.0.1:$PORT" >/dev/null
+new_site() { # folder, prefix of its tables, port
+    unzip -q "$JOOMLA_ZIP" -d "$1"
+    (cd "$1" && php installation/joomla.php install --no-interaction --site-name='BOOTCRAFT test' \
+        --admin-user=Admin --admin-username=admin --admin-password="$ADMIN_PASSWORD" \
+        --admin-email=admin@example.test --db-type=mysqli --db-host="$DB_HOST" --db-user="$DB_USER" \
+        --db-pass="$DB_PASS" --db-name="$DB_NAME" --db-prefix="$2" --db-encryption=0) >"$WORK/install.log" 2>&1 \
+        || { cat "$WORK/install.log" >&2; fail 'Joomla installation'; }
+    # PHP's own web server does not tell Joomla its address correctly, so it is set here.
+    php "$1/cli/joomla.php" config:set error_reporting=maximum "live_site=http://127.0.0.1:$3" --no-interaction >/dev/null
+}
+
+new_site "$SITE" t_ "$PORT"
 joomla --version | grep -q "$JOOMLA_VERSION" || fail "site runs Joomla $JOOMLA_VERSION"
 
 # Browsers ask for many files at once.
@@ -212,7 +223,7 @@ expect 'the website works before Joomla knows the new plugin' 200 \
 expect 'and shows a module' 1 "$(curl -s "http://127.0.0.1:$PORT/" | grep -c 'In a module' || true)"
 sql "DELETE FROM t_modules WHERE id = $MODULE"
 sql "DELETE FROM t_modules_menu WHERE moduleid = $MODULE"
-sql 'DELETE FROM t_bootcraft_modules'
+sql "DELETE FROM t_bootcraft_modules WHERE module_id = $MODULE"
 rm "$NAMESPACES" "$NAMESPACES.bak"
 sleep 3
 STRUCTURE_AFTER_UPDATE="$(table_structure)"
@@ -231,6 +242,26 @@ php "$REPO/tests/joomla/html.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSW
 php "$REPO/tests/joomla/ai.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" || fail 'AI access'
 php "$REPO/tests/joomla/addons.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" "$FAQ_ZIP" || fail 'add-ons'
 php "$REPO/tests/joomla/elements.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" || fail 'custom elements'
+
+echo 'A second website'
+OTHER="$WORK/other"
+OTHER_PORT=$((PORT + 1))
+new_site "$OTHER" o_ "$OTHER_PORT"
+php "$OTHER/cli/joomla.php" extension:install --path="$NEW_ZIP" --no-interaction >"$WORK/out" \
+    || { cat "$WORK/out" >&2; fail 'installs on a second website'; }
+PHP_CLI_SERVER_WORKERS=4 php -S "127.0.0.1:$OTHER_PORT" -t "$OTHER" >"$WORK/other.log" 2>&1 &
+OTHER_PID=$!
+for _ in $(seq 20); do curl -s -o /dev/null "http://127.0.0.1:$OTHER_PORT/" && break; sleep 0.5; done
+php "$REPO/tests/joomla/transfer.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" \
+    "$OTHER" "http://127.0.0.1:$OTHER_PORT" || fail 'export and import'
+stop_server "$OTHER_PID"
+OTHER_PID=''
+cat "$WORK/other.log" >>"$WORK/server.log"
+for table in $(sql "SHOW TABLES LIKE 'o\\_%'"); do sql "SET FOREIGN_KEY_CHECKS = 0; DROP TABLE $table"; done
+
+# Danish is also there for the browser tests.
+php "$REPO/tests/joomla/languages.php" "$SITE"
+php "$REPO/tests/joomla/associations.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" || fail 'pages in several languages'
 
 echo 'Reinstall and downgrade'
 PAGES="$(sql 'SELECT COUNT(*), MD5(GROUP_CONCAT(MD5(content) ORDER BY id)) FROM t_bootcraft_pages')"
@@ -272,7 +303,6 @@ if [ $# -gt 0 ]; then
     joomla extension:install --path="$FAQ_ZIP" >"$WORK/out" || { cat "$WORK/out" >&2; fail 'the FAQ installs'; }
     cp "$REPO"/tests/fixtures/media/* "$SITE/images/"
     # A translation, made as docs/translating.md says.
-    php "$REPO/tests/joomla/languages.php" "$SITE"
     (cd "$REPO/tests/fixtures/translation" && php -r '$zip = new ZipArchive(); $zip->open($argv[1], ZipArchive::CREATE);
         foreach (["bootcraft_da-DK.xml", "da-DK/com_bootcraft.ini"] as $file) { $zip->addFile($file); }
         $zip->close();' "$WORK/translation.zip")

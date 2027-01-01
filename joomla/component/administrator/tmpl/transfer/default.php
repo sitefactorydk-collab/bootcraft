@@ -38,10 +38,10 @@ if (!$this->isPossible) : ?>
         <fieldset class="mb-4">
             <legend class="h3"><?php echo Text::_('COM_BOOTCRAFT_PAGES'); ?></legend>
             <?php if ($this->export === null) : ?>
-                <p>
-                    <?php echo Text::_('COM_BOOTCRAFT_TRANSFER_CHOOSE_PAGES'); ?>
-                    <a href="<?php echo $list; ?>"><?php echo Text::_('COM_BOOTCRAFT_TRANSFER_TO_PAGES'); ?></a>
-                </p>
+                <p><?php echo Text::_('COM_BOOTCRAFT_TRANSFER_CHOOSE_PAGES'); ?></p>
+                <a class="btn btn-secondary" href="<?php echo $list; ?>">
+                    <?php echo Text::_('COM_BOOTCRAFT_TRANSFER_TO_PAGES'); ?>
+                </a>
             <?php else : ?>
                 <?php foreach ($this->export->pages as $i => $page) : ?>
                     <div class="form-check">

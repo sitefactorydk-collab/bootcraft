@@ -237,6 +237,7 @@ test('our screens in the administration have no mistakes', async ({ administrati
     settings: '?option=com_bootcraft&task=page.add',
     elements: '?option=com_bootcraft&view=elements',
     ai: '?option=com_bootcraft&view=ai',
+    'export and import': '?option=com_bootcraft&view=transfer',
   };
 
   for (const [name, query] of Object.entries(screens)) {

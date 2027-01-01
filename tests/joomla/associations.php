@@ -92,6 +92,7 @@ $alternates = static function (string $html): array {
 };
 
 echo "Translations\n";
+$count = countPages();
 save($admin, 0, ['title' => 'About us', 'alias' => 'about', 'content' => page(
     element('h1', 'heading', ['text' => 'Welcome'])
 )]);
@@ -198,5 +199,5 @@ foreach ([$english, $danish, $new[0]] as $id) {
 
 sql("DELETE FROM #__associations WHERE context = 'com_bootcraft.item'");
 setMultilingual(false);
-check('everything is as before', countPages() === 0 && has($visitor->get(''), '</html>') && $visitor->status === 200);
+check('everything is as before', countPages() === $count && has($visitor->get(''), '</html>') && $visitor->status === 200);
 check('', true);

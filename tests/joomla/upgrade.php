@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Tests that an update keeps what people have made with an earlier version: pages, articles, their versions, global
- * colours and saved sections.
+ * Tests that an update keeps what people have made with an earlier version: pages, articles, modules, their
+ * versions, global colours and saved sections.
  *
  * install-cycle.sh runs this twice, before and after the update. Afterwards, everything is deleted again:
  * php tests/joomla/upgrade.php <site directory> <site address> <administrator password> before <state file> <pages>
@@ -29,14 +29,22 @@ const COLORS = ['colors' => [['id' => 'brand', 'title' => 'Brand', 'value' => '#
  */
 function shown(Browser $visitor, int $id, string $kind = 'page'): array
 {
-    $option = $kind === 'page' ? 'com_bootcraft' : 'com_content';
-    $html   = $visitor->get("index.php?option=$option&view=$kind&id=$id");
+    // Modules are all on the home page, and only while they are compared. Otherwise, they would be on every page.
+    sql("UPDATE #__modules SET published = ? WHERE module = 'mod_bootcraft' AND title LIKE 'Before %'", [
+        (int) ($kind === 'module'),
+    ]);
+    $html = $visitor->get(match ($kind) {
+        'page'    => "index.php?option=com_bootcraft&view=page&id=$id",
+        'article' => "index.php?option=com_content&view=article&id=$id",
+        'module'  => '',
+    });
     check("$kind $id opens", $visitor->status === 200, (string) $visitor->status);
 
     $document = new DOMDocument();
     $document->loadHTML('<?xml encoding="UTF-8">' . $html, LIBXML_NOERROR);
     $xpath = new DOMXPath($document);
-    $root  = '//div[contains(concat(" ", @class, " "), " com-bootcraft-page ")]';
+    $class = $kind === 'module' ? 'mod-bootcraft' : 'com-bootcraft-page';
+    $root  = "//div[contains(concat(' ', @class, ' '), ' $class ')]";
     $shown = [];
 
     foreach ($xpath->query("$root//text()[normalize-space()] | $root//@href | $root//@src") as $node) {
@@ -48,29 +56,29 @@ function shown(Browser $visitor, int $id, string $kind = 'page'): array
 }
 
 /**
- * Saves the layout of an article, made from what the editor gets.
+ * Saves the layout of an article or a module, made from what the editor gets.
  *
  * @param string|null $content By default, the layout that it has.
  *
  * @return array{success: bool, message: ?string, data: ?array<string, mixed>}
  */
-function saveArticle(Browser $admin, int $id, ?string $content = null): array
+function saveAttached(Browser $admin, string $kind, int $id, ?string $content = null): array
 {
-    $html    = $admin->get("administrator/index.php?option=com_bootcraft&task=article.edit&id=$id");
+    $html    = $admin->get("administrator/index.php?option=com_bootcraft&task=$kind.edit&id=$id");
     $options = editorOptions($html);
-    $answer  = callTask($admin, 'article.saveContent', $options['token'] ?? 'none', [
+    $answer  = callTask($admin, "$kind.saveContent", $options['token'] ?? 'none', [
         'id' => $id, 'content' => $content ?? editorPage($html), 'revision' => $options['revision'] ?? '',
     ]);
     $admin->post('administrator/index.php?option=com_bootcraft', [
-        'task' => 'article.cancel', 'id' => $id, $options['token'] ?? 'none' => 1,
+        'task' => "$kind.cancel", 'id' => $id, $options['token'] ?? 'none' => 1,
     ]);
 
     return $answer;
 }
 
-function layoutOf(int $id): ?string
+function layoutOf(int $id, string $kind = 'article'): ?string
 {
-    return value('SELECT content FROM #__bootcraft_articles WHERE article_id = ?', [$id]);
+    return value("SELECT content FROM #__bootcraft_{$kind}s WHERE {$kind}_id = ?", [$id]);
 }
 
 [$directory, $address, $password] = site($argv);
@@ -84,6 +92,7 @@ if ($when === 'before') {
     echo "Content from the earlier version\n";
     $pages    = [];
     $articles = [];
+    $modules  = [];
     // The first beta had no articles.
     $has      = sql("SHOW TABLES LIKE '%bootcraft_articles'") !== [];
 
@@ -103,11 +112,24 @@ if ($when === 'before') {
             "Before $name", "before-$name",
         ]);
         $id     = (int) value('SELECT MAX(id) FROM #__content');
-        $answer = saveArticle($admin, $id, (string) file_get_contents($sample));
+        $answer = saveAttached($admin, 'article', $id, (string) file_get_contents($sample));
         check("an article with $name is saved", $answer['success'], json_encode($answer));
         $articles[$id] = [
             'name' => $name, 'content' => layoutOf($id), 'shown' => shown($visitor, $id, 'article'),
         ];
+
+        // Modules came with the third beta.
+        if (sql("SHOW TABLES LIKE '%bootcraft_modules'") === []) {
+            continue;
+        }
+
+        sql("INSERT INTO #__modules (title, module, position, published, access, showtitle, params, client_id, language)"
+            . " VALUES (?, 'mod_bootcraft', 'sidebar-right', 0, 1, 0, '{}', 0, '*')", ["Before $name"]);
+        $id = (int) value('SELECT MAX(id) FROM #__modules');
+        sql('INSERT INTO #__modules_menu (moduleid, menuid) VALUES (?, 0)', [$id]);
+        $answer = saveAttached($admin, 'module', $id, (string) file_get_contents($sample));
+        check("a module with $name is saved", $answer['success'], json_encode($answer));
+        $modules[$id] = ['name' => $name, 'content' => layoutOf($id, 'module')];
     }
 
     check('there are sample pages', count($pages) > 5);
@@ -122,7 +144,8 @@ if ($when === 'before') {
     check('a global colour is saved', $answer['success'], json_encode($answer));
 
     file_put_contents($file, json_encode([
-        'pages' => $pages, 'articles' => $articles, 'history' => value(HISTORY),
+        'pages' => $pages, 'articles' => $articles, 'modules' => $modules,
+        'shownModules' => $modules === [] ? [] : shown($visitor, 0, 'module'), 'history' => value(HISTORY),
     ], JSON_THROW_ON_ERROR));
     check('', true);
 }
@@ -147,10 +170,25 @@ foreach ($state['articles'] as $id => $article) {
     $name = "article with {$article['name']}";
     check("$name: the stored layout is the same", layoutOf($id) === $article['content']);
     check("$name: visitors see the same", shown($visitor, $id, 'article') === $article['shown']);
-    $answer = saveArticle($admin, $id);
+    $answer = saveAttached($admin, 'article', $id);
     check("$name: it can be opened and saved", $answer['success'], json_encode($answer));
     check("$name: visitors still see the same", layoutOf($id) === $article['content']
         && shown($visitor, $id, 'article') === $article['shown']);
+}
+
+if ($state['modules'] !== []) {
+    check('there are modules to compare', count($state['shownModules']) > 50);
+    check('visitors see the same in all modules', shown($visitor, 0, 'module') === $state['shownModules']);
+
+    foreach ($state['modules'] as $id => $module) {
+        $name = "module with {$module['name']}";
+        check("$name: the stored layout is the same", layoutOf($id, 'module') === $module['content']);
+        $answer = saveAttached($admin, 'module', $id);
+        check("$name: it can be opened and saved", $answer['success']
+            && layoutOf($id, 'module') === $module['content'], json_encode($answer));
+    }
+
+    check('visitors still see the same in all modules', shown($visitor, 0, 'module') === $state['shownModules']);
 }
 
 $token  = $admin->token(LIST_VIEW);
@@ -177,6 +215,13 @@ foreach (array_keys($state['articles']) as $id) {
     sql('DELETE FROM #__content WHERE id = ?', [$id]);
     sql('DELETE FROM #__bootcraft_articles WHERE article_id = ?', [$id]);
     sql('DELETE FROM #__history WHERE item_id = ?', ["com_bootcraft.article.$id"]);
+}
+
+foreach (array_keys($state['modules']) as $id) {
+    sql('DELETE FROM #__modules WHERE id = ?', [$id]);
+    sql('DELETE FROM #__modules_menu WHERE moduleid = ?', [$id]);
+    sql('DELETE FROM #__bootcraft_modules WHERE module_id = ?', [$id]);
+    sql('DELETE FROM #__history WHERE item_id = ?', ["com_bootcraft.module.$id"]);
 }
 
 sql('DELETE FROM #__bootcraft_settings');
