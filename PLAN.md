@@ -3,7 +3,7 @@
 The plan has five phases, split into milestones. **Each milestone is worked on in its own chat.** The Git repository and this file carry the work from one chat to the next.
 
 - **Repository:** https://github.com/sitefactorydk-collab/bootcraft
-- **Current milestone:** 3.1
+- **Current milestone:** 3.2
 
 ## Status
 
@@ -31,7 +31,7 @@ Use: `Not started`, `In progress`, `Blocked` or `Done`.
 | 2.6b Beta: guide and accessibility | Done | 0.16.2 | 1 January 2027 |
 | 2.6c Beta: release and test | Done | 1.0.0-beta1 | 1 January 2027 |
 | **Phase 3: Joomla integration** | | | |
-| 3.1 Articles | Not started | | |
+| 3.1 Articles | Done | 1.0.0-beta2 | 1 January 2027 |
 | 3.2 Module and custom fields | Not started | | |
 | 3.3 Multilingual sites, import and export | Not started | | |
 | 3.4 Stable release 1.0 | Not started | | |
@@ -290,7 +290,9 @@ If the project holds copies of `PLAN.md` or `README.md`, replace them with the n
 
 ### 3.1 Articles
 
-**Build:** use the builder in normal Joomla articles.
+**Build:** use the builder in normal Joomla articles. See [decision 0022](docs/decisions/0022-articles.md).
+
+**Decided by the project owner on 1 January 2027:** lists show the beginning of the layout, up to and including the first paragraph.
 
 **Done when:** articles still work in lists, search, feeds and workflows, and their text stays readable if the extension is disabled.
 
@@ -424,7 +426,11 @@ Add ideas here instead of extending the current milestone.
 
 - Defaults of texts in the language of the site, for example "Load video" or the heading of a new FAQ. The guide tells people to change them.
 - Drag entries of lists with the mouse.
-- Smart Search plugin, so visitors can find the text of pages.
+- Smart Search plugin, so visitors can find the text of pages. Articles have it already.
+- Articles: the editor in the form on the website, and AI access to articles.
+- Articles: an intro of their own for lists, different from the beginning of the layout.
+- Articles: show in Joomla's list which ones have a layout.
+- Articles: empty Joomla's cache when a custom element is approved.
 - Categories for pages.
 - "Save as copy" and changing several pages at once in the page list.
 - Joomla's action log for changes to pages.
