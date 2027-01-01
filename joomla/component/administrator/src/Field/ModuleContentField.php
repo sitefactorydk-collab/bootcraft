@@ -19,13 +19,15 @@ defined('_JEXEC') or die;
 
 /**
  * The button in the form of a module that opens its content in the editor. It sends nothing.
+ *
+ * Not "ModuleLayout": Joomla has a field "Modulelayout", and PHP does not tell them apart.
  */
-class ModuleLayoutField extends FormField
+class ModuleContentField extends FormField
 {
     /**
      * @var string
      */
-    protected $type = 'ModuleLayout';
+    protected $type = 'ModuleContent';
 
     /**
      * There is nothing to fill in, and the text says what it is about.

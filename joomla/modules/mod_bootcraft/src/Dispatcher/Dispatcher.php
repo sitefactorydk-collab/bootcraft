@@ -68,6 +68,10 @@ class Dispatcher extends AbstractModuleDispatcher
         $html = $component->show($page->withIdPrefix("m$id-"), $document);
 
         if ($html !== '') {
+            // Rows reach a little over the container around them, in some templates further than its padding. In
+            // positions that touch the edge of the screen, the whole page could then be moved sideways on phones.
+            $document->getWebAssetManager()
+                ->addInlineStyle('.mod-bootcraft{overflow-x:clip}', ['name' => 'mod_bootcraft']);
             BootstrapCss::apply(
                 $document,
                 (string) ComponentHelper::getParams('com_bootcraft')->get('load_bootstrap', 'auto'),

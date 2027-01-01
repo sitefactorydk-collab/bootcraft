@@ -178,6 +178,7 @@ check('it can be chosen, and says what it is for', has($html, 'in any position o
 $type = value("SELECT extension_id FROM #__extensions WHERE element = 'mod_bootcraft'");
 $html = $admin->get("administrator/index.php?option=com_modules&client_id=0&task=module.add&eid=$type");
 check('its form has a button for the editor', has($html, 'data-bootcraft-open="module"', 'Edit with Bootcraft'));
+check('and the fields of other modules', has($html, 'value="_:default"', 'name="jform[params][moduleclass_sfx]"'));
 $html = saveModule($admin, 0, ['title' => 'Shown title'], 'module.save', withOpen());
 $id   = newestModule();
 check(
