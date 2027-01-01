@@ -274,7 +274,9 @@ OTHER_PORT=$((PORT + 1))
 new_site "$OTHER" o_ "$OTHER_PORT"
 php "$OTHER/cli/joomla.php" extension:install --path="$NEW_ZIP" --no-interaction >"$WORK/out" \
     || { cat "$WORK/out" >&2; fail 'installs on a second website'; }
-PHP_CLI_SERVER_WORKERS=4 php -S "127.0.0.1:$OTHER_PORT" -t "$OTHER" >"$WORK/other.log" 2>&1 &
+# Little memory, but large uploads, to test what happens with large files.
+PHP_CLI_SERVER_WORKERS=4 php -d memory_limit=64M -d upload_max_filesize=100M -d post_max_size=100M \
+    -S "127.0.0.1:$OTHER_PORT" -t "$OTHER" >"$WORK/other.log" 2>&1 &
 OTHER_PID=$!
 for _ in $(seq 20); do curl -s -o /dev/null "http://127.0.0.1:$OTHER_PORT/" && break; sleep 0.5; done
 php "$REPO/tests/joomla/transfer.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" \

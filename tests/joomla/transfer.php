@@ -412,6 +412,37 @@ $state = counts();
 $said  = import($other, $zip, 'original', 'none');
 check('without the form token, nothing is imported', counts() === $state, $said);
 
+echo "A large file\n";
+// The second website has 64 MB of memory. Joomla needs the whole file in it.
+ini_set('memory_limit', '-1');
+$setLimit = static function (int $megabytes) use ($otherDirectory): void {
+    sql("UPDATE o_extensions SET params = JSON_SET(params, '$.upload_maxsize', ?) WHERE element = 'com_media'", [
+        $megabytes,
+    ]);
+    array_map('unlink', glob("$otherDirectory/administrator/cache/_system/*.php") ?: []);
+};
+$start = "\0\0\0\x18ftypmp42\0\0\0\0mp42isom\0\0\0\x08free" . pack('N', 60 * 1024 * 1024) . 'mdat';
+file_put_contents("$directory/images/transfer/large.mp4", str_pad($start, 60 * 1024 * 1024, "\x55"));
+save($admin, 0, ['title' => 'Large', 'content' => page(
+    element('v1', 'video', ['source' => 'file', 'file' => ['src' => 'images/transfer/large.mp4'], 'title' => 'Large'])
+)]);
+$large = newest();
+$file  = export($admin, [$large]);
+$state = counts();
+$setLimit(50);
+$said = import($other, $file);
+check('a file that is larger than Joomla allows is refused', has($said, 'larger than the media manager')
+    && counts() === $state, $said);
+$setLimit(100);
+$said = import($other, $file);
+check('so is one that does not fit into the memory', has($said, 'memory_limit', 'Nothing was imported')
+    && counts() === $state && !is_file("$otherDirectory/images/transfer/large.mp4"), $said);
+check('and nothing stays in the folder for temporary files', (glob("$otherDirectory/tmp/bootcraft*") ?: []) === []);
+copy("$directory/images/transfer/large.mp4", "$otherDirectory/images/transfer/large.mp4");
+$said = import($other, $file);
+check('if the file is there already, the page is imported', has($said, 'Large') && counts() !== $state, $said);
+$setLimit(10);
+
 echo "Permissions\n";
 exec(sprintf(
     'php %s user:add --username=porter --name=Porter --password=%s --email=porter@example.test'
@@ -511,7 +542,7 @@ $said = messages(export($admin, []));
 check('something has to be chosen', has($said, 'Choose at least one'), $said);
 
 // The other tests expect a site without any content.
-foreach ([$a, $b, $curious] as $id) {
+foreach ([$a, $b, $curious, $large] as $id) {
     act($admin, 'trash', $id);
     act($admin, 'delete', $id);
 }

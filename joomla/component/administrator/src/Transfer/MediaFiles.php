@@ -42,6 +42,9 @@ final class MediaFiles
     /** Captions of videos. The media manager does not know them, but the element "Video" needs them. */
     private const CAPTIONS = 'vtt';
 
+    /** For everything else that happens while a file is stored. */
+    private const SPARE_MEMORY = 16 * 1024 * 1024;
+
     /** @var string[]|null */
     private ?array $folders = null;
 
@@ -108,6 +111,23 @@ final class MediaFiles
         return $this->isAllowed($name) && (new MediaHelper())->canUpload([
             'name' => basename($name), 'size' => (int) filesize($file), 'tmp_name' => $file,
         ]);
+    }
+
+    /**
+     * Joomla only takes the whole content of a file at once. If PHP runs out of memory, it stops in the middle, and
+     * nothing can be cleaned up. So this has to be asked before.
+     */
+    public static function fitsIntoMemory(int $size): bool
+    {
+        $limit = trim((string) ini_get('memory_limit'));
+        $bytes = (int) $limit * match (strtolower(substr($limit, -1))) {
+            'g'     => 1024 ** 3,
+            'm'     => 1024 ** 2,
+            'k'     => 1024,
+            default => 1,
+        };
+
+        return $bytes <= 0 || memory_get_usage(true) + $size + self::SPARE_MEMORY < $bytes;
     }
 
     /**

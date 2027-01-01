@@ -443,19 +443,25 @@ class TransferModel extends BaseDatabaseModel
 
         foreach ($archive->mediaAddresses() as $address) {
             $isTooLarge = $limit > 0 && $archive->sizeOf($address) > $limit;
+            $fits       = MediaFiles::fitsIntoMemory($archive->sizeOf($address));
 
             if (!$isTooLarge) {
                 $archive->extract($address, $file);
 
-                if ($mayAdd ? $this->files()->mayAdd($address, $file) : $this->files()->isThere($address, $file)) {
+                // What is there already needs neither a permission nor memory.
+                if (
+                    $this->files()->isThere($address, $file)
+                    || ($mayAdd && $fits && $this->files()->mayAdd($address, $file))
+                ) {
                     continue;
                 }
             }
 
             throw new Refused(Text::sprintf(match (true) {
                 $isTooLarge => 'COM_BOOTCRAFT_TRANSFER_ERROR_FILE_TOO_LARGE',
-                $mayAdd     => 'COM_BOOTCRAFT_TRANSFER_ERROR_FILE',
-                default     => 'COM_BOOTCRAFT_TRANSFER_ERROR_FILE_NOT_ALLOWED',
+                !$mayAdd    => 'COM_BOOTCRAFT_TRANSFER_ERROR_FILE_NOT_ALLOWED',
+                !$fits      => 'COM_BOOTCRAFT_TRANSFER_ERROR_FILE_MEMORY',
+                default     => 'COM_BOOTCRAFT_TRANSFER_ERROR_FILE',
             }, rawurldecode($address)));
         }
     }
