@@ -3,7 +3,7 @@
 The plan has five phases, split into milestones. **Each milestone is worked on in its own chat.** The Git repository and this file carry the work from one chat to the next.
 
 - **Repository:** https://github.com/sitefactorydk-collab/bootcraft
-- **Current milestone:** 3.3
+- **Current milestone:** 3.4
 
 ## Status
 
@@ -33,7 +33,7 @@ Use: `Not started`, `In progress`, `Blocked` or `Done`.
 | **Phase 3: Joomla integration** | | | |
 | 3.1 Articles | Done | 1.0.0-beta2 | 1 January 2027 |
 | 3.2 Module and custom fields | Done | 1.0.0-beta3 | 1 January 2027 |
-| 3.3 Multilingual sites, import and export | Not started | | |
+| 3.3 Multilingual sites, import and export | Done | 1.0.0-beta4 | 2 January 2027 |
 | 3.4 Stable release 1.0 | Not started | | |
 | **Phase 4: Advanced features** | | | |
 | 4.0 Header and footer | Not started | | |
@@ -306,7 +306,9 @@ If the project holds copies of `PLAN.md` or `README.md`, replace them with the n
 
 ### 3.3 Multilingual sites, import and export
 
-**Build:** language associations, and export and import of pages, sections and templates including their media.
+**Build:** language associations, and export and import of pages and sections including their media. See [decision 0024](docs/decisions/0024-languages-export-and-import.md).
+
+**Decided by the project owner on 1 January 2027:** only pages and saved sections are exported. Before, the plan also said templates. What happens to global colours and fonts is chosen at each import.
 
 **Done when:** a page exported from one site displays the same on another, and unsafe import files are rejected.
 
@@ -440,13 +442,15 @@ Add ideas here instead of extending the current milestone.
 - Editor: the title of the browser tab says "Page editor" also for articles and modules.
 - Articles: empty Joomla's cache when a custom element is approved.
 - Categories for pages.
-- "Save as copy" and changing several pages at once in the page list.
+- Changing several pages at once in the page list.
 - Joomla's action log for changes to pages.
 - Content plugins such as `{loadposition}` on pages and in modules.
 - Update server: separate betas from stable versions after 1.0, see decision 0018.
 - A `composer.lock` file, so everyone tests with identical tool versions.
 - Separate help texts for people and for AI assistants in element definitions.
-- Import and export of a single page as JSON for developers, now that the settings form has no JSON field.
+- Export and import: the layouts of articles and modules, AI access, and the command line.
+- Export and import: images in `srcset` of raw HTML.
+- Translations: warn if somebody else has changed the associations of a page in the meantime.
 - A test in Safari itself, on a Mac and an iPhone. GitHub also offers computers with macOS.
 - Keep bold and italic when pasting from Google Docs, which marks them with styles instead of tags.
 - Clean up what Firefox leaves behind in the text editor: spaces that do not break the line, and empty lines after pasting.
@@ -486,4 +490,4 @@ Add ideas here instead of extending the current milestone.
 - Library: rename a saved section, replace it with a new version, categories, and save whole pages as templates.
 - Library: let AI apps use saved sections and templates.
 - German and Danish. The translations are ready but not read by anybody, see decision 0021. The texts of page templates would still be missing.
-- Links to other pages that do not depend on Joomla's addresses, for import, export and WordPress (3.3, 5.2).
+- Links to other pages that do not depend on Joomla's addresses, for WordPress (5.2). Export and import already replaces those between pages in the same file.
