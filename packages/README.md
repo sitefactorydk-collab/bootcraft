@@ -43,6 +43,18 @@ $renderer = new PageRenderer($registry, $links, media: $media);
 
 The CSS and JavaScript of our own elements are in `elements/assets/`. A definition names them as `gallery.css` and `gallery.js`, and the CMS loads them on pages with the element.
 
+If content has custom fields in the CMS, an implementation of `FieldValues` gives their HTML to the element `field`. The CMS must escape it and check the permissions. Without it, the element shows nothing:
+
+```php
+$renderer = new PageRenderer($registry, $links, fields: $fields);
+```
+
+If several layouts stand on one page of the website, for example in widgets, give each one a prefix for its ids. Otherwise, two copies would have the same ids, and styles, tabs and windows would reach the wrong one:
+
+```php
+$page = $page->withIdPrefix('m12-');   // before render() and css(), never before storing
+```
+
 Where a CMS has texts of its own, such as articles, it can store a readable copy of the page as the normal text. Use the addresses as they are stored, without resolvers:
 
 ```php
@@ -89,7 +101,7 @@ await createEditor(container, { page, schema, host });
 - `isUnsaved` says that the page is not stored yet, for example because it comes from `HtmlImport`.
 - `design` is optional: `{ design: $design->toArray(), css: $design->css() }`. If the user may change it, `host.saveDesign()` must exist. What it gets must go through `Design::fromJson()`.
 - `unavailable` is optional: the ids of `$page->unavailable()`, which the editor must not change.
-- `host` is what the CMS provides: texts, saving, choosing files (`media`), the style sheets of the website, and closing. See `editor/src/host.ts`. For Joomla, it is in `joomla/editor/`.
+- `host` is what the CMS provides: texts, saving, choosing files (`media`), custom fields (`fields`), the style sheets of the website, and closing. See `editor/src/host.ts`. For Joomla, it is in `joomla/editor/`.
 
 What the editor sends to `host.save()` must go through `$reader->read()`, like any other input.
 

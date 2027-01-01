@@ -53,8 +53,8 @@ This is the overview. See [PLAN.md](PLAN.md) for the detailed milestones and cur
 
 ### 3. Joomla integration
 - [x] Use the builder in articles. Lists, search, feeds and workflows go on working, and the text can be read without Bootcraft
-- [ ] Module for template positions
-- [ ] Custom fields
+- [x] Module that shows a layout in any template position
+- [x] Element that shows Joomla's custom fields anywhere in an article
 - [ ] Multilingual sites
 - [ ] Template import and export
 
@@ -117,8 +117,8 @@ joomla/
   component/       com_bootcraft
   editor/          Connects the editor to Joomla
   package/         Installable Joomla package
-  plugins/         The layout of articles, and the address for AI apps
-  module/          Builder content in template positions (planned)
+  modules/         A layout in any position of the template
+  plugins/         The layout of articles, copies of modules, and the address for AI apps
 examples/          Example add-on: a FAQ with search
 wordpress/         Added in the WordPress phase (planned)
 build/             Scripts for the editor, the installable ZIP and the JSON Schema
@@ -170,7 +170,7 @@ The editor tests also run PHP, because they compare the preview with the public 
 
 The version and display name are set in `project.json`. If `updateServer` holds an address there, `composer build` also writes the update file, now `dist/extension.xml`. Publish it at that address, together with the ZIP of the same build. Upload the ZIP first. See [decision 0018](docs/decisions/0018-update-server.md).
 
-To test everything on a new Joomla site, from the update from the last published version to pages, articles, versions and permissions, raw HTML, AI access, add-ons and custom elements, compile the editor with `npm run build`, create an empty MySQL or MariaDB database and run this on Linux, macOS or WSL:
+To test everything on a new Joomla site, from the update from the last published version to pages, articles, modules, custom fields, versions and permissions, raw HTML, AI access, add-ons and custom elements, compile the editor with `npm run build`, create an empty MySQL or MariaDB database and run this on Linux, macOS or WSL:
 
 ```bash
 DB_USER=root DB_PASS=root DB_NAME=bootcraft_test tests/joomla/install-cycle.sh 6.2.2

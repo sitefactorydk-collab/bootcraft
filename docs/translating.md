@@ -10,8 +10,10 @@ Bootcraft is in English. All of its texts are in Joomla's language files, each w
 | `administrator/components/com_bootcraft/language/en-GB/com_bootcraft.sys.ini` | The menu, the menu item type and the list of extensions |
 | `components/com_bootcraft/language/en-GB/com_bootcraft.ini` | Two messages for visitors |
 | `plugins/webservices/bootcraft/language/en-GB/plg_webservices_bootcraft.sys.ini` | The plugin for AI apps in the list of plugins |
+| `plugins/system/bootcraft/language/en-GB/plg_system_bootcraft.sys.ini` | The plugin for articles and modules in the list of plugins |
+| `modules/mod_bootcraft/language/en-GB/mod_bootcraft.ini` and `.sys.ini` | The name and description of the module |
 
-In the repository, they are in `joomla/component/administrator/language`, `joomla/component/site/language` and `joomla/plugins/webservices/bootcraft/language`. Take them from an installed website or from the ZIP, because `{{DISPLAY_NAME}}` in the repository is a placeholder that only the build replaces.
+In the repository, they are in `joomla/component/administrator/language`, `joomla/component/site/language`, `joomla/plugins` and `joomla/modules`. Take them from an installed website or from the ZIP, because `{{DISPLAY_NAME}}` in the repository is a placeholder that only the build replaces.
 
 ## Change a few texts
 

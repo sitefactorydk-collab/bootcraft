@@ -83,6 +83,39 @@ You can also use the editor in Joomla's own articles.
 
 To use the editor in articles, somebody must be allowed to edit the article and to open Bootcraft, see [Options and permissions](#options-and-permissions). In the form for articles on the website itself, the text of an article with a layout is locked.
 
+### Custom fields of Joomla
+
+With the element **Custom field**, you put a custom field of the article anywhere into the layout, for example a price or opening hours.
+
+1. Make the field under **Content > Fields**, and fill it in for the article, in the tab **Fields** of its form.
+2. In the editor, add the element **Custom field**, and choose the field on the right.
+
+- Visitors always get the current value. If you change it in the form of the article, you do not have to save the layout again.
+- Somebody who may not see a field does not see it here either. A field without a value leaves no empty space.
+- Joomla also shows fields above or below the article by itself. If a field appears twice, set **Automatic Display** to **Do not automatically display** in the options of the field.
+- Blogs, lists, feeds and search do not get the element, because its value can change. Joomla can show and search fields there itself.
+- On pages and in modules, the element is not offered, because those have no custom fields.
+
+You can also write Joomla's code, such as `{field 4}`, into a text of the layout. Visitors then see the value there, but the editor shows the code.
+
+## Modules
+
+A module puts a layout into a position of your template, such as a sidebar or the footer, on all or only on certain pages.
+
+1. Open **Content > Site Modules**, press **New**, and choose **Bootcraft**.
+2. Enter a title, choose a position, and press **Edit with Bootcraft**. This saves the module and opens the editor.
+3. Build the content, and press **Save**. Visitors see the module as soon as it has content, a position, and the status **Published**.
+
+Title, position, menu assignment, access and dates are in Joomla's form, as with every module. **Module settings** in the editor goes back to it. If you do not want to show the title, set **Title** to **Hide** there.
+
+- **Narrow positions:** columns follow the size of the screen, not that of the position. In a sidebar, two columns next to each other are very narrow on a computer. Use one column there.
+- **Dark positions:** in Cassiopeia, the positions `menu` and `search` are dark, but their text stays dark, too. Choose a light **Text colour** under **Style** for the section. In `topbar`, `below-top` and `footer`, the template does this itself.
+- **A copy of a module** gets a copy of the content. Later, you can change both separately.
+- **Versions** are kept as for pages. Whoever may edit the module and open Bootcraft can change its content.
+- After the installation, the list has one module "Bootcraft" that is not published. Joomla makes it. Use it, or delete it.
+
+If you disable Bootcraft, its modules disappear from the website until you enable it again. If you uninstall it, they are deleted.
+
 ## The editor
 
 | Area | What it does |
@@ -270,13 +303,14 @@ The [FAQ](../examples/joomla/plg_bootcraft_examplefaq) is an example. `composer 
 
 ## What the beta cannot do yet
 
-- The editor works in pages and articles. Modules and custom fields come later, and so do a header and footer, forms, popups and dynamic content.
-- In articles, the editor only opens in the administration. AI apps work with pages, not with articles.
+- The editor works in pages, articles and modules. A header and footer, forms, popups and dynamic content come later.
+- In articles and modules, the editor only opens in the administration. AI apps work with pages only.
+- The value of a custom field cannot be used inside another element, for example as the address of a button.
 - Pages cannot be exported or imported, or moved to another website.
 - The administration and the editor are only in English. Your pages can be in any language. If you want to translate Bootcraft, see [Translate Bootcraft](translating.md).
 - A page can belong to one language, in its settings, but translated pages cannot be linked with each other.
 - Joomla's search finds the text of articles, but not that of pages.
-- Content plugins, such as `{loadposition}`, work in articles, but not on pages.
+- Content plugins, such as `{loadposition}`, work in articles, but not on pages or in modules.
 - Pictures for a gallery must be chosen one by one.
 - Texts in lists, tabs and accordion titles can only be written on the right, not on the page.
 - In the preview, links can have another colour than on the page.
