@@ -49,6 +49,7 @@ This is the overview. See [PLAN.md](PLAN.md) for the detailed milestones and cur
 - [x] Saved sections and page templates
 - [x] All texts in Joomla's language files, ready for translations
 - [x] Automatic accessibility checks (WCAG 2.2 AA) for pages and the editor
+- [x] First beta, with updates through Joomla
 
 ### 3. Joomla integration
 - [ ] Use the builder in articles

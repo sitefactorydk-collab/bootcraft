@@ -3,7 +3,7 @@
 The plan has five phases, split into milestones. **Each milestone is worked on in its own chat.** The Git repository and this file carry the work from one chat to the next.
 
 - **Repository:** https://github.com/sitefactorydk-collab/bootcraft
-- **Current milestone:** 2.6c
+- **Current milestone:** 3.1
 
 ## Status
 
@@ -29,7 +29,7 @@ Use: `Not started`, `In progress`, `Blocked` or `Done`.
 | 2.5 Revisions, saved sections and templates | Done | 0.14.1 | 31 December 2026 |
 | 2.6a Beta: name, updates and security | Done | 0.15.1 | 31 December 2026 |
 | 2.6b Beta: guide and accessibility | Done | 0.16.2 | 1 January 2027 |
-| 2.6c Beta: release and test | In progress | 1.0.0-beta1 | |
+| 2.6c Beta: release and test | Done | 1.0.0-beta1 | 1 January 2027 |
 | **Phase 3: Joomla integration** | | | |
 | 3.1 Articles | Not started | | |
 | 3.2 Module and custom fields | Not started | | |
@@ -280,7 +280,7 @@ If the project holds copies of `PLAN.md` or `README.md`, replace them with the n
 **Done when:**
 - The security review has no open serious problems. The release notes say that it was not independent, and that the beta is for test websites only.
 - The beta can be installed and updated through Joomla.
-- The project owner has built a page with it, and the result is written down.
+- The project owner has built a page with it, and [the result is written down](docs/user-tests/2.6c-beta.md).
 
 ---
 
