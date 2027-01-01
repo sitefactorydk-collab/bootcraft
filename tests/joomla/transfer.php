@@ -253,7 +253,7 @@ check('the button in the list leads to the screen with the pages', has(
     '5 images and other files',
     'index.php?option=com_content&amp;view=article&amp;id=1',
     'Transfer section'
-), strip_tags($html));
+), messages($html));
 check('links to chosen pages and other websites are no problem', !has($html, 'https://example.com/')
     && !has($html, "id=$b:transfer-b"));
 $zip   = export($admin, [$a, $b], [$section]);

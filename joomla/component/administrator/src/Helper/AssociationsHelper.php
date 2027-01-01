@@ -93,10 +93,27 @@ class AssociationsHelper extends AssociationExtensionHelper
             return [];
         }
 
-        return array_map(
-            static fn (array $pages): array => array_map(static fn (object $page): int => (int) $page->id, $pages),
-            Associations::getAssociations('com_bootcraft', self::TABLE, self::CONTEXT, $ids, 'id', '', '')
-        );
+        // Joomla 5.4 can only look for one page at a time.
+        $db      = Factory::getContainer()->get(DatabaseInterface::class);
+        $context = self::CONTEXT;
+        $query   = $db->createQuery()
+            ->select($db->quoteName(['a.id', 'p.id', 'p.language'], ['page', 'translation', 'language']))
+            ->from($db->quoteName('#__associations', 'a'))
+            ->join('INNER', $db->quoteName('#__associations', 'b'), $db->quoteName('b.key') . ' = '
+                . $db->quoteName('a.key') . ' AND ' . $db->quoteName('b.context') . ' = '
+                . $db->quoteName('a.context') . ' AND ' . $db->quoteName('b.id') . ' != ' . $db->quoteName('a.id'))
+            ->join('INNER', $db->quoteName(self::TABLE, 'p'), $db->quoteName('p.id') . ' = ' . $db->quoteName('b.id'))
+            ->where($db->quoteName('a.context') . ' = :context')
+            ->whereIn($db->quoteName('a.id'), $ids)
+            ->order($db->quoteName('p.language'))
+            ->bind(':context', $context);
+        $found = [];
+
+        foreach ($db->setQuery($query)->loadObjectList() as $row) {
+            $found[(int) $row->page][$row->language] = (int) $row->translation;
+        }
+
+        return $found;
     }
 
     /**
@@ -134,9 +151,10 @@ class AssociationsHelper extends AssociationExtensionHelper
         $isPage = $typeName === self::PAGE;
 
         return [
+            // Joomla's screen sorts by "ordering" and fails without it. Pages have no order of their own.
             'fields'  => array_merge(
                 $this->getFieldsTemplate(),
-                ['state' => 'a.published', 'ordering' => '', 'catid' => '']
+                ['state' => 'a.published', 'ordering' => 'a.id', 'catid' => '']
             ),
             'support' => array_merge($this->getSupportTemplate(), $isPage
                 ? ['state' => true, 'acl' => true, 'checkout' => true, 'save2copy' => true]
