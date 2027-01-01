@@ -14,12 +14,13 @@ use Joomla\CMS\Form\Form;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Log\Log;
 use Joomla\CMS\MVC\Model\AdminModel;
-use Joomla\CMS\User\UserFactoryInterface;
 use Joomla\Database\ParameterType;
 use RuntimeException;
 use Sitefactory\Bootcraft\Administrator\Extension\BootcraftComponent;
 use Sitefactory\Bootcraft\Administrator\Page\Conflict;
+use Sitefactory\Bootcraft\Administrator\Page\EditableContent;
 use Sitefactory\Bootcraft\Administrator\Page\PageHistory;
+use Sitefactory\Bootcraft\Administrator\Page\SaveLock;
 use Sitefactory\Bootcraft\Elements\InvalidPage;
 use Sitefactory\Bootcraft\Elements\Page;
 use Sitefactory\Bootcraft\Elements\PageReader;
@@ -31,7 +32,7 @@ defined('_JEXEC') or die;
 /**
  * One page: its settings and its content.
  */
-class PageModel extends AdminModel
+class PageModel extends AdminModel implements EditableContent
 {
     /** The permission for raw HTML. */
     public const HTML = 'html.edit';
@@ -42,9 +43,6 @@ class PageModel extends AdminModel
     private const SETTINGS = [
         'title', 'alias', 'published', 'access', 'language', 'metadesc', 'robots', 'publish_up', 'publish_down',
     ];
-
-    /** How many seconds to wait while the same page is being saved by somebody else. */
-    private const MAX_WAIT = 10;
 
     /**
      * @var string
@@ -160,7 +158,32 @@ class PageModel extends AdminModel
 
         $id = (int) ($data['id'] ?? 0);
 
-        return $id < 1 ? $this->saveNow($data) : $this->alone($id, fn (): bool => $this->saveNow($data));
+        if ($id < 1) {
+            return $this->saveNow($data);
+        }
+
+        $isSaved = SaveLock::run($this->getDatabase(), (string) $id, fn (): bool => $this->saveNow($data));
+
+        if ($isSaved === null) {
+            $this->setError(Text::_('COM_BOOTCRAFT_ERROR_PAGE_BUSY'));
+        }
+
+        return $isSaved === true;
+    }
+
+    public function saveContent(int $id, string $content, string $seen): bool
+    {
+        return $this->save(['id' => $id, 'content' => $content, 'seenContent' => $seen]);
+    }
+
+    public function contentOf(int $id): string
+    {
+        return (string) $this->row($id)?->content;
+    }
+
+    public function revisionOf(int $id): string
+    {
+        return self::contentRevision($this->contentOf($id));
     }
 
     /**
@@ -171,12 +194,9 @@ class PageModel extends AdminModel
         return $this->conflict;
     }
 
-    /**
-     * The content as it was saved last by this model.
-     */
-    public function getStoredContent(): string
+    public function getSaved(): array
     {
-        return $this->storedContent;
+        return ['content' => $this->storedContent, 'revision' => self::contentRevision($this->storedContent)];
     }
 
     /**
@@ -205,7 +225,7 @@ class PageModel extends AdminModel
     {
         $page = $this->row($id);
 
-        return $page === null ? null : $this->reservation($page);
+        return $page === null ? null : Conflict::reservation($page, (int) $this->getCurrentUser()->id);
     }
 
     /**
@@ -264,7 +284,7 @@ class PageModel extends AdminModel
                 // The user knows now, so saving again is meant.
                 Factory::getApplication()->enqueueMessage(Text::sprintf(
                     'COM_BOOTCRAFT_WARNING_SETTINGS_CHANGED',
-                    htmlspecialchars($this->nameOf((int) $data->modified_by), ENT_QUOTES, 'UTF-8')
+                    htmlspecialchars(Conflict::by((int) $data->modified_by, 'now')->by, ENT_QUOTES, 'UTF-8')
                 ), 'warning');
             }
         }
@@ -381,7 +401,7 @@ class PageModel extends AdminModel
 
     private function conflictWith(object $page, array $data): ?Conflict
     {
-        $reservation = $this->reservation($page);
+        $reservation = Conflict::reservation($page, (int) $this->getCurrentUser()->id);
 
         if ($reservation !== null) {
             return $reservation;
@@ -398,31 +418,17 @@ class PageModel extends AdminModel
             $newest  = (new PageHistory($this->getDatabase()))->newest((int) $page->id);
             $isKnown = $newest !== null && $newest->sha1_hash === sha1($page->content);
 
-            return new Conflict(
-                $this->nameOf((int) ($isKnown ? $newest->editor_user_id : $page->modified_by)),
-                Factory::getDate($isKnown ? $newest->save_date : $page->modified)->toISO8601(),
-                false
+            return Conflict::by(
+                (int) ($isKnown ? $newest->editor_user_id : $page->modified_by),
+                $isKnown ? $newest->save_date : $page->modified
             );
         }
 
         $settings = (string) ($data['seenSettings'] ?? '');
 
-        return $settings === '' || $settings === self::settingsRevision($page) ? null : new Conflict(
-            $this->nameOf((int) $page->modified_by),
-            Factory::getDate($page->modified)->toISO8601(),
-            false
-        );
-    }
-
-    private function reservation(object $page): ?Conflict
-    {
-        $userId = (int) $page->checked_out;
-
-        return $userId === 0 || $userId === (int) $this->getCurrentUser()->id ? null : new Conflict(
-            $this->nameOf($userId),
-            Factory::getDate($page->checked_out_time ?: 'now')->toISO8601(),
-            true
-        );
+        return $settings === '' || $settings === self::settingsRevision($page)
+            ? null
+            : Conflict::by((int) $page->modified_by, $page->modified);
     }
 
     /**
@@ -454,33 +460,6 @@ class PageModel extends AdminModel
         }
     }
 
-    /**
-     * Nobody else can save the same page while this runs. Otherwise, two people could save at the same moment, and both
-     * would see that nothing has changed.
-     *
-     * A transaction would not do: Joomla locks the table of permissions while it saves, and that ends a transaction.
-     *
-     * @param   callable(): bool  $do
-     */
-    private function alone(int $id, callable $do): bool
-    {
-        $db   = $this->getDatabase();
-        // The server may have other databases with other websites.
-        $name = $db->quote('bootcraft-' . md5(Factory::getApplication()->get('db') . $db->getPrefix() . $id));
-
-        if ((int) $db->setQuery("SELECT GET_LOCK($name, " . self::MAX_WAIT . ')')->loadResult() !== 1) {
-            $this->setError(Text::_('COM_BOOTCRAFT_ERROR_PAGE_BUSY'));
-
-            return false;
-        }
-
-        try {
-            return $do();
-        } finally {
-            $db->setQuery("SELECT RELEASE_LOCK($name)")->loadResult();
-        }
-    }
-
     private function row(int $id): ?object
     {
         $db    = $this->getDatabase();
@@ -493,11 +472,6 @@ class PageModel extends AdminModel
             ->bind(':id', $id, ParameterType::INTEGER);
 
         return $db->setQuery($query)->loadObject();
-    }
-
-    private function nameOf(int $userId): string
-    {
-        return (string) Factory::getContainer()->get(UserFactoryInterface::class)->loadUserById($userId)->name;
     }
 
     /**

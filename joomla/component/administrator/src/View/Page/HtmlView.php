@@ -11,21 +11,15 @@ namespace Sitefactory\Bootcraft\Administrator\View\Page;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Form;
 use Joomla\CMS\Helper\ContentHelper;
-use Joomla\CMS\Language\LanguageHelper;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\MVC\View\HtmlView as BaseHtmlView;
 use Joomla\CMS\Router\Route;
-use Joomla\CMS\Session\Session;
 use Joomla\CMS\Toolbar\ToolbarHelper;
-use Joomla\CMS\Uri\Uri;
 use Sitefactory\Bootcraft\Administrator\AddOn\AddOns;
 use Sitefactory\Bootcraft\Administrator\Controller\PageController;
 use Sitefactory\Bootcraft\Administrator\Extension\BootcraftComponent;
-use Sitefactory\Bootcraft\Administrator\Helper\ElementText;
-use Sitefactory\Bootcraft\Administrator\Model\DesignModel;
-use Sitefactory\Bootcraft\Administrator\Model\LibraryModel;
+use Sitefactory\Bootcraft\Administrator\Helper\EditorScreen;
 use Sitefactory\Bootcraft\Administrator\Model\PageModel;
-use Sitefactory\Bootcraft\Elements\EditorSchema;
 use Sitefactory\Bootcraft\Elements\InvalidPage;
 use Sitefactory\Bootcraft\Elements\Node;
 use Sitefactory\Bootcraft\Elements\Page;
@@ -99,72 +93,19 @@ class HtmlView extends BaseHtmlView
             }
         }
 
-        $document = $this->getDocument();
-        $assets   = $document->getWebAssetManager();
-        $assets->getRegistry()->addExtensionRegistryFile('com_bootcraft');
-        $assets->useStyle('com_bootcraft.editor')->useScript('com_bootcraft.editor')->useScript('keepalive');
-
-        /** @var BootcraftComponent $component */
-        $component = Factory::getApplication()->bootComponent('com_bootcraft');
-        $site      = Uri::root();
-        /** @var DesignModel $design */
-        $design = $component->getMVCFactory()->createModel('Design', 'Administrator', ['ignore_request' => true]);
-        /** @var LibraryModel $library */
-        $library = $component->getMVCFactory()->createModel('Library', 'Administrator', ['ignore_request' => true]);
-        $component->getAddOns()->loadLanguages();
-
-        $document->addScriptOptions('com_bootcraft.editor', [
-            'id'           => $id,
-            'token'        => Session::getFormToken(),
+        EditorScreen::prepare($this->getDocument(), [
+            'kind'        => 'page',
+            'id'          => $id,
             // What this window shows. Saving fails if somebody else has saved the page since then.
-            'revision'     => PageModel::contentRevision((string) $this->item->content),
-            'schema'       => (new EditorSchema($component->getElements(), self::translate(...)))->toArray(),
-            'design'       => $design->describe() + ['mayChange' => $design->mayChange()],
-            'unavailable'  => $unavailable ?? [],
+            'revision'    => PageModel::contentRevision((string) $this->item->content),
+            'isUnsaved'   => false,
+            'unavailable' => $unavailable ?? [],
             // Only for the look of the editor. The server checks it on every save.
-            'mayUseHtml'   => $model->mayUseHtml(),
-            'mayStore'     => $library->mayAdd(),
-            'editUrl'      => Route::_(PageController::getEditorUrl($id), false),
-            'settingsUrl'  => Route::_("index.php?option=com_bootcraft&task=page.edit&id=$id", false),
-            'formUrl'      => Route::_('index.php?option=com_bootcraft', false),
-            'canvasUrl'    => $site . 'index.php?option=com_bootcraft&view=canvas&tmpl=component',
-            'bootstrapUrl' => $site . 'media/vendor/bootstrap/css/bootstrap.min.css',
-            'viewUrl'      => $this->getPublicUrl(),
-            'media'        => [
-                'root'       => $site,
-                // Null if the user may not see the files. Joomla's media manager checks this again.
-                'managerUrl' => $this->getCurrentUser()->authorise('core.manage', 'com_media')
-                    ? Route::_('index.php?option=com_media&view=media&tmpl=component', false)
-                    : null,
-                'filesUrl'   => Route::_('index.php?option=com_media&format=json&task=api.files&url=1', false),
-            ],
+            'mayUseHtml'  => $model->mayUseHtml(),
+            'editUrl'     => Route::_(PageController::getEditorUrl($id), false),
+            'settingsUrl' => Route::_("index.php?option=com_bootcraft&task=page.edit&id=$id", false),
+            'viewUrl'     => $this->getPublicUrl(),
         ]);
-
-        self::addTexts();
-    }
-
-    /**
-     * Hands every text of the editor to JavaScript.
-     */
-    private static function addTexts(): void
-    {
-        $file = JPATH_ADMINISTRATOR . '/components/com_bootcraft/language/en-GB/com_bootcraft.ini';
-
-        foreach (array_keys(LanguageHelper::parseIniFile($file)) as $key) {
-            if (str_starts_with($key, 'COM_BOOTCRAFT_EDITOR_')) {
-                Text::script($key);
-            }
-        }
-    }
-
-    /**
-     * The texts of our own elements are in the language file. Those of add-ons and custom elements may not be.
-     */
-    private static function translate(string $path, string $english): string
-    {
-        $key = ElementText::key($path);
-
-        return Factory::getApplication()->getLanguage()->hasKey($key) ? Text::_($key) : $english;
     }
 
     private function getPublicUrl(): ?string

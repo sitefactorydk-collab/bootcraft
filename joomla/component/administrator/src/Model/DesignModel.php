@@ -97,6 +97,7 @@ class DesignModel extends BaseDatabaseModel
             $this->write($design, $revision);
             // Pages that are kept in a cache still have the old colours.
             $this->cleanCache('com_bootcraft');
+            $this->cleanCache('com_content');
             $this->cleanCache('page');
         }
 

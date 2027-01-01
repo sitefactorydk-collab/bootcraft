@@ -46,11 +46,21 @@ final class BootstrapCss
             static function (BeforeCompileHeadEvent $event): void {
                 $document = $event->getDocument();
 
-                if ($document instanceof HtmlDocument && !self::isPresent($document)) {
-                    self::load($document);
+                if ($document instanceof HtmlDocument) {
+                    self::complete($document, 'auto');
                 }
             }
         );
+    }
+
+    /**
+     * The same, but for when the head is being made, and all style sheets are known.
+     */
+    public static function complete(HtmlDocument $document, string $setting): void
+    {
+        if ($setting === 'always' || ($setting !== 'never' && !self::isPresent($document))) {
+            self::load($document);
+        }
     }
 
     /**

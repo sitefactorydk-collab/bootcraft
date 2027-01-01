@@ -5,18 +5,14 @@
  */
 
 import { readdirSync, readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import type { Locator, Page } from '@playwright/test';
-import type axe from 'axe-core';
-import { expect, test } from './joomla';
+import { expect, mistakes, test } from './joomla';
 
 /**
  * Checks everything that a program can find about WCAG 2.2 AA: on public pages, in the editor and on our screens in the
  * administration. That is only a part. docs/user-tests/2.6b-screen-reader.md is for the rest.
  */
-const AXE = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
-const RULES = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 const ADMIN = '/administrator/index.php';
 
 let title = '';
@@ -24,36 +20,6 @@ let title = '';
 test.beforeEach(({ browserName }, { title: name }) => {
   title = `${name} (${browserName}, ${Date.now()})`;
 });
-
-/** @param root Only what is inside is checked, because the rest belongs to Joomla. */
-async function mistakes(page: Page, root: string): Promise<string[]> {
-  await page.evaluate(AXE);
-
-  return page.evaluate(
-    async ({ root, rules }) => {
-      const { axe: tool } = window as unknown as { axe: typeof axe };
-      const { violations } = await tool.run(
-        { include: [[root]], exclude: [['iframe']] },
-        { runOnly: { type: 'tag', values: rules } },
-      );
-
-      // The name of a layer is its own, and not that of the layers inside. The name of an element in the list is its
-      // title, and its description belongs to it as a description.
-      const isRight = (id: string, target: unknown) =>
-        id === 'label-content-name-mismatch' &&
-        document.querySelector(String(target))?.matches('[role="treeitem"], .bootcraft-elements [role="button"]');
-
-      return violations.flatMap(({ id, nodes }) =>
-        nodes
-          .filter(({ target }) => !isRight(id, target))
-          .map(
-            ({ target, failureSummary, html }) => `${id}: ${String(target)} ${html.slice(0, 160)} ${failureSummary}`,
-          ),
-      );
-    },
-    { root, rules: RULES },
-  );
-}
 
 async function check(page: Page, root: string, state: string): Promise<void> {
   expect.soft(await mistakes(page, root), state).toEqual([]);

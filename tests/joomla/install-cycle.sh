@@ -3,8 +3,8 @@
 # Installs, updates and uninstalls the package on a new, real Joomla site and checks every step.
 # The update starts from an earlier version that was published. upgrade.php makes content in it and compares it afterwards.
 # In between, pages.php tests the pages themselves, versions.php their versions, two people on one page and saved sections,
-# design.php their styles, media.php images and videos, html.php raw
-# HTML, updates.php updates through Joomla, ai.php tests AI access, addons.php tests add-ons, and elements.php tests elements that are made on the website.
+# articles.php Joomla's articles, design.php styles, media.php images and videos, html.php raw HTML, updates.php updates
+# through Joomla, ai.php AI access, addons.php add-ons, and elements.php elements that are made on the website.
 #
 # Usage:   tests/joomla/install-cycle.sh <joomla-version> [browser ...]
 # Example: tests/joomla/install-cycle.sh 6.2.2 chromium firefox webkit
@@ -27,9 +27,8 @@ DB_PASS="${DB_PASS:-root}"
 DB_NAME="${DB_NAME:-bootcraft_test}"
 PORT="${PORT:-8090}"
 
-# The commit of the version that the update starts from: 0.15.1, the last one on the update server before the first beta.
-# After 1.0.0-beta1, use its tag v1.0.0-beta1, as soon as project.json has a higher version.
-OLD_COMMIT="${OLD_COMMIT:-9e6f3ac}"
+# The version that the update starts from: the last one that was published.
+OLD_COMMIT="${OLD_COMMIT:-v1.0.0-beta1}"
 
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 WORK="$(mktemp -d)"
@@ -69,7 +68,8 @@ count_records() {
               + (SELECT COUNT(*) FROM t_history WHERE item_id LIKE '%bootcraft%')"
 }
 
-plugin_enabled() { sql "SELECT enabled FROM t_extensions WHERE type = 'plugin' AND element = 'bootcraft'"; }
+# The plugin for AI apps, or that for articles.
+plugin_enabled() { sql "SELECT enabled FROM t_extensions WHERE type = 'plugin' AND element = 'bootcraft' AND folder = '$1'"; }
 
 installed_version() {
     sql "SELECT JSON_UNQUOTE(JSON_EXTRACT(manifest_cache, '\$.version')) FROM t_extensions WHERE element = '$1'"
@@ -182,7 +182,18 @@ expect 'component keeps its record' "$ID_BEFORE" "$(sql "SELECT extension_id FRO
 expect 'there is still one menu item' 1 "$(sql "SELECT COUNT(*) FROM t_menu WHERE client_id = 1 AND link LIKE '%option=com_bootcraft%'")"
 expect 'database is up to date' "$(basename "$(find "$REPO/joomla/component/administrator/sql/updates/mysql" -name '*.sql' | sort -V | tail -1)" .sql)" \
     "$(sql "SELECT version_id FROM t_schemas JOIN t_extensions USING (extension_id) WHERE element = 'com_bootcraft'")"
-expect 'the plugin for AI apps is installed and switched on' 1 "$(plugin_enabled)"
+expect 'the plugin for AI apps is installed and switched on' 1 "$(plugin_enabled webservices)"
+expect 'the plugin for articles is installed and switched on' 1 "$(plugin_enabled system)"
+# PHP can keep Joomla's old list of namespaces for some seconds after an update. The website must not break.
+NAMESPACES="$SITE/administrator/cache/autoload_psr4.php"
+curl -s -o /dev/null "http://127.0.0.1:$PORT/"
+grep -q 'Bootcraft\\\\Plugin\\\\System' "$NAMESPACES" || fail 'Joomla knows the namespace of the plugin'
+sed -i.bak '/Bootcraft\\\\Plugin\\\\System/d' "$NAMESPACES"
+sleep 3
+expect 'the website works before Joomla knows the new plugin' 200 \
+    "$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$PORT/")"
+rm "$NAMESPACES" "$NAMESPACES.bak"
+sleep 3
 STRUCTURE_AFTER_UPDATE="$(table_structure)"
 php "$REPO/tests/joomla/upgrade.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" after "$WORK/before.json" \
     || fail 'the update keeps all content'
@@ -190,6 +201,7 @@ check_screen 'No pages have been created yet'
 
 php "$REPO/tests/joomla/pages.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" || fail 'pages'
 php "$REPO/tests/joomla/versions.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" || fail 'versions and the library'
+php "$REPO/tests/joomla/articles.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" || fail 'articles'
 php "$REPO/tests/joomla/design.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" || fail 'styles'
 php "$REPO/tests/joomla/media.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" || fail 'media'
 php "$REPO/tests/joomla/html.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" || fail 'raw HTML'
@@ -201,7 +213,7 @@ echo 'Reinstall and downgrade'
 PAGES="$(sql 'SELECT COUNT(*), MD5(GROUP_CONCAT(MD5(content) ORDER BY id)) FROM t_bootcraft_pages')"
 sql "UPDATE t_extensions SET enabled = 0 WHERE type = 'plugin' AND element = 'bootcraft'"
 joomla extension:install --path="$NEW_ZIP" >"$WORK/out" || { cat "$WORK/out" >&2; fail 'installs over itself'; }
-expect 'a plugin that was switched off stays off' 0 "$(plugin_enabled)"
+expect 'a plugin that was switched off stays off' 00 "$(plugin_enabled webservices)$(plugin_enabled system)"
 expect 'pages are kept' "$PAGES" "$(sql 'SELECT COUNT(*), MD5(GROUP_CONCAT(MD5(content) ORDER BY id)) FROM t_bootcraft_pages')"
 joomla extension:install --path="$OLD_ZIP" >"$WORK/out" 2>&1 || true
 expect 'an older version is refused' "$NEW_VERSION" "$(installed_version pkg_bootcraft)"

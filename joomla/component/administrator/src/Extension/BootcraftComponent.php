@@ -10,6 +10,7 @@ namespace Sitefactory\Bootcraft\Administrator\Extension;
 
 use Joomla\CMS\Component\Router\RouterServiceInterface;
 use Joomla\CMS\Component\Router\RouterServiceTrait;
+use Joomla\CMS\Document\HtmlDocument;
 use Joomla\CMS\Extension\MVCComponent;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Log\Log;
@@ -22,8 +23,11 @@ use Sitefactory\Bootcraft\Elements\Page;
 use Sitefactory\Bootcraft\Elements\PageReader;
 use Sitefactory\Bootcraft\Elements\Registry;
 use Sitefactory\Bootcraft\Renderer\LinkResolver;
+use Sitefactory\Bootcraft\Renderer\MediaResolver;
 use Sitefactory\Bootcraft\Renderer\PageRenderer;
 use Sitefactory\Bootcraft\Renderer\PlainLinks;
+use Sitefactory\Bootcraft\Renderer\PlainMedia;
+use Sitefactory\Bootcraft\Renderer\ReadableCopy;
 use Sitefactory\Bootcraft\Site\Service\SiteLinks;
 use Sitefactory\Bootcraft\Site\Service\SiteMedia;
 use Throwable;
@@ -85,6 +89,35 @@ class BootcraftComponent extends MVCComponent implements RouterServiceInterface
         ];
     }
 
+    /**
+     * The texts, images and links of a page as simple HTML, with the addresses as they are stored.
+     *
+     * @return array{intro: string, rest: string}
+     */
+    public function getReadableCopy(Page $page): array
+    {
+        return ReadableCopy::of($this->getRenderer(new PlainLinks(), null, new PlainMedia())->render($page));
+    }
+
+    /**
+     * Renders a page for visitors, and loads what it needs: the CSS and JavaScript of its elements, and its styles.
+     * Bootstrap's CSS is not part of it.
+     */
+    public function show(Page $page, HtmlDocument $document): string
+    {
+        $assets = $document->getWebAssetManager();
+        $this->getAddOns()->useFiles($assets, $page->types());
+
+        $html = $this->getRenderer(new SiteLinks())->render($page);
+        $css  = $this->getCss($page, $html);
+
+        if ($css !== '') {
+            $assets->addInlineStyle($css, ['name' => 'com_bootcraft.page']);
+        }
+
+        return $html;
+    }
+
     public function getPageReader(): PageReader
     {
         return new PageReader($this->getElements());
@@ -93,9 +126,13 @@ class BootcraftComponent extends MVCComponent implements RouterServiceInterface
     /**
      * @param null|callable(string, Throwable): void $onError Gets the type of an element and what the PHP of its
      *                                                        add-on has thrown. By default, it goes to Joomla's log.
+     * @param MediaResolver $media Turns stored addresses of files into those for visitors.
      */
-    public function getRenderer(LinkResolver $links, ?callable $onError = null): PageRenderer
-    {
+    public function getRenderer(
+        LinkResolver $links,
+        ?callable $onError = null,
+        MediaResolver $media = new SiteMedia()
+    ): PageRenderer {
         return new PageRenderer(
             $this->getElements(),
             $links,
@@ -105,7 +142,7 @@ class BootcraftComponent extends MVCComponent implements RouterServiceInterface
                     . " in {$e->getFile()}, line {$e->getLine()}";
                 Log::add($text, Log::ERROR, 'com_bootcraft');
             },
-            new SiteMedia()
+            $media
         );
     }
 }

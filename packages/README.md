@@ -43,6 +43,15 @@ $renderer = new PageRenderer($registry, $links, media: $media);
 
 The CSS and JavaScript of our own elements are in `elements/assets/`. A definition names them as `gallery.css` and `gallery.js`, and the CMS loads them on pages with the element.
 
+Where a CMS has texts of its own, such as articles, it can store a readable copy of the page as the normal text. Use the addresses as they are stored, without resolvers:
+
+```php
+['intro' => $intro, 'rest' => $rest] = ReadableCopy::of((new PageRenderer($registry))->render($page));
+$isSame = ReadableCopy::fingerprint($storedText) === $fingerprintFromBefore;   // whether somebody has changed it
+
+['page' => $json, 'lost' => $tags] = HtmlImport::from($oldText);               // the other way round
+```
+
 For add-ons, the CMS can also give an `OutputProvider`, which finds their PHP, and a function that is told if it fails:
 
 ```php
@@ -77,6 +86,7 @@ await createEditor(container, { page, schema, host });
 
 - `page` comes from `$reader->readStored($json)->toJson()`.
 - `schema` comes from `(new EditorSchema($registry, $translate))->toArray()`. The editor knows no element by itself.
+- `isUnsaved` says that the page is not stored yet, for example because it comes from `HtmlImport`.
 - `design` is optional: `{ design: $design->toArray(), css: $design->css() }`. If the user may change it, `host.saveDesign()` must exist. What it gets must go through `Design::fromJson()`.
 - `unavailable` is optional: the ids of `$page->unavailable()`, which the editor must not change.
 - `host` is what the CMS provides: texts, saving, choosing files (`media`), the style sheets of the website, and closing. See `editor/src/host.ts`. For Joomla, it is in `joomla/editor/`.

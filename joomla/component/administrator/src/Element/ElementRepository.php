@@ -280,13 +280,18 @@ final class ElementRepository implements ElementStore
     {
         $db    = $this->db;
         $text  = "%\"type\":\"$type\"%";
-        $query = $db->createQuery()
-            ->select('COUNT(*)')
-            ->from($db->quoteName('#__bootcraft_pages'))
-            ->where($db->quoteName('content') . ' LIKE :text')
-            ->bind(':text', $text);
+        $count = 0;
 
-        return (int) $db->setQuery($query)->loadResult();
+        foreach (['#__bootcraft_pages', '#__bootcraft_articles'] as $table) {
+            $query = $db->createQuery()
+                ->select('COUNT(*)')
+                ->from($db->quoteName($table))
+                ->where($db->quoteName('content') . ' LIKE :text')
+                ->bind(':text', $text);
+            $count += (int) $db->setQuery($query)->loadResult();
+        }
+
+        return $count;
     }
 
     /**

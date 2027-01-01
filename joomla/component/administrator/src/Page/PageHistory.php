@@ -17,7 +17,7 @@ use Joomla\Database\ParameterType;
 defined('_JEXEC') or die;
 
 /**
- * Earlier versions of the content of pages, in Joomla's own history table.
+ * Earlier versions of the content of pages or articles, in Joomla's own history table.
  *
  * Joomla's way to restore them is not used: in Joomla 5.4, it writes into the table without PageModel, so nothing would
  * check the content, and it would also bring back the status and the access level.
@@ -31,7 +31,10 @@ final class PageHistory
 
     private const TABLE = '#__history';
 
-    public function __construct(private readonly DatabaseInterface $db)
+    /**
+     * @param   string  $kind  "page" or "article".
+     */
+    public function __construct(private readonly DatabaseInterface $db, private readonly string $kind = 'page')
     {
     }
 
@@ -43,10 +46,17 @@ final class PageHistory
     /**
      * Adds a version, unless it is the same as the newest one.
      *
-     * @param   string  $date  When it was saved, as in the database.
+     * @param   string       $date  When it was saved, as in the database.
+     * @param   string|null  $text  For articles, the fingerprint of the text that belongs to it.
      */
-    public function add(int $pageId, string $title, string $content, int $userId, string $date): void
-    {
+    public function add(
+        int $pageId,
+        string $title,
+        string $content,
+        int $userId,
+        string $date,
+        ?string $text = null
+    ): void {
         $hash = sha1($content);
 
         if (!self::isOn() || ($this->newest($pageId)->sha1_hash ?? null) === $hash) {
@@ -56,13 +66,13 @@ final class PageHistory
         $version = new ContentHistory($this->db);
         // Joomla would set the user and the date to those of now if this was not set.
         $version->keep_forever   = 0;
-        $version->item_id        = self::item($pageId);
+        $version->item_id        = $this->item($pageId);
         $version->version_note   = '';
         $version->save_date      = $date;
         $version->editor_user_id = $userId;
         $version->sha1_hash      = $hash;
         $version->version_data   = json_encode(
-            ['id' => $pageId, 'title' => $title, 'content' => $content],
+            ['id' => $pageId, 'title' => $title] + ($text === null ? [] : ['text' => $text]) + ['content' => $content],
             JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE
         );
         $version->store();
@@ -80,7 +90,7 @@ final class PageHistory
     private function deleteOldest(int $pageId, int $limit): void
     {
         $db    = $this->db;
-        $item  = self::item($pageId);
+        $item  = $this->item($pageId);
         $query = $db->createQuery()
             ->select($db->quoteName('version_id'))
             ->from($db->quoteName(self::TABLE))
@@ -107,7 +117,7 @@ final class PageHistory
     public function all(int $pageId): array
     {
         $db    = $this->db;
-        $item  = self::item($pageId);
+        $item  = $this->item($pageId);
         $query = $db->createQuery()
             ->select($db->quoteName(['h.version_id', 'h.save_date', 'h.sha1_hash', 'u.name']))
             ->from($db->quoteName(self::TABLE, 'h'))
@@ -131,7 +141,7 @@ final class PageHistory
     public function content(int $pageId, int $versionId): ?string
     {
         $db    = $this->db;
-        $item  = self::item($pageId);
+        $item  = $this->item($pageId);
         $query = $db->createQuery()
             ->select($db->quoteName('version_data'))
             ->from($db->quoteName(self::TABLE))
@@ -144,10 +154,34 @@ final class PageHistory
         return is_string($data['content'] ?? null) ? $data['content'] : null;
     }
 
+    /**
+     * The newest content that belongs to a text, or null if there is none.
+     *
+     * @param   string  $text  Its fingerprint.
+     */
+    public function contentFor(int $pageId, string $text): ?string
+    {
+        $db    = $this->db;
+        $item  = $this->item($pageId);
+        // Quotes inside the title or the content are escaped, so this is only found where it belongs.
+        $like  = '%,"text":"' . $text . '",%';
+        $query = $db->createQuery()
+            ->select($db->quoteName('version_data'))
+            ->from($db->quoteName(self::TABLE))
+            ->where($db->quoteName('item_id') . ' = :item')
+            ->where($db->quoteName('version_data') . ' LIKE :text')
+            ->order($db->quoteName('save_date') . ' DESC, ' . $db->quoteName('version_id') . ' DESC')
+            ->bind(':item', $item)
+            ->bind(':text', $like);
+        $data = json_decode((string) $db->setQuery($query, 0, 1)->loadResult(), true);
+
+        return is_string($data['content'] ?? null) && ($data['text'] ?? '') === $text ? $data['content'] : null;
+    }
+
     public function newest(int $pageId): ?object
     {
         $db    = $this->db;
-        $item  = self::item($pageId);
+        $item  = $this->item($pageId);
         $query = $db->createQuery()
             ->select($db->quoteName(['sha1_hash', 'editor_user_id', 'save_date']))
             ->from($db->quoteName(self::TABLE))
@@ -164,7 +198,7 @@ final class PageHistory
     public function forget(int $pageId): void
     {
         $db    = $this->db;
-        $item  = self::item($pageId);
+        $item  = $this->item($pageId);
         $query = $db->createQuery()
             ->delete($db->quoteName(self::TABLE))
             ->where($db->quoteName('item_id') . ' = :item')
@@ -172,8 +206,8 @@ final class PageHistory
         $db->setQuery($query)->execute();
     }
 
-    private static function item(int $pageId): string
+    private function item(int $pageId): string
     {
-        return "com_bootcraft.page.$pageId";
+        return "com_bootcraft.$this->kind.$pageId";
     }
 }

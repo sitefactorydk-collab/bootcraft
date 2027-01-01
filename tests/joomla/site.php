@@ -143,7 +143,7 @@ final class Browser
             'username' => $user, 'passwd' => $password, 'option' => 'com_login', 'task' => 'login',
             'return' => $return[1] ?? '', $token[1] ?? '' => 1,
         ]);
-        check("$user can log in", !str_contains($html, 'name="passwd"'));
+        check("$user can log in", $this->status === 200 && !str_contains($html, 'name="passwd"'));
     }
 
     private function send(string $path): string

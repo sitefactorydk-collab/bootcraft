@@ -5,6 +5,7 @@ This guide is for everybody who tries the beta of Bootcraft: from installing it 
 - [Before you begin](#before-you-begin)
 - [Install, update and uninstall](#install-update-and-uninstall)
 - [Your first page](#your-first-page)
+- [Articles](#articles)
 - [The editor](#the-editor)
 - [Elements](#elements)
 - [Styles, colours and fonts](#styles-colours-and-fonts)
@@ -40,11 +41,11 @@ You need:
 2. Open **System > Install > Extensions > Upload Package File**, and drop the ZIP there.
 3. Open **Components > Bootcraft**. An empty list of pages means that everything is ready.
 
-**Update:** Joomla finds new versions itself and shows them under **System > Update > Extensions**. If a new version is not there yet, press **Check For Updates**. Make a backup first. Your pages stay as they are.
+**Update:** Joomla finds new versions itself and shows them under **System > Update > Extensions**. If a new version is not there yet, press **Check For Updates**. Make a backup first. Your pages and articles stay as they are.
 
 An older version cannot be installed over a newer one. To go back, restore the backup.
 
-**Uninstall:** Open **System > Manage > Extensions**, search for Bootcraft, and uninstall the entry of the type **Package**. **This also deletes all pages with their versions, saved sections and custom elements.** Menu items that show these pages stay, and must be deleted by hand.
+**Uninstall:** Open **System > Manage > Extensions**, search for Bootcraft, and uninstall the entry of the type **Package**. **This also deletes all pages with their versions, saved sections and custom elements.** Articles keep their text, but lose their layout. Menu items that show these pages stay, and must be deleted by hand.
 
 ## Your first page
 
@@ -59,6 +60,28 @@ A new page is published at once, but nobody finds it before there is a link or a
 In the list of pages, the title opens the settings: address (alias), status, access level, language, dates for publishing, and the description for search engines. **Edit content** below the title opens the editor directly.
 
 To delete a page, move it to the trash first. Then open **Filter Options**, set the status to **Trashed**, select the page and choose **Delete**. This cannot be undone.
+
+## Articles
+
+You can also use the editor in Joomla's own articles.
+
+1. Open an article under **Content > Articles**, or make a new one, and press **Edit with Bootcraft** at the top. This saves the article and opens the editor.
+2. If the article has a text, the editor starts with it. If something in it has no element here, such as a form, the editor tells you first. **Nothing changes for visitors until you press Save.**
+3. **Article settings** at the top goes back to Joomla's form, with the title, category, images and everything else.
+
+**What visitors see:** on the page of the article, the layout. Everywhere else, Joomla shows the text: in blogs, lists, feeds, modules and search. Bootcraft writes this text by itself whenever you save, with all headings, texts, images and links of the layout.
+
+**Before "Read more"**, lists show the beginning of the layout, up to and including the first paragraph. So begin with a short paragraph that says what the article is about. A paragraph of fewer than four words does not count.
+
+**Headings:** the title of the article is on the page already. Begin with heading 2 in the layout.
+
+**If you do not want the layout any more,** press **Use the normal text editor** in the form of the article. Visitors then see the text. The layout is kept, and **Edit with Bootcraft** brings it back.
+
+**If the text is changed in another way,** for example by another program or while Bootcraft was disabled, visitors see the new text. The next time you open the editor, it asks whether you want to start with the text or with the last layout.
+
+**If you disable or uninstall Bootcraft,** the articles and their texts stay, only without the layout.
+
+To use the editor in articles, somebody must be allowed to edit the article and to open Bootcraft, see [Options and permissions](#options-and-permissions). In the form for articles on the website itself, the text of an article with a layout is locked.
 
 ## The editor
 
@@ -161,6 +184,8 @@ The example texts of the templates are only in English so far.
 
 Every time you save the content of a page, it is kept as a version. **Versions** at the top of the editor lists them with a preview. **Restore this version** puts one into the editor. Visitors see it when you save, and **Undo** takes it back. A version holds the content of the page, not its title, address or status.
 
+For articles, there are two lists. The one in the editor holds the layouts. The one in Joomla's form holds the whole article, and if you restore one there, its layout comes back, too.
+
 Under **Options > Versions**, you can switch versions off and choose how many are kept. By default, it is 50 for each page. If you delete a page, its versions are deleted, too.
 
 ## Several people
@@ -245,12 +270,13 @@ The [FAQ](../examples/joomla/plg_bootcraft_examplefaq) is an example. `composer 
 
 ## What the beta cannot do yet
 
-- Pages stand alone. Using the editor in Joomla articles, modules or custom fields comes later, and so do a header and footer, forms, popups and dynamic content.
+- The editor works in pages and articles. Modules and custom fields come later, and so do a header and footer, forms, popups and dynamic content.
+- In articles, the editor only opens in the administration. AI apps work with pages, not with articles.
 - Pages cannot be exported or imported, or moved to another website.
 - The administration and the editor are only in English. Your pages can be in any language. If you want to translate Bootcraft, see [Translate Bootcraft](translating.md).
 - A page can belong to one language, in its settings, but translated pages cannot be linked with each other.
-- Joomla's search does not find the text of pages.
-- Content plugins, such as `{loadposition}`, do not work on pages.
+- Joomla's search finds the text of articles, but not that of pages.
+- Content plugins, such as `{loadposition}`, work in articles, but not on pages.
 - Pictures for a gallery must be chosen one by one.
 - Texts in lists, tabs and accordion titles can only be written on the right, not on the page.
 - In the preview, links can have another colour than on the page.
@@ -272,6 +298,7 @@ The plan is in [PLAN.md](../PLAN.md).
 | A video or map shows only a notice | That is intended. Visitors must agree first |
 | **View page** is missing at the top | The page is not published |
 | A page made worse by mistake | **Undo**, or restore an earlier one under **Versions** |
+| An article shows only its text, without the layout | The text was changed without Bootcraft. Open the article with **Edit with Bootcraft**, and choose **Use the last layout**. If this is so for all articles, check that the plugin **System - Bootcraft** is enabled |
 | The editor stays empty | Reload it. If it stays empty, please report it with the messages of the browser, as described below |
 
 ## Report a problem

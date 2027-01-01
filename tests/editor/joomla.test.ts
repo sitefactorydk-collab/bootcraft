@@ -24,15 +24,17 @@ describe('the editor in Joomla', () => {
     const found = Object.fromEntries(
       [...ini.matchAll(/^COM_BOOTCRAFT_EDITOR_(\w+)="(.*)"$/gm)].map((m) => [m[1], m[2]]),
     );
-    // These two belong to Joomla's part.
-    delete found.TITLE;
-    delete found.NO_ANSWER;
+    // These belong to Joomla's part.
+    const own = ['TITLE', 'NO_ANSWER', 'ARTICLE_EDITOR', 'ARTICLE_SETTINGS', 'VIEW_ARTICLE'];
+
     const keys = Object.entries(TEXTS).map(([key, text]) => [
       key.replace(/[A-Z]/g, (c) => `_${c}`).toUpperCase(),
       text,
     ]);
 
-    expect(found).toEqual(Object.fromEntries(keys));
+    expect(Object.fromEntries(Object.entries(found).filter(([name]) => !own.includes(name as string)))).toEqual(
+      Object.fromEntries(keys),
+    );
   });
 
   it('takes the styles from the template, in their order and without scripts', async () => {

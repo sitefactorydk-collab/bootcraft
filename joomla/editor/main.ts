@@ -23,8 +23,9 @@ import type { MediaOptions } from './media';
 import { mediaLibrary } from './media';
 import { readStyles } from './styles';
 
-/** What the builder layout of the page view sends. */
+/** What EditorScreen.php sends. */
 interface Options {
+  kind: 'page' | 'article';
   id: number;
   token: string;
   /** Belongs to the page that this window has got. */
@@ -32,9 +33,12 @@ interface Options {
   schema: Schema;
   /** The global colours and fonts. The revision belongs to what this window has seen last. */
   design: { design: Design; css: string; revision: string; mayChange: boolean };
+  /** Whether this window shows something that is not stored yet, such as the text of an article. */
+  isUnsaved: boolean;
   /** The ids of elements that cannot be used as they were saved. */
   unavailable: string[];
   mayUseHtml: boolean;
+  mayUseLibrary: boolean;
   /** Whether the user may put sections into the library. */
   mayStore: boolean;
   /** Opens this page in the editor again. */
@@ -61,9 +65,17 @@ declare const Joomla: {
 
 const OPTIONS = 'com_bootcraft.editor';
 
+/** What is called differently if the editor shows an article. */
+const ARTICLE_TEXTS: Partial<Record<TextKey, string>> = {
+  editor: 'ARTICLE_EDITOR',
+  pageSettings: 'ARTICLE_SETTINGS',
+  viewPage: 'VIEW_ARTICLE',
+};
+
 function translate(key: TextKey, ...values: string[]): string {
   // addElement -> COM_BOOTCRAFT_EDITOR_ADD_ELEMENT
-  const name = key.replace(/[A-Z]/g, (letter) => `_${letter}`).toUpperCase();
+  const own = key.replace(/[A-Z]/g, (letter) => `_${letter}`).toUpperCase();
+  const name = Joomla.getOptions(OPTIONS).kind === 'article' ? (ARTICLE_TEXTS[key] ?? own) : own;
   let i = 0;
 
   return Joomla.Text._(`COM_BOOTCRAFT_EDITOR_${name}`, TEXTS[key]).replace(/%s/g, () => values[i++] ?? '');
@@ -133,7 +145,7 @@ async function send<T>(options: Options, task: string, fields: Record<string, st
 async function save(options: Options, page: Page, revision: string): Promise<SaveResult> {
   const { success, message, data } = await send<{ page: Page; revision: string; conflict: Conflict }>(
     options,
-    'page.saveContent',
+    `${options.kind}.saveContent`,
     { content: JSON.stringify(page), revision },
   );
 
@@ -160,8 +172,8 @@ async function get<T>(options: Options, task: string, fields: Record<string, str
 
 function versionsOf(options: Options): Versions {
   return {
-    list: () => get(options, 'page.versions'),
-    read: (version) => get<StoredPage>(options, 'page.version', { version }),
+    list: () => get(options, `${options.kind}.versions`),
+    read: (version) => get<StoredPage>(options, `${options.kind}.version`, { version }),
   };
 }
 
@@ -197,7 +209,7 @@ function close(options: Options): void {
   form.method = 'post';
   form.action = options.formUrl;
 
-  post(options, 'page.cancel', {}).forEach((value, name) => {
+  post(options, `${options.kind}.cancel`, {}).forEach((value, name) => {
     const input = document.createElement('input');
     input.type = 'hidden';
     input.name = name;
@@ -215,7 +227,7 @@ async function start(container: HTMLElement): Promise<void> {
     translate,
     save: (page, revision) => save(options, page, revision),
     versions: versionsOf(options),
-    library: libraryOf(options),
+    ...(options.mayUseLibrary ? { library: libraryOf(options) } : {}),
     ...(options.design.mayChange ? { saveDesign: (design: Design) => saveDesign(options, design) } : {}),
     canvasStyles: () => readStyles(options.canvasUrl, options.bootstrapUrl),
     close: () => close(options),
@@ -226,8 +238,8 @@ async function start(container: HTMLElement): Promise<void> {
 
   try {
     const page = JSON.parse(container.dataset.page ?? '') as Page;
-    const { schema, unavailable, mayUseHtml, design, revision } = options;
-    await createEditor(container, { page, schema, host, unavailable, mayUseHtml, design, revision });
+    const { schema, unavailable, mayUseHtml, design, revision, isUnsaved } = options;
+    await createEditor(container, { page, schema, host, unavailable, mayUseHtml, design, revision, isUnsaved });
   } catch (error) {
     container.textContent = translate('loadFailed');
     throw error;

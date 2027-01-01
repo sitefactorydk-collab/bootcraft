@@ -201,6 +201,24 @@ final class PackageTest extends TestCase
         }
     }
 
+    public function testThePluginsAreComplete(): void
+    {
+        foreach (['system', 'webservices'] as $group) {
+            $file = self::$directory . "/$group.zip";
+            file_put_contents($file, self::$package["packages/plg_{$group}_bootcraft.zip"]);
+            $plugin   = self::readZip($file);
+            $manifest = $this->manifest($plugin, 'bootcraft.xml');
+            $texts    = "language/en-GB/plg_{$group}_bootcraft.sys.ini";
+
+            self::assertSame(self::VERSION, (string) $manifest->version);
+            self::assertSame($group, (string) $manifest['group']);
+            self::assertArrayHasKey((string) $manifest->scriptfile, $plugin);
+            self::assertArrayHasKey('services/provider.php', $plugin);
+            self::assertStringContainsString((string) $manifest->description . '="', $plugin[$texts] ?? '');
+            self::assertStringNotContainsString('{{', $plugin[$texts]);
+        }
+    }
+
     public function testLicenceIsIncluded(): void
     {
         self::assertStringContainsString('GNU GENERAL PUBLIC LICENSE', self::$package['LICENSE']);

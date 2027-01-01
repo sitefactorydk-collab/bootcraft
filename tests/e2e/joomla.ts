@@ -4,10 +4,15 @@
  * @license    GPL-2.0-or-later
  */
 
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import type { FrameLocator, Locator, Page } from '@playwright/test';
 import { expect, test as base } from '@playwright/test';
+import type axe from 'axe-core';
 
 const ADMIN = '/administrator/index.php';
+const AXE = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
+const RULES = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
 /** The administration, used as a person uses it. */
 export class Administration {
@@ -200,7 +205,7 @@ export class Editor {
       const options = Joomla.getOptions('com_bootcraft.editor');
       const body = new FormData();
       const fields = {
-        task: 'page.saveContent',
+        task: `${options.kind}.saveContent`,
         id: String(options.id),
         content: json,
         revision: String(options.revision),
@@ -217,7 +222,7 @@ export class Editor {
 
   async save(): Promise<StoredPage> {
     const answer = this.page.waitForResponse(
-      (response) => response.ok() && response.request().postData()?.includes('page.saveContent') === true,
+      (response) => response.ok() && response.request().postData()?.includes('.saveContent') === true,
     );
     await this.page.getByRole('button', { name: 'Save', exact: true }).click();
     const { data } = (await (await answer).json()) as { data: { page: StoredPage } };
@@ -313,6 +318,40 @@ export const test = base.extend<{ administration: Administration; trouble: strin
     await use(administration);
   },
 });
+
+/**
+ * What a program can find about WCAG 2.2 AA on a page.
+ *
+ * @param root Only what is inside is checked, because the rest belongs to Joomla.
+ */
+export async function mistakes(page: Page, root: string): Promise<string[]> {
+  await page.evaluate(AXE);
+
+  return page.evaluate(
+    async ({ root, rules }) => {
+      const { axe: tool } = window as unknown as { axe: typeof axe };
+      const { violations } = await tool.run(
+        { include: [[root]], exclude: [['iframe']] },
+        { runOnly: { type: 'tag', values: rules } },
+      );
+
+      // The name of a layer is its own, and not that of the layers inside. The name of an element in the list is its
+      // title, and its description belongs to it as a description.
+      const isRight = (id: string, target: unknown) =>
+        id === 'label-content-name-mismatch' &&
+        document.querySelector(String(target))?.matches('[role="treeitem"], .bootcraft-elements [role="button"]');
+
+      return violations.flatMap(({ id, nodes }) =>
+        nodes
+          .filter(({ target }) => !isRight(id, target))
+          .map(
+            ({ target, failureSummary, html }) => `${id}: ${String(target)} ${html.slice(0, 160)} ${failureSummary}`,
+          ),
+      );
+    },
+    { root, rules: RULES },
+  );
+}
 
 /** Position, size and look of everything inside an element. */
 export async function looks(container: Locator): Promise<{ look: object; box: number[] }[]> {

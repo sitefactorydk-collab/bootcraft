@@ -59,7 +59,8 @@ const MESSAGE_TIME = 6000;
  *
  * The option "unavailable" holds the ids of elements that the server cannot use as they were saved, "mayUseHtml" says
  * whether the user has the permission for raw HTML, "design" holds the global colours and fonts, also as CSS variables,
- * and "revision" is what the CMS wants back when it saves the page.
+ * "revision" is what the CMS wants back when it saves the page, and "isUnsaved" says that the page is not stored yet,
+ * for example because it was made from a text.
  */
 export async function createEditor(
   container: HTMLElement,
@@ -71,10 +72,19 @@ export async function createEditor(
     mayUseHtml?: boolean;
     design?: { design: Design; css: string };
     revision?: string;
+    isUnsaved?: boolean;
   },
 ): Promise<PageEditor> {
   const elements = new Elements(options.schema, new Set(options.unavailable), options.mayUseHtml);
-  const shell = new Shell(container, elements, options.host, options.page, options.design, options.revision);
+  const shell = new Shell(
+    container,
+    elements,
+    options.host,
+    options.page,
+    options.design,
+    options.revision,
+    options.isUnsaved,
+  );
   await shell.start();
 
   return shell;
@@ -109,6 +119,7 @@ class Shell implements PageEditor {
     private design: { design: Design; css: string } = { design: { colors: [], fonts: [] }, css: '' },
     /** Belongs to what the user has seen last of what the server has. */
     private revision = '',
+    private readonly isUnsaved = false,
   ) {
     this.richText = new RichText(elements.schema);
     this.emptyHint = h(
@@ -224,6 +235,11 @@ class Shell implements PageEditor {
     fit(this.editor, this.canvas);
     // What the canvas makes of the page is where the history starts.
     this.history.replace(this.getPage());
+
+    if (this.isUnsaved) {
+      this.saved = { ...this.saved, root: [] };
+    }
+
     this.showStyles();
     this.renderPanel();
     this.tree.render();

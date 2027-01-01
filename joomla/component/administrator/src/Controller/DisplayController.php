@@ -14,6 +14,7 @@ use Joomla\CMS\MVC\Controller\BaseController;
 use Joomla\CMS\Router\Route;
 use Sitefactory\Bootcraft\Administrator\Ai\Gate;
 use Sitefactory\Bootcraft\Administrator\Element\ElementRepository;
+use Sitefactory\Bootcraft\Administrator\Model\ArticleModel;
 use Sitefactory\Bootcraft\Administrator\Model\PageModel;
 
 defined('_JEXEC') or die;
@@ -63,6 +64,22 @@ class DisplayController extends BaseController
             if ($other !== null) {
                 $this->setMessage(PageController::describeReservation($other), 'warning');
                 $this->setRedirect(Route::_('index.php?option=com_bootcraft&view=pages', false));
+
+                return $this;
+            }
+        }
+
+        if ($this->input->getCmd('view') === 'article') {
+            /** @var ArticleModel $article */
+            $article = $this->getModel('Article', 'Administrator', ['ignore_request' => true]);
+
+            // The same for an article. Opening it again checks everything, and says what is wrong.
+            if (
+                !$this->checkEditId('com_bootcraft.edit.article', $id)
+                || !$article->canEdit($id)
+                || $article->reservedBy($id) !== null
+            ) {
+                $this->setRedirect(Route::_(ArticleController::getEditorUrl($id), false));
 
                 return $this;
             }

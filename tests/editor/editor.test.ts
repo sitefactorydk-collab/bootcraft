@@ -82,6 +82,16 @@ const canvasEditor = () => grapesjs.editors.at(-1) as (typeof grapesjs.editors)[
 const pause = (time: number) => new Promise((resolve) => setTimeout(resolve, time));
 
 describe('the editor', () => {
+  it('says that a page is not stored yet, if it was made from a text', async () => {
+    const page = { schemaVersion: 2, root: [section(heading('From a text'))] };
+    const editor = await createEditor(container, { page, schema: elements.schema, host, isUnsaved: true });
+
+    expect(get('.bootcraft-status').textContent).toBe(translate('unsaved'));
+    await editor.save();
+    expect(save.mock.calls[0]?.[0]).toEqual(page);
+    expect(get('.bootcraft-status').textContent).toBe(translate('saved'));
+  });
+
   it('builds a page that the server accepts, without a mouse', async () => {
     const editor = await open();
 

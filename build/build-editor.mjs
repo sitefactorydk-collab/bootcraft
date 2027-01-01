@@ -44,6 +44,7 @@ await build({
     entryPoints: {
         'js/editor.min': 'joomla/editor/main.ts',
         'js/element-preview.min': 'joomla/editor/element-preview.ts',
+        'js/article.min': 'joomla/editor/article.ts',
         'css/editor.min': 'packages/editor/src/editor.css',
     },
     target: ['es2022'],

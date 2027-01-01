@@ -19,7 +19,6 @@ use RuntimeException;
 use Sitefactory\Bootcraft\Administrator\Extension\BootcraftComponent;
 use Sitefactory\Bootcraft\Elements\InvalidPage;
 use Sitefactory\Bootcraft\Site\Service\BootstrapCss;
-use Sitefactory\Bootcraft\Site\Service\SiteLinks;
 
 defined('_JEXEC') or die;
 
@@ -77,16 +76,7 @@ class HtmlView extends BaseHtmlView
             throw new RuntimeException(Text::_('COM_BOOTCRAFT_ERROR_PAGE_DAMAGED'), 500);
         }
 
-        $component->getAddOns()->useFiles($this->getDocument()->getWebAssetManager(), $page->types());
-
-        $html = $component->getRenderer(new SiteLinks())->render($page);
-        $css  = $component->getCss($page, $html);
-
-        if ($css !== '') {
-            $this->getDocument()->getWebAssetManager()->addInlineStyle($css, ['name' => 'com_bootcraft.page']);
-        }
-
-        return $html;
+        return $component->show($page, $this->getDocument());
     }
 
     private function prepareDocument(SiteApplication $app): void

@@ -84,7 +84,9 @@ function editorFiles(): array
 {
     $files = [];
 
-    $paths = ['js/editor.min.js', 'js/element-preview.min.js', 'css/editor.min.css', 'licenses.txt'];
+    $paths = [
+        'js/editor.min.js', 'js/element-preview.min.js', 'js/article.min.js', 'css/editor.min.css', 'licenses.txt',
+    ];
 
     foreach (listFiles(ROOT . '/packages/elements/assets') as $file) {
         $name    = pathinfo($file, PATHINFO_FILENAME);
@@ -174,19 +176,21 @@ try {
         '{{UPDATE_SERVERS}}' => updateServers($updates),
     ];
     $component = "$output/com_bootcraft.zip";
-    $plugin    = "$output/plg_webservices_bootcraft.zip";
     $package   = "$output/pkg_bootcraft-$version.zip";
 
     createZip($component, ROOT . '/joomla/component', $markers, sharedFiles() + editorFiles());
-    createZip($plugin, ROOT . '/joomla/plugins/webservices/bootcraft', $markers);
-    createZip($package, ROOT . '/joomla/package', $markers, [
-        'packages/com_bootcraft.zip'             => $component,
-        'packages/plg_webservices_bootcraft.zip' => $plugin,
-    ]);
+    $parts = ['packages/com_bootcraft.zip' => $component];
+
+    foreach (['system', 'webservices'] as $group) {
+        $plugin                    = "plg_{$group}_bootcraft.zip";
+        $parts["packages/$plugin"] = "$output/$plugin";
+        createZip("$output/$plugin", ROOT . "/joomla/plugins/$group/bootcraft", $markers);
+    }
+
+    createZip($package, ROOT . '/joomla/package', $markers, $parts);
 
     // Only the package is meant to be installed.
-    unlink($component);
-    unlink($plugin);
+    array_map('unlink', $parts);
 
     echo 'Built ', basename($package), ' in ', realpath($output), PHP_EOL;
 
