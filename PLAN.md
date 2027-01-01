@@ -3,7 +3,7 @@
 The plan has five phases, split into milestones. **Each milestone is worked on in its own chat.** The Git repository and this file carry the work from one chat to the next.
 
 - **Repository:** https://github.com/sitefactorydk-collab/bootcraft
-- **Current milestone:** 3.2
+- **Current milestone:** 3.3
 
 ## Status
 
@@ -32,7 +32,7 @@ Use: `Not started`, `In progress`, `Blocked` or `Done`.
 | 2.6c Beta: release and test | Done | 1.0.0-beta1 | 1 January 2027 |
 | **Phase 3: Joomla integration** | | | |
 | 3.1 Articles | Done | 1.0.0-beta2 | 1 January 2027 |
-| 3.2 Module and custom fields | Not started | | |
+| 3.2 Module and custom fields | Done | 1.0.0-beta3 | 1 January 2027 |
 | 3.3 Multilingual sites, import and export | Not started | | |
 | 3.4 Stable release 1.0 | Not started | | |
 | **Phase 4: Advanced features** | | | |
@@ -298,7 +298,9 @@ If the project holds copies of `PLAN.md` or `README.md`, replace them with the n
 
 ### 3.2 Module and custom fields
 
-**Build:** a module that shows builder content in any template position, and support for Joomla custom fields.
+**Build:** a module that shows builder content in any template position, and support for Joomla custom fields. See [decision 0023](docs/decisions/0023-modules-and-custom-fields.md).
+
+**Decided by the project owner on 1 January 2027:** custom fields are an element in the layouts of articles that shows one field.
 
 **Done when:** the module works in every Cassiopeia position without breaking its layout.
 
@@ -430,11 +432,17 @@ Add ideas here instead of extending the current milestone.
 - Articles: the editor in the form on the website, and AI access to articles.
 - Articles: an intro of their own for lists, different from the beginning of the layout.
 - Articles: show in Joomla's list which ones have a layout.
+- Custom fields: a type of field that holds a layout, for contacts, users and others.
+- Custom fields: our own pages can have them. Useful with 4.1 and 4.2.
+- Custom fields: show those of the article in a module next to it, and groups of fields.
+- Modules: AI access, and the editor on the website itself.
+- Modules: a preview as wide as the position, and columns that follow the width of the position instead of the screen.
+- Editor: the title of the browser tab says "Page editor" also for articles and modules.
 - Articles: empty Joomla's cache when a custom element is approved.
 - Categories for pages.
 - "Save as copy" and changing several pages at once in the page list.
 - Joomla's action log for changes to pages.
-- Content plugins such as `{loadposition}` on pages.
+- Content plugins such as `{loadposition}` on pages and in modules.
 - Update server: separate betas from stable versions after 1.0, see decision 0018.
 - A `composer.lock` file, so everyone tests with identical tool versions.
 - Separate help texts for people and for AI assistants in element definitions.
