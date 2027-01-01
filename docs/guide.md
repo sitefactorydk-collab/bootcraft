@@ -171,7 +171,7 @@ If the page has been saved in another window or by somebody else in the meantime
 
 ## Pages that everybody can use
 
-Bootcraft makes HTML that works with the keyboard and with screen readers. Some things only you can do:
+Bootcraft is made for use with the keyboard and with screen readers. Automatic checks find no mistakes, but nobody has tested it with a real screen reader yet. Some things only you can do:
 
 - **Headings:** one heading 1 for the title of the page, heading 2 for its parts, heading 3 for parts within those. Do not skip a level because you like the size. The size is under **Style > Text**.
 - **Images:** write in the **Alternative text** what the image shows. Leave it empty only if the image is decoration.

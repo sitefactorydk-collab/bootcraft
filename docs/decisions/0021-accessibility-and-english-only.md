@@ -27,7 +27,7 @@ WebKit does not always apply the rules for a new width of the preview, although 
 
 ## Screen reader
 
-Nobody has tested with one yet. [The tasks are ready](../user-tests/2.6b-screen-reader.md). Automatic checks do not replace this.
+The project owner has postponed this test on 1 January 2027, until before version 1.0. Nobody has done it. [The tasks are ready](../user-tests/2.6b-screen-reader.md). Automatic checks do not replace this.
 
 ## Found and fixed
 

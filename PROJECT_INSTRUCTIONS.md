@@ -102,7 +102,7 @@ This site is for installing and testing Bootcraft only.
 
 - **Accessibility:** WCAG 2.2 AA for generated pages. The editor must be usable by keyboard.
 - **Performance:** load only the CSS and JavaScript that the page's elements need.
-- **Languages:** no hard-coded interface text. English first, then German and Danish.
+- **Languages:** no hard-coded interface text. English only.
 - **Tests:** PHPUnit for the renderer, unit tests for the editor adapter, and an end-to-end test of create, edit, save and view.
 - **Code style:** PSR-12 for PHP; ESLint and Prettier for TypeScript.
 
