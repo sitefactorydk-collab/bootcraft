@@ -6,6 +6,7 @@ This guide is for everybody who tries the beta of Bootcraft: from installing it 
 - [Install, update and uninstall](#install-update-and-uninstall)
 - [Your first page](#your-first-page)
 - [Articles](#articles)
+- [Modules](#modules)
 - [The editor](#the-editor)
 - [Elements](#elements)
 - [Styles, colours and fonts](#styles-colours-and-fonts)
@@ -13,6 +14,8 @@ This guide is for everybody who tries the beta of Bootcraft: from installing it 
 - [Accordion, tabs, carousel and modal](#accordion-tabs-carousel-and-modal)
 - [Raw HTML](#raw-html)
 - [Saved sections and page templates](#saved-sections-and-page-templates)
+- [Export and import](#export-and-import)
+- [Websites in several languages](#websites-in-several-languages)
 - [Versions](#versions)
 - [Several people](#several-people)
 - [Pages that everybody can use](#pages-that-everybody-can-use)
@@ -58,6 +61,8 @@ An older version cannot be installed over a newer one. To go back, restore the b
 A new page is published at once, but nobody finds it before there is a link or a menu item. To work on it in peace, set its **Status** to **Unpublished**.
 
 In the list of pages, the title opens the settings: address (alias), status, access level, language, dates for publishing, and the description for search engines. **Edit content** below the title opens the editor directly.
+
+To copy a page, open its settings, and choose **Save as Copy** in the menu next to **Save & Close**. The copy is not published.
 
 To delete a page, move it to the trash first. Then open **Filter Options**, set the status to **Trashed**, select the page and choose **Delete**. This cannot be undone.
 
@@ -213,6 +218,48 @@ To save a section of your own, select it and choose **Save to library**. Everybo
 
 The example texts of the templates are only in English so far.
 
+## Export and import
+
+Use this to move pages and saved sections to another website, to keep them as a file, or to use a page as a template.
+
+**Export:** select pages in the list, and press **Export**. The next screen shows what the file will hold, and lets you add saved sections. **Download file** gives you one ZIP. It holds the pages with their images, videos and documents, the global colours and fonts that they use, and your custom elements.
+
+**Import:** press **Export and import** above the list of pages, and choose the file. **Nothing on the website is replaced.** You get new pages that are not published. Pages that were exported together stay linked to each other.
+
+| Choose | If |
+|---|---|
+| **Keep the original look** | The pages should look as before. Missing or different colours and fonts are added to the global ones |
+| **Use the look of this website** | The pages should fit this website. Colours and fonts with the same name are taken from here |
+
+Good to know:
+
+- **Files** go to the same folder of the media manager. If there is a different file with the same name, the new one gets another name. Joomla's options for **Media** decide which types and sizes are allowed. If one file is refused, nothing is imported, and the message names the file.
+- **Links** to articles, menu items and other pages that are not in the file cannot move with it. Both screens list them.
+- **Custom elements** that the website does not have arrive as drafts. Approve them under **Custom elements**, and import the file again.
+- **Elements of add-ons** are not in the file. Install the add-on first.
+- **Images outside of the media manager**, for example those of a template, are not in the file. The screen for the export lists them.
+- **Raw HTML:** images in `src`, `poster` and `url()` move with the page, but not those in `srcset` or in scripts.
+- Menu items, access levels and dates for publishing are not part of the file.
+- The template of a website decides fonts, colours of buttons and more. With another template, the same page looks different.
+
+You may export pages that you may edit, and their files if you have access to the media manager. To import, you need the permission **Create**, and for new files also **Create** for Media. The other permissions below apply, too, for example for raw HTML. Your server must accept the size of the file, and needs the extension `zip` of PHP.
+
+Only import files from people you trust. Bootcraft checks everything in the file, but it cannot judge texts, links and images.
+
+## Websites in several languages
+
+First set up the languages in Joomla: install them, add content languages, switch on the plugin **System - Language Filter**, and make a home page for each language.
+
+1. Give every page its **Language** in its settings.
+2. To translate a page, open its settings, choose the other language, and press **Save as Copy**. The original does not change. Translate the texts of the copy in the editor.
+3. Open the tab **Associations**, and choose the translation for each language. It is enough to do this on one of the pages.
+
+Visitors then get to the translation with Joomla's language switcher, and search engines find it, too. Translations that are not published are left out. The list of pages shows which translations there are.
+
+**Components > Multilingual Associations** works with pages, too. It shows the settings of two pages side by side. **Copy Reference to Target** makes the copy for the other language and connects it at once.
+
+Articles are connected in Joomla's own form, as always. Modules have a language in their form.
+
 ## Versions
 
 Every time you save the content of a page, it is kept as a version. **Versions** at the top of the editor lists them with a preview. **Restore this version** puts one into the editor. Visitors see it when you save, and **Undo** takes it back. A version holds the content of the page, not its title, address or status.
@@ -306,9 +353,9 @@ The [FAQ](../examples/joomla/plg_bootcraft_examplefaq) is an example. `composer 
 - The editor works in pages, articles and modules. A header and footer, forms, popups and dynamic content come later.
 - In articles and modules, the editor only opens in the administration. AI apps work with pages only.
 - The value of a custom field cannot be used inside another element, for example as the address of a button.
-- Pages cannot be exported or imported, or moved to another website.
+- Only pages and saved sections can be exported, not the layouts of articles and modules. To move such a layout, save its sections to the library.
 - The administration and the editor are only in English. Your pages can be in any language. If you want to translate Bootcraft, see [Translate Bootcraft](translating.md).
-- A page can belong to one language, in its settings, but translated pages cannot be linked with each other.
+- Saved sections and modules are not connected with their translations.
 - Joomla's search finds the text of articles, but not that of pages.
 - Content plugins, such as `{loadposition}`, work in articles, but not on pages or in modules.
 - Pictures for a gallery must be chosen one by one.

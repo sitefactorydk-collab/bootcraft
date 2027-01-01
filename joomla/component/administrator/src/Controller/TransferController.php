@@ -92,6 +92,8 @@ class TransferController extends BaseController
             ob_end_clean();
         }
 
+        // If the user stops the download, the file must still be deleted.
+        ignore_user_abort(true);
         readfile($file);
         unlink($file);
 

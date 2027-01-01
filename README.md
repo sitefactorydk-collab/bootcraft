@@ -55,8 +55,8 @@ This is the overview. See [PLAN.md](PLAN.md) for the detailed milestones and cur
 - [x] Use the builder in articles. Lists, search, feeds and workflows go on working, and the text can be read without Bootcraft
 - [x] Module that shows a layout in any template position
 - [x] Element that shows Joomla's custom fields anywhere in an article
-- [ ] Multilingual sites
-- [ ] Template import and export
+- [x] Translations of pages, with Joomla's language switcher and links for search engines
+- [x] Export and import of pages and saved sections, with their images, colours and custom elements
 
 ### 4. Advanced features
 - [ ] Header and footer made in the editor
@@ -113,6 +113,7 @@ packages/          Code shared by every CMS
   renderer/        PHP renderer with no CMS code
   editor/          Visual editor in TypeScript, with GrapesJS as its canvas
   mcp/             MCP server for AI apps: protocol, tools, sign-in, and the guide for making elements
+  transfer/        Export and import: the ZIP file, and what pages refer to
 joomla/
   component/       com_bootcraft
   editor/          Connects the editor to Joomla
@@ -128,6 +129,7 @@ docs/
   translating.md   How to translate Bootcraft into another language
   add-ons.md       How to make an add-on for Joomla
   element-definitions.md  Everything that an element can contain
+  export-format.md The file for export and import
   decisions/       Records of major technical decisions
   handovers/       Summary of each finished milestone
   releases/        Release notes of each published version
@@ -147,7 +149,7 @@ To try the code as it is now, build the ZIP as described below.
 
 ## Development
 
-You need Git, PHP 8.1 or later with the dom and zip extensions, Composer, and Node.js 22.13 or later.
+You need Git, PHP 8.1 or later with the dom, mbstring and zip extensions, Composer, and Node.js 22.13 or later.
 
 ```bash
 composer install   # Install the development tools for PHP

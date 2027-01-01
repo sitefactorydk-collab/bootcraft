@@ -205,14 +205,20 @@ class TransferModel extends BaseDatabaseModel
             throw new RuntimeException('The folder for temporary files cannot be used');
         }
 
-        ArchiveWriter::write(
-            $file,
-            $export->pages,
-            $export->sections,
-            array_values($export->elements),
-            $export->media,
-            $export->design
-        );
+        try {
+            ArchiveWriter::write(
+                $file,
+                $export->pages,
+                $export->sections,
+                array_values($export->elements),
+                $export->media,
+                $export->design
+            );
+        } catch (Throwable $e) {
+            unlink($file);
+
+            throw $e;
+        }
 
         return $file;
     }
