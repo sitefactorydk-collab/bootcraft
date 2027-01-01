@@ -442,6 +442,7 @@ copy("$directory/images/transfer/large.mp4", "$otherDirectory/images/transfer/la
 $said = import($other, $file);
 check('if the file is there already, the page is imported', has($said, 'Large') && counts() !== $state, $said);
 $setLimit(10);
+$state = counts();
 
 echo "Permissions\n";
 exec(sprintf(
