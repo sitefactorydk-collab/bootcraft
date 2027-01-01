@@ -98,6 +98,9 @@ jobs:
           - 3306:3306
     steps:
       - uses: actions/checkout@v4
+        with:
+          # The update starts from an earlier version.
+          fetch-depth: 0
       - uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}

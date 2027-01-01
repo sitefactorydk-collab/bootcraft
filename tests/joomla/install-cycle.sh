@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 #
 # Installs, updates and uninstalls the package on a new, real Joomla site and checks every step.
+# The update starts from an earlier version that was published. upgrade.php makes content in it and compares it afterwards.
 # In between, pages.php tests the pages themselves, versions.php their versions, two people on one page and saved sections,
 # design.php their styles, media.php images and videos, html.php raw
 # HTML, updates.php updates through Joomla, ai.php tests AI access, addons.php tests add-ons, and elements.php tests elements that are made on the website.
@@ -12,7 +13,7 @@
 #
 # Compile the editor first: npm ci && npm run build
 #
-# Needs: PHP with mysqli and curl, git, curl, unzip, the mysql client, and an EMPTY database.
+# Needs: the whole Git history, PHP with mysqli and curl, git, npm, curl, unzip, the mysql client, and an EMPTY database.
 # Database settings: DB_HOST (127.0.0.1), DB_USER (root), DB_PASS (root), DB_NAME (bootcraft_test).
 # Set JOOMLA_ZIP to use a package that is already downloaded, and PORT to change the web port.
 
@@ -26,9 +27,9 @@ DB_PASS="${DB_PASS:-root}"
 DB_NAME="${DB_NAME:-bootcraft_test}"
 PORT="${PORT:-8090}"
 
-# The version that the update starts from. Before 0.15.0, the extension had another name, and Joomla cannot update from
-# there. So this is the present code with a lower number. After the first beta, build it from the commit of that beta.
-OLD_VERSION='0.14.99'
+# The commit of the version that the update starts from: 0.15.1, the last one on the update server before the first beta.
+# After 1.0.0-beta1, use its tag v1.0.0-beta1, as soon as project.json has a higher version.
+OLD_COMMIT="${OLD_COMMIT:-9e6f3ac}"
 
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 WORK="$(mktemp -d)"
@@ -119,12 +120,19 @@ echo "Joomla $JOOMLA_VERSION on PHP $(php -r 'echo PHP_VERSION;')"
 
 [ -z "$(sql 'SHOW TABLES')" ] || fail "database $DB_NAME must be empty"
 
-php "$REPO/build/build.php" --version="$OLD_VERSION" --output="$WORK/zips" --update-server=none >/dev/null
-# Without the real update server, so that tests do not call it.
+# Both without the real update server, so that tests do not call it.
+OLD="$WORK/old"
+mkdir "$OLD"
+git -C "$REPO" archive "$OLD_COMMIT" | tar -x -C "$OLD" || fail "commit $OLD_COMMIT is in the Git history"
+(cd "$OLD" && npm ci && npm run build && php build/build.php --output="$WORK/zips" --update-server=none) \
+    >"$WORK/old.log" 2>&1 || { tail -30 "$WORK/old.log" >&2; fail "$OLD_COMMIT can be built"; }
+OLD_VERSION="$(php -r 'echo json_decode(file_get_contents($argv[1]))->version;' "$OLD/project.json")"
 php "$REPO/build/build.php" --output="$WORK/zips" --update-server=none >/dev/null
 NEW_VERSION="$(php -r 'echo json_decode(file_get_contents($argv[1]))->version;' "$REPO/project.json")"
 OLD_ZIP="$WORK/zips/pkg_bootcraft-$OLD_VERSION.zip"
 NEW_ZIP="$WORK/zips/pkg_bootcraft-$NEW_VERSION.zip"
+php -r 'exit((int) !version_compare($argv[1], $argv[2], "<"));' "$OLD_VERSION" "$NEW_VERSION" \
+    || fail "$OLD_VERSION is older than $NEW_VERSION"
 FAQ_ZIP="$(echo "$WORK"/zips/plg_bootcraft_examplefaq-*.zip)"
 
 if [ -z "${JOOMLA_ZIP:-}" ]; then
@@ -156,6 +164,9 @@ expect 'administration menu item exists' 1 "$(sql "SELECT COUNT(*) FROM t_menu W
 log_in
 check_screen 'No pages have been created yet'
 
+php "$REPO/tests/joomla/upgrade.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" before "$WORK/before.json" \
+    "$OLD/tests/fixtures/pages" || fail 'content from the earlier version'
+
 echo 'Permissions'
 expect 'a visitor who is not logged in does not see the screen' 0 \
     "$(curl -s -L "$ADMIN?option=com_bootcraft" | grep -c 'Bootcraft: Pages' || true)"
@@ -173,6 +184,8 @@ expect 'database is up to date' "$(basename "$(find "$REPO/joomla/component/admi
     "$(sql "SELECT version_id FROM t_schemas JOIN t_extensions USING (extension_id) WHERE element = 'com_bootcraft'")"
 expect 'the plugin for AI apps is installed and switched on' 1 "$(plugin_enabled)"
 STRUCTURE_AFTER_UPDATE="$(table_structure)"
+php "$REPO/tests/joomla/upgrade.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" after "$WORK/before.json" \
+    || fail 'the update keeps all content'
 check_screen 'No pages have been created yet'
 
 php "$REPO/tests/joomla/pages.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" || fail 'pages'
@@ -209,15 +222,15 @@ joomla extension:install --path="$NEW_ZIP" >"$WORK/out" || { cat "$WORK/out" >&2
 expect 'the tables are the same as after an update' "$STRUCTURE_AFTER_UPDATE" "$(table_structure)"
 check_screen 'No pages have been created yet'
 
-# Its own versions, because the real address must not be used here.
+# Its own versions, because the real address must not be used here. Joomla must offer a beta like any other version.
 mkdir "$SITE/updates"
 UPDATES=(--update-server="http://127.0.0.1:$PORT/updates/updates.xml" --downloads="http://127.0.0.1:$PORT/updates")
-php "$REPO/build/build.php" --output="$WORK/feed" --version=99.0.0 "${UPDATES[@]}" >/dev/null
-php "$REPO/build/build.php" --output="$SITE/updates" --version=99.0.1 "${UPDATES[@]}" >/dev/null
+php "$REPO/build/build.php" --output="$WORK/feed" --version=99.0.0-beta1 "${UPDATES[@]}" >/dev/null
+php "$REPO/build/build.php" --output="$SITE/updates" --version=99.0.0-beta2 "${UPDATES[@]}" >/dev/null
 sleep 2
-joomla extension:install --path="$WORK/feed/pkg_bootcraft-99.0.0.zip" >"$WORK/out" \
+joomla extension:install --path="$WORK/feed/pkg_bootcraft-99.0.0-beta1.zip" >"$WORK/out" \
     || { cat "$WORK/out" >&2; fail 'installs with an update server'; }
-php "$REPO/tests/joomla/updates.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" 99.0.1 || fail 'update server'
+php "$REPO/tests/joomla/updates.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" 99.0.0-beta2 || fail 'update server'
 
 if [ $# -gt 0 ]; then
     echo "Browsers: $*"

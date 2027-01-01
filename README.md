@@ -2,7 +2,7 @@
 
 Bootcraft is an open source visual page builder for Joomla, built on [GrapesJS](https://github.com/GrapesJS/grapesjs) and [Bootstrap 5](https://getbootstrap.com). A WordPress version is planned.
 
-> **Status: early development.** There is no release yet. The features below are goals unless marked as done.
+> **Status: beta, for test websites only.** The first beta is 1.0.0-beta1. Read the [release notes](docs/releases/1.0.0-beta1.md) before you install it. The features below are goals unless marked as done.
 
 ## Why Bootcraft?
 
@@ -129,6 +129,7 @@ docs/
   element-definitions.md  Everything that an element can contain
   decisions/       Records of major technical decisions
   handovers/       Summary of each finished milestone
+  releases/        Release notes of each published version
   user-tests/      Tasks for people who try the editor, also with a screen reader
 project.json       Display name and version
 PLAN.md            Milestones and current status
@@ -137,7 +138,9 @@ THIRD_PARTY.md     Dependencies and their licences
 
 ## Installation and use
 
-There is no release yet. To try the current development version on a test site, build the ZIP as described below and install it in Joomla under **System > Install > Extensions**.
+**[Releases](https://github.com/sitefactorydk-collab/bootcraft/releases)** has the address of the ZIP and the notes of every version. Install the ZIP on a test website under **System > Install > Extensions**. Joomla finds later versions itself.
+
+To try the code as it is now, build the ZIP as described below.
 
 **[The user guide](docs/guide.md)** explains everything from the first page to permissions, AI apps and reporting a problem.
 
@@ -166,7 +169,7 @@ The editor tests also run PHP, because they compare the preview with the public 
 
 The version and display name are set in `project.json`. If `updateServer` holds an address there, `composer build` also writes the update file, now `dist/extension.xml`. Publish it at that address, together with the ZIP of the same build. Upload the ZIP first. See [decision 0018](docs/decisions/0018-update-server.md).
 
-To test everything on a new Joomla site, from the update to the pages, their versions and permissions, raw HTML, AI access, add-ons and custom elements, compile the editor with `npm run build`, create an empty MySQL or MariaDB database and run this on Linux, macOS or WSL:
+To test everything on a new Joomla site, from the update from an earlier published version to the pages, their versions and permissions, raw HTML, AI access, add-ons and custom elements, compile the editor with `npm run build`, create an empty MySQL or MariaDB database and run this on Linux, macOS or WSL:
 
 ```bash
 DB_USER=root DB_PASS=root DB_NAME=bootcraft_test tests/joomla/install-cycle.sh 6.2.2

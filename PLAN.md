@@ -29,7 +29,7 @@ Use: `Not started`, `In progress`, `Blocked` or `Done`.
 | 2.5 Revisions, saved sections and templates | Done | 0.14.1 | 31 December 2026 |
 | 2.6a Beta: name, updates and security | Done | 0.15.1 | 31 December 2026 |
 | 2.6b Beta: guide and accessibility | Done | 0.16.2 | 1 January 2027 |
-| 2.6c Beta: release and test | Not started | | |
+| 2.6c Beta: release and test | In progress | 1.0.0-beta1 | |
 | **Phase 3: Joomla integration** | | | |
 | 3.1 Articles | Not started | | |
 | 3.2 Module and custom fields | Not started | | |
@@ -272,6 +272,8 @@ If the project holds copies of `PLAN.md` or `README.md`, replace them with the n
 **Needs:** 2.6b
 
 **Build:** fixes, the release, and a test by the project owner.
+
+**Decided by the project owner on 1 January 2027:** the version is 1.0.0-beta1. He uploads it to the update server himself. The [release notes](docs/releases/1.0.0-beta1.md) are also a release on GitHub.
 
 **Decided by the project owner on 31 December 2026:** he tests the beta himself, and Claude does the security review ([decision 0020](docs/decisions/0020-security-review-for-the-beta.md)). Before, the plan asked for people outside the project.
 

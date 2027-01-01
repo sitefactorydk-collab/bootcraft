@@ -36,7 +36,7 @@ You need:
 
 **Install:**
 
-1. Download the ZIP. Its address is in the announcement of the version. Do not unpack it.
+1. Download the ZIP of the newest version. Its address is in the [release notes on GitHub](https://github.com/sitefactorydk-collab/bootcraft/releases). Do not unpack it.
 2. Open **System > Install > Extensions > Upload Package File**, and drop the ZIP there.
 3. Open **Components > Bootcraft**. An empty list of pages means that everything is ready.
 

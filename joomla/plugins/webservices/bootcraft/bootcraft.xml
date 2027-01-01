@@ -2,7 +2,7 @@
 <extension type="plugin" group="webservices" method="upgrade">
     <name>plg_webservices_bootcraft</name>
     <author>Sitefactory</author>
-    <creationDate>2026-12</creationDate>
+    <creationDate>2027-01</creationDate>
     <copyright>(C) 2026 Sitefactory</copyright>
     <license>GNU General Public License version 2 or later; see LICENSE</license>
     <authorUrl>https://github.com/sitefactorydk-collab/bootcraft</authorUrl>

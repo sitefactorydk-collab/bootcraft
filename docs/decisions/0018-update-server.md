@@ -16,6 +16,8 @@
 
 Joomla has a mark for betas (`<tag>beta</tag>`). By default, it then hides the update. Every tester would have to change **System > Global Configuration > Installer > Minimum Stability**, and would then also get betas of all other extensions. So we leave the mark out, and the version number says that it is a beta.
 
+The first beta is `1.0.0-beta1`, then `1.0.0-beta2`, and so on. The project owner has decided this on 1 January 2027. Joomla and PHP sort them correctly, also before `1.0.0`. `install-cycle.sh` proves that Joomla offers and installs a beta.
+
 **When 1.0 is published, look at this again:** betas after it must not reach everybody. They need the mark or a file of their own.
 
 ## The address
