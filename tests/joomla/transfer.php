@@ -6,7 +6,8 @@
  *
  * install-cycle.sh runs this. By hand, on test sites only. Both must be in the same database, the second one with the
  * prefix "o_", and the page builder must be installed on both:
- * php tests/joomla/transfer.php <site directory> <site address> <administrator password> <other directory> <other address>
+ * php tests/joomla/transfer.php <site directory> <site address> <administrator password> <other directory>
+ *     <other address>
  *
  * @package    Bootcraft
  * @copyright  (C) 2026 Sitefactory
@@ -185,7 +186,8 @@ file_put_contents("$directory/images/transfer/flyer.pdf", "%PDF-1.4\n1 0 obj<<>>
 $token  = $admin->token(LIST_VIEW);
 $design = [
     'colors' => [
-        ['id' => 'brand', 'title' => 'Brand', 'value' => '#0b6b61'], ['id' => 'x', 'title' => 'Unused', 'value' => '#111111'],
+        ['id' => 'brand', 'title' => 'Brand', 'value' => '#0b6b61'],
+        ['id' => 'x', 'title' => 'Unused', 'value' => '#111111'],
     ],
     'fonts'  => [['id' => 'head', 'title' => 'Headings', 'stack' => 'serif', 'family' => '']],
 ];
@@ -195,7 +197,9 @@ check('global colours are saved', $answer['success'], json_encode($answer));
 
 $element = CustomElement::make('transfer-note', json_decode(json_encode([
     'title' => 'Transfer note', 'description' => 'A note.', 'settings' => [
-        'text' => ['type' => 'text', 'title' => 'Text', 'description' => 'The text.', 'default' => 'Note', 'maxLength' => 90],
+        'text' => [
+            'type' => 'text', 'title' => 'Text', 'description' => 'The text.', 'default' => 'Note', 'maxLength' => 90,
+        ],
     ],
     'template' => ['tag' => 'p', 'classes' => ['custom-transfer-note'], 'content' => [['text' => 'text']]],
 ])), '.custom-transfer-note { color: #123456; }', '');
@@ -220,7 +224,8 @@ save($admin, 0, [
     'title' => 'Transfer A & "B"', 'alias' => 'transfer-a', 'metadesc' => 'About A', 'robots' => 'noindex, follow',
     'content' => page(
         ['styles' => [
-            'textColor'       => ['base' => 'global:brand', 'md' => '#222222'], 'fontFamily' => ['base' => 'global:head'],
+            'textColor'       => ['base' => 'global:brand', 'md' => '#222222'],
+            'fontFamily'      => ['base' => 'global:head'],
             'backgroundImage' => ['base' => 'images/transfer/back.png'],
         ]] + element('a1', 'heading', ['text' => 'Page A']),
         element('a2', 'image', [
@@ -228,7 +233,10 @@ save($admin, 0, [
             'link'  => ['url' => "index.php?option=com_bootcraft&view=page&id=$b:transfer-b#b1"],
         ]),
         element('a3', 'gallery', ['images' => [
-            ['image' => ['src' => 'images/transfer/My%20Pictures/sea.png', 'width' => 40, 'height' => 30], 'alt' => 'Sea'],
+            [
+                'image' => ['src' => 'images/transfer/My%20Pictures/sea.png', 'width' => 40, 'height' => 30],
+                'alt'   => 'Sea',
+            ],
         ]]),
         element('a4', 'text', ['content' => '<p><a href="images/transfer/flyer.pdf#page=2">Flyer</a>'
             . ' <a href="index.php?option=com_content&amp;view=article&amp;id=1">Article</a>'
@@ -236,7 +244,8 @@ save($admin, 0, [
     ),
 ]);
 $a = newest();
-check('there are two pages', $a > $b && column($a, 'title') === 'Transfer A & "B"' && has((string) column($a, 'content'), 'a4')
+check('there are two pages', $a > $b && column($a, 'title') === 'Transfer A & "B"'
+    && has((string) column($a, 'content'), 'a4')
     && has((string) column($b, 'content'), 'b3'), (string) column($b, 'content'));
 $answer = callTask($admin, 'library.add', $token, ['title' => 'Transfer section', 'content' => page(
     element('c1', 'image', ['image' => ['src' => 'images/transfer/photo.png'], 'alt' => 'Again'])
@@ -289,7 +298,10 @@ $newB = (int) value('SELECT id FROM ' . OTHER . " WHERE alias = 'transfer-b'");
 $row  = sql('SELECT * FROM ' . OTHER . ' WHERE id = ?', [$newA])[0] ?? [];
 check('the settings are kept, but the pages are not published', ($row['title'] ?? '') === 'Transfer A & "B"'
     && $row['metadesc'] === 'About A' && $row['robots'] === 'noindex, follow' && $row['published'] === 0);
-check('the link leads to the new page', has($row['content'] ?? '', "index.php?option=com_bootcraft&view=page&id=$newB#b1"));
+check('the link leads to the new page', has(
+    $row['content'] ?? '',
+    "index.php?option=com_bootcraft&view=page&id=$newB#b1"
+));
 check('visitors cannot see them yet', $otherVisitor->get("index.php?option=com_bootcraft&view=page&id=$newA") !== ''
     && $otherVisitor->status === 404);
 
@@ -301,7 +313,8 @@ foreach (['A' => [$a, $newA], 'B' => [$b, $newB]] as $name => [$old, $new]) {
     $original = look($visitor, $old, $address);
     $copy     = look($otherVisitor, $new, $otherAddress);
     $original = str_replace('My%20Pictures', 'My-Pictures', $original);
-    check("page $name displays the same on both websites", strlen($original) > 200 && $original === $copy, "$original\n\n$copy");
+    $isSame   = strlen($original) > 200 && $original === $copy;
+    check("page $name displays the same on both websites", $isSame, "$original\n\n$copy");
 }
 
 foreach (['photo.png', 'back.png', 'raw.png', 'flyer.pdf', 'My Pictures/sea.png'] as $name) {
@@ -325,7 +338,8 @@ import($other, $zip);
 check('nothing is replaced: there are new pages', counts() === '4/2/1/1'
     && (int) value('SELECT COUNT(*) FROM ' . OTHER . " WHERE alias LIKE 'transfer-a%'") === 2, counts());
 check('the same files are not stored twice', files($otherDirectory) === $before);
-check('the same colours are not added twice', substr_count((string) value('SELECT value FROM o_bootcraft_settings'), '"id"') === 2);
+$stored = (string) value('SELECT value FROM o_bootcraft_settings');
+check('the same colours are not added twice', substr_count($stored, '"id"') === 2);
 
 echo "Different files and colours with the same name\n";
 file_put_contents("$otherDirectory/images/transfer/photo.png", picture(200));
@@ -392,14 +406,16 @@ $said = import($other, changed($zip, static function (array $list): array {
 
     return $list;
 }));
-check('markup in a title is shown as text', has($said, '&lt;img src=x onerror=alert(1)&gt;') && !has($said, '<img'), $said);
+check('markup in a title is shown as text', has($said, '&lt;img src=x onerror=alert(1)&gt;')
+    && !has($said, '<img'), $said);
 $state = counts();
 $said  = import($other, $zip, 'original', 'none');
 check('without the form token, nothing is imported', counts() === $state, $said);
 
 echo "Permissions\n";
 exec(sprintf(
-    'php %s user:add --username=porter --name=Porter --password=%s --email=porter@example.test --usergroup=Manager -n 2>&1',
+    'php %s user:add --username=porter --name=Porter --password=%s --email=porter@example.test'
+        . ' --usergroup=Manager -n 2>&1',
     escapeshellarg("$otherDirectory/cli/joomla.php"),
     escapeshellarg($password)
 ));
@@ -476,10 +492,14 @@ save($admin, 0, ['title' => 'Curious', 'content' => page(
     element('d5', 'button', ['label' => 'x', 'link' => ['url' => 'administrator/logs/error.php']])
 )]);
 $curious = newest();
-check('there is a page that refers to other files', has((string) column($curious, 'content'), 'd1', 'd2', 'd3', 'd4', 'd5'));
+$stored = (string) column($curious, 'content');
+check('there is a page that refers to other files', has($stored, 'd1', 'd2', 'd3', 'd4', 'd5'));
 $zip     = export($admin, [$curious]);
-check('only the page and the list are in it', array_keys(unpackZip($zip)) === ['pages/1.json', 'bootcraft.json'],
-    implode(', ', array_keys(unpackZip($zip))));
+check(
+    'only the page and the list are in it',
+    array_keys(unpackZip($zip)) === ['pages/1.json', 'bootcraft.json'],
+    implode(', ', array_keys(unpackZip($zip)))
+);
 $html = $admin->get(TRANSFER . "&pages=$curious");
 check('the screen lists what is not included', has(
     $html,

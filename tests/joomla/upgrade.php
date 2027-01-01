@@ -123,7 +123,8 @@ if ($when === 'before') {
             continue;
         }
 
-        sql("INSERT INTO #__modules (title, module, position, published, access, showtitle, params, client_id, language)"
+        sql("INSERT INTO #__modules"
+            . " (title, module, position, published, access, showtitle, params, client_id, language)"
             . " VALUES (?, 'mod_bootcraft', 'sidebar-right', 0, 1, 0, '{}', 0, '*')", ["Before $name"]);
         $id = (int) value('SELECT MAX(id) FROM #__modules');
         sql('INSERT INTO #__modules_menu (moduleid, menuid) VALUES (?, 0)', [$id]);

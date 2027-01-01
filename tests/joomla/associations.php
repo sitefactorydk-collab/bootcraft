@@ -24,7 +24,8 @@ const LINKS = "SELECT COUNT(*) FROM #__associations WHERE context = 'com_bootcra
 function setMultilingual(bool $isOn): void
 {
     sql(
-        "UPDATE #__extensions SET enabled = ? WHERE type = 'plugin' AND folder = 'system' AND element = 'languagefilter'",
+        "UPDATE #__extensions SET enabled = ? WHERE type = 'plugin' AND folder = 'system'"
+            . " AND element = 'languagefilter'",
         [(int) $isOn]
     );
     sql("DELETE FROM #__languages WHERE lang_code = 'da-DK'");
@@ -45,7 +46,8 @@ function setMultilingual(bool $isOn): void
                 . implode(', ', array_fill(0, count($home), '?')) . ')', array_values($home));
         }
 
-        sql("INSERT INTO #__modules (title, module, position, published, access, showtitle, params, client_id, language)"
+        sql("INSERT INTO #__modules"
+            . " (title, module, position, published, access, showtitle, params, client_id, language)"
             . " VALUES ('Languages for the test', 'mod_languages', 'sidebar-right', 1, 1, 0, '{}', 0, '*')");
         sql('INSERT INTO #__modules_menu (moduleid, menuid) SELECT MAX(id), 0 FROM #__modules');
     }
@@ -111,7 +113,8 @@ check('"Save as Copy" makes a Danish page with the same content and alias', $dan
     && column($danish, 'content') === column($english, 'content') && column($danish, 'language') === 'da-DK'
     && column($danish, 'alias') === 'about' && column($danish, 'title') === 'Om os', messages($html));
 check('which is not published', column($danish, 'published') === 0);
-check('and the original has not changed', column($english, 'title') === 'About us' && column($english, 'language') === 'en-GB');
+check('and the original has not changed', column($english, 'title') === 'About us'
+    && column($english, 'language') === 'en-GB');
 $html = $form($english);
 check('the form offers the Danish page', preg_match(
     '~jform\[associations\]\[da-DK\]".*?<option value="' . $danish . '"[^>]*>Om os~s',
@@ -199,5 +202,6 @@ foreach ([$english, $danish, $new[0]] as $id) {
 
 sql("DELETE FROM #__associations WHERE context = 'com_bootcraft.item'");
 setMultilingual(false);
-check('everything is as before', countPages() === $count && has($visitor->get(''), '</html>') && $visitor->status === 200);
+check('everything is as before', countPages() === $count && has($visitor->get(''), '</html>')
+    && $visitor->status === 200);
 check('', true);
