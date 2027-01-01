@@ -18,7 +18,7 @@
     <config>
         <fields name="params">
             <fieldset name="basic" addfieldprefix="Sitefactory\Bootcraft\Administrator\Field">
-                <field name="builder" type="ModuleContent"/>
+                <field name="builder" type="ModuleContent" hiddenLabel="true"/>
             </fieldset>
             <fieldset name="advanced">
                 <field
