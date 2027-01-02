@@ -54,7 +54,7 @@ test('build, change and save a page with the keyboard alone', async ({ administr
   await keyboard.press('Tab');
   await expect(page.getByRole('button', { name: 'Saved sections and templates' })).toBeFocused();
   await keyboard.press('Tab');
-  await expect(page.getByLabel('Search')).toBeFocused();
+  await expect(page.getByRole('searchbox', { name: 'Search' })).toBeFocused();
   await keyboard.type('subheading');
   await expect(editor.item('Text')).toBeVisible();
   await expect(editor.item('Row')).toBeHidden();

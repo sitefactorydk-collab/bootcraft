@@ -167,11 +167,13 @@ for (const { name, header: position } of TEMPLATES) {
     await part.getByRole('searchbox', { name: 'Search' }).focus();
     await keyboard.type('nothing has this');
     await keyboard.press('Enter');
-    await expect(visitor.locator('.com-finder')).toContainText('nothing has this');
+    // Joomla's own field on the page with the results.
+    const word = visitor.locator('.com-finder input[name="q"]');
+    await expect(word).toHaveValue('nothing has this');
     await visitor.goto(to('/'));
     await part.getByRole('searchbox', { name: 'Search' }).fill('or this');
     await part.getByRole('button', { name: 'Search' }).click();
-    await expect(visitor.locator('.com-finder')).toContainText('or this');
+    await expect(word).toHaveValue('or this');
     await visitor.close();
   });
 
