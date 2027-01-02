@@ -253,6 +253,10 @@ class Shell implements PageEditor {
     this.showState();
     await new Promise((resolve) => setTimeout(resolve, SETTLE_TIME));
     this.container.inert = false;
+
+    if (this.styles.isAlone === true) {
+      this.tell(translate('noPlace'));
+    }
   }
 
   getPage(): Page {

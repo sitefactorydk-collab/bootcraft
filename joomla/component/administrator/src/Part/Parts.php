@@ -57,8 +57,9 @@ final class Parts
             ->from($this->db->quoteName(self::TABLE))
             ->where($this->db->quoteName('published') . ' = 1');
         $parts = $this->db->setQuery($query)->loadObjectList();
+        $place = (new Surroundings($app))->requested();
 
-        if ($parts === []) {
+        if ($parts === [] && $place === 0) {
             return [];
         }
 
@@ -70,7 +71,14 @@ final class Parts
         );
         $shown  = [];
 
-        foreach ($chosen as $part) {
+        // For the editor: an empty place, also if the part is not published. The other kind is there as usual.
+        if ($place > 0 && ($row = $this->row($place)) !== null) {
+            $chosen[$row->kind] = null;
+            $row->isPlace       = true;
+            $shown[]            = $row;
+        }
+
+        foreach (array_filter($chosen) as $part) {
             $row           = $this->row((int) $part->id);
             $part->content = (string) $row?->content;
             $part->sticky  = $part->kind === self::HEADER ? $row->sticky ?? self::NOT_STICKY : self::NOT_STICKY;

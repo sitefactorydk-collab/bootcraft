@@ -18,6 +18,7 @@ use Sitefactory\Bootcraft\Administrator\Controller\PartController;
 use Sitefactory\Bootcraft\Administrator\Helper\EditorScreen;
 use Sitefactory\Bootcraft\Administrator\Model\PartModel;
 use Sitefactory\Bootcraft\Administrator\Part\Parts;
+use Sitefactory\Bootcraft\Administrator\Part\Surroundings;
 use Sitefactory\Bootcraft\Elements\InvalidPage;
 use Sitefactory\Bootcraft\Elements\Node;
 use Sitefactory\Bootcraft\Elements\Page;
@@ -102,6 +103,7 @@ class HtmlView extends BaseHtmlView
             // Only for the look of the editor. The server checks it on every save.
             'mayUseHtml'  => $model->mayUseHtml(),
             'editUrl'     => Route::_(PartController::getEditorUrl($id), false),
+            'aroundUrl'   => (new Surroundings(Factory::getApplication()))->address($this->item),
             'settingsUrl' => Route::_("index.php?option=com_bootcraft&task=part.edit&id=$id", false),
             // It is on many pages.
             'viewUrl'     => null,

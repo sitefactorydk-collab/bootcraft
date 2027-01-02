@@ -123,6 +123,7 @@ export const TEXTS = {
   menuMissing: '%s (not available)',
   noMenus: 'This website has no menus yet.',
   noFieldsHere: 'Custom fields can only be shown in articles.',
+  noPlace: 'The page around this could not be shown, so you only see the content. Check the position in the settings.',
   noFonts: 'There are no global fonts yet. They are added under Colours and fonts.',
   noSections: 'There are no saved sections yet. Select a section on a page, and choose Save to library.',
   notDropped: '%s was not added. Let go where a line shows its new place.',
@@ -306,6 +307,13 @@ export interface CanvasStyles {
   bodyAttributes: Record<string, string>;
   /** Classes of the element around the page. */
   rootClass: string;
+  /**
+   * For what is only a part of a page, such as a header: the HTML of a real page around it. An element with the
+   * attribute "data-bootcraft-place" is where it belongs. The editor takes out everything that could do something.
+   */
+  around?: string;
+  /** Whether there should be a page around it, but the CMS has found none. */
+  isAlone?: boolean;
 }
 
 export type MediaKind = 'image' | 'video' | 'captions';

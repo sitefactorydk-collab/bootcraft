@@ -15,6 +15,7 @@ import type { Page, PageNode } from './page';
 import { isSame, isUnavailable } from './page';
 import { RAW, updateRawFrames } from './raw-html';
 import { escape } from './rich-text';
+import { hideFloating, surround } from './surroundings';
 import { WRITING } from './writing';
 import type { Elements } from './schema';
 
@@ -33,6 +34,9 @@ export type Device = keyof typeof DEVICES;
  */
 const CANVAS_CSS = `
   [data-gjs-type="wrapper"] { min-height: 90vh; }
+  [data-bootcraft-place] { outline: 2px dashed #0f9b8a; outline-offset: -2px; }
+  [data-bootcraft-place] > [data-gjs-type="wrapper"] { min-height: 4rem; }
+  [data-bootcraft-place] > [data-gjs-type="wrapper"]:has(*) { min-height: 0; }
   [${SLOT}]:empty { min-height: 4rem; outline: 1px dashed #6b7280; outline-offset: -2px; }
   [${SLOT}]:empty::before {
     content: attr(${SLOT}); display: grid; place-items: center; min-height: 4rem;
@@ -162,23 +166,34 @@ export function startCanvas(
       wrapper.set({ droppable: accepts, hoverable: false, selectable: false, highlightable: false } as never);
       wrapper.components().on('add remove reset', () => arrangeRoot(wrapper));
 
-      if (styles.rootClass !== '') {
-        wrapper.addClass(styles.rootClass.split(' '));
-      }
-
       show(editor, page, elements);
 
       // GrapesJS empties the head of the frame, so the styles can only be added now. They change the size of everything,
       // and the frames that GrapesJS draws around elements have to follow.
       const { head } = editor.Canvas.getDocument() as Document;
       head.append(head.ownerDocument.importNode(fragment(styles.head), true));
+      // After the base address, which the images of the page need.
+      const place = surround(wrapper.getEl() as HTMLElement, styles.around ?? '');
+
+      if (place === null && styles.rootClass !== '') {
+        wrapper.addClass(styles.rootClass.split(' '));
+      }
+
       const sheets = [...head.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')];
       sheets.forEach((link) => link.addEventListener('load', () => editor.refresh()));
 
       // Tab moves through links on the page, which is of no use here. The settings panel is the way for keyboards.
       editor.Canvas.getFrameEl().tabIndex = -1;
       // Until then, everything moves, and a click could miss what it was meant for.
-      void loaded(sheets).then(() => resolve(editor));
+      void loaded(sheets).then(() => {
+        if (place !== null) {
+          hideFloating(place.ownerDocument);
+          // A footer is far below.
+          place.scrollIntoView?.({ block: 'nearest', behavior: 'instant' });
+        }
+
+        resolve(editor);
+      });
     });
   });
 }

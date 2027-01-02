@@ -51,6 +51,8 @@ interface Options {
   /** A page without content, in the template of the website. */
   canvasUrl: string;
   bootstrapUrl: string;
+  /** A page with an empty place for the header or footer. Null if there is none, and left out for everything else. */
+  aroundUrl?: string | null;
   viewUrl: string | null;
   /** Left out if there cannot be any. */
   fields?: FieldValue[];
@@ -237,7 +239,7 @@ async function start(container: HTMLElement): Promise<void> {
     versions: versionsOf(options),
     ...(options.mayUseLibrary ? { library: libraryOf(options) } : {}),
     ...(options.design.mayChange ? { saveDesign: (design: Design) => saveDesign(options, design) } : {}),
-    canvasStyles: () => readStyles(options.canvasUrl, options.bootstrapUrl),
+    canvasStyles: () => readStyles(options.canvasUrl, options.bootstrapUrl, options.aroundUrl),
     close: () => close(options),
     media: mediaLibrary(options.media, translate, () => options.token),
     navigation: options.navigation,

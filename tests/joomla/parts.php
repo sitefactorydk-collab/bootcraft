@@ -299,6 +299,63 @@ check('a feed has none', !has($visitor->get('index.php?format=feed&type=rss'), P
 check('nor the page alone', !has($visitor->get("$link&tmpl=component"), PART));
 check('nor the administration', !has($admin->get('administrator/index.php'), PART));
 
+echo "The place for the editor\n";
+$around = static function (int $part) use ($admin): string {
+    $options = editorOptions(openPart($admin, $part));
+    closePart($admin, $part);
+
+    return ltrim((string) ($options['aroundUrl'] ?? ''), '/');
+};
+$place  = 'data-bootcraft-place';
+$to     = $around($id);
+$html   = $visitor->get($to);
+check('the editor gets a real page with an empty place for the header', substr_count($html, $place) === 1
+    && !has($html, 'Title TWO') && $visitor->status === 200, $to);
+check('in the position of the template', preg_match('~container-topbar">\s*<!-- -->\s*<div class="[^"]*'
+    . "bootcraft-part\" $place=\"\">\\s*</div>~", $html) === 1, $html);
+check('with the files of every element', has($html, 'com_bootcraft/css/card', 'com_bootcraft/css/menu'));
+check('and the footer as usual', has($html, 'Title FOOTER'));
+check('nobody gets it without the right key', !has($visitor->get(substr($to, 0, -1) . 'x'), $place)
+    && !has($visitor->get(str_replace("bootcraft_place=$id", "bootcraft_place=$except", $to)), $place)
+    && !has($visitor->get("index.php?bootcraft_place=$id"), $place) && has($visitor->get("index.php"), 'Title TWO'));
+$to = $around($selected);
+check('a header for certain menu items is shown on the first of them', has($to, 'first-place')
+    && has($visitor->get($to), $place, 'Title PAGE'), $to);
+$to = $around($except);
+check('a footer for all others is shown somewhere else', $to !== '' && !has($to, 'first-place')
+    && has($visitor->get($to), $place), $to);
+sql('UPDATE #__bootcraft_parts SET published = 0 WHERE id = ?', [$id]);
+check('also if it is not published', has($visitor->get($around($id)), $place));
+sql('UPDATE #__bootcraft_parts SET published = 1 WHERE id = ?', [$id]);
+sql("UPDATE #__bootcraft_parts SET menu_items = '[999999]' WHERE id = ?", [$selected]);
+check('without a page, there is no address', $around($selected) === '');
+sql('UPDATE #__bootcraft_parts SET menu_items = ? WHERE id = ?', ["[$first]", $selected]);
+
+echo "Staying at the top\n";
+check('a header scrolls away by default', part($id, 'sticky') === 'never'
+    && !has($visitor->get('index.php'), 'bootcraft-sticky', 'js/sticky'));
+savePart($admin, $id, ['sticky' => 'large']);
+$html = $visitor->get('index.php');
+check('the setting changes that', part($id, 'sticky') === 'large' && has(
+    $html,
+    'bootcraft-sticky" data-bootcraft-sticky="large">',
+    '<div class="bootcraft-sticky-content">',
+    'com_bootcraft/css/sticky',
+    'com_bootcraft/js/sticky'
+), $html);
+savePart($admin, $id, ['sticky' => 'sometimes']);
+check('other values are refused', part($id, 'sticky') === 'large');
+closePart($admin, $id);
+$html = $admin->get("administrator/index.php?option=com_bootcraft&task=part.edit&id=$except");
+check('a footer does not have it', !has($html, 'jform[sticky]') && has($html, 'jform[position]'));
+savePart($admin, $except, ['kind' => 'footer', 'sticky' => 'always']);
+check('not even if somebody sends it', part($except, 'sticky') === 'never');
+sql('ALTER TABLE #__bootcraft_parts RENAME COLUMN sticky TO away');
+$html = $visitor->get('index.php');
+check('without its column, the header is still there', has($html, 'Title TWO') && !has($html, 'bootcraft-sticky'));
+sql('ALTER TABLE #__bootcraft_parts RENAME COLUMN away TO sticky');
+savePart($admin, $id, ['sticky' => 'never']);
+
 echo "Positions\n";
 
 foreach (['below-top', 'menu', 'sidebar-right', 'bottom-a', 'debug'] as $position) {

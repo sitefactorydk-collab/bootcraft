@@ -36,12 +36,21 @@ class Dispatcher extends AbstractModuleDispatcher
      */
     protected function getLayoutData(): array|false
     {
+        $part = Parts::inModule($this->module);
+
+        if ($part->isPlace ?? false) {
+            $this->preparePlace();
+
+            return ['html' => '', 'tag' => $this->tag(), 'sticky' => '', 'isPlace' => true] + parent::getLayoutData();
+        }
+
         $html = $this->render();
 
         return $html === '' ? false : [
-            'html'   => $html,
-            'tag'    => $this->tag(),
-            'sticky' => $this->sticky(),
+            'html'    => $html,
+            'tag'     => $this->tag(),
+            'sticky'  => $this->sticky(),
+            'isPlace' => false,
         ] + parent::getLayoutData();
     }
 
@@ -80,6 +89,44 @@ class Dispatcher extends AbstractModuleDispatcher
         return $kind !== null && $this->module->position === Parts::POSITIONS[$kind] ? $kind : 'div';
     }
 
+    /**
+     * The editor puts the header or footer into this place, and somebody can add any element there. The styles come at
+     * the same moment as for visitors, so that they have the same order.
+     */
+    private function preparePlace(): void
+    {
+        $document = $this->app->getDocument();
+
+        if (!$document instanceof HtmlDocument) {
+            return;
+        }
+
+        /** @var BootcraftComponent $component */
+        $component = $this->app->bootComponent('com_bootcraft');
+        $component->getAddOns()->useFiles(
+            $document->getWebAssetManager(),
+            array_keys($component->getElements()->all()),
+            false
+        );
+        $this->addStyles($document);
+    }
+
+    private function addStyles(HtmlDocument $document): void
+    {
+        // Rows reach a little over the container around them, in some templates further than its padding. In
+        // positions that touch the edge of the screen, the whole page could then be moved sideways on phones.
+        $document->getWebAssetManager()
+            ->addInlineStyle(
+                '.mod-bootcraft{overflow-x:clip}.bootcraft-part{width:100%}',
+                ['name' => 'mod_bootcraft']
+            );
+        BootstrapCss::apply(
+            $document,
+            (string) ComponentHelper::getParams('com_bootcraft')->get('load_bootstrap', 'auto'),
+            $this->app->getDispatcher()
+        );
+    }
+
     private function render(): string
     {
         $document = $this->app->getDocument();
@@ -115,18 +162,7 @@ class Dispatcher extends AbstractModuleDispatcher
         $html   = $component->show($page->withIdPrefix("$prefix$id-"), $document);
 
         if ($html !== '') {
-            // Rows reach a little over the container around them, in some templates further than its padding. In
-            // positions that touch the edge of the screen, the whole page could then be moved sideways on phones.
-            $document->getWebAssetManager()
-                ->addInlineStyle(
-                    '.mod-bootcraft{overflow-x:clip}.bootcraft-part{width:100%}',
-                    ['name' => 'mod_bootcraft']
-                );
-            BootstrapCss::apply(
-                $document,
-                (string) ComponentHelper::getParams('com_bootcraft')->get('load_bootstrap', 'auto'),
-                $this->app->getDispatcher()
-            );
+            $this->addStyles($document);
         }
 
         return $html;
