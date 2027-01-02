@@ -29,13 +29,13 @@ async function send(page: Page, url: string, task: string, fields: Record<string
 /** A menu with entries below each other. */
 async function createMenu(page: Page): Promise<void> {
   const title = `Menu ${run}`;
-  const saved = await send(page, 'option=com_menus&view=menu&layout=edit&client_id=0', 'menu.save', {
+  const saved = await send(page, 'option=com_menus&view=menu&layout=edit&client_id=0&id=0', 'menu.save', {
     id: '0', menutype: MENU, title, client_id: '0',
   }); // prettier-ignore
   expect(saved).toContain('Menu saved');
 
   const add = async (name: string, parent = '1') => {
-    const url = `option=com_menus&view=item&layout=edit&client_id=0&menutype=${MENU}`;
+    const url = `option=com_menus&view=item&layout=edit&client_id=0&id=0&menutype=${MENU}`;
     // Joomla remembers the type that somebody has chosen in its window.
     await send(page, url, 'item.setType', { id: '0', type: btoa('{"id":0,"title":"url"}'), menutype: MENU });
     const html = await send(page, url, 'item.apply', {
