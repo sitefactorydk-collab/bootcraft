@@ -19,6 +19,7 @@ import type {
   StoredPage,
   TextKey,
   Versions,
+  VisitorTools,
 } from '../../packages/editor/src/index';
 import { createEditor, TEXTS } from '../../packages/editor/src/index';
 import type { MediaOptions } from './media';
@@ -54,6 +55,7 @@ interface Options {
   /** Left out if there cannot be any. */
   fields?: FieldValue[];
   navigation: Navigation;
+  tools: VisitorTools;
   media: MediaOptions;
 }
 
@@ -239,6 +241,7 @@ async function start(container: HTMLElement): Promise<void> {
     close: () => close(options),
     media: mediaLibrary(options.media, translate, () => options.token),
     navigation: options.navigation,
+    tools: options.tools,
     openSettings: () => location.assign(options.settingsUrl),
     ...(options.viewUrl === null ? {} : { viewUrl: options.viewUrl }),
     ...(options.fields === undefined ? {} : { fields: options.fields }),

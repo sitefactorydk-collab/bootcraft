@@ -35,7 +35,8 @@ final class TemplateRenderer
         private readonly LinkResolver $links,
         private readonly MediaResolver $media = new PlainMedia(),
         private readonly FieldValues $fields = new NoFields(),
-        private readonly Navigation $navigation = new NoNavigation()
+        private readonly Navigation $navigation = new NoNavigation(),
+        private readonly VisitorTools $tools = new NoVisitorTools()
     ) {
     }
 
@@ -82,6 +83,14 @@ final class TemplateRenderer
             return '';
         }
 
+        if (isset($node['needs']) && !$this->isThere($node['needs'])) {
+            return '';
+        }
+
+        if (isset($node['siteText'])) {
+            return self::escape($this->siteText($node['siteText'], $node['text'] ?? null, $scope));
+        }
+
         if (isset($node['text'])) {
             $value = (string) $scope->props[$node['text']];
 
@@ -111,6 +120,20 @@ final class TemplateRenderer
             );
         }
 
+        if (isset($node['languageList'])) {
+            return LanguageRenderer::render(
+                $this->tools->languages(),
+                $scope->id('languages'),
+                $scope->props[$node['short']],
+                $node['languageList'] === 'button',
+                $this->tools->text('languages')
+            );
+        }
+
+        if (isset($node['userName'])) {
+            return self::escape($this->tools->user());
+        }
+
         if (isset($node['slot'])) {
             return $slots[$node['slot']];
         }
@@ -135,6 +158,13 @@ final class TemplateRenderer
             return '';
         }
 
+        // A form that this visitor cannot use, or a page that the website does not have.
+        if (isset($node['form']) || isset($node['page'])) {
+            if (!$this->isThere($node['form'] ?? $node['page'])) {
+                return '';
+            }
+        }
+
         $field = isset($node['field']) ? $this->field($node, $scope) : null;
 
         // Without a value, its tag would be an empty box.
@@ -148,7 +178,70 @@ final class TemplateRenderer
             return $html;
         }
 
+        if (isset($node['form'])) {
+            $html .= $this->hidden($node['form']);
+        }
+
         return $html . ($field ?? $this->content($node['content'] ?? [], $scope, $slots)) . "</$tag>";
+    }
+
+    /**
+     * Whether the website offers something to this visitor: a form, one of its fields, a page, or other languages.
+     */
+    private function isThere(string $name): bool
+    {
+        if ($name === 'languages') {
+            return $this->tools->languages() !== [];
+        }
+
+        if (in_array($name, TemplateChecker::PAGES, true)) {
+            return SafeUrl::isSafe($this->tools->page($name)) && $this->tools->page($name) !== '';
+        }
+
+        if (isset(TemplateChecker::FORMS[$name])) {
+            return $this->tools->form($name) !== null;
+        }
+
+        return $this->fieldName($name) !== '';
+    }
+
+    /**
+     * What the CMS calls a field of a form. Empty if it has none.
+     */
+    private function fieldName(string $name): string
+    {
+        foreach (TemplateChecker::FORMS as $form => $fields) {
+            if (in_array($name, $fields, true)) {
+                return $this->tools->form($form)?->fields[$name] ?? '';
+            }
+        }
+
+        return '';
+    }
+
+    /**
+     * Joomla finds the form token in pages from its cache only if it is written exactly like this.
+     */
+    private function hidden(string $form): string
+    {
+        $html = '';
+
+        foreach ($this->tools->form($form)?->hidden ?? [] as $name => $value) {
+            $html .= '<input type="hidden" name="' . self::escape((string) $name) . '" value="' . self::escape($value)
+                . '">';
+        }
+
+        return $html;
+    }
+
+    /**
+     * The text of a setting, or if it is empty, the word of the CMS for it.
+     */
+    private function siteText(string $name, ?string $setting, Scope $scope): string
+    {
+        $own = $setting === null ? '' : (string) $scope->props[$setting];
+
+        return trim($own) === '' ? $this->tools->text($name) : $own;
     }
 
     /**
@@ -220,7 +313,16 @@ final class TemplateRenderer
 
         if ($node['tag'] === 'button') {
             // Otherwise, it would send a form that happens to be around it.
-            $attributes['type'] = 'button';
+            $attributes['type'] = isset($node['submit']) ? 'submit' : 'button';
+        }
+
+        if (isset($node['form'])) {
+            $form       = $this->tools->form($node['form']);
+            $attributes += ['action' => $form?->action ?? '', 'method' => $form?->isPost ? 'post' : 'get'];
+        }
+
+        if (isset($node['input'])) {
+            $attributes['name'] = $this->fieldName($node['input']);
         }
 
         foreach ($node['attributes'] ?? [] as $name => $value) {
@@ -236,6 +338,10 @@ final class TemplateRenderer
         if (isset($node['home'])) {
             $home               = $this->navigation->home();
             $attributes['href'] = SafeUrl::isSafe($home) ? $home : '';
+        }
+
+        if (isset($node['page'])) {
+            $attributes['href'] = $this->tools->page($node['page']);
         }
 
         if (isset($node['source'])) {
@@ -265,6 +371,10 @@ final class TemplateRenderer
 
         if (isset($value['id'])) {
             return isset($value['if']) && !self::applies($value['if'], $scope) ? '' : $scope->id($value['id']);
+        }
+
+        if (isset($value['siteText'])) {
+            return $this->siteText($value['siteText'], $value['setting'] ?? null, $scope);
         }
 
         if (isset($value['target'])) {

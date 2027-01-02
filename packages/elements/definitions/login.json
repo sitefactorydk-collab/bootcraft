@@ -1,0 +1,311 @@
+{
+    "type": "login",
+    "version": 1,
+    "title": "Login",
+    "description": "Visitors log in here with their account on this website. Those who are logged in see their name and a button to log out instead. The editor always shows what guests see.",
+    "group": "content",
+    "children": [],
+    "assets": { "styles": ["menu.css", "login.css"], "scripts": ["menu.js"] },
+    "settings": {
+        "layout": {
+            "type": "choice",
+            "title": "Arrangement",
+            "description": "In a header, a button or a link needs less space. The link leads to the login page of the website.",
+            "options": [
+                { "value": "button", "title": "Behind a button" },
+                { "value": "form", "title": "All fields" },
+                { "value": "link", "title": "Link to the login page" }
+            ],
+            "default": "button"
+        },
+        "icon": {
+            "type": "icon",
+            "title": "Icon",
+            "description": "A picture on the button or link. Without one, only the text is shown.",
+            "default": "person",
+            "if": { "setting": "layout", "isNot": "form" }
+        },
+        "buttonText": {
+            "type": "text",
+            "title": "Text of the button",
+            "description": "On the button that opens the fields, or on the link. Leave it empty for \"Log in\" in the language of the visitor.",
+            "maxLength": 100,
+            "default": "",
+            "example": "Members",
+            "if": { "setting": "layout", "isNot": "form" }
+        },
+        "showButtonText": {
+            "type": "boolean",
+            "title": "Show the text next to the icon",
+            "description": "Otherwise, only the icon can be seen, and screen readers say the text.",
+            "default": true,
+            "if": [{ "setting": "layout", "isNot": "form" }, { "setting": "icon" }]
+        },
+        "links": {
+            "type": "boolean",
+            "title": "Help with logging in",
+            "description": "Shows links for a forgotten password or username, and for a new account if the website allows visitors to make one.",
+            "default": true,
+            "if": { "setting": "layout", "isNot": "link" }
+        },
+        "showName": {
+            "type": "boolean",
+            "title": "Show the name of the user",
+            "description": "Shows people who are logged in their own name next to the button for logging out.",
+            "default": true
+        },
+        "color": {
+            "type": "choice",
+            "title": "Colour of the button",
+            "description": "For the buttons that log in and out. The template decides the actual colour.",
+            "options": [
+                { "value": "primary", "title": "Primary" },
+                { "value": "secondary", "title": "Secondary" },
+                { "value": "success", "title": "Success" },
+                { "value": "danger", "title": "Danger" },
+                { "value": "warning", "title": "Warning" },
+                { "value": "info", "title": "Info" },
+                { "value": "light", "title": "Light" },
+                { "value": "dark", "title": "Dark" }
+            ],
+            "default": "primary"
+        },
+        "align": {
+            "type": "choice",
+            "title": "Alignment",
+            "description": "Where the element stands in the space around it.",
+            "control": "buttons",
+            "options": [
+                { "value": "start", "title": "Start" },
+                { "value": "center", "title": "Centre" },
+                { "value": "end", "title": "End" }
+            ],
+            "default": "start"
+        }
+    },
+    "template": {
+        "tag": "div",
+        "classes": [
+            "bootcraft-login",
+            { "setting": "align", "map": { "start": "", "*": "bootcraft-login-{value}" } }
+        ],
+        "content": [
+            {
+                "tag": "form",
+                "form": "logout",
+                "classes": ["bootcraft-login-user"],
+                "content": [
+                    {
+                        "tag": "span",
+                        "if": { "setting": "showName" },
+                        "content": [{ "userName": true }]
+                    },
+                    {
+                        "tag": "button",
+                        "submit": true,
+                        "classes": ["btn", { "setting": "color", "class": "btn-{value}" }],
+                        "content": [{ "siteText": "logout" }]
+                    }
+                ]
+            },
+            {
+                "tag": "a",
+                "if": { "setting": "layout", "is": "link" },
+                "page": "loginPage",
+                "classes": ["bootcraft-login-link"],
+                "content": [
+                    { "icon": "icon" },
+                    {
+                        "tag": "span",
+                        "if": {
+                            "any": [{ "setting": "showButtonText" }, { "setting": "icon", "empty": true }]
+                        },
+                        "content": [{ "siteText": "login", "text": "buttonText" }]
+                    },
+                    {
+                        "tag": "span",
+                        "if": [{ "setting": "showButtonText", "is": false }, { "setting": "icon" }],
+                        "classes": ["visually-hidden"],
+                        "content": [{ "siteText": "login", "text": "buttonText" }]
+                    }
+                ]
+            },
+            {
+                "tag": "div",
+                "needs": "login",
+                "if": { "setting": "layout", "isNot": "link" },
+                "classes": [
+                    "bootcraft-login-guest",
+                    { "class": "bootcraft-menu", "if": { "setting": "layout", "is": "button" } },
+                    {
+                        "class": "bootcraft-menu-always",
+                        "if": { "setting": "layout", "is": "button" }
+                    }
+                ],
+                "content": [
+                    {
+                        "tag": "button",
+                        "if": { "setting": "layout", "is": "button" },
+                        "classes": ["bootcraft-menu-button"],
+                        "attributes": { "aria-expanded": "false", "aria-controls": { "id": "panel" } },
+                        "content": [
+                            { "icon": "icon" },
+                            {
+                                "tag": "span",
+                                "if": {
+                                    "any": [
+                                        { "setting": "showButtonText" },
+                                        { "setting": "icon", "empty": true }
+                                    ]
+                                },
+                                "content": [{ "siteText": "login", "text": "buttonText" }]
+                            },
+                            {
+                                "tag": "span",
+                                "if": [
+                                    { "setting": "showButtonText", "is": false },
+                                    { "setting": "icon" }
+                                ],
+                                "classes": ["visually-hidden"],
+                                "content": [{ "siteText": "login", "text": "buttonText" }]
+                            }
+                        ]
+                    },
+                    {
+                        "tag": "div",
+                        "classes": [
+                            {
+                                "class": "bootcraft-menu-panel",
+                                "if": { "setting": "layout", "is": "button" }
+                            }
+                        ],
+                        "attributes": { "id": { "id": "panel", "if": { "setting": "layout", "is": "button" } } },
+                        "content": [
+                            {
+                                "tag": "form",
+                                "form": "login",
+                                "classes": ["bootcraft-login-form"],
+                                "attributes": { "aria-label": { "siteText": "login" } },
+                                "content": [
+                                    {
+                                        "tag": "div",
+                                        "content": [
+                                            {
+                                                "tag": "label",
+                                                "classes": ["form-label"],
+                                                "attributes": { "for": { "id": "username" } },
+                                                "content": [{ "siteText": "username" }]
+                                            },
+                                            {
+                                                "tag": "input",
+                                                "input": "username",
+                                                "classes": ["form-control"],
+                                                "attributes": {
+                                                    "id": { "id": "username" },
+                                                    "type": "text",
+                                                    "autocomplete": "username",
+                                                    "required": true
+                                                }
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "tag": "div",
+                                        "content": [
+                                            {
+                                                "tag": "label",
+                                                "classes": ["form-label"],
+                                                "attributes": { "for": { "id": "password" } },
+                                                "content": [{ "siteText": "password" }]
+                                            },
+                                            {
+                                                "tag": "input",
+                                                "input": "password",
+                                                "classes": ["form-control"],
+                                                "attributes": {
+                                                    "id": { "id": "password" },
+                                                    "type": "password",
+                                                    "autocomplete": "current-password",
+                                                    "required": true
+                                                }
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "tag": "div",
+                                        "needs": "remember",
+                                        "classes": ["form-check"],
+                                        "content": [
+                                            {
+                                                "tag": "input",
+                                                "input": "remember",
+                                                "classes": ["form-check-input"],
+                                                "attributes": {
+                                                    "id": { "id": "remember" },
+                                                    "type": "checkbox",
+                                                    "value": "yes"
+                                                }
+                                            },
+                                            {
+                                                "tag": "label",
+                                                "classes": ["form-check-label"],
+                                                "attributes": { "for": { "id": "remember" } },
+                                                "content": [{ "siteText": "remember" }]
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "tag": "button",
+                                        "submit": true,
+                                        "classes": ["btn", { "setting": "color", "class": "btn-{value}" }],
+                                        "content": [{ "siteText": "login" }]
+                                    },
+                                    {
+                                        "tag": "ul",
+                                        "if": { "setting": "links" },
+                                        "classes": ["bootcraft-login-links"],
+                                        "content": [
+                                            {
+                                                "tag": "li",
+                                                "needs": "reset",
+                                                "content": [
+                                                    {
+                                                        "tag": "a",
+                                                        "page": "reset",
+                                                        "content": [{ "siteText": "reset" }]
+                                                    }
+                                                ]
+                                            },
+                                            {
+                                                "tag": "li",
+                                                "needs": "remind",
+                                                "content": [
+                                                    {
+                                                        "tag": "a",
+                                                        "page": "remind",
+                                                        "content": [{ "siteText": "remind" }]
+                                                    }
+                                                ]
+                                            },
+                                            {
+                                                "tag": "li",
+                                                "needs": "register",
+                                                "content": [
+                                                    {
+                                                        "tag": "a",
+                                                        "page": "register",
+                                                        "content": [{ "siteText": "register" }]
+                                                    }
+                                                ]
+                                            }
+                                        ]
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    }
+}

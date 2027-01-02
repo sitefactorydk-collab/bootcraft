@@ -20,6 +20,7 @@ use Sitefactory\Bootcraft\Administrator\Model\DesignModel;
 use Sitefactory\Bootcraft\Administrator\Model\LibraryModel;
 use Sitefactory\Bootcraft\Elements\EditorSchema;
 use Sitefactory\Bootcraft\Site\Service\SiteNavigation;
+use Sitefactory\Bootcraft\Site\Service\SiteVisitorTools;
 
 defined('_JEXEC') or die;
 
@@ -56,6 +57,7 @@ final class EditorScreen
             'mayUseLibrary' => $library->mayUse(),
             'mayStore'      => $library->mayAdd(),
             'navigation'    => (new SiteNavigation($app, $language))->describe(),
+            'tools'         => (new SiteVisitorTools($app, $language))->describe(),
             'formUrl'       => Route::_('index.php?option=com_bootcraft', false),
             'canvasUrl'     => $site . 'index.php?option=com_bootcraft&view=canvas&tmpl=component',
             'bootstrapUrl'  => $site . 'media/vendor/bootstrap/css/bootstrap.min.css',

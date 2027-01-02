@@ -1,0 +1,72 @@
+{
+    "type": "languages",
+    "version": 1,
+    "title": "Language switcher",
+    "description": "Links to this page in the other languages of the website. Where a page has no translation, the link leads to the home page of that language. With only one language, nothing is shown.",
+    "group": "content",
+    "children": [],
+    "assets": { "styles": ["menu.css"], "scripts": ["menu.js"] },
+    "settings": {
+        "layout": {
+            "type": "choice",
+            "title": "Arrangement",
+            "description": "All languages can be seen, or a button with the current one opens the list. A button needs less space in a header.",
+            "options": [
+                { "value": "button", "title": "Behind a button" },
+                { "value": "horizontal", "title": "Next to each other" },
+                { "value": "vertical", "title": "Below each other" }
+            ],
+            "default": "button"
+        },
+        "short": {
+            "type": "boolean",
+            "title": "Short names",
+            "description": "Shows DA instead of Dansk. Screen readers say both.",
+            "default": false
+        },
+        "align": {
+            "type": "choice",
+            "title": "Alignment",
+            "description": "Where the languages stand in the space around them.",
+            "control": "buttons",
+            "options": [
+                { "value": "start", "title": "Start" },
+                { "value": "center", "title": "Centre" },
+                { "value": "end", "title": "End" }
+            ],
+            "default": "start"
+        }
+    },
+    "template": {
+        "tag": "nav",
+        "needs": "languages",
+        "classes": [
+            "bootcraft-menu",
+            "bootcraft-languages",
+            {
+                "setting": "layout",
+                "map": { "vertical": "bootcraft-menu-vertical", "*": "bootcraft-menu-horizontal" }
+            },
+            { "setting": "align", "map": { "start": "", "*": "bootcraft-menu-{value}" } }
+        ],
+        "attributes": { "aria-label": { "siteText": "languages" } },
+        "content": [
+            {
+                "tag": "div",
+                "classes": ["bootcraft-menu-panel"],
+                "content": [
+                    {
+                        "languageList": "button",
+                        "short": "short",
+                        "if": { "setting": "layout", "is": "button" }
+                    },
+                    {
+                        "languageList": "list",
+                        "short": "short",
+                        "if": { "setting": "layout", "isNot": "button" }
+                    }
+                ]
+            }
+        ]
+    }
+}

@@ -353,6 +353,43 @@ export interface Navigation {
   menus: { name: string; title: string; entries: MenuEntry[] }[];
 }
 
+/** A form of the CMS: where it is sent, and what the CMS calls its fields. */
+export interface SiteForm {
+  action: string;
+  /** Otherwise, the fields are in the address. */
+  isPost: boolean;
+  /** Our name of a field => that of the CMS. */
+  fields: Record<string, string>;
+  hidden: Record<string, string>;
+}
+
+export interface LanguageLink {
+  /** The language in itself, such as "Dansk". */
+  title: string;
+  /** A short form of it, such as "DA". */
+  code: string;
+  /** For browsers, such as "da-DK". */
+  tag: string;
+  url: string;
+  isCurrent: boolean;
+  /** Whether it is written from right to left. */
+  isRtl: boolean;
+}
+
+/** What the website offers its guests besides pages and menus: searching, logging in, and other languages. */
+export interface VisitorTools {
+  /** Those that guests can use, by our names: "search" and "login". */
+  forms: Record<string, SiteForm>;
+  /** Empty if there is only one. */
+  languages: LanguageLink[];
+  /** The addresses of pages that belong to logging in. */
+  pages: Record<string, string>;
+  /** Words from the language files of the CMS, in the language of the visitors. */
+  texts: Record<string, string>;
+}
+
+export const NO_TOOLS: VisitorTools = { forms: {}, languages: [], pages: {}, texts: {} };
+
 /** What the editor needs from the CMS around it. */
 export interface Host {
   translate: Translate;
@@ -375,6 +412,8 @@ export interface Host {
   fields?: FieldValue[];
   /** Left out if the CMS has no menus. */
   navigation?: Navigation;
+  /** Left out if the CMS has none of them. */
+  tools?: VisitorTools;
   close(): void;
   openSettings?(): void;
   /** The address of the public page, if visitors can see it. */

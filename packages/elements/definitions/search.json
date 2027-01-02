@@ -1,0 +1,131 @@
+{
+    "type": "search",
+    "version": 1,
+    "title": "Search",
+    "description": "A field that searches the whole website with the search of the CMS. Without one, nothing is shown.",
+    "group": "content",
+    "children": [],
+    "assets": { "styles": ["search.css"] },
+    "settings": {
+        "label": {
+            "type": "text",
+            "title": "Name of the field",
+            "description": "Screen readers say it. Leave it empty for \"Search\" in the language of the visitor.",
+            "maxLength": 200,
+            "default": "",
+            "example": "Search the shop"
+        },
+        "showLabel": {
+            "type": "boolean",
+            "title": "Show the name",
+            "description": "Shows the name above the field. Otherwise, only screen readers say it.",
+            "default": false
+        },
+        "placeholder": {
+            "type": "text",
+            "title": "Example in the field",
+            "description": "A short hint, such as: Product or article number. It disappears while somebody types.",
+            "maxLength": 200,
+            "default": "",
+            "example": "Product or article number"
+        },
+        "icon": {
+            "type": "icon",
+            "title": "Icon on the button",
+            "description": "The picture on the button. Without one, the button shows its text.",
+            "default": "search"
+        },
+        "buttonText": {
+            "type": "text",
+            "title": "Text of the button",
+            "description": "Screen readers say it, too. Leave it empty for \"Search\" in the language of the visitor.",
+            "maxLength": 100,
+            "default": "",
+            "example": "Find"
+        },
+        "showButtonText": {
+            "type": "boolean",
+            "title": "Show the text next to the icon",
+            "description": "Otherwise, only the icon is on the button, and screen readers say the text.",
+            "default": false,
+            "if": { "setting": "icon" }
+        },
+        "color": {
+            "type": "choice",
+            "title": "Colour of the button",
+            "description": "The colour's role on the site. The template decides the actual colour.",
+            "options": [
+                { "value": "primary", "title": "Primary" },
+                { "value": "secondary", "title": "Secondary" },
+                { "value": "success", "title": "Success" },
+                { "value": "danger", "title": "Danger" },
+                { "value": "warning", "title": "Warning" },
+                { "value": "info", "title": "Info" },
+                { "value": "light", "title": "Light" },
+                { "value": "dark", "title": "Dark" }
+            ],
+            "default": "primary"
+        }
+    },
+    "template": {
+        "tag": "form",
+        "form": "search",
+        "classes": ["bootcraft-search"],
+        "attributes": { "role": "search", "aria-label": { "siteText": "search", "setting": "label" } },
+        "content": [
+            {
+                "tag": "label",
+                "classes": [
+                    "form-label",
+                    { "setting": "showLabel", "map": { "true": "", "false": "visually-hidden" } }
+                ],
+                "attributes": { "for": { "id": "query" } },
+                "content": [{ "siteText": "search", "text": "label" }]
+            },
+            {
+                "tag": "div",
+                "classes": ["input-group"],
+                "content": [
+                    {
+                        "tag": "input",
+                        "input": "query",
+                        "classes": ["form-control"],
+                        "attributes": {
+                            "id": { "id": "query" },
+                            "type": "search",
+                            "placeholder": { "setting": "placeholder" },
+                            "required": true
+                        }
+                    },
+                    {
+                        "tag": "button",
+                        "submit": true,
+                        "classes": ["btn", { "setting": "color", "class": "btn-{value}" }],
+                        "content": [
+                            { "icon": "icon" },
+                            {
+                                "tag": "span",
+                                "if": {
+                                    "any": [
+                                        { "setting": "showButtonText" },
+                                        { "setting": "icon", "empty": true }
+                                    ]
+                                },
+                                "content": [{ "siteText": "search", "text": "buttonText" }]
+                            },
+                            {
+                                "tag": "span",
+                                "if": [
+                                    { "setting": "showButtonText", "is": false },
+                                    { "setting": "icon" }
+                                ],
+                                "classes": ["visually-hidden"],
+                                "content": [{ "siteText": "search", "text": "buttonText" }]
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    }
+}

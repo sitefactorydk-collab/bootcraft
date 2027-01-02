@@ -1,0 +1,26 @@
+.bootcraft-search {
+  max-width: 100%;
+}
+
+/* Beside other elements in a header, the button must not get a line of its own. */
+.bootcraft-search .input-group {
+  flex-wrap: nowrap;
+}
+
+.bootcraft-search .form-control {
+  min-width: 0;
+  min-height: 2.75rem;
+}
+
+.bootcraft-search .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-width: 2.75rem;
+}
+
+/* The icon is drawn in the size of the text. */
+.bootcraft-search .bootcraft-icon {
+  flex: none;
+}

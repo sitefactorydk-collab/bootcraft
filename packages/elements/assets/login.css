@@ -1,0 +1,86 @@
+.bootcraft-login {
+  display: flex;
+}
+
+.bootcraft-login-center {
+  justify-content: center;
+}
+
+.bootcraft-login-end {
+  justify-content: flex-end;
+}
+
+.bootcraft-login-guest {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* All fields, without a button that opens them. */
+.bootcraft-login-guest:not(.bootcraft-menu) {
+  flex: 0 1 24rem;
+}
+
+.bootcraft-login-form {
+  display: grid;
+  gap: 0.75rem;
+}
+
+/* Behind a button, the fields have the padding that the entries of a menu bring themselves. */
+.bootcraft-login .bootcraft-menu-panel {
+  min-width: min(17rem, calc(100vw - 1.5rem));
+  padding: 1rem;
+}
+
+.bootcraft-login-form .form-label {
+  margin-bottom: 0.25rem;
+}
+
+.bootcraft-login-form .form-control,
+.bootcraft-login .btn {
+  min-height: 2.75rem;
+}
+
+.bootcraft-login-links {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Far enough from each other for fingers. */
+.bootcraft-login-links a {
+  display: inline-block;
+  padding-block: 0.25rem;
+}
+
+.bootcraft-login-user {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.bootcraft-login-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  text-decoration: none;
+}
+
+/* Stronger than the colours that templates have for links in their header and footer. */
+.bootcraft-login.bootcraft-login.bootcraft-login a.bootcraft-login-link {
+  color: inherit;
+}
+
+.bootcraft-login-link:hover,
+.bootcraft-login-link:focus {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+/* The icon is drawn in the size of the text. */
+.bootcraft-login .bootcraft-icon {
+  flex: none;
+}

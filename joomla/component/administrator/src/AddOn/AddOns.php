@@ -121,7 +121,8 @@ final class AddOns implements OutputProvider
                     continue;
                 }
 
-                $name    = "bootcraft.$type.$file";
+                // Some of our own elements share a file. Under two names, the page would get it twice.
+                $name    = 'bootcraft.' . (isset($this->owners[$type]) ? $type : strtok($file, '.')) . ".$file";
                 $address = $this->folder($type) . "/$file";
                 $options = ['version' => (string) filemtime($path)];
 

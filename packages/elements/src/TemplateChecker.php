@@ -111,6 +111,20 @@ final class TemplateChecker
     /** Nothing that asks for passwords or files. */
     private const INPUT_TYPES = ['search', 'text', 'number', 'range', 'checkbox'];
 
+    /** The forms of the CMS that our own elements can show, and their fields. See VisitorTools in the renderer. */
+    public const FORMS = ['search' => ['query'], 'login' => ['username', 'password', 'remember'], 'logout' => []];
+
+    /** The pages of the CMS that our own elements can link to. */
+    public const PAGES = ['loginPage', 'reset', 'remind', 'register'];
+
+    /** The words that our own elements can take from the language files of the CMS. */
+    public const TEXTS = [
+        'search', 'languages', 'login', 'logout', 'username', 'password', 'remember', 'reset', 'remind', 'register',
+    ];
+
+    /** Attributes with fixed values that only our own elements can have. */
+    private const OWN_ATTRIBUTES = ['autocomplete' => ['off', 'username', 'current-password'], 'required' => [true]];
+
     private const CLASS_NAME = '/^[A-Za-z0-9_-]+$/D';
 
     /** No hyphens, so that ids that are made from it cannot be the same by accident. */
@@ -250,7 +264,7 @@ final class TemplateChecker
             return;
         }
 
-        if (array_key_exists('text', $node)) {
+        if (array_key_exists('text', $node) && !($this->isOwn && array_key_exists('siteText', $node))) {
             Shape::object($node, $where, ['text'], ['if']);
             $this->setting($node['text'], "$where/text", [TextType::class, IntegerType::class, EmbedType::class]);
 
@@ -270,6 +284,17 @@ final class TemplateChecker
             return;
         }
 
+        if ($this->isOwn && array_key_exists('siteText', $node)) {
+            Shape::object($node, $where, ['siteText'], ['text', 'if']);
+            $this->siteText($node['siteText'], $node['text'] ?? null, $where);
+
+            return;
+        }
+
+        if ($this->isOwn && $node === ['userName' => true]) {
+            return;
+        }
+
         // Others learn from the message below what is possible, and that must not be raw HTML.
         if (array_key_exists('html', $node) && self::hasHtml($this->settings)) {
             Shape::object($node, $where, ['html'], ['if']);
@@ -278,6 +303,13 @@ final class TemplateChecker
             Shape::object($node, $where, ['menuList', 'submenus'], ['if']);
             $this->setting($node['menuList'], "$where/menuList", [MenuType::class]);
             $this->setting($node['submenus'], "$where/submenus", [BooleanType::class]);
+        } elseif ($this->isOwn && array_key_exists('languageList', $node)) {
+            Shape::object($node, $where, ['languageList', 'short'], ['if']);
+            $this->setting($node['short'], "$where/short", [BooleanType::class]);
+
+            if (!in_array($node['languageList'], ['list', 'button'], true)) {
+                throw new InvalidDefinition("$where/languageList must be \"list\" or \"button\"");
+            }
         } elseif (array_key_exists('richText', $node)) {
             Shape::object($node, $where, ['richText'], ['if']);
             $this->setting($node['richText'], "$where/richText", [RichTextType::class]);
@@ -389,7 +421,7 @@ final class TemplateChecker
         }
 
         if ($this->isOwn) {
-            $optional[] = 'home';
+            array_push($optional, 'home', 'needs', 'form', 'input', 'page', 'submit');
         }
 
         Shape::object($node, $where, $isField ? ['tag', 'field', 'fieldLabel'] : ['tag'], $optional);
@@ -397,7 +429,7 @@ final class TemplateChecker
         $tags = is_array($node['tag']) ? $this->tagMap($node['tag'], "$where/tag") : [$node['tag']];
 
         foreach ($tags as $tag) {
-            if (!in_array($tag, self::TAGS, true)) {
+            if (!in_array($tag, self::TAGS, true) && !($this->isOwn && $tags === ['form'])) {
                 throw new InvalidDefinition("$where/tag must be one of: " . implode(', ', self::TAGS));
             }
         }
@@ -418,19 +450,23 @@ final class TemplateChecker
         $isLink = $tags === ['a'];
         $isHome = array_key_exists('home', $node);
 
-        if ($isHome && ($node['home'] !== true || !$isLink || array_key_exists('link', $node))) {
+        $isPage = array_key_exists('page', $node);
+
+        if ($isHome && ($node['home'] !== true || !$isLink || $isPage || array_key_exists('link', $node))) {
             throw new InvalidDefinition("$where: \"home\" must be true, on the tag a, and without \"link\"");
         }
+
+        $this->visitorTools($node, $tags, $where);
 
         if (array_key_exists('menu', $node)) {
             $this->setting($node['menu'], "$where/menu", [MenuType::class]);
         }
 
-        if (!$isHome && $isLink !== array_key_exists('link', $node)) {
+        if (!$isHome && !$isPage && $isLink !== array_key_exists('link', $node)) {
             throw new InvalidDefinition("$where: \"link\" is needed on the tag a, and not allowed on other tags");
         }
 
-        if ($isLink && !$isHome) {
+        if ($isLink && !$isHome && !$isPage) {
             $this->setting($node['link'], "$where/link", [LinkType::class, ImageType::class, EmbedType::class]);
         }
 
@@ -454,7 +490,9 @@ final class TemplateChecker
             $this->attribute((string) $name, $value, $tags, "$where/attributes");
         }
 
-        if ($tags === ['input'] && !in_array($attributes['type'] ?? null, self::INPUT_TYPES, true)) {
+        $types = [...self::INPUT_TYPES, ...(($node['input'] ?? null) === 'password' ? ['password'] : [])];
+
+        if ($tags === ['input'] && !in_array($attributes['type'] ?? null, $types, true)) {
             throw new InvalidDefinition("$where: input needs the attribute \"type\" with one of: "
                 . implode(', ', self::INPUT_TYPES));
         }
@@ -484,6 +522,53 @@ final class TemplateChecker
                 $this->slots = $before;
                 $this->node($child, "$where/content/$i", $tag, $isInteractive || $isLink || $tag === 'button');
             }
+        }
+    }
+
+    /**
+     * What our own elements can show of the CMS: its forms with their fields, and the pages that belong to them.
+     *
+     * @param array<string, mixed> $node
+     * @param string[]             $tags
+     */
+    private function visitorTools(array $node, array $tags, string $where): void
+    {
+        $fields = array_merge(...array_values(self::FORMS));
+        $needs  = [...array_keys(self::FORMS), ...$fields, ...self::PAGES, 'languages'];
+        $rules  = [
+            'form'   => [['form'], array_keys(self::FORMS)],
+            'input'  => [['input'], $fields],
+            'page'   => [['a'], self::PAGES],
+            'submit' => [['button'], [true]],
+            'needs'  => [$tags, $needs],
+        ];
+
+        foreach ($rules as $key => [$allowed, $values]) {
+            if (array_key_exists($key, $node) && ($tags !== $allowed || !in_array($node[$key], $values, true))) {
+                throw new InvalidDefinition("$where/$key is not possible here");
+            }
+        }
+
+        if ($tags === ['form'] && !array_key_exists('form', $node)) {
+            throw new InvalidDefinition("$where: the tag form needs \"form\"");
+        }
+
+        if (array_key_exists('page', $node) && array_key_exists('link', $node)) {
+            throw new InvalidDefinition("$where: \"page\" cannot stand next to \"link\"");
+        }
+    }
+
+    /**
+     * A word of the CMS, and the setting that can replace it.
+     */
+    private function siteText(mixed $name, mixed $setting, string $where): void
+    {
+        if (!in_array($name, self::TEXTS, true)) {
+            throw new InvalidDefinition("$where/siteText must be one of: " . implode(', ', self::TEXTS));
+        }
+
+        if ($setting !== null) {
+            $this->setting($setting, "$where: the setting for the text", [TextType::class]);
         }
     }
 
@@ -673,6 +758,10 @@ final class TemplateChecker
     {
         $where = "$where/$name";
 
+        if ($this->isOwn && $tags === ['input'] && in_array($value, self::OWN_ATTRIBUTES[$name] ?? [], true)) {
+            return;
+        }
+
         if (isset(self::BOOLEAN_ATTRIBUTES[$name])) {
             if (array_diff($tags, self::BOOLEAN_ATTRIBUTES[$name]) !== []) {
                 throw new InvalidDefinition("$where is not possible on this tag");
@@ -701,6 +790,13 @@ final class TemplateChecker
             }
 
             $this->id($name, $value['id'], $where);
+
+            return;
+        }
+
+        if ($this->isOwn && !$takesId && is_array($value) && array_key_exists('siteText', $value)) {
+            Shape::object($value, $where, ['siteText'], ['setting']);
+            $this->siteText($value['siteText'], $value['setting'] ?? null, $where);
 
             return;
         }

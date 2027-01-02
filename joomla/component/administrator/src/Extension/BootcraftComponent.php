@@ -32,13 +32,16 @@ use Sitefactory\Bootcraft\Renderer\MediaResolver;
 use Sitefactory\Bootcraft\Renderer\Navigation;
 use Sitefactory\Bootcraft\Renderer\NoFields;
 use Sitefactory\Bootcraft\Renderer\NoNavigation;
+use Sitefactory\Bootcraft\Renderer\NoVisitorTools;
 use Sitefactory\Bootcraft\Renderer\PageRenderer;
 use Sitefactory\Bootcraft\Renderer\PlainLinks;
 use Sitefactory\Bootcraft\Renderer\PlainMedia;
 use Sitefactory\Bootcraft\Renderer\ReadableCopy;
+use Sitefactory\Bootcraft\Renderer\VisitorTools;
 use Sitefactory\Bootcraft\Site\Service\SiteLinks;
 use Sitefactory\Bootcraft\Site\Service\SiteMedia;
 use Sitefactory\Bootcraft\Site\Service\SiteNavigation;
+use Sitefactory\Bootcraft\Site\Service\SiteVisitorTools;
 use Throwable;
 
 defined('_JEXEC') or die;
@@ -100,7 +103,7 @@ class BootcraftComponent extends MVCComponent implements
      */
     public function describe(Page $page, FieldValues $fields = new NoFields()): array
     {
-        $html = $this->getRenderer(new SiteLinks(), fields: $fields, navigation: $this->navigation())->render($page);
+        $html = $this->siteRenderer($fields)->render($page);
 
         return [
             'page'        => json_decode($page->toJson()),
@@ -131,7 +134,7 @@ class BootcraftComponent extends MVCComponent implements
         $assets = $document->getWebAssetManager();
         $this->getAddOns()->useFiles($assets, $page->types());
 
-        $html = $this->getRenderer(new SiteLinks(), fields: $fields, navigation: $this->navigation())->render($page);
+        $html = $this->siteRenderer($fields)->render($page);
         $css  = $this->getCss($page, $html);
 
         if ($css !== '') {
@@ -142,9 +145,19 @@ class BootcraftComponent extends MVCComponent implements
         return $html;
     }
 
-    private function navigation(): Navigation
+    /**
+     * With everything that the website itself has: its links, menus, search, login and languages.
+     */
+    private function siteRenderer(FieldValues $fields): PageRenderer
     {
-        return new SiteNavigation(Factory::getApplication());
+        $app = Factory::getApplication();
+
+        return $this->getRenderer(
+            new SiteLinks(),
+            fields: $fields,
+            navigation: new SiteNavigation($app),
+            tools: new SiteVisitorTools($app)
+        );
     }
 
     public function getPageReader(): PageReader
@@ -162,7 +175,8 @@ class BootcraftComponent extends MVCComponent implements
         ?callable $onError = null,
         MediaResolver $media = new SiteMedia(),
         FieldValues $fields = new NoFields(),
-        Navigation $navigation = new NoNavigation()
+        Navigation $navigation = new NoNavigation(),
+        VisitorTools $tools = new NoVisitorTools()
     ): PageRenderer {
         return new PageRenderer(
             $this->getElements(),
@@ -175,7 +189,8 @@ class BootcraftComponent extends MVCComponent implements
             },
             $media,
             $fields,
-            $navigation
+            $navigation,
+            $tools
         );
     }
 }

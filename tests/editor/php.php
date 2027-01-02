@@ -8,6 +8,7 @@
  *        php tests/editor/php.php css < pages.json      For each page, the CSS of its styles.
  *        php tests/editor/php.php clean < texts.json    Each formatted text after cleaning.
  *        php tests/editor/php.php menu                  The entries of a menu, as the editor gets them.
+ *        php tests/editor/php.php tools                 Search, login and languages, as the editor gets them.
  *        php tests/editor/php.php save < pages.json     Each page as it is stored.
  *
  * @package    Bootcraft
@@ -28,6 +29,7 @@ use Sitefactory\Bootcraft\Renderer\FieldValues;
 use Sitefactory\Bootcraft\Renderer\MenuEntry;
 use Sitefactory\Bootcraft\Renderer\Navigation;
 use Sitefactory\Bootcraft\Renderer\PageRenderer;
+use Sitefactory\Bootcraft\Tests\Renderer\SampleTools;
 
 require __DIR__ . '/../../vendor/autoload.php';
 
@@ -74,11 +76,12 @@ $navigation = new class () implements Navigation {
     }
 };
 
+$tools  = new SampleTools();
 $task   = $argv[1] ?? '';
 $reader = new PageReader($registry);
-$pages  = new PageRenderer($registry, fields: $fields, navigation: $navigation);
+$pages  = new PageRenderer($registry, fields: $fields, navigation: $navigation, tools: $tools);
 $read   = static fn (string $json): Page => $reader->read($json, mayUseHtml: true);
-$stdin  = in_array($task, ['schema', 'menu'], true) ? '[]' : (string) stream_get_contents(STDIN);
+$stdin  = in_array($task, ['schema', 'menu', 'tools'], true) ? '[]' : (string) stream_get_contents(STDIN);
 $input  = json_decode($stdin, true, 512, JSON_THROW_ON_ERROR);
 
 $output = match ($task) {
@@ -87,6 +90,7 @@ $output = match ($task) {
     'css'    => array_map(static fn (string $json): string => $pages->css($read($json)), $input),
     'clean'  => array_map(static fn (string $html): string => RichText::clean($html), $input),
     'menu'   => array_map(static fn (MenuEntry $one): array => $one->toArray(), $navigation->menu('mainmenu')),
+    'tools'  => $tools->toArray(),
     'save'   => array_map(static fn (string $json): string => $read($json)->toJson(), $input),
 };
 

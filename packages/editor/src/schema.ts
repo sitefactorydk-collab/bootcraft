@@ -4,7 +4,8 @@
  * @license    GPL-2.0-or-later
  */
 
-import type { FieldValue, Navigation } from './host';
+import type { FieldValue, Navigation, VisitorTools } from './host';
+import { NO_TOOLS } from './host';
 
 /**
  * What EditorSchema.php sends: the element definitions and the rules of the page format.
@@ -177,6 +178,7 @@ export type AttributeValue =
   | { target: string; of?: 'parent' }
   | { place: true }
   | { current: Record<'true' | 'false', string> }
+  | { siteText: string; setting?: string }
   | { setting: string; map?: Record<string, string> };
 
 /** See docs/element-definitions.md. PHP has checked every template before it gets here. */
@@ -204,6 +206,21 @@ export interface TemplateNode {
   submenus?: string;
   /** A link to the home page. */
   home?: true;
+  /** A form of the CMS, one of its fields, and the button that sends it. */
+  form?: string;
+  input?: string;
+  submit?: true;
+  /** A link to a page of the CMS that belongs to logging in. */
+  page?: string;
+  /** The tag is left out if the website does not offer this. */
+  needs?: string;
+  /** A word of the CMS. With "text", it is only shown if that setting is empty. */
+  siteText?: string;
+  /** Empty in the editor, which shows what guests see. */
+  userName?: true;
+  /** The languages of the website, and the setting that says whether their names are short. */
+  languageList?: 'list' | 'button';
+  short?: string;
   classes?: ClassEntry[];
   attributes?: Record<string, AttributeValue>;
   variables?: Record<string, { setting: string; unit?: string }>;
@@ -238,6 +255,7 @@ export class Elements {
    * @param mayUseHtml  Whether the user may add and change raw HTML. The server checks it on every save.
    * @param fields      The custom fields that can be shown, or undefined if there cannot be any here.
    * @param navigation  The menus that can be shown.
+   * @param tools       Search, login and languages of the website.
    */
   constructor(
     readonly schema: Schema,
@@ -245,6 +263,7 @@ export class Elements {
     private readonly mayUseHtml = false,
     readonly fields?: FieldValue[],
     readonly navigation: Navigation = { home: '', menus: [] },
+    readonly tools: VisitorTools = NO_TOOLS,
   ) {
     const all = new Map(schema.elements.map((definition) => [definition.type, definition]));
     const layout = [...schema.root];

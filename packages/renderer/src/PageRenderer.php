@@ -37,9 +37,10 @@ final class PageRenderer
         ?callable $onError = null,
         private readonly MediaResolver $media = new PlainMedia(),
         private readonly FieldValues $fields = new NoFields(),
-        private readonly Navigation $navigation = new NoNavigation()
+        private readonly Navigation $navigation = new NoNavigation(),
+        private readonly VisitorTools $tools = new NoVisitorTools()
     ) {
-        $this->templates = new TemplateRenderer($links, $media, $fields, $navigation);
+        $this->templates = new TemplateRenderer($links, $media, $fields, $navigation, $tools);
         $this->onError   = $onError;
     }
 
@@ -55,7 +56,8 @@ final class PageRenderer
             $this->onError,
             $this->media,
             $this->fields,
-            $this->navigation
+            $this->navigation,
+            $this->tools
         );
     }
 

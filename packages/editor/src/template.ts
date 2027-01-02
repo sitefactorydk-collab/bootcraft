@@ -4,7 +4,9 @@
  * @license    GPL-2.0-or-later
  */
 
-import type { FieldValue, MenuEntry, Navigation } from './host';
+import type { FieldValue, MenuEntry, Navigation, VisitorTools } from './host';
+import { NO_TOOLS } from './host';
+import { languageList } from './languages';
 import { menuList } from './menu';
 import type { RawContext } from './raw-html';
 import { rawFrame } from './raw-html';
@@ -85,6 +87,7 @@ export class TemplateRenderer {
     private readonly raw: RawContext = { head: '', nothing: '', title: '' },
     private readonly fields: FieldValue[] = [],
     private readonly navigation: Navigation = { home: '', menus: [] },
+    private readonly tools: VisitorTools = NO_TOOLS,
   ) {
     this.richText = new RichText(schema);
   }
@@ -111,9 +114,9 @@ export class TemplateRenderer {
   }
 
   private run(document: Document, id: string, styles: StyleClasses): Run {
-    const { schema, richText, resolveMedia, raw, fields, navigation } = this;
+    const { schema, richText, resolveMedia, raw, fields, navigation, tools } = this;
 
-    return new Run(document, schema, richText, id, styles, resolveMedia, raw, fields, navigation);
+    return new Run(document, schema, richText, id, styles, resolveMedia, raw, fields, navigation, tools);
   }
 
   /** What the element around this one shows of it in another place, or null if there is nothing. */
@@ -153,11 +156,26 @@ class Run {
     private readonly raw: RawContext,
     private readonly fields: FieldValue[],
     private readonly navigation: Navigation,
+    private readonly tools: VisitorTools,
   ) {}
 
   node(node: TemplateNode, scope: Scope, parent?: Element): Node[] {
     if (node.if !== undefined && !this.applies(node.if, scope)) {
       return [];
+    }
+
+    if (node.needs !== undefined && !this.isThere(node.needs)) {
+      return [];
+    }
+
+    // With a text of its own, it is like any other one, and people can write there.
+    if (node.siteText !== undefined && (node.text === undefined || !this.hasText(node.text, scope))) {
+      return [this.document.createTextNode(this.tools.texts[node.siteText] ?? '')];
+    }
+
+    // The editor shows what guests see.
+    if (node.userName === true) {
+      return [this.document.createTextNode('')];
     }
 
     if (node.text !== undefined && scope.settings.get(node.text)?.type === 'embed') {
@@ -200,6 +218,15 @@ class Run {
       ];
     }
 
+    if (node.languageList !== undefined) {
+      const { languages, texts } = this.tools;
+      const id = idOf(this.id, 'languages') + scope.loop;
+      const isShort = scope.props[node.short as string] === true;
+      const isButton = node.languageList === 'button';
+
+      return [languageList(this.document, languages, id, isShort, isButton, texts.languages ?? '')];
+    }
+
     if (node.slot !== undefined) {
       const anchor = this.document.createComment('');
       this[node.slot === 'labels' ? 'labels' : 'slot'] = { parent: parent as Element, anchor };
@@ -230,6 +257,11 @@ class Run {
 
     // Nobody needs a button that opens nothing.
     if (node.menu !== undefined && this.entries(node.menu, scope).length === 0) {
+      return [];
+    }
+
+    // A form that guests cannot use, or a page that the website does not have.
+    if ([node.form, node.page].some((name) => name !== undefined && !this.isThere(name))) {
       return [];
     }
 
@@ -268,10 +300,38 @@ class Run {
       const context = { ...this.raw, title, className: element.classList[0] ?? '' };
       element.append(rawFrame(this.document, this.fieldHtml(node, scope), this.id, context));
     } else if (!this.schema.voidTags.includes(tag)) {
+      element.append(...(node.form === undefined ? [] : this.hidden(node.form)));
       element.append(...(node.content ?? []).flatMap((child) => this.node(child, scope, element)));
     }
 
     return element;
+  }
+
+  /** Whether the website offers something: a form, one of its fields, a page, or other languages. */
+  private isThere(name: string): boolean {
+    const { forms, languages, pages } = this.tools;
+
+    return name === 'languages'
+      ? languages.length > 0
+      : name in forms || this.fieldName(name) !== '' || (pages[name] ?? '') !== '';
+  }
+
+  /** What the CMS calls a field of a form. Empty if it has none. */
+  private fieldName(name: string): string {
+    return Object.values(this.tools.forms).find(({ fields }) => name in fields)?.fields[name] ?? '';
+  }
+
+  private hasText(setting: string, scope: Scope): boolean {
+    return holdsSomething(scope.props[setting], scope.settings.get(setting), this.richText);
+  }
+
+  private hidden(form: string): Element[] {
+    return Object.entries(this.tools.forms[form]?.hidden ?? {}).map(([name, value]) => {
+      const input = this.document.createElement('input');
+      Object.entries({ type: 'hidden', name, value }).forEach(([key, text]) => input.setAttribute(key, text));
+
+      return input;
+    });
   }
 
   private entries(setting: string, scope: Scope): MenuEntry[] {
@@ -293,7 +353,16 @@ class Run {
     const attributes = new Map<string, string | boolean>([['class', [...new Set(classes)].join(' ')]]);
 
     if (node.tag === 'button') {
-      attributes.set('type', 'button');
+      attributes.set('type', node.submit === true ? 'submit' : 'button');
+    }
+
+    if (node.form !== undefined) {
+      const form = this.tools.forms[node.form];
+      attributes.set('action', form?.action ?? '').set('method', form?.isPost === true ? 'post' : 'get');
+    }
+
+    if (node.input !== undefined) {
+      attributes.set('name', this.fieldName(node.input));
     }
 
     for (const [name, value] of Object.entries(node.attributes ?? {})) {
@@ -313,6 +382,10 @@ class Run {
 
     if (node.home === true) {
       attributes.set('href', this.navigation.home);
+    }
+
+    if (node.page !== undefined) {
+      attributes.set('href', this.tools.pages[node.page] ?? '');
     }
 
     if (node.poster !== undefined) {
@@ -354,6 +427,12 @@ class Run {
 
     if ('id' in value) {
       return value.if !== undefined && !this.applies(value.if, scope) ? '' : idOf(this.id, value.id) + scope.loop;
+    }
+
+    if ('siteText' in value) {
+      return value.setting !== undefined && this.hasText(value.setting, scope)
+        ? String(scope.props[value.setting])
+        : (this.tools.texts[value.siteText] ?? '');
     }
 
     if ('target' in value) {

@@ -81,6 +81,7 @@ export async function createEditor(
     options.mayUseHtml,
     options.host.fields,
     options.host.navigation,
+    options.host.tools,
   );
   const shell = new Shell(
     container,

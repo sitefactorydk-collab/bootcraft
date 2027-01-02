@@ -160,7 +160,8 @@ $insert = static function (string $title, string $language): void {
         . " VALUES (?, 'header', 'topbar', ?, 1, ?, 'all', '[]', NOW(), NOW())", [$title, page(
             element('h1', 'heading', ['text' => "Header $title"]),
             element('l1', 'logo'),
-            element('m1', 'menu', ['menu' => 'home'])
+            element('m1', 'menu', ['menu' => 'home']),
+            element('g1', 'languages')
         ), $language]);
 };
 $insert('everywhere', '*');
@@ -174,7 +175,17 @@ check('its logo leads to the English home page', preg_match(
     '~bootcraft-logo-link" href="[^"]*/en/?"~',
     $html
 ) === 1, $html);
-check('and the menu is English', substr_count($html, '<li class="bootcraft-menu-entry') === 1, $html);
+preg_match('~<nav [^>]*aria-label="Main menu".*?</nav>~s', $html, $menu);
+check('and the menu is English', substr_count($menu[0] ?? '', '<li class="bootcraft-menu-entry') === 1, $html);
+check('the language switcher leads to the translation', preg_match(
+    '~href="([^"]*)" lang="da-DK" hreflang="da-DK">Dansk</a>~',
+    $html,
+    $link
+) === 1 && ltrim($link[1], '/') === $to, $html);
+check('the current language is on its button', preg_match(
+    '~aria-controls="bootcraft-p\d+-g1-languages"><span lang="en-GB">English~',
+    $html
+) === 1 && substr_count($html, 'aria-current="true"') === 1, $html);
 $html = $header($view($danish, 'da'));
 check('Danish pages have their own', has($html, 'Header in Danish') && !has($html, 'everywhere'), $html);
 check('with a Danish home page and menu', preg_match('~bootcraft-logo-link" href="[^"]*/da/?"~', $html) === 1
@@ -186,6 +197,8 @@ foreach (['everywhere' => '/en', 'in Danish' => '/da'] as $title => $folder) {
         "administrator/index.php?option=com_bootcraft&task=part.edit&layout=builder&tmpl=component&id=$id"
     );
     $home = editorOptions($html)['navigation']['home'] ?? '';
+    $own  = array_column(editorOptions($html)['tools']['languages'] ?? [], 'isCurrent', 'tag');
+    check("and the languages of \"$title\"", $own === ['en-GB' => $folder === '/en', 'da-DK' => $folder === '/da']);
     check("the editor shows the menus of \"$title\"", str_ends_with(rtrim($home, '/'), $folder), $home);
 }
 

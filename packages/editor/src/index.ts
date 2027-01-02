@@ -24,6 +24,7 @@ export type {
   TextKey,
   Translate,
   Versions,
+  VisitorTools,
 } from './host';
 export type { Page, PageNode } from './page';
 export type { Design, Schema } from './schema';
