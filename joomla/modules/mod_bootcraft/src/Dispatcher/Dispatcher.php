@@ -38,7 +38,35 @@ class Dispatcher extends AbstractModuleDispatcher
     {
         $html = $this->render();
 
-        return $html === '' ? false : ['html' => $html, 'tag' => $this->tag()] + parent::getLayoutData();
+        return $html === '' ? false : [
+            'html'   => $html,
+            'tag'    => $this->tag(),
+            'sticky' => $this->sticky(),
+        ] + parent::getLayoutData();
+    }
+
+    /**
+     * When a header stays at the top, or an empty text if it does not. This also loads what it needs.
+     */
+    private function sticky(): string
+    {
+        $sticky = Parts::inModule($this->module)?->sticky ?? Parts::NOT_STICKY;
+
+        if ($sticky === Parts::NOT_STICKY) {
+            return '';
+        }
+
+        $assets = $this->app->getDocument()->getWebAssetManager();
+        $folder = JPATH_ROOT . '/media/com_bootcraft';
+        $name   = 'bootcraft.sticky';
+        $assets->registerAndUseStyle($name, 'com_bootcraft/sticky.css', [
+            'version' => (string) filemtime("$folder/css/sticky.css"),
+        ]);
+        $assets->registerAndUseScript($name, 'com_bootcraft/sticky.js', [
+            'version' => (string) filemtime("$folder/js/sticky.js"),
+        ], ['defer' => true]);
+
+        return $sticky;
     }
 
     /**

@@ -53,12 +53,18 @@ class PartTable extends Table implements CurrentUserInterface
         $this->assignment = (string) $this->assignment ?: PartRules::EVERYWHERE;
         $this->menu_items = (string) $this->menu_items ?: '[]';
         $this->position   = trim((string) $this->position);
+        // Only a header can stay at the top.
+        $this->sticky     = ($this->kind === Parts::HEADER ? (string) $this->sticky : '') ?: Parts::NOT_STICKY;
 
         if ($this->title === '') {
             throw new RuntimeException(Text::_('COM_BOOTCRAFT_ERROR_TITLE_MISSING'));
         }
 
-        if (!in_array($this->kind, Parts::KINDS, true) || !in_array($this->assignment, PartRules::ALL, true)) {
+        if (
+            !in_array($this->kind, Parts::KINDS, true)
+            || !in_array($this->assignment, PartRules::ALL, true)
+            || !in_array($this->sticky, Parts::STICKY, true)
+        ) {
             throw new RuntimeException(Text::_('JGLOBAL_VALIDATION_FORM_FAILED'));
         }
 

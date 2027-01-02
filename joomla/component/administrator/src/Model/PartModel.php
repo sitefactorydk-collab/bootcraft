@@ -91,6 +91,22 @@ class PartModel extends AdminModel implements EditableContent
     }
 
     /**
+     * Only a header can stay at the top.
+     *
+     * @param   Form    $form   The form.
+     * @param   mixed   $data   Its values.
+     * @param   string  $group  The group of plugins that may change it.
+     */
+    protected function preprocessForm(Form $form, $data, $group = 'content'): void
+    {
+        if ((((array) $data)['kind'] ?? '') === Parts::FOOTER) {
+            $form->removeField('sticky');
+        }
+
+        parent::preprocessForm($form, $data, $group);
+    }
+
+    /**
      * @param   int|null  $pk  The header or footer.
      */
     public function getItem($pk = null)

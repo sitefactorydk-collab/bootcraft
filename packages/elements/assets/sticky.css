@@ -1,0 +1,35 @@
+/* sticky.ts keeps the header at the top, and sets these classes and variables. Without it, nothing is different. */
+.bootcraft-stuck > .bootcraft-sticky-content {
+  position: fixed;
+  /* As high as Bootstrap's own, so its windows still cover it. */
+  z-index: 1030;
+  top: 0;
+  left: var(--bootcraft-sticky-left);
+  box-sizing: border-box;
+  width: var(--bootcraft-sticky-width);
+  background: var(--bootcraft-sticky-image, none) var(--bootcraft-sticky-color, #fff);
+  box-shadow: 0 0.125rem 0.5rem rgb(0 0 0 / 15%);
+}
+
+/* A page cannot be scrolled to see the end of something that always stays at the top. */
+.bootcraft-stuck .bootcraft-menu-button[aria-expanded='true'] + .bootcraft-menu-panel,
+.bootcraft-stuck .bootcraft-menu-wide .bootcraft-menu-toggle[aria-expanded='true'] + .bootcraft-menu-list {
+  max-height: calc(100vh - var(--bootcraft-sticky-height) - 0.75rem);
+  max-height: calc(100dvh - var(--bootcraft-sticky-height) - 0.75rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* In the list of a menu that opens above the page, other lists are part of it. */
+.bootcraft-stuck .bootcraft-menu-list .bootcraft-menu-list .bootcraft-menu-toggle[aria-expanded='true'] + .bootcraft-menu-list {
+  max-height: none;
+  overflow: visible;
+}
+
+@media print {
+  .bootcraft-stuck > .bootcraft-sticky-content {
+    position: static;
+    width: auto;
+    box-shadow: none;
+  }
+}

@@ -43,6 +43,18 @@
             filter="intarray"
             showon="assignment!:all"
         />
+        <field
+            name="sticky"
+            type="list"
+            label="COM_BOOTCRAFT_PARTS_STICKY"
+            description="COM_BOOTCRAFT_PARTS_STICKY_DESC"
+            default="never"
+            validate="options"
+        >
+            <option value="never">JNO</option>
+            <option value="always">JYES</option>
+            <option value="large">COM_BOOTCRAFT_PARTS_STICKY_LARGE</option>
+        </field>
     </fieldset>
     <fieldset name="publishing">
         <field

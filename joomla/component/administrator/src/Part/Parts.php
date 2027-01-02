@@ -32,6 +32,11 @@ final class Parts
     /** For templates that are made for it. Other positions can be used, too. */
     public const POSITIONS = [self::HEADER => 'bootcraft-header', self::FOOTER => 'bootcraft-footer'];
 
+    public const NOT_STICKY = 'never';
+
+    /** Whether a header stays at the top: never, always, or only on large screens. */
+    public const STICKY = [self::NOT_STICKY, 'always', 'large'];
+
     /** Where the module finds the part. */
     private const PROPERTY = 'bootcraftPart';
 
@@ -66,7 +71,9 @@ final class Parts
         $shown  = [];
 
         foreach ($chosen as $part) {
-            $part->content = $this->content((int) $part->id);
+            $row           = $this->row((int) $part->id);
+            $part->content = (string) $row?->content;
+            $part->sticky  = $part->kind === self::HEADER ? $row->sticky ?? self::NOT_STICKY : self::NOT_STICKY;
 
             if ($part->position !== '' && (json_decode($part->content)->root ?? []) !== []) {
                 $shown[] = $part;
@@ -107,14 +114,17 @@ final class Parts
         return $module->{self::PROPERTY} ?? null;
     }
 
-    private function content(int $id): string
+    /**
+     * Without naming the columns: if an update could not add a new one, the header must not disappear.
+     */
+    private function row(int $id): ?object
     {
         $query = $this->db->createQuery()
-            ->select($this->db->quoteName('content'))
+            ->select('*')
             ->from($this->db->quoteName(self::TABLE))
             ->where($this->db->quoteName('id') . ' = :id')
             ->bind(':id', $id, ParameterType::INTEGER);
 
-        return (string) $this->db->setQuery($query)->loadResult();
+        return $this->db->setQuery($query)->loadObject();
     }
 }

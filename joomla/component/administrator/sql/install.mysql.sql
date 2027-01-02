@@ -115,6 +115,7 @@ CREATE TABLE IF NOT EXISTS `#__bootcraft_parts` (
   `language` char(7) NOT NULL DEFAULT '*',
   `assignment` varchar(10) CHARACTER SET ascii COLLATE ascii_bin NOT NULL DEFAULT 'all',
   `menu_items` text NOT NULL,
+  `sticky` varchar(10) CHARACTER SET ascii COLLATE ascii_bin NOT NULL DEFAULT 'never',
   `created` datetime NOT NULL,
   `created_by` int unsigned NOT NULL DEFAULT 0,
   `modified` datetime NOT NULL,
