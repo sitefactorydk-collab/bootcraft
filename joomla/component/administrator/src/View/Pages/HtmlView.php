@@ -157,7 +157,7 @@ class HtmlView extends BaseHtmlView
         if (PartModel::admits($this->getCurrentUser())) {
             $toolbar->linkButton('parts', 'COM_BOOTCRAFT_PARTS')
                 ->url(Route::_('index.php?option=com_bootcraft&view=parts'))
-                ->icon('icon-window-maximize');
+                ->icon('icon-th-large');
         }
 
         if (ElementRepository::admits($this->getCurrentUser())) {

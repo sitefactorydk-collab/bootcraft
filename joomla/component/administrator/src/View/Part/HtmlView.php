@@ -116,7 +116,7 @@ class HtmlView extends BaseHtmlView
         $checkedOut = $this->item->checked_out && $this->item->checked_out != $this->getCurrentUser()->id;
         $toolbar    = $this->getDocument()->getToolbar();
 
-        ToolbarHelper::title($this->title(), 'window-maximize');
+        ToolbarHelper::title($this->title(), 'th-large');
 
         if (!$checkedOut) {
             $toolbar->standardButton('build', 'COM_BOOTCRAFT_PARTS_BUILD', 'part.build')

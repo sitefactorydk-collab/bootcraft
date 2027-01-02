@@ -61,7 +61,7 @@ Shared code knows only `Navigation`: a name goes in, and a tree of `MenuEntry` c
 - Escape closes the innermost one and brings the focus back. Leaving a submenu with the Tab key closes it, so it never covers what has the focus.
 - Without JavaScript, all entries are visible.
 - **Our own class names** instead of Bootstrap's `navbar`: templates such as Cassiopeia change `navbar` in their header, and Bootstrap's menus have only one level.
-- Nobody has tried it with a screen reader yet. The tests use axe-core for WCAG 2.2 AA and the keyboard.
+- Nobody has tried it with a screen reader yet. [The steps](../user-tests/4.0a-menu-with-screen-reader.md) are ready. The tests use axe-core for WCAG 2.2 AA and the keyboard.
 
 ## Security review
 

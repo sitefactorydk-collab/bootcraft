@@ -102,7 +102,7 @@ class HtmlView extends BaseHtmlView
 
     private function addToolbar(): void
     {
-        ToolbarHelper::title(Text::_('COM_BOOTCRAFT_PARTS_TITLE'), 'window-maximize');
+        ToolbarHelper::title(Text::_('COM_BOOTCRAFT_PARTS_TITLE'), 'th-large');
 
         $toolbar = $this->getDocument()->getToolbar();
 

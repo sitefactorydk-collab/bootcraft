@@ -20,7 +20,7 @@ use Joomla\CMS\Router\Route;
     id="adminForm"
 >
     <div class="px-4 py-5 my-5 text-center">
-        <span class="fa-8x mb-4 icon-window-maximize" aria-hidden="true"></span>
+        <span class="fa-8x mb-4 icon-th-large" aria-hidden="true"></span>
         <h1 class="display-5 fw-bold"><?php echo Text::_('COM_BOOTCRAFT_PARTS_EMPTYSTATE_TITLE'); ?></h1>
         <div class="col-lg-6 mx-auto">
             <p class="lead mb-4"><?php echo Text::_('COM_BOOTCRAFT_PARTS_EMPTYSTATE_CONTENT'); ?></p>
