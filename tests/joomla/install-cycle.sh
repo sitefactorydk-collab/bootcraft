@@ -190,6 +190,8 @@ for _ in $(seq 20); do curl -s -o /dev/null "http://127.0.0.1:$PORT/" && break; 
 
 echo 'Install'
 joomla extension:install --path="$OLD_ZIP" >"$WORK/out" || { cat "$WORK/out" >&2; fail 'installs'; }
+# The web server runs already, and PHP keeps Joomla's old list of namespaces for up to two seconds.
+sleep 3
 expect 'package is registered' "$OLD_VERSION" "$(installed_version pkg_bootcraft)"
 expect 'component is registered' "$OLD_VERSION" "$(installed_version com_bootcraft)"
 expect 'database version is recorded' "$(database_version "$OLD")" "$(sql "SELECT version_id FROM t_schemas JOIN t_extensions USING (extension_id) WHERE element = 'com_bootcraft'")"
