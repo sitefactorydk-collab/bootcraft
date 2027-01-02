@@ -6,6 +6,7 @@
   --menu-button: none;
   --menu-panel: flex;
   --menu-place: static;
+  --menu-level: auto;
   --menu-width: auto;
   --menu-space: 0;
   --menu-line: 0;
@@ -26,6 +27,7 @@
   --menu-button: inline-flex;
   --menu-panel: none;
   --menu-place: absolute;
+  --menu-level: 1000;
   --menu-width: max-content;
   --menu-space: 0.5rem;
   --menu-line: 1px;
@@ -40,6 +42,7 @@
     --menu-button: inline-flex;
     --menu-panel: none;
     --menu-place: absolute;
+    --menu-level: 1000;
     --menu-width: max-content;
     --menu-space: 0.5rem;
     --menu-line: 1px;
@@ -55,6 +58,7 @@
     --menu-button: inline-flex;
     --menu-panel: none;
     --menu-place: absolute;
+    --menu-level: 1000;
     --menu-width: max-content;
     --menu-space: 0.5rem;
     --menu-line: 1px;
@@ -70,6 +74,7 @@
     --menu-button: inline-flex;
     --menu-panel: none;
     --menu-place: absolute;
+    --menu-level: 1000;
     --menu-width: max-content;
     --menu-space: 0.5rem;
     --menu-line: 1px;
@@ -85,6 +90,7 @@
     --menu-button: inline-flex;
     --menu-panel: none;
     --menu-place: absolute;
+    --menu-level: 1000;
     --menu-width: max-content;
     --menu-space: 0.5rem;
     --menu-line: 1px;
@@ -134,7 +140,7 @@
 .bootcraft-menu-panel {
   display: var(--menu-panel);
   position: var(--menu-place);
-  z-index: 1000;
+  z-index: var(--menu-level);
   top: calc(100% + 0.25rem);
   box-sizing: border-box;
   width: var(--menu-width);

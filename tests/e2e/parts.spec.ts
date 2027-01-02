@@ -155,6 +155,9 @@ test('a header with a menu and a footer, without code', async ({ administration,
     const services = menu.getByRole('button', { name: 'Services' });
     await expect(visitor.locator(`footer.footer ${PART}`)).toBeVisible();
 
+    // A menu that is not above the page must not cover one that is, for example that of a header on a short page.
+    await expect(visitor.locator(`footer.footer ${PART} .bootcraft-menu-panel`)).toHaveCSS('z-index', 'auto');
+
     // With the mouse.
     await expect(menu.getByRole('button', { name: 'Menu', exact: true })).toBeHidden();
     await services.click();
