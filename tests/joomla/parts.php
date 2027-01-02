@@ -331,6 +331,25 @@ sql("UPDATE #__bootcraft_parts SET menu_items = '[999999]' WHERE id = ?", [$sele
 check('without a page, there is no address', $around($selected) === '');
 sql('UPDATE #__bootcraft_parts SET menu_items = ? WHERE id = ?', ["[$first]", $selected]);
 
+echo "With URL rewriting, as most websites have it\n";
+$rewrite = static function (bool $isOn) use ($directory): void {
+    shell_exec('php ' . escapeshellarg("$directory/cli/joomla.php") . ' config:set sef_rewrite='
+        . ($isOn ? 'true' : 'false') . ' --no-interaction 2>&1');
+    // PHP keeps the old file for up to two seconds.
+    sleep(3);
+};
+$rewrite(true);
+$html    = openPart($admin, $id);
+$options = editorOptions($html);
+closePart($admin, $id);
+$home = array_column($options['navigation']['menus'], 'entries', 'name')['mainmenu'][0]['url'] ?? null;
+check('the home page has an address in the editor', $options['navigation']['home'] === '/' && $home === '/');
+$to = (string) $options['aroundUrl'];
+check('the editor gets its page', str_starts_with($to, '/?') && has($visitor->get(ltrim($to, '/')), $place), $to);
+$to = $around($selected);
+check('also another one', str_starts_with($to, 'first-place?') && has($visitor->get($to), $place), $to);
+$rewrite(false);
+
 echo "Staying at the top\n";
 check('a header scrolls away by default', part($id, 'sticky') === 'never'
     && !has($visitor->get('index.php'), 'bootcraft-sticky', 'js/sticky'));

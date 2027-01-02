@@ -24,6 +24,7 @@ use Sitefactory\Bootcraft\Elements\InvalidPage;
 use Sitefactory\Bootcraft\Elements\Node;
 use Sitefactory\Bootcraft\Elements\Page;
 use Sitefactory\Bootcraft\Site\Helper\RouteHelper;
+use Sitefactory\Bootcraft\Site\Service\SiteAddress;
 use Sitefactory\Bootcraft\Site\Service\SiteLinks;
 use Throwable;
 
@@ -116,7 +117,7 @@ class HtmlView extends BaseHtmlView
 
         $url = RouteHelper::getPageRoute("{$this->item->id}:{$this->item->alias}", $this->item->language);
 
-        return Route::link('site', $url, false);
+        return SiteAddress::of($url);
     }
 
     private function addWarnings(PageModel $model): void

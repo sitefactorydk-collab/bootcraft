@@ -118,7 +118,7 @@ final class SiteVisitorTools implements VisitorTools
         $isMissing = $name === 'register' && !ComponentHelper::getParams('com_users')->get('allowUserRegistration');
 
         return $this->isGuest() && !$isMissing
-            ? Route::link('site', 'index.php?option=com_users&view=' . self::PAGES[$name], false)
+            ? SiteAddress::of('index.php?option=com_users&view=' . self::PAGES[$name])
             : '';
     }
 

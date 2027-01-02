@@ -73,7 +73,7 @@ final class SiteNavigation implements Navigation
             }
         }
 
-        return $item === null ? Route::link('site', 'index.php', false) : $this->address($item);
+        return $item === null ? SiteAddress::of('index.php') : $this->address($item);
     }
 
     /**
@@ -185,7 +185,7 @@ final class SiteNavigation implements Navigation
             $url .= "&lang=$target->language";
         }
 
-        return Route::link('site', $url, false, (int) $item->getParams()->get('secure', Route::TLS_IGNORE));
+        return SiteAddress::of($url, (int) $item->getParams()->get('secure', Route::TLS_IGNORE));
     }
 
     /**

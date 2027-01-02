@@ -66,3 +66,4 @@ The editor asks the website for a real page with an empty place in the position 
 ## Found and fixed while testing
 
 - **Menu:** if a submenu made an open menu wider, a part of it could be outside of the window.
+- **URL rewriting:** in the administration, Joomla then gives an empty address for the home page. So the editor did not find the page around a header. Only the development site showed this, because the test sites had no rewriting. `SiteAddress` takes care of it now, and `parts.php` tests it.

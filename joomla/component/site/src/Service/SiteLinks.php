@@ -8,7 +8,6 @@
 
 namespace Sitefactory\Bootcraft\Site\Service;
 
-use Joomla\CMS\Router\Route;
 use Sitefactory\Bootcraft\Renderer\LinkResolver;
 
 defined('_JEXEC') or die;
@@ -20,6 +19,6 @@ final class SiteLinks implements LinkResolver
 {
     public function resolve(string $url): string
     {
-        return preg_match('/^index\.php(\?|$)/D', $url) ? Route::link('site', $url, false) : $url;
+        return preg_match('/^index\.php(\?|$)/D', $url) ? SiteAddress::of($url) : $url;
     }
 }

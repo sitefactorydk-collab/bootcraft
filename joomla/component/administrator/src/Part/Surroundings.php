@@ -13,8 +13,8 @@ use Joomla\CMS\Application\CMSApplicationInterface;
 use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Language\Multilanguage;
 use Joomla\CMS\Menu\AbstractMenu;
-use Joomla\CMS\Router\Route;
 use Joomla\CMS\Uri\Uri;
+use Sitefactory\Bootcraft\Site\Service\SiteAddress;
 
 defined('_JEXEC') or die;
 
@@ -50,7 +50,7 @@ final class Surroundings
 
         // Without one, Joomla would redirect to the language of the browser.
         $in      = $language === '*' ? '' : '&lang=' . ($item->language === '*' ? $language : $item->language);
-        $address = new Uri(Route::link('site', "index.php?Itemid=$item->id$in", false));
+        $address = new Uri(SiteAddress::of("index.php?Itemid=$item->id$in"));
         $address->setVar(self::ID, (string) $part->id);
         $address->setVar(self::KEY, $this->key((int) $part->id));
 

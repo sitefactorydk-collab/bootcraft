@@ -20,6 +20,7 @@ use Sitefactory\Bootcraft\Administrator\Model\ArticleModel;
 use Sitefactory\Bootcraft\Elements\InvalidPage;
 use Sitefactory\Bootcraft\Elements\Node;
 use Sitefactory\Bootcraft\Elements\Page;
+use Sitefactory\Bootcraft\Site\Service\SiteAddress;
 
 defined('_JEXEC') or die;
 
@@ -71,11 +72,11 @@ class HtmlView extends BaseHtmlView
                 'editUrl'     => Route::_(ArticleController::getEditorUrl($id), false),
                 'settingsUrl' => Route::_("index.php?option=com_content&task=article.edit&id=$id", false),
                 'fields'      => (new ArticleFields($this->article))->describe(),
-                'viewUrl'     => (int) $this->article->state === 1 ? Route::link('site', RouteHelper::getArticleRoute(
+                'viewUrl'     => (int) $this->article->state === 1 ? SiteAddress::of(RouteHelper::getArticleRoute(
                     "$id:{$this->article->alias}",
                     (int) $this->article->catid,
                     $this->article->language
-                ), false) : null,
+                )) : null,
             ]);
         }
 
