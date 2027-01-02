@@ -66,4 +66,5 @@ The editor asks the website for a real page with an empty place in the position 
 ## Found and fixed while testing
 
 - **Menu:** if a submenu made an open menu wider, a part of it could be outside of the window.
+- **Passwords in the preview:** Chrome filled the saved login of the person who edits the page into the login form of the page around the header. It went nowhere, but a preview must not have it. In every preview, a field for a password is an ordinary one now.
 - **URL rewriting:** in the administration, Joomla then gives an empty address for the home page. So the editor did not find the page around a header. Only the development site showed this, because the test sites had no rewriting. `SiteAddress` takes care of it now, and `parts.php` tests it.

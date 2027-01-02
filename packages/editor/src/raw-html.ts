@@ -4,6 +4,8 @@
  * @license    GPL-2.0-or-later
  */
 
+import { withoutPasswords } from './passwords';
+
 /** Marks the frame that shows raw HTML in the preview, and holds the HTML. */
 export const RAW = 'data-bootcraft-html';
 
@@ -66,6 +68,8 @@ export function cleaned(code: string): string {
       frame.srcdoc = cleaned(frame.srcdoc);
     }
   });
+
+  withoutPasswords(template.content);
 
   return template.innerHTML;
 }

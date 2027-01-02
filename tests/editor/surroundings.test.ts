@@ -76,6 +76,13 @@ describe('a real page around a header', () => {
     expect(attribute('film', 'autoplay')).toBeNull();
   });
 
+  it('has no field that the browser would fill with a password', async () => {
+    const { page } = await open(`${AROUND}<form><input name="u"><input id="secret" type="password"></form>`);
+
+    expect(page.querySelector('input[type="password"]')).toBeNull();
+    expect(page.getElementById('secret')?.getAttribute('autocomplete')).toBe('off');
+  });
+
   it('has no banners that would cover the header', async () => {
     const { page, root } = await open(`${AROUND}<div id="cookies" style="position: fixed">Cookies</div>`);
     root.style.position = 'fixed';

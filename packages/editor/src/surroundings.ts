@@ -4,6 +4,8 @@
  * @license    GPL-2.0-or-later
  */
 
+import { withoutPasswords } from './passwords';
+
 /** Marks where a part of a page, such as a header, belongs on the real page around it. */
 const PLACE = 'data-bootcraft-place';
 
@@ -77,6 +79,8 @@ function cleaned(html: string): DocumentFragment {
       element.remove();
     }
   }
+
+  withoutPasswords(template.content);
 
   return template.content;
 }

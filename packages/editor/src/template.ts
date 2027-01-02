@@ -8,6 +8,7 @@ import type { FieldValue, MenuEntry, Navigation, VisitorTools } from './host';
 import { NO_TOOLS } from './host';
 import { languageList } from './languages';
 import { menuList } from './menu';
+import { withoutPasswords } from './passwords';
 import type { RawContext } from './raw-html';
 import { rawFrame } from './raw-html';
 import { parse, RichText } from './rich-text';
@@ -107,6 +108,10 @@ export class TemplateRenderer {
     const classes = new StyleClasses(this.schema, definition, id, styles);
     const run = this.run(document, id, classes);
     const [element] = run.node(definition.template, scopeOf(definition, props, place));
+
+    if (element !== undefined) {
+      withoutPasswords(element as Element);
+    }
 
     return element === undefined
       ? null

@@ -9,6 +9,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import type { Component, Editor } from 'grapesjs';
 import { startCanvas } from '../../packages/editor/src/canvas';
 import { LABEL, OPEN, PLACEHOLDER, SLOT } from '../../packages/editor/src/canvas-element';
+import { PASSWORD } from '../../packages/editor/src/passwords';
 import { RAW } from '../../packages/editor/src/raw-html';
 import type { FieldValue, MenuEntry, Navigation, Translate, VisitorTools } from '../../packages/editor/src/index';
 import { TEXTS } from '../../packages/editor/src/index';
@@ -119,6 +120,12 @@ export function previewHtml(editor: Editor): string {
     const inside = document.createElement('template');
     inside.innerHTML = frame.getAttribute(RAW) ?? '';
     frame.replaceWith(inside.content);
+  }
+
+  for (const field of copy.querySelectorAll(`[${PASSWORD}]`)) {
+    field.setAttribute('type', 'password');
+    field.setAttribute('autocomplete', 'current-password');
+    field.removeAttribute(PASSWORD);
   }
 
   for (const name of [SLOT, LABEL, OPEN]) {
