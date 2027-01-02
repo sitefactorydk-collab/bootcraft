@@ -32,7 +32,14 @@ function open(opener: HTMLElement): void {
   }
 
   opener.setAttribute('aria-expanded', 'true');
-  keepInside(shownBy(opener));
+  keepAllInside(opener.closest(MENU) as Element);
+}
+
+/** Also what was open before: a menu gets wider with the entries below another one. */
+function keepAllInside(menu: Element): void {
+  openIn(menu)
+    .filter(covers)
+    .forEach((opener) => keepInside(shownBy(opener)));
 }
 
 /** Moves what has opened sideways if a part of it would be outside of the window. */
@@ -63,6 +70,8 @@ function update(menu: HTMLElement): void {
     close(openIn(menu));
     menu.classList.toggle(WIDE, isWide);
   }
+
+  keepAllInside(menu);
 }
 
 const updateAll = () => document.querySelectorAll<HTMLElement>(MENU).forEach(update);

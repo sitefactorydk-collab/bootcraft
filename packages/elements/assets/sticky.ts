@@ -61,6 +61,17 @@ function backgroundOf(element: HTMLElement): { image: string; color: string } {
   return { image: layers.join(', ') || 'none', color };
 }
 
+/** Something that does not move with the page, such as a link to skip the menu. */
+function isFloating(element: Element): boolean {
+  for (let current: Element | null = element; current !== null; current = current.parentElement) {
+    if (getComputedStyle(current).position === 'fixed') {
+      return true;
+    }
+  }
+
+  return false;
+}
+
 function keepAtTop(place: HTMLElement, content: HTMLElement): void {
   const mode = place.dataset.bootcraftSticky;
   /** Something in the template can make this impossible. Then the header scrolls away. */
@@ -113,7 +124,10 @@ function keepAtTop(place: HTMLElement, content: HTMLElement): void {
     root.style.scrollPaddingTop = isWanted && isPossible && height + GAP > ownPadding ? `${height + GAP}px` : '';
   };
 
-  /** Moves the page if the header covers what has just got the focus. */
+  /**
+   * Moves the page if the header covers what has just got the focus, or if it is further up. Chrome sometimes leaves it
+   * there if the page is still moving smoothly to the last one.
+   */
   const uncover = (element: Element) => {
     if (!isStuck() || content.contains(element) || document.activeElement !== element) {
       return;
@@ -124,7 +138,7 @@ function keepAtTop(place: HTMLElement, content: HTMLElement): void {
     const fits = height + GAP <= innerHeight - edge;
 
     // Of something higher than the window, a part is enough.
-    if (bottom > 0 && top < edge && (fits || bottom <= edge)) {
+    if (top < edge && (fits || bottom <= edge) && !isFloating(element)) {
       scrollBy({ top: top - edge - GAP, behavior: 'instant' });
     }
   };

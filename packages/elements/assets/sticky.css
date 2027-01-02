@@ -1,4 +1,10 @@
-/* sticky.ts keeps the header at the top, and sets these classes and variables. Without it, nothing is different. */
+/* sticky.ts keeps the header at the top, and sets these classes and variables. */
+
+/* Margins inside must not reach out of it. When it leaves its place, they no longer could, and the page would jump. */
+.bootcraft-sticky-content {
+  display: flow-root;
+}
+
 .bootcraft-stuck > .bootcraft-sticky-content {
   position: fixed;
   /* As high as Bootstrap's own, so its windows still cover it. */

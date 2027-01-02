@@ -421,26 +421,11 @@ check('a page can have a menu, too, and no id is there twice', count($ids[1]) >=
 echo "A simple template\n";
 $folder = "$directory/templates/partstest";
 mkdir($folder);
-file_put_contents("$folder/index.php", <<<'PHP'
-    <?php defined('_JEXEC') or die; ?>
-    <!DOCTYPE html>
-    <html lang="<?php echo $this->language; ?>">
-    <head>
-        <jdoc:include type="metas" />
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <jdoc:include type="styles" />
-        <jdoc:include type="scripts" />
-    </head>
-    <body>
-        <jdoc:include type="modules" name="bootcraft-header" style="none" />
-        <main><jdoc:include type="component" /></main>
-        <jdoc:include type="modules" name="bootcraft-footer" style="none" />
-    </body>
-    </html>
-    PHP);
-file_put_contents("$folder/templateDetails.xml", '<?xml version="1.0"?><extension type="template" client="site">'
-    . '<name>partstest</name><version>1</version><files><filename>index.php</filename></files>'
-    . '<positions><position>bootcraft-header</position><position>bootcraft-footer</position></positions></extension>');
+
+foreach (glob(FIXTURES . '/template/*') ?: [] as $file) {
+    copy($file, "$folder/" . basename($file));
+}
+
 sql("INSERT INTO #__extensions (name, type, element, folder, client_id, enabled, access, protected, locked,"
     . " manifest_cache, params, custom_data)"
     . " VALUES ('partstest', 'template', 'partstest', '', 0, 1, 1, 0, 0, '{}', '{}', '')");

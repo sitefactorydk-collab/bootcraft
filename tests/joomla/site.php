@@ -420,3 +420,40 @@ function clearCache(): void
         is_file($file) && unlink($file);
     }
 }
+
+/**
+ * Makes the website multilingual, or back again.
+ */
+function setMultilingual(bool $isOn): void
+{
+    sql(
+        "UPDATE #__extensions SET enabled = ? WHERE type = 'plugin' AND folder = 'system'"
+            . " AND element = 'languagefilter'",
+        [(int) $isOn]
+    );
+    sql("DELETE FROM #__languages WHERE lang_code = 'da-DK'");
+    sql("DELETE FROM #__menu WHERE alias LIKE 'home-bootcraft-%'");
+    sql("DELETE FROM #__modules WHERE title = 'Languages for the test'");
+    sql('DELETE FROM #__modules_menu WHERE moduleid NOT IN (SELECT id FROM #__modules)');
+
+    if ($isOn) {
+        sql("INSERT INTO #__languages (asset_id, lang_code, title, title_native, sef, image, description, metadesc,"
+            . " sitename, published, access, ordering)"
+            . " VALUES (0, 'da-DK', 'Danish', 'Dansk', 'da', 'da_dk', '', '', '', 1, 1, 2)");
+
+        foreach (['en-GB', 'da-DK'] as $language) {
+            $home = sql("SELECT * FROM #__menu WHERE home = 1 AND client_id = 0 AND language = '*'")[0];
+            $home = ['alias' => "home-bootcraft-$language", 'language' => $language, 'menutype' => 'home'] + $home;
+            unset($home['id']);
+            sql('INSERT INTO #__menu (`' . implode('`, `', array_keys($home)) . '`) VALUES ('
+                . implode(', ', array_fill(0, count($home), '?')) . ')', array_values($home));
+        }
+
+        sql("INSERT INTO #__modules"
+            . " (title, module, position, published, access, showtitle, params, client_id, language)"
+            . " VALUES ('Languages for the test', 'mod_languages', 'sidebar-right', 1, 1, 0, '{}', 0, '*')");
+        sql('INSERT INTO #__modules_menu (moduleid, menuid) SELECT MAX(id), 0 FROM #__modules');
+    }
+
+    clearCache();
+}

@@ -50,6 +50,7 @@
 .bootcraft-login-links a {
   display: inline-block;
   padding-block: 0.25rem;
+  text-decoration: underline;
 }
 
 .bootcraft-login-user {
@@ -69,8 +70,11 @@
   text-decoration: none;
 }
 
-/* Stronger than the colours that templates have for links in their header and footer. */
-.bootcraft-login.bootcraft-login.bootcraft-login a.bootcraft-login-link {
+/*
+ * Templates often have a colour of their own for links in their header, also under the mouse. It does not fit the
+ * background of the fields. The repeated name is stronger.
+ */
+.bootcraft-login.bootcraft-login.bootcraft-login a {
   color: inherit;
 }
 

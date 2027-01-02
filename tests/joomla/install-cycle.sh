@@ -358,12 +358,21 @@ if [ $# -gt 0 ]; then
         $zip->close();' "$WORK/translation.zip")
     joomla extension:install --path="$WORK/translation.zip" >"$WORK/out" \
         || { cat "$WORK/out" >&2; fail 'a translation installs'; }
+    # A second template, which brings nothing but our positions.
+    php -r '$zip = new ZipArchive(); $zip->open($argv[1], ZipArchive::CREATE);
+        foreach (glob("$argv[2]/*") as $file) { $zip->addFile($file, basename($file)); }
+        $zip->close();' "$WORK/template.zip" "$REPO/tests/fixtures/template"
+    joomla extension:install --path="$WORK/template.zip" >"$WORK/out" \
+        || { cat "$WORK/out" >&2; fail 'a template installs'; }
     # On the first login, Joomla's welcome tour leaves the page that was opened.
     sql 'UPDATE t_guidedtours SET autostart = 0'
     # This plugin contacts Joomla's servers, and reports an error if the browser moves on before the answer.
     sql "UPDATE t_extensions SET enabled = 0 WHERE type = 'plugin' AND folder = 'system' AND element = 'stats'"
     (cd "$REPO" && BOOTCRAFT_SITE="http://127.0.0.1:$PORT" BOOTCRAFT_PASSWORD="$ADMIN_PASSWORD" \
-        npm run test:e2e -- "${@/#/--project=}") || fail 'browser tests'
+        npm run test:e2e -- --grep-invert @multilingual "${@/#/--project=}") || fail 'browser tests'
+    php "$REPO/tests/joomla/multilingual.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD"
+    (cd "$REPO" && BOOTCRAFT_SITE="http://127.0.0.1:$PORT" BOOTCRAFT_PASSWORD="$ADMIN_PASSWORD" \
+        npm run test:e2e -- --grep @multilingual "${@/#/--project=}") || fail 'browser tests in two languages'
 fi
 
 no_php_messages
