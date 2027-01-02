@@ -3,7 +3,7 @@
 # Installs, updates and uninstalls the package on a new, real Joomla site and checks every step.
 # The update starts from an earlier version that was published. upgrade.php makes content in it and compares it afterwards.
 # In between, pages.php tests the pages themselves, versions.php their versions, two people on one page and saved sections,
-# articles.php Joomla's articles, modules.php modules, fields.php custom fields, design.php styles, media.php images and videos, html.php raw HTML, updates.php updates
+# articles.php Joomla's articles, modules.php modules, parts.php headers and footers, fields.php custom fields, design.php styles, media.php images and videos, html.php raw HTML, updates.php updates
 # through Joomla, transfer.php export and import between two sites, associations.php pages in several languages, ai.php AI access, addons.php add-ons, and elements.php elements that are made on the website.
 #
 # Usage:   tests/joomla/install-cycle.sh <joomla-version> [browser ...]
@@ -267,6 +267,7 @@ php "$REPO/tests/joomla/pages.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASS
 php "$REPO/tests/joomla/versions.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" || fail 'versions and the library'
 php "$REPO/tests/joomla/articles.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" || fail 'articles'
 php "$REPO/tests/joomla/modules.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" || fail 'modules'
+php "$REPO/tests/joomla/parts.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" || fail 'headers and footers'
 php "$REPO/tests/joomla/fields.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" || fail 'custom fields'
 php "$REPO/tests/joomla/design.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" || fail 'styles'
 php "$REPO/tests/joomla/media.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" || fail 'media'

@@ -73,7 +73,7 @@ final class SiteNavigation implements Navigation
             }
         }
 
-        return $item === null ? Route::link('site', 'index.php', false) : self::address($item);
+        return $item === null ? Route::link('site', 'index.php', false) : $this->address($item);
     }
 
     /**
@@ -127,7 +127,7 @@ final class SiteNavigation implements Navigation
 
         return array_map(fn (object $item): MenuEntry => new MenuEntry(
             (string) $item->title,
-            self::address($item),
+            $this->address($item),
             $active !== null && $this->target($item) === (int) $active->id && $this->isPageOf($active),
             $active !== null && $this->target($item) === (int) $active->id,
             (int) $item->browserNav > 0,
@@ -162,7 +162,7 @@ final class SiteNavigation implements Navigation
     /**
      * Empty for headings and separators, and for the usual way to make an entry that leads nowhere.
      */
-    private static function address(object $item): string
+    private function address(object $item): string
     {
         $link = (string) $item->link;
         $url  = match ($item->type) {
@@ -174,9 +174,18 @@ final class SiteNavigation implements Navigation
             default                => "index.php?Itemid=$item->id",
         };
 
-        return $url === '' || $url === '#'
-            ? ''
-            : Route::link('site', $url, false, (int) $item->getParams()->get('secure', Route::TLS_IGNORE));
+        if ($url === '' || $url === '#') {
+            return '';
+        }
+
+        $target = $item->type === 'alias' ? $this->menu->getItem((int) $item->getParams()->get('aliasoptions')) : $item;
+
+        // The administration has a language of its own, and Joomla would use that one.
+        if (($target->language ?? '*') !== '*' && str_starts_with($url, 'index.php?') && Multilanguage::isEnabled()) {
+            $url .= "&lang=$target->language";
+        }
+
+        return Route::link('site', $url, false, (int) $item->getParams()->get('secure', Route::TLS_IGNORE));
     }
 
     /**

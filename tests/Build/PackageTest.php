@@ -23,8 +23,8 @@ final class PackageTest extends TestCase
     private const VERSION = '9.8.7';
 
     private const SHARED = [
-        'elements/definitions', 'elements/resources', 'elements/src', 'elements/src/Setting', 'elements/templates',
-        'mcp/resources', 'mcp/src', 'mcp/src/Http', 'mcp/src/OAuth', 'renderer/src',
+        'elements/definitions', 'elements/resources', 'elements/src', 'elements/src/Setting', 'elements/starters',
+        'elements/templates', 'mcp/resources', 'mcp/src', 'mcp/src/Http', 'mcp/src/OAuth', 'renderer/src',
         'transfer/src',
     ];
 

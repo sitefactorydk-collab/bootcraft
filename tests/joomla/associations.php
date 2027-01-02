@@ -153,6 +153,44 @@ sql('UPDATE ' . TABLE . ' SET access = 3 WHERE id = ?', [$danish]);
 check('a translation that the visitor may not see is not offered', $alternates($view($english, 'en')) === []);
 sql('UPDATE ' . TABLE . ' SET access = 1 WHERE id = ?', [$danish]);
 
+echo "Header and menu\n";
+$insert = static function (string $title, string $language): void {
+    sql("INSERT INTO #__bootcraft_parts"
+        . " (title, kind, position, content, published, language, assignment, menu_items, created, modified)"
+        . " VALUES (?, 'header', 'topbar', ?, 1, ?, 'all', '[]', NOW(), NOW())", [$title, page(
+            element('h1', 'heading', ['text' => "Header $title"]),
+            element('l1', 'logo'),
+            element('m1', 'menu', ['menu' => 'home'])
+        ), $language]);
+};
+$insert('everywhere', '*');
+$insert('in Danish', 'da-DK');
+$header = static function (string $html): string {
+    return strstr(strstr($html, 'bootcraft-part') ?: '', 'site-grid', true) ?: '';
+};
+$html = $header($view($english, 'en'));
+check('English pages have the header for everywhere', has($html, 'Header everywhere') && !has($html, 'in Danish'));
+check('its logo leads to the English home page', preg_match(
+    '~bootcraft-logo-link" href="[^"]*/en/?"~',
+    $html
+) === 1, $html);
+check('and the menu is English', substr_count($html, '<li class="bootcraft-menu-entry') === 1, $html);
+$html = $header($view($danish, 'da'));
+check('Danish pages have their own', has($html, 'Header in Danish') && !has($html, 'everywhere'), $html);
+check('with a Danish home page and menu', preg_match('~bootcraft-logo-link" href="[^"]*/da/?"~', $html) === 1
+    && preg_match('~bootcraft-menu-link" href="[^"]*/da/?"~', $html) === 1, $html);
+
+foreach (['everywhere' => '/en', 'in Danish' => '/da'] as $title => $folder) {
+    $id   = (int) value('SELECT id FROM #__bootcraft_parts WHERE title = ?', [$title]);
+    $html = $admin->get(
+        "administrator/index.php?option=com_bootcraft&task=part.edit&layout=builder&tmpl=component&id=$id"
+    );
+    $home = editorOptions($html)['navigation']['home'] ?? '';
+    check("the editor shows the menus of \"$title\"", str_ends_with(rtrim($home, '/'), $folder), $home);
+}
+
+sql('DELETE FROM #__bootcraft_parts');
+
 echo "Joomla's own screen\n";
 $screen = 'administrator/index.php?option=com_associations&view=associations';
 $html   = $admin->get("$screen&itemtype=com_bootcraft.page&language=en-GB");

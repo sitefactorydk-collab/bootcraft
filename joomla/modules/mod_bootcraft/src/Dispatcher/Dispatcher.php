@@ -83,13 +83,17 @@ class Dispatcher extends AbstractModuleDispatcher
         }
 
         // The page itself and copies of this module can have elements with the same ids.
-        $html = $component->show($page->withIdPrefix(($part === null ? 'm' : 'p') . "$id-"), $document);
+        $prefix = $part === null ? 'm' : 'p';
+        $html   = $component->show($page->withIdPrefix("$prefix$id-"), $document);
 
         if ($html !== '') {
             // Rows reach a little over the container around them, in some templates further than its padding. In
             // positions that touch the edge of the screen, the whole page could then be moved sideways on phones.
             $document->getWebAssetManager()
-                ->addInlineStyle('.mod-bootcraft{overflow-x:clip}.bootcraft-part{width:100%}', ['name' => 'mod_bootcraft']);
+                ->addInlineStyle(
+                    '.mod-bootcraft{overflow-x:clip}.bootcraft-part{width:100%}',
+                    ['name' => 'mod_bootcraft']
+                );
             BootstrapCss::apply(
                 $document,
                 (string) ComponentHelper::getParams('com_bootcraft')->get('load_bootstrap', 'auto'),

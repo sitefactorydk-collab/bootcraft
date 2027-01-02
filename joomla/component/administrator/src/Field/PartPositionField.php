@@ -33,11 +33,6 @@ class PartPositionField extends GroupedlistField
      */
     protected $type = 'PartPosition';
 
-    /**
-     * @var string
-     */
-    protected $layout = 'joomla.form.field.groupedlist-fancy-select';
-
     protected function getInput(): string
     {
         $kind = (string) $this->form->getValue('kind');

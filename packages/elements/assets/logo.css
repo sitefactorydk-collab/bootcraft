@@ -14,9 +14,13 @@
   text-decoration: none;
 }
 
+/* Stronger than the colours that templates have for links in their header and footer. */
+.bootcraft-logo.bootcraft-logo.bootcraft-logo a.bootcraft-logo-link {
+  color: inherit;
+}
+
 .bootcraft-logo-link:hover,
 .bootcraft-logo-link:focus {
-  color: inherit;
   text-decoration: underline;
   text-underline-offset: 0.25em;
 }

@@ -186,6 +186,14 @@
   text-decoration: none;
 }
 
+/*
+ * Templates often have a colour of their own for links in their header, also under the mouse. It fits the background
+ * there, but not that of a submenu. The repeated name is stronger.
+ */
+.bootcraft-menu.bootcraft-menu.bootcraft-menu a.bootcraft-menu-link {
+  color: inherit;
+}
+
 .bootcraft-menu a.bootcraft-menu-link:hover,
 .bootcraft-menu button.bootcraft-menu-link:hover,
 .bootcraft-menu .bootcraft-menu-active > .bootcraft-menu-link {
