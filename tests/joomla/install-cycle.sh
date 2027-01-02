@@ -52,7 +52,7 @@ stop_server() { # process id, or nothing
 }
 
 cleanup() {
-    # Once in many thousand requests, PHP's web server gave no answer. The logs help to find out why.
+    # If PHP's web server gives no answer, the logs help to find out why.
     if [ "$1" -ne 0 ]; then
         mkdir -p "$REPO/dist/logs"
         cp "$WORK"/*.log "$SITE/administrator/logs/"*.php "$REPO/dist/logs/" 2>/dev/null || true
@@ -139,6 +139,10 @@ check_screen() { # text that the empty page list shows
 }
 
 echo "Joomla $JOOMLA_VERSION on PHP $(php -r 'echo PHP_VERSION;')"
+# PHP's compiler for machine code is off by default, but the PHP of GitHub's checks has it on. It has crashed there while
+# files were replaced by an update. The web servers below run without it, as those of most websites.
+WITHOUT_JIT=(-d opcache.jit=disable -d opcache.jit_buffer_size=0)
+echo "JIT of this PHP: $(php -r 'echo ini_get("opcache.jit") ?: "-", ", ", ini_get("opcache.jit_buffer_size") ?: "-";')"
 
 [ -z "$(sql 'SHOW TABLES')" ] || fail "database $DB_NAME must be empty"
 
@@ -184,7 +188,7 @@ php "$REPO/tests/joomla/app-site.php" "$APPS_PORT" "$WORK/apps.pem" "$WORK/apps.
 APPS_PID=$!
 
 # Browsers ask for many files at once.
-PHP_CLI_SERVER_WORKERS=4 php -d "openssl.cafile=$WORK/apps.crt" -S "127.0.0.1:$PORT" -t "$SITE" >"$WORK/server.log" 2>&1 &
+PHP_CLI_SERVER_WORKERS=4 php "${WITHOUT_JIT[@]}" -d "openssl.cafile=$WORK/apps.crt" -S "127.0.0.1:$PORT" -t "$SITE" >"$WORK/server.log" 2>&1 &
 SERVER_PID=$!
 for _ in $(seq 20); do curl -s -o /dev/null "http://127.0.0.1:$PORT/" && break; sleep 0.5; done
 
@@ -283,7 +287,7 @@ new_site "$OTHER" o_ "$OTHER_PORT"
 php "$OTHER/cli/joomla.php" extension:install --path="$NEW_ZIP" --no-interaction >"$WORK/out" \
     || { cat "$WORK/out" >&2; fail 'installs on a second website'; }
 # Little memory, but large uploads, to test what happens with large files.
-PHP_CLI_SERVER_WORKERS=4 php -d memory_limit=64M -d upload_max_filesize=100M -d post_max_size=100M \
+PHP_CLI_SERVER_WORKERS=4 php "${WITHOUT_JIT[@]}" -d memory_limit=64M -d upload_max_filesize=100M -d post_max_size=100M \
     -S "127.0.0.1:$OTHER_PORT" -t "$OTHER" >"$WORK/other.log" 2>&1 &
 OTHER_PID=$!
 for _ in $(seq 20); do curl -s -o /dev/null "http://127.0.0.1:$OTHER_PORT/" && break; sleep 0.5; done

@@ -390,7 +390,7 @@ sql("INSERT INTO #__extensions (name, type, element, folder, client_id, enabled,
 sql('UPDATE #__template_styles SET home = ? WHERE client_id = 0 AND home = ?', ['x', '1']);
 sql("INSERT INTO #__template_styles (template, client_id, home, title, inheritable, params)"
     . " VALUES ('partstest', 0, '1', 'Parts', 0, '{}')");
-sql('UPDATE #__bootcraft_parts SET position = CONCAT(?, kind)', ['bootcraft-']);
+sql("UPDATE #__bootcraft_parts SET position = IF(kind = 'header', 'bootcraft-header', 'bootcraft-footer')");
 clearCache();
 $html = $visitor->get("$link&Itemid=$second");
 check('header and footer are there, as such', preg_match(
