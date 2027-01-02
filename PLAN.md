@@ -37,7 +37,7 @@ Use: `Not started`, `In progress`, `Blocked` or `Done`.
 | 3.4 Stable release 1.0 | Done | 1.0.0 | 2 January 2027 |
 | **Phase 4: Advanced features** | | | |
 | 4.0a Header and footer: screen, positions and menu | Done | 1.1.0 | 2 January 2027 |
-| 4.0b Header and footer: more elements and sticky header | Not started | | |
+| 4.0b Header and footer: more elements and sticky header | In progress | 1.2.0 | |
 | 4.1 Dynamic content | Not started | | |
 | 4.2 Loops and detail pages | Not started | | |
 | 4.3 Form builder | Not started | | |
@@ -358,10 +358,16 @@ If the project holds copies of `PLAN.md` or `README.md`, replace them with the n
 
 **Needs:** 4.0a
 
-**Build:**
+**Build:** see [decision 0027](docs/decisions/0027-search-languages-login-and-sticky-header.md).
 - New elements: search, language switcher and login.
 - A header that stays at the top while scrolling.
 - A real page as the background in the editor.
+- A plugin for Smart Search, so that visitors find pages, too.
+
+**Decided by the project owner on 2 January 2027:**
+- The plugin for Smart Search joins this milestone. Before, it was under "Later ideas".
+- The version is 1.2.0, not a beta.
+- The [test with a screen reader](docs/user-tests/4.0b-header-with-screen-reader.md) is postponed. It was not done. The release notes say so.
 
 **Done when:**
 - All three elements work by keyboard, with a screen reader and on small screens, in Cassiopeia and in a simple template.
@@ -452,7 +458,6 @@ Add ideas here instead of extending the current milestone.
 
 - Defaults of texts in the language of the site, for example "Load video" or the heading of a new FAQ. The guide tells people to change them.
 - Drag entries of lists with the mouse.
-- Smart Search plugin, so visitors can find the text of pages. Articles have it already.
 - Articles: the editor in the form on the website, and AI access to articles.
 - Articles: an intro of their own for lists, different from the beginning of the layout.
 - Articles: show in Joomla's list which ones have a layout.
@@ -461,6 +466,11 @@ Add ideas here instead of extending the current milestone.
 - Custom fields: show those of the article in a module next to it, and groups of fields.
 - Header and footer: "Save as Copy", export and import, AI access, and a button for administrators on the website that opens the editor.
 - Header and footer: rules for access levels, such as another header for members, and dates.
+- Header that stays at the top: get smaller while scrolling, or only its lower row stays.
+- Header and footer: choose which page the editor shows around them.
+- Search: a field that opens behind an icon, and suggestions while typing.
+- Login: a button for passkeys, and a link to the profile.
+- Smart Search: index a page again when a custom element changes.
 - Menu: open submenus with the mouse without a click, icons and pictures of menu items, and wide submenus with columns.
 - Menu: let add-ons and custom elements use menus. Tell AI apps which menus there are.
 - Modules: AI access, and the editor on the website itself.
@@ -481,7 +491,7 @@ Add ideas here instead of extending the current milestone.
 - Clean up what Firefox leaves behind in the text editor: spaces that do not break the line, and empty lines after pasting.
 - AI access: accept the old way to register only if an administrator wants it. MCP may remove it from July 2027.
 - AI access: apps with addresses such as `cursor://`. They cannot register now.
-- Not done before 1.0: the [test with a screen reader](docs/user-tests/2.6b-screen-reader.md), postponed from 2.6b. The tasks and a test page are ready. The same for [the menu](docs/user-tests/4.0a-menu-with-screen-reader.md), postponed from 4.0a.
+- Not done before 1.0: the [test with a screen reader](docs/user-tests/2.6b-screen-reader.md), postponed from 2.6b. The tasks and a test page are ready. The same for [the menu](docs/user-tests/4.0a-menu-with-screen-reader.md), postponed from 4.0a, and for [search, languages and login](docs/user-tests/4.0b-header-with-screen-reader.md), postponed from 4.0b.
 - Not done before 1.0: a security review by an independent person, and a test with people outside the project.
 - Submit Bootcraft to Joomla's directory of extensions. Only the project owner can do this. The [texts](docs/releases/joomla-directory.md) are ready, pictures are missing. Update the version in them first.
 - A demo website.
