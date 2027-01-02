@@ -58,6 +58,7 @@ All of them can still be done, and stay under "Later ideas" in `PLAN.md`.
 
 ## Tested with
 
+- The new sign-in for AI apps with the real descriptions of Claude Code, Visual Studio Code and ChatGPT, on the development site. Only the question was opened. No app was connected.
 - PHP 8.5, in addition to 8.1, 8.3 and 8.4.
 - Files of 90 to 140 MB at the import, with 128 MB of memory for PHP.
 - Another template than Cassiopeia: Astroid Template One 3.1.0 with Astroid Framework 4.0.3, by hand on a local website. Bootstrap's CSS was loaded once, and accordion, tabs and carousel worked. The template did not work completely there, also on Joomla's own pages, so this says little about it. A template without Bootstrap is part of the automatic tests.

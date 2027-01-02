@@ -3,7 +3,7 @@
 The plan has five phases, split into milestones. **Each milestone is worked on in its own chat.** The Git repository and this file carry the work from one chat to the next.
 
 - **Repository:** https://github.com/sitefactorydk-collab/bootcraft
-- **Current milestone:** 3.4
+- **Current milestone:** 3.4, waiting for the release
 
 ## Status
 
@@ -34,7 +34,7 @@ Use: `Not started`, `In progress`, `Blocked` or `Done`.
 | 3.1 Articles | Done | 1.0.0-beta2 | 1 January 2027 |
 | 3.2 Module and custom fields | Done | 1.0.0-beta3 | 1 January 2027 |
 | 3.3 Multilingual sites, import and export | Done | 1.0.0-beta4 | 2 January 2027 |
-| 3.4 Stable release 1.0 | Not started | | |
+| 3.4 Stable release 1.0 | In progress | 1.0.0 | |
 | **Phase 4: Advanced features** | | | |
 | 4.0 Header and footer | Not started | | |
 | 4.1 Dynamic content | Not started | | |
