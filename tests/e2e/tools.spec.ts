@@ -318,7 +318,8 @@ test('the editor shows a header and a footer where visitors see them', async ({ 
     // It is as usable as a page alone.
     await editor.drag(editor.item('Button'), editor.canvas.locator('[inert] main'), { x: 0.5, y: 0.3 });
     await expect(editor.message).toContainText('Button was not added');
-    await editor.drag(editor.item('Button'), place.locator('p, .bootcraft-logo').first(), { x: 0.5, y: 0.9 });
+    // Not at its edge: WebKit cancels a drop right after the mouse has entered another element.
+    await editor.drag(editor.item('Button'), place.locator('p, .bootcraft-logo').first(), { x: 0.5, y: 0.6 });
     await editor.panel.getByRole('textbox', { name: 'Label' }).fill('Book a table');
     await expect(place.getByText('Book a table')).toBeVisible();
     const { root } = await editor.save();
