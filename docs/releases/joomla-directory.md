@@ -2,19 +2,19 @@
 
 For the form at [extensions.joomla.org](https://extensions.joomla.org). The project owner submits it with his account. The names of fields can be different there.
 
-**Before you submit:** 1.1.0 is on the update server, its address for downloads works without a login, and the release on GitHub is published. Joomla's trademark must not be part of the name, so it is "Bootcraft" alone.
+**Before you submit:** 1.2.0 is on the update server, its address for downloads works without a login, and the release on GitHub is published. Joomla's trademark must not be part of the name, so it is "Bootcraft" alone.
 
 | Field | Text |
 |---|---|
 | Name | Bootcraft |
-| Version | 1.1.0 |
+| Version | 1.2.0 |
 | Category | The one for page builders or for authoring and content. Choose it in the list |
 | Type | Free |
 | Licence | GPLv2 or later |
 | Joomla | 5 and 6. It needs 5.4 or later |
 | Includes | Component, module, plugins |
 | Uses Joomla's update system | Yes |
-| Download | https://www.sitefactory.dk/cms-extensions/joomla/pkg_bootcraft/pkg_bootcraft-1.1.0.zip |
+| Download | https://www.sitefactory.dk/cms-extensions/joomla/pkg_bootcraft/pkg_bootcraft-1.2.0.zip |
 | Website, support | https://github.com/sitefactorydk-collab/bootcraft |
 | Documentation | https://github.com/sitefactorydk-collab/bootcraft/blob/main/docs/guide.md |
 | Demo | Leave it empty. A link must work, and the development site is not a demo |
@@ -31,7 +31,7 @@ For the form at [extensions.joomla.org](https://extensions.joomla.org). The proj
 >
 > **What you can build with**
 >
-> - 29 elements: sections, rows and columns, headings, texts, images, galleries, videos, buttons, cards, tables, accordions, tabs, carousels, modals, counters and more
+> - 35 elements: sections, rows and columns, headings, texts, images, galleries, videos, buttons, cards, tables, accordions, tabs, carousels, modals, counters and more
 > - Spacing, text, backgrounds, borders and shadows for every screen size
 > - Global colours and fonts: change them once, and every page follows
 > - Saved sections and six page templates
@@ -39,7 +39,7 @@ For the form at [extensions.joomla.org](https://extensions.joomla.org). The proj
 > **Part of Joomla**
 >
 > - Use it in normal Joomla articles. Lists, search, feeds and workflows go on working, and the text stays readable if you remove Bootcraft
-> - Headers and footers for the whole website, with a menu for every screen
+> - Headers and footers for the whole website, with a menu for every screen, search, language switcher and login. If you want, the header stays at the top
 > - A module for any template position
 > - Joomla's media manager, permissions, custom fields and language associations
 > - Every change is kept as a version, and two people cannot overwrite each other unnoticed

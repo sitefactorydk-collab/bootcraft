@@ -56,6 +56,18 @@ The menus of the CMS and the address of the home page come through `Navigation`.
 $renderer = new PageRenderer($registry, $links, navigation: $navigation);
 ```
 
+Search, login and the languages of the website come through `VisitorTools`. It says where the forms of the CMS are sent, what their fields are called, and gives words such as "Password" in the language of the visitor. Without it, the elements `search`, `languages` and `login` show nothing:
+
+```php
+$renderer = new PageRenderer($registry, $links, tools: $tools);
+```
+
+To keep a header at the top, put it into two elements, and load `sticky.css` and `sticky.js` from `elements/assets/`. The second value is `large` for screens from 992 pixels only:
+
+```html
+<div class="bootcraft-sticky" data-bootcraft-sticky="always"><div class="bootcraft-sticky-content">…</div></div>
+```
+
 `Starters::page('header', $siteName, $menuName)` is what a new header begins with, and the same for `footer`.
 
 If several layouts stand on one page of the website, for example in widgets, give each one a prefix for its ids. Otherwise, two copies would have the same ids, and styles, tabs and windows would reach the wrong one:
@@ -110,7 +122,7 @@ await createEditor(container, { page, schema, host });
 - `isUnsaved` says that the page is not stored yet, for example because it comes from `HtmlImport`.
 - `design` is optional: `{ design: $design->toArray(), css: $design->css() }`. If the user may change it, `host.saveDesign()` must exist. What it gets must go through `Design::fromJson()`.
 - `unavailable` is optional: the ids of `$page->unavailable()`, which the editor must not change.
-- `host` is what the CMS provides: texts, saving, choosing files (`media`), custom fields (`fields`), menus (`navigation`), the style sheets of the website, and closing. See `editor/src/host.ts`. For Joomla, it is in `joomla/editor/`.
+- `host` is what the CMS provides: texts, saving, choosing files (`media`), custom fields (`fields`), menus (`navigation`), search, login and languages (`tools`), the style sheets of the website, and closing. For a part of a page, such as a header, the style sheets can come with a real page around it (`around`). See `editor/src/host.ts`. For Joomla, it is in `joomla/editor/`.
 
 What the editor sends to `host.save()` must go through `$reader->read()`, like any other input.
 

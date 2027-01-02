@@ -15,7 +15,15 @@ declare(strict_types=1);
 
 require __DIR__ . '/site.php';
 
-const INDEXED = "SELECT COUNT(*) FROM #__finder_links WHERE url LIKE 'index.php?option=com\_bootcraft&%'";
+/**
+ * Whether this page is in the index. The site has others.
+ */
+function isIndexed(int $id): bool
+{
+    return value('SELECT COUNT(*) FROM #__finder_links WHERE url = ?', [
+        "index.php?option=com_bootcraft&view=page&id=$id",
+    ]) == 1;
+}
 
 /**
  * Changes the settings of a page with its form.
@@ -51,7 +59,7 @@ save($admin, 0, ['title' => 'Workshop', 'alias' => 'workshop', 'metadesc' => 'Be
     element('b1', 'button', ['label' => 'Appointment', 'link' => ['url' => '/book', 'newTab' => false]])
 )]);
 $page = newest();
-check('a published page is in the index', value(INDEXED) == 1);
+check('a published page is in the index', isIndexed($page));
 check('visitors find it by its title', $finds('workshop'));
 check('by a heading', $finds('lanterns'));
 check('by a text', $finds('gearwheel'));
@@ -79,27 +87,26 @@ check('or one that is not published yet', !$finds('trumpets'));
 change($admin, $page, ['publish_up' => '']);
 check('without these, it is found', $finds('trumpets'));
 change($admin, $page, ['robots' => 'noindex, follow']);
-check('"noindex" keeps it out', value(INDEXED) == 0 && !$finds('trumpets'));
+check('"noindex" keeps it out', !isIndexed($page) && !$finds('trumpets'));
 $run = shell_exec('php ' . escapeshellarg("$directory/cli/joomla.php") . ' finder:index --no-interaction 2>&1');
-check('also of a new index', value(INDEXED) == 0, (string) $run);
+check('also of a new index', !isIndexed($page), (string) $run);
 change($admin, $page, ['robots' => '']);
 check('and back again', $finds('trumpets'));
 
 echo "A new index\n";
 sql('DELETE FROM #__finder_links');
-$content = column($page, 'content');
 save($admin, 0, ['title' => 'Damaged', 'alias' => 'damaged']);
 $damaged = newest();
 sql('UPDATE ' . TABLE . " SET content = '{\"broken' WHERE id = ?", [$damaged]);
 $run = shell_exec('php ' . escapeshellarg("$directory/cli/joomla.php") . ' finder:index --no-interaction 2>&1');
-check('it has the pages that existed before, without a damaged one', value(INDEXED) == 1 && $finds('trumpets')
-    && !has((string) $run, 'rror'), (string) $run);
+check('it has the pages that existed before, without a damaged one', isIndexed($page)
+    && !isIndexed($damaged) && $finds('trumpets') && !has((string) $run, 'rror'), (string) $run);
 
 echo "Deleting\n";
 act($admin, 'trash', $page);
 check('a page in the trash is not found', !$finds('trumpets'));
 act($admin, 'delete', $page);
-check('a deleted one is gone', value(INDEXED) == 0);
+check('a deleted one is gone', !isIndexed($page));
 act($admin, 'trash', $damaged);
 act($admin, 'delete', $damaged);
 check('', true);

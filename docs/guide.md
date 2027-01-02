@@ -137,9 +137,13 @@ Design the header and the footer of the website in the same editor as your pages
 3. Press **Edit content**. The editor opens with the name of your website and its main menu. Choose your logo, change the rest as you like, and press **Save**.
 4. Press **Header and footer settings**, and set the **Status** to **Published**. Visitors now see it on all pages.
 
+**The editor shows a real page of your website around it,** so that you see the header or footer where visitors see it. It is the home page, or the first page where this header or footer appears. Only the part in the dashed frame can be changed.
+
 **Shown On** decides on which pages it appears: on all, only on those of certain menu items, or on all except those. On a website in several languages, it can also have a **Language**. A page shows one header and one footer at most. If several fit, one for chosen menu items comes before one for a language, and that before one for all pages.
 
 **To hide the header on some pages,** for example on a landing page, make another one for these menu items, and delete everything in it. An empty header shows nothing, also not the other one.
+
+**Stay at the Top,** in the settings of a header, keeps it visible while visitors scroll. **Only on screens from 992 pixels** leaves more space on phones and tablets. Links to a place on the page stop below the header, and it never covers what somebody reaches with the keyboard. If it is higher than a third of the window, it scrolls away as usual, for example on a phone that is held sideways. So keep it low.
 
 ### The menu
 
@@ -149,6 +153,14 @@ The element **Menu** shows a menu of Joomla. You change its entries under **Menu
 - **Submenus** open with a click on the arrow, not when the mouse moves over them. So they also work by touch and by keyboard. Escape closes them.
 - Give every menu its own **Name of the menu**, such as "Main menu" and "Legal". Screen readers say it.
 - Icons, pictures and CSS classes of menu items are not shown.
+
+### Search, languages and login
+
+These elements work on pages, in articles and in modules, too. Words such as "Search" or "Password" come from Joomla, in the language of the visitor. You can replace some of them with your own.
+
+- **Search** uses Joomla's **Smart Search**. It finds articles and the pages of Bootcraft. Pages from before version 1.2.0 are found after you open **Components > Smart Search > Index** and press **Index** once. Afterwards, every change is found at once. To keep a page out, set its **Robots** to one of the values with **noindex**. Only those pages are found that the visitor may see.
+- **Language switcher** shows the other languages of the website, and leads to the translation of the page. Without a translation, it leads to the home page of that language. It appears only on a [website in several languages](#websites-in-several-languages), and uses the **Native Title** of each content language.
+- **Login** shows fields for logging in, a button that opens them, or a link to the login page. People who are logged in see their name and a button to log out instead. The editor always shows what guests see. The link for a new account appears only if **Users > Manage > Options** allows it. For passkeys, use the link to the login page.
 
 ### In Cassiopeia
 
@@ -168,7 +180,8 @@ Choose a position at the top or bottom of your template. If it has none, whoever
 
 Good to know:
 
-- The preview shows the header on a white background, and not on that of your template. Publish it only for one menu item at first, and look at it there.
+- If the editor shows only the header on a white background, it says so: the page does not have the **Position** that you chose, or the website is offline.
+- In the editor, the page around the header does nothing. Banners and buttons that float above the page are left out.
 - Changing headers and footers needs the permission **Edit Headers and Footers**. At first, only Super Users have it.
 - If you disable Bootcraft, the website works without them, until you enable it again.
 
@@ -221,6 +234,7 @@ If you use a large zoom, the areas of the editor stand below each other instead 
 | Alert, Badge | Something that visitors should notice |
 | Table | Prices, opening hours and other data. You can paste cells from a spreadsheet |
 | Menu, Logo | The way through the website, see [Header and footer](#header-and-footer). They also work on pages |
+| Search, Language switcher, Login | What visitors often look for in a header, see [Search, languages and login](#search-languages-and-login) |
 | Divider, Spacer | A line or some space between two parts |
 | Accordion, Tabs, Carousel, Modal | Content that opens or changes, see [below](#accordion-tabs-carousel-and-modal) |
 | Progress bar, Counter | Numbers |
@@ -228,7 +242,7 @@ If you use a large zoom, the areas of the editor stand below each other instead 
 
 Every setting explains itself in a short text below it. An element without content says so in the preview, and visitors do not see it.
 
-Some elements bring their own words for visitors, for example "Load video", "Next slide" or "Main menu". They are always English at first. **If your page is in another language, change them in the settings of the element.**
+Some elements bring their own words for visitors, for example "Load video", "Next slide" or "Main menu". They are always English at first. **If your page is in another language, change them in the settings of the element.** Only the search, the language switcher and the login take theirs from Joomla.
 
 ## Styles, colours and fonts
 
@@ -307,7 +321,7 @@ First set up the languages in Joomla: install them, add content languages, switc
 2. To translate a page, open its settings, choose the other language, and press **Save as Copy**. The original does not change. Translate the texts of the copy in the editor.
 3. Open the tab **Associations**, and choose the translation for each language. It is enough to do this on one of the pages.
 
-Visitors then get to the translation with Joomla's language switcher, and search engines find it, too. Translations that are not published are left out. The list of pages shows which translations there are.
+Visitors then get to the translation with the element **Language switcher** or Joomla's own one, and search engines find it, too. Translations that are not published are left out. The list of pages shows which translations there are.
 
 **Components > Multilingual Associations** works with pages, too. It shows the settings of two pages side by side. **Copy Reference to Target** makes the copy for the other language and connects it at once.
 
@@ -409,13 +423,14 @@ The [FAQ](../examples/joomla/plg_bootcraft_examplefaq) is an example. `composer 
 
 ## What Bootcraft cannot do yet
 
-- A header that stays at the top while scrolling, a search, a language switcher and a login for the header come next. Until then, use Joomla's modules for the last three. Forms, popups and dynamic content come later.
+- Forms, popups and dynamic content come later.
 - In articles and modules, the editor only opens in the administration. AI apps work with pages only.
 - The value of a custom field cannot be used inside another element, for example as the address of a button.
 - Only pages and saved sections can be exported, not the layouts of articles, modules, headers and footers. To move such a layout, save its sections to the library.
 - The administration and the editor are only in English. Your pages can be in any language. If you want to translate Bootcraft, see [Translate Bootcraft](translating.md).
 - Saved sections and modules are not connected with their translations.
-- Joomla's search finds the text of articles, but not that of pages.
+- The search finds neither what stands in modules, headers and footers, nor raw HTML and custom fields.
+- The login has no button for passkeys. The login page of Joomla has one.
 - Content plugins, such as `{loadposition}`, work in articles, but not on pages, in modules, headers or footers.
 - Pictures for a gallery must be chosen one by one.
 - Texts in lists, tabs and accordion titles can only be written on the right, not on the page.
@@ -441,6 +456,8 @@ The plan is in [PLAN.md](../PLAN.md).
 | An article shows only its text, without the layout | The text was changed without Bootcraft. Open the article with **Edit with Bootcraft**, and choose **Use the last layout**. If this is so for all articles, check that the plugin **System - Bootcraft** is enabled |
 | "This did not work" after an import, or AI access does not work | The reason is in the log `com_bootcraft.php`, in the folder for logs of your Joomla, at first `administrator/logs` |
 | The header or footer does not appear | Is it published, and not empty? Does your template have the **Position** that you chose? Is there another one for the same menu item? If all of this is right, check that the plugin **System - Bootcraft** is enabled |
+| The header does not stay at the top | It is higher than a third of the window, or your template moves or blurs the area around it. Try another **Position** |
+| The search does not find a page | Is the page published, and without **noindex**? Press **Index** under **Components > Smart Search > Index**. Check that the plugins **Smart Search - Bootcraft** and **Content - Smart Search** are enabled |
 | The editor stays empty | Reload it. If it stays empty, please report it with the messages of the browser, as described below |
 
 ## Report a problem

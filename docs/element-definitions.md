@@ -97,6 +97,10 @@ A template is one tag that contains everything else.
 | `{"tag": "nav", "menu": "menu"}` | A tag that is left out if the menu has no entries for this visitor |
 | `{"menuList": "menu", "submenus": "submenus"}` | The entries of a menu as a list, with buttons for what is below them. `submenus` is a `boolean` setting. |
 | `{"tag": "a", "home": true}` | A link to the home page. Only for our own elements. |
+| `{"tag": "form", "form": "search"}`, `{"tag": "input", "input": "query"}`, `{"tag": "button", "submit": true}` | A form of the CMS, one of its fields, and the button that sends it. Only for our own elements, like the next three rows, see [decision 0027](decisions/0027-search-languages-login-and-sticky-header.md). |
+| `{"tag": "a", "page": "reset"}`, `{"tag": "li", "needs": "reset"}` | A link to a page of the CMS, and a tag that is left out if the website does not have it |
+| `{"siteText": "password"}`, `{"siteText": "search", "text": "label"}` | A word from the language files of the CMS. The second one is only used if the setting is empty. |
+| `{"languageList": "button", "short": "short"}`, `{"userName": true}` | The languages of the website, and the name of the visitor |
 | `{"slot": "children"}` | The elements inside this one |
 | `{"slot": "labels"}` | Their labels, see [Labels](#labels). Directly inside `div`, `nav`, `ul` or `ol`. |
 | `{"each": "questions", "content": []}` | Repeats the content for every entry of a list. Inside, the settings of the entry can be used, and those around it. If both have the same name, the entry comes first. |
