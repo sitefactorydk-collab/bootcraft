@@ -4,7 +4,7 @@
     "updateServer": "https://www.sitefactory.dk/cms-extensions/joomla/pkg_bootcraft/extension.xml",
     "downloads": "https://www.sitefactory.dk/cms-extensions/joomla/pkg_bootcraft",
     "stable": {
-        "version": "1.0.0",
-        "sha512": "4768f338c9157d471e3bcc0fefdd62457a645cd717a6c83ed286a50de92be992e27430e00fd712dcb2a6d266cc51ed7a0a868572f6c3ee0295f4151d44998ec9"
+        "version": "1.1.0",
+        "sha512": "034dad63990207b9e81f0014f9444f7d5c98cc920da8161a8a1f2ffd3f87cadb94b6de0344cd707bff5065063799759a606ce8d9c13ab94307a3cb58ad615877"
     }
 }

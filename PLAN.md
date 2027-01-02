@@ -3,7 +3,7 @@
 The plan has five phases, split into milestones. **Each milestone is worked on in its own chat.** The Git repository and this file carry the work from one chat to the next.
 
 - **Repository:** https://github.com/sitefactorydk-collab/bootcraft
-- **Current milestone:** 4.0a
+- **Current milestone:** 4.0b
 
 ## Status
 
@@ -36,7 +36,7 @@ Use: `Not started`, `In progress`, `Blocked` or `Done`.
 | 3.3 Multilingual sites, import and export | Done | 1.0.0-beta4 | 2 January 2027 |
 | 3.4 Stable release 1.0 | Done | 1.0.0 | 2 January 2027 |
 | **Phase 4: Advanced features** | | | |
-| 4.0a Header and footer: screen, positions and menu | In progress | 1.1.0 | |
+| 4.0a Header and footer: screen, positions and menu | Done | 1.1.0 | 2 January 2027 |
 | 4.0b Header and footer: more elements and sticky header | Not started | | |
 | 4.1 Dynamic content | Not started | | |
 | 4.2 Loops and detail pages | Not started | | |
@@ -346,7 +346,7 @@ If the project holds copies of `PLAN.md` or `README.md`, replace them with the n
 
 **First step, done on 2 January 2027:** in Joomla 5.4.12 and 6.2.2, a plugin can fill a position without a module in the database.
 
-**Open on 2 January 2027:** the [test of the menu with a screen reader](docs/user-tests/4.0a-menu-with-screen-reader.md), and the release. Everything else is met, see the [handover](docs/handovers/4.0a.md).
+**Decided by the project owner on 2 January 2027:** the [test of the menu with a screen reader](docs/user-tests/4.0a-menu-with-screen-reader.md) is postponed. It was not done. The release notes say so.
 
 **Done when:**
 - A header with a menu and a footer can be designed without code, and appear on the chosen pages in Cassiopeia and in a simple template.
@@ -481,7 +481,7 @@ Add ideas here instead of extending the current milestone.
 - Clean up what Firefox leaves behind in the text editor: spaces that do not break the line, and empty lines after pasting.
 - AI access: accept the old way to register only if an administrator wants it. MCP may remove it from July 2027.
 - AI access: apps with addresses such as `cursor://`. They cannot register now.
-- Not done before 1.0: the [test with a screen reader](docs/user-tests/2.6b-screen-reader.md), postponed from 2.6b. The tasks and a test page are ready.
+- Not done before 1.0: the [test with a screen reader](docs/user-tests/2.6b-screen-reader.md), postponed from 2.6b. The tasks and a test page are ready. The same for [the menu](docs/user-tests/4.0a-menu-with-screen-reader.md), postponed from 4.0a.
 - Not done before 1.0: a security review by an independent person, and a test with people outside the project.
 - Submit Bootcraft to Joomla's directory of extensions. Only the project owner can do this. The [texts](docs/releases/joomla-directory.md) are ready, pictures are missing. Update the version in them first.
 - A demo website.
