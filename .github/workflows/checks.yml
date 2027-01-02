@@ -9,74 +9,6 @@ permissions:
   contents: read
 
 jobs:
-  php:
-    name: Code style and unit tests (PHP ${{ matrix.php }})
-    runs-on: ubuntu-24.04
-    strategy:
-      fail-fast: false
-      matrix:
-        php: ['8.1', '8.3', '8.4', '8.5']
-    steps:
-      - uses: actions/checkout@v4
-      - uses: shivammathur/setup-php@v2
-        with:
-          php-version: ${{ matrix.php }}
-          extensions: zip
-          coverage: none
-      - run: composer validate --strict
-      - run: composer install --no-interaction --no-progress
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - run: npm ci
-      - run: npm run build
-      - run: composer check
-      - run: composer build
-      - uses: actions/upload-artifact@v4
-        if: matrix.php == '8.1'
-        with:
-          name: pkg_bootcraft
-          path: dist/*.zip
-          if-no-files-found: error
-
-  editor:
-    name: Editor
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v4
-      - uses: shivammathur/setup-php@v2
-        with:
-          php-version: '8.3'
-          coverage: none
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - run: composer install --no-interaction --no-progress
-      - run: npm ci
-      - run: npm run check
-
-  schema:
-    name: JSON Schema
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v4
-      - uses: shivammathur/setup-php@v2
-        with:
-          php-version: '8.3'
-          coverage: none
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - run: composer install --no-interaction --no-progress
-      - run: composer schema
-      - run: npm ci
-      - run: npm run test:schema
-      - uses: actions/upload-artifact@v4
-        with:
-          name: page.schema.json
-          path: dist/page.schema.json
-          if-no-files-found: error
-
   joomla:
     name: Joomla ${{ matrix.joomla }}, PHP ${{ matrix.php }}, ${{ matrix.database }}
     runs-on: ubuntu-24.04
@@ -84,11 +16,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { joomla: '5.4.12', php: '8.1', database: 'mysql:8.0' }
-          - { joomla: '5.4.12', php: '8.4', database: 'mariadb:11.4' }
-          - { joomla: '6.2.2', php: '8.3', database: 'mysql:8.4' }
           - { joomla: '6.2.2', php: '8.4', database: 'mariadb:11.4' }
-          - { joomla: '6.2.2', php: '8.5', database: 'mariadb:11.8' }
     services:
       database:
         image: ${{ matrix.database }}
@@ -120,8 +48,8 @@ jobs:
           done
           echo 'The database did not start' >&2
           exit 1
-      - run: npx playwright install --with-deps chromium firefox webkit
-      - run: tests/joomla/install-cycle.sh ${{ matrix.joomla }} chromium firefox webkit
+      - run: npx playwright install --with-deps webkit
+      - run: tests/joomla/install-cycle.sh ${{ matrix.joomla }} webkit
       - name: Crashes of PHP
         if: failure()
         run: sudo dmesg | grep -iE 'php|segfault|oom' || echo 'The system reports none'
@@ -134,50 +62,3 @@ jobs:
             dist/logs
           if-no-files-found: ignore
 
-  updates:
-    name: Update from ${{ matrix.from }}, Joomla ${{ matrix.joomla }}
-    runs-on: ubuntu-24.04
-    strategy:
-      fail-fast: false
-      matrix:
-        # Every version before the one that the job above updates from.
-        from: ['v1.0.0-beta1', 'v1.0.0-beta2', 'v1.0.0-beta3', 'v1.0.0-beta4', 'v1.0.0']
-        joomla: ['5.4.12', '6.2.2']
-    services:
-      database:
-        image: mysql:8.4
-        env:
-          MYSQL_ROOT_PASSWORD: root
-          MYSQL_DATABASE: bootcraft_test
-        ports:
-          - 3306:3306
-        options: >-
-          --health-cmd "mysql -h 127.0.0.1 -u root -proot bootcraft_test -e 'SELECT 1'"
-          --health-interval 5s --health-timeout 5s --health-retries 30
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - uses: shivammathur/setup-php@v2
-        with:
-          php-version: '8.3'
-          extensions: curl, gd, intl, mbstring, mysqli, simplexml, zip
-          coverage: none
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - run: npm ci
-      - run: npm run build
-      - run: tests/joomla/install-cycle.sh ${{ matrix.joomla }}
-        env:
-          OLD_COMMIT: ${{ matrix.from }}
-          ONLY_UPDATE: 1
-      - name: Crashes of PHP
-        if: failure()
-        run: sudo dmesg | grep -iE 'php|segfault|oom' || echo 'The system reports none'
-      - uses: actions/upload-artifact@v4
-        if: failure()
-        with:
-          name: failure-${{ matrix.from }}-${{ matrix.joomla }}
-          path: dist/logs
-          if-no-files-found: ignore

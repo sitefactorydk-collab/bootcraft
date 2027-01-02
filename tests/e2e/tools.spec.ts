@@ -319,6 +319,13 @@ test('the editor shows a header and a footer where visitors see them', async ({ 
     await editor.drag(editor.item('Button'), editor.canvas.locator('[inert] main'), { x: 0.5, y: 0.3 });
     await expect(editor.message).toContainText('Button was not added');
     await editor.drag(editor.item('Button'), place.locator('p, .bootcraft-logo').first(), { x: 0.5, y: 0.9 });
+    for (const wait of [0, 1500]) {
+      await page.waitForTimeout(wait);
+      console.log('DIAG', kind, wait, await editor.message.textContent(), await editor.panel.innerText().then((x) => x.slice(0, 200)));
+    }
+    console.log('BOX', JSON.stringify(await place.locator('p, .bootcraft-logo').first().boundingBox()));
+    console.log('CANVAS', (await place.innerHTML()).slice(0, 1500));
+    console.log('SHOT', (await page.screenshot({ type: 'jpeg', quality: 35 })).toString('base64'));
     await editor.panel.getByRole('textbox', { name: 'Label' }).fill('Book a table');
     await expect(place.getByText('Book a table')).toBeVisible();
     const { root } = await editor.save();

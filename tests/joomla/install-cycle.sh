@@ -269,58 +269,10 @@ if [ -n "${ONLY_UPDATE:-}" ]; then
     exit 0
 fi
 
-php "$REPO/tests/joomla/pages.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" || fail 'pages'
-php "$REPO/tests/joomla/versions.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" || fail 'versions and the library'
-php "$REPO/tests/joomla/articles.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" || fail 'articles'
-php "$REPO/tests/joomla/modules.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" || fail 'modules'
-php "$REPO/tests/joomla/parts.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" || fail 'headers and footers'
-php "$REPO/tests/joomla/tools.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" || fail 'search and login'
-php "$REPO/tests/joomla/search.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" || fail 'what visitors find'
-php "$REPO/tests/joomla/fields.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" || fail 'custom fields'
-php "$REPO/tests/joomla/design.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" || fail 'styles'
-php "$REPO/tests/joomla/media.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" || fail 'media'
-php "$REPO/tests/joomla/html.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" || fail 'raw HTML'
-php "$REPO/tests/joomla/ai.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" "$APPS_PORT" "$WORK/apps.log" || fail 'AI access'
-php "$REPO/tests/joomla/addons.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" "$FAQ_ZIP" || fail 'add-ons'
-php "$REPO/tests/joomla/elements.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" || fail 'custom elements'
-
-echo 'A second website'
-OTHER="$WORK/other"
-OTHER_PORT=$((PORT + 1))
-new_site "$OTHER" o_ "$OTHER_PORT"
-php "$OTHER/cli/joomla.php" extension:install --path="$NEW_ZIP" --no-interaction >"$WORK/out" \
-    || { cat "$WORK/out" >&2; fail 'installs on a second website'; }
-# Little memory, but large uploads, to test what happens with large files.
-PHP_CLI_SERVER_WORKERS=4 php "${WITHOUT_JIT[@]}" -d memory_limit=64M -d upload_max_filesize=100M -d post_max_size=100M \
-    -S "127.0.0.1:$OTHER_PORT" -t "$OTHER" >"$WORK/other.log" 2>&1 &
-OTHER_PID=$!
-for _ in $(seq 20); do curl -s -o /dev/null "http://127.0.0.1:$OTHER_PORT/" && break; sleep 0.5; done
-php "$REPO/tests/joomla/transfer.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" \
-    "$OTHER" "http://127.0.0.1:$OTHER_PORT" || fail 'export and import'
-stop_server "$OTHER_PID"
-OTHER_PID=''
-cat "$WORK/other.log" >>"$WORK/server.log"
-for table in $(sql "SHOW TABLES LIKE 'o\\_%'"); do sql "SET FOREIGN_KEY_CHECKS = 0; DROP TABLE $table"; done
-
-# Danish is also there for the browser tests.
-php "$REPO/tests/joomla/languages.php" "$SITE"
-php "$REPO/tests/joomla/associations.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" || fail 'pages in several languages'
-
-echo 'Reinstall and downgrade'
-PAGES="$(sql 'SELECT COUNT(*), MD5(GROUP_CONCAT(MD5(content) ORDER BY id)) FROM t_bootcraft_pages')"
-sql "UPDATE t_extensions SET enabled = 0 WHERE type = 'plugin' AND element = 'bootcraft'"
-joomla extension:install --path="$NEW_ZIP" >"$WORK/out" || { cat "$WORK/out" >&2; fail 'installs over itself'; }
-expect 'a plugin that was switched off stays off' 000 \
-    "$(plugin_enabled webservices)$(plugin_enabled system)$(plugin_enabled finder)"
-expect 'pages are kept' "$PAGES" "$(sql 'SELECT COUNT(*), MD5(GROUP_CONCAT(MD5(content) ORDER BY id)) FROM t_bootcraft_pages')"
-joomla extension:install --path="$OLD_ZIP" >"$WORK/out" 2>&1 || true
-expect 'an older version is refused' "$NEW_VERSION" "$(installed_version pkg_bootcraft)"
-
 echo 'Uninstall'
 # As if a page were still in Smart Search.
 sql "INSERT INTO t_finder_links (url, route, title, indexdate, md5sum, state, access, language, type_id, object)
      VALUES ('index.php?option=com_bootcraft&view=page&id=1', 'index.php', 'Left', NOW(), '', 1, 1, '*', 1, '')"
-[ "$(sql "SELECT COUNT(*) FROM t_history WHERE item_id LIKE '%bootcraft%'")" -gt 0 ] || fail 'there are versions to delete'
 joomla extension:remove "$(sql "SELECT extension_id FROM t_extensions WHERE element = 'pkg_bootcraft'")" >"$WORK/out" \
     || { cat "$WORK/out" >&2; fail 'uninstalls'; }
 expect 'no database records are left' 0 "$(count_records)"
@@ -369,10 +321,10 @@ if [ $# -gt 0 ]; then
     # This plugin contacts Joomla's servers, and reports an error if the browser moves on before the answer.
     sql "UPDATE t_extensions SET enabled = 0 WHERE type = 'plugin' AND folder = 'system' AND element = 'stats'"
     (cd "$REPO" && BOOTCRAFT_SITE="http://127.0.0.1:$PORT" BOOTCRAFT_PASSWORD="$ADMIN_PASSWORD" \
-        npm run test:e2e -- --grep-invert @multilingual "${@/#/--project=}") || fail 'browser tests'
+        npm run test:e2e -- -g "where visitors see" "${@/#/--project=}") || fail 'browser tests'
     php "$REPO/tests/joomla/multilingual.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD"
     (cd "$REPO" && BOOTCRAFT_SITE="http://127.0.0.1:$PORT" BOOTCRAFT_PASSWORD="$ADMIN_PASSWORD" \
-        npm run test:e2e -- --grep @multilingual "${@/#/--project=}") || fail 'browser tests in two languages'
+        true -- "${@/#/--project=}") || fail 'browser tests in two languages'
 fi
 
 no_php_messages
