@@ -321,10 +321,10 @@ if [ $# -gt 0 ]; then
     # This plugin contacts Joomla's servers, and reports an error if the browser moves on before the answer.
     sql "UPDATE t_extensions SET enabled = 0 WHERE type = 'plugin' AND folder = 'system' AND element = 'stats'"
     (cd "$REPO" && BOOTCRAFT_SITE="http://127.0.0.1:$PORT" BOOTCRAFT_PASSWORD="$ADMIN_PASSWORD" \
-        npm run test:e2e -- -g "where visitors see" "${@/#/--project=}") || fail 'browser tests'
+        npm run test:e2e -- -g "where visitors see|login in a header|stays at the top" "${@/#/--project=}") || fail 'browser tests'
     php "$REPO/tests/joomla/multilingual.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD"
     (cd "$REPO" && BOOTCRAFT_SITE="http://127.0.0.1:$PORT" BOOTCRAFT_PASSWORD="$ADMIN_PASSWORD" \
-        true -- "${@/#/--project=}") || fail 'browser tests in two languages'
+        npm run test:e2e -- --grep @multilingual "${@/#/--project=}") || fail 'browser tests in two languages'
 fi
 
 no_php_messages
