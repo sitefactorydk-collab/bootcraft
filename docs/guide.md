@@ -1,6 +1,6 @@
 # User guide
 
-This guide is for everybody who tries the beta of Bootcraft: from installing it to reporting a problem.
+This guide is for everybody who uses Bootcraft: from installing it to reporting a problem.
 
 - [Before you begin](#before-you-begin)
 - [Install, update and uninstall](#install-update-and-uninstall)
@@ -21,19 +21,23 @@ This guide is for everybody who tries the beta of Bootcraft: from installing it 
 - [Pages that everybody can use](#pages-that-everybody-can-use)
 - [Options and permissions](#options-and-permissions)
 - [AI apps, custom elements and add-ons](#ai-apps-custom-elements-and-add-ons)
-- [What the beta cannot do yet](#what-the-beta-cannot-do-yet)
+- [What Bootcraft cannot do yet](#what-bootcraft-cannot-do-yet)
 - [If something does not work](#if-something-does-not-work)
 - [Report a problem](#report-a-problem)
 
 ## Before you begin
 
-**Use the beta on test websites only.** Its security was checked by the makers, not by anybody independent, and pages made with it are not promised to survive every change before version 1.0.
+**What you should know before you use it on a live website:**
+
+- **Nobody independent has checked its security.** Claude, the AI that has also written the code, did the reviews. What was checked and found is in [decision 0025](decisions/0025-stable-release.md).
+- **Nobody has tested it with a screen reader, in Safari itself, or outside the project.** Automatic tests run in Chromium, Firefox and WebKit, the engine of Safari.
+- Try it on a copy of your website first, and make a backup before every update.
 
 You need:
 
 - Joomla 5.4 or 6, with PHP 8.1 or later. Joomla 6 itself needs PHP 8.3.
 - The user rights of a Super User, to install it.
-- A recent backup of the website, if there is anything on it that you want to keep.
+- A recent backup of the website.
 - A computer with a current version of Chrome, Edge, Firefox or Safari. Pages work on every device, but the editor is made for a large screen.
 
 ## Install, update and uninstall
@@ -44,7 +48,9 @@ You need:
 2. Open **System > Install > Extensions > Upload Package File**, and drop the ZIP there.
 3. Open **Components > Bootcraft**. An empty list of pages means that everything is ready.
 
-**Update:** Joomla finds new versions itself and shows them under **System > Update > Extensions**. If a new version is not there yet, press **Check For Updates**. Make a backup first. Your pages and articles stay as they are.
+**Update:** Joomla finds new versions itself and shows them under **System > Update > Extensions**. If a new version is not there yet, press **Check For Updates**. Make a backup first. Your pages, articles and modules stay as they are.
+
+Joomla only offers finished versions. If you want to try betas, set **System > Global Configuration > Installer > Minimum Stability** to **Beta**. This counts for all extensions.
 
 An older version cannot be installed over a newer one. To go back, restore the backup.
 
@@ -237,6 +243,7 @@ Good to know:
 - **Links** to articles, menu items and other pages that are not in the file cannot move with it. Both screens list them.
 - **Custom elements** that the website does not have arrive as drafts. Approve them under **Custom elements**, and import the file again.
 - **Elements of add-ons** are not in the file. Install the add-on first.
+- **Large videos** need as much memory on the server as they are large, because Joomla stores a file in one piece. If it is not enough, nothing is imported, and the message says what you can do.
 - **Images outside of the media manager**, for example those of a template, are not in the file. The screen for the export lists them.
 - **Raw HTML:** images in `src`, `poster` and `url()` move with the page, but not those in `srcset` or in scripts.
 - Menu items, access levels and dates for publishing are not part of the file.
@@ -294,6 +301,7 @@ Bootcraft is made for use with the keyboard and with screen readers. Automatic c
 | Display | **Load Bootstrap CSS.** Pages need the CSS of Bootstrap 5. **Automatic** loads it only if your template does not have it. Choose **Never** if it is loaded twice, and **Always** if pages have no design | Automatic |
 | Versions | Whether versions are kept, and how many for each page | On, 50 |
 | AI access | **Allow AI Apps to Connect** | Off |
+| AI access | **Load Descriptions of Apps,** and the domains of these apps. See [below](#connect-an-ai-app) | On, for known apps |
 | Permissions | What every group of users may do | See below |
 
 Joomla's usual permissions apply: Create, Delete, Edit, Edit State and Edit Own. To open Bootcraft at all, a group needs **Access Administration Interface**. These are its own ones:
@@ -324,6 +332,10 @@ AI access is off by default. It needs https.
 
 The app has your permissions and never more. It cannot delete pages. If you tick **Also make new elements**, it can make elements as well, see below. **Also use raw HTML** lets it put scripts on pages, so leave it off unless you need it. You can withdraw its access on the same screen at any time. How it works, and what the risks are: [decision 0009](decisions/0009-ai-access.md).
 
+**Before you allow it,** look where the access goes. Apps such as Claude, ChatGPT and Visual Studio Code describe themselves on their own website, and the screen then shows from which domain the name comes. Other apps can give themselves any name.
+
+**If your website could not load the description of the app,** it may not open connections to others. Ask whoever runs the server, or switch off **Load Descriptions of Apps** in the options. Then connect the app again. **If your website does not accept apps from a domain,** and you trust its owner, add the domain there.
+
 If an app cannot connect, check that the plugin **Web Services - Bootcraft** is enabled, and that nothing in front of the site blocks `/api/index.php/v1/bootcraft/`.
 
 ### Custom elements
@@ -348,7 +360,7 @@ If you disable or uninstall an add-on, pages keep its content. Visitors see it a
 
 The [FAQ](../examples/joomla/plg_bootcraft_examplefaq) is an example. `composer build` makes its ZIP, too. To make your own, see [docs/add-ons.md](add-ons.md).
 
-## What the beta cannot do yet
+## What Bootcraft cannot do yet
 
 - The editor works in pages, articles and modules. A header and footer, forms, popups and dynamic content come later.
 - In articles and modules, the editor only opens in the administration. AI apps work with pages only.
@@ -380,6 +392,7 @@ The plan is in [PLAN.md](../PLAN.md).
 | **View page** is missing at the top | The page is not published |
 | A page made worse by mistake | **Undo**, or restore an earlier one under **Versions** |
 | An article shows only its text, without the layout | The text was changed without Bootcraft. Open the article with **Edit with Bootcraft**, and choose **Use the last layout**. If this is so for all articles, check that the plugin **System - Bootcraft** is enabled |
+| "This did not work" after an import, or AI access does not work | The reason is in the log `com_bootcraft.php`, in the folder for logs of your Joomla, at first `administrator/logs` |
 | The editor stays empty | Reload it. If it stays empty, please report it with the messages of the browser, as described below |
 
 ## Report a problem

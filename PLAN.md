@@ -314,7 +314,9 @@ If the project holds copies of `PLAN.md` or `README.md`, replace them with the n
 
 ### 3.4 Stable release 1.0
 
-**Build:** bug fixes, upgrade tests from every beta, complete documentation, and submission to the Joomla extension directory.
+**Build:** bug fixes, upgrade tests from every beta, complete documentation, and submission to the Joomla extension directory. See [decision 0025](docs/decisions/0025-stable-release.md).
+
+**Decided by the project owner on 2 January 2027:** 1.0.0 follows directly after beta4, without a release candidate, an independent security review, a test with a screen reader, and a test with people outside the project. The release notes say so.
 
 **Done when:** no known serious bugs remain, and version 1.0 is published.
 
@@ -445,7 +447,6 @@ Add ideas here instead of extending the current milestone.
 - Changing several pages at once in the page list.
 - Joomla's action log for changes to pages.
 - Content plugins such as `{loadposition}` on pages and in modules.
-- Update server: separate betas from stable versions after 1.0, see decision 0018.
 - A `composer.lock` file, so everyone tests with identical tool versions.
 - Separate help texts for people and for AI assistants in element definitions.
 - Export and import: the layouts of articles and modules, AI access, and the command line.
@@ -454,9 +455,11 @@ Add ideas here instead of extending the current milestone.
 - A test in Safari itself, on a Mac and an iPhone. GitHub also offers computers with macOS.
 - Keep bold and italic when pasting from Google Docs, which marks them with styles instead of tags.
 - Clean up what Firefox leaves behind in the text editor: spaces that do not break the line, and empty lines after pasting.
-- AI access: register apps with Client ID Metadata Documents, the successor of today's way. Decided: before 1.0, and by June 2027, see decision 0009.
-- Before 1.0: the [test with a screen reader](docs/user-tests/2.6b-screen-reader.md), postponed from 2.6b. The tasks and a test page are ready.
-- Before 1.0: a security review by an independent person, and a test with people outside the project. The beta has neither.
+- AI access: accept the old way to register only if an administrator wants it. MCP may remove it from July 2027.
+- AI access: apps with addresses such as `cursor://`. They cannot register now.
+- Not done before 1.0: the [test with a screen reader](docs/user-tests/2.6b-screen-reader.md), postponed from 2.6b. The tasks and a test page are ready.
+- Not done before 1.0: a security review by an independent person, and a test with people outside the project.
+- A demo website, and pictures for Joomla's directory of extensions.
 - Custom elements: an editor for them in the administration, and earlier versions.
 - Definitions: say which setting names an entry of a list. Now it is always the first text, such as the year in a timeline.
 - Custom elements: show line by line what a change changes.

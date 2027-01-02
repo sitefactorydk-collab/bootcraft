@@ -42,8 +42,9 @@ final class AppDocumentLoader implements AppDocuments
                     CURLOPT_PROTOCOLS        => CURLPROTO_HTTPS,
                     CURLOPT_MAXFILESIZE      => self::MAX_SIZE,
                     CURLOPT_NOPROGRESS       => false,
-                    // A server does not have to say the size first. Anything but 0 stops the download.
-                    CURLOPT_XFERINFOFUNCTION => static fn (mixed $curl, int $size, int $loaded): int
+                    // A server does not have to say the size first. Anything but 0 stops the download. Its successor
+                    // CURLOPT_XFERINFOFUNCTION needs PHP 8.2.
+                    CURLOPT_PROGRESSFUNCTION => static fn (mixed $curl, int $size, int $loaded): int
                         => (int) ($loaded > self::MAX_SIZE),
                 ],
             ], 'Curl')->get($url, ['Accept' => 'application/json'], self::MAX_TIME);

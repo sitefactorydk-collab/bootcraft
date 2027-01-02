@@ -12,13 +12,27 @@
 - `downloads` in `project.json` is the folder of the ZIP. **Upload the ZIP first and then `extension.xml`**, so that Joomla never finds a version that is not there yet.
 - Only https is accepted. The one exception is `127.0.0.1`, for tests.
 
-## Betas are not marked as betas
+## Betas are not marked as betas (only until 1.0)
 
 Joomla has a mark for betas (`<tag>beta</tag>`). By default, it then hides the update. Every tester would have to change **System > Global Configuration > Installer > Minimum Stability**, and would then also get betas of all other extensions. So we leave the mark out, and the version number says that it is a beta.
 
 The first beta is `1.0.0-beta1`, then `1.0.0-beta2`, and so on. The project owner has decided this on 1 January 2027. Joomla and PHP sort them correctly, also before `1.0.0`. `install-cycle.sh` proves that Joomla offers and installs a beta.
 
 **When 1.0 is published, look at this again:** betas after it must not reach everybody. They need the mark or a file of their own.
+
+## After 1.0: betas are marked
+
+- **Date:** 2 January 2027
+
+Everybody who has installed Bootcraft uses the same address. So from now on, `build.php` marks every version:
+
+- `1.1.0` has the mark `stable`. Everybody gets it.
+- `1.1.0-beta1`, `-alpha1` or `-rc1` has its own mark. Joomla only offers it to people who have set **Minimum Stability** to it.
+- The file for a beta **also names the last stable version**. Otherwise, people with an older version would find nothing. Its number and checksum must be in `project.json` as `stable`, or the build stops. Keep the ZIP of that version on the server.
+
+`tests/joomla/updates.php` shows with Joomla's own screen that a beta is not offered at first, and is offered after the change of the option.
+
+A file of its own for betas would need another address in the package. People would then have to install something to get back to stable versions.
 
 ## The address
 

@@ -5,4 +5,4 @@ contact_links:
     about: Please do not report it in public. Write to security@sitefactory.dk.
   - name: User guide
     url: https://github.com/sitefactorydk-collab/bootcraft/blob/main/docs/guide.md
-    about: How things work, what the beta cannot do yet, and what to do if something does not work.
+    about: How things work, what Bootcraft cannot do yet, and what to do if something does not work.

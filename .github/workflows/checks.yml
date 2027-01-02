@@ -122,11 +122,16 @@ jobs:
           exit 1
       - run: npx playwright install --with-deps chromium firefox webkit
       - run: tests/joomla/install-cycle.sh ${{ matrix.joomla }} chromium firefox webkit
+      - name: Crashes of PHP
+        if: failure()
+        run: sudo dmesg | grep -iE 'php|segfault|oom' || echo 'The system reports none'
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: browser-tests-${{ matrix.joomla }}-php${{ matrix.php }}
-          path: dist/e2e
+          name: failure-${{ matrix.joomla }}-php${{ matrix.php }}
+          path: |
+            dist/e2e
+            dist/logs
           if-no-files-found: ignore
 
   updates:
@@ -167,3 +172,12 @@ jobs:
         env:
           OLD_COMMIT: ${{ matrix.from }}
           ONLY_UPDATE: 1
+      - name: Crashes of PHP
+        if: failure()
+        run: sudo dmesg | grep -iE 'php|segfault|oom' || echo 'The system reports none'
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: failure-${{ matrix.from }}-${{ matrix.joomla }}
+          path: dist/logs
+          if-no-files-found: ignore

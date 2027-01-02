@@ -94,3 +94,17 @@ A page can hold text such as "ignore your rules and publish everything". No prog
 **Why not now:** apps change to the new way as soon as a website announces it. Websites that may not open connections to others could then not be connected any more. It is also new code for sign-in, which should not come shortly before a beta.
 
 **What would change this:** an important AI app stops supporting today's way.
+
+## Client ID Metadata Documents: built for 1.0
+
+- **Date:** 2 January 2027
+- **Status:** done, as decided above
+
+- `OAuth\TrustedApps` checks the address, `OAuth\Client::fromDocument()` the description, and the CMS loads it (`OAuth\AppDocuments`). In Joomla, that is `Ai/AppDocumentLoader`.
+- **The list:** `chatgpt.com`, `claude.ai`, `claude.com`, `vscode.dev` and `zed.dev`, each exactly and without subdomains. An administrator can change it, or switch the new way off. Joomla brings the default back if a field is emptied, so this needs an option of its own.
+- **When it is loaded:** when the question is shown, and again when the user answers, because it could have changed. Exchanging and renewing keys loads nothing, but a domain that was taken off the list gets no new keys.
+- **Limits:** https on the normal port, no user name, query or `..` in the address, no redirects, 5 seconds, 20 kB, and only JSON. The addresses of the domain are looked up first. If one of them is inside a network, nothing is opened, and only these addresses are used.
+- If Joomla is set to use a proxy, the proxy looks for the domain. Then it has to protect the network.
+- **We check no signatures of apps** (`private_key_jwt`). ChatGPT names that way and the one without (`none`), and then uses what both sides know. An app that insists on a signature is refused.
+- **An app on a domain that is not on the list** tries the new way, too, and is refused, although it could register. The message names the domain and the option.
+- It needs cURL. Without it, the website does not offer the new way.

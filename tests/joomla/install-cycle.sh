@@ -52,12 +52,17 @@ stop_server() { # process id, or nothing
 }
 
 cleanup() {
+    # Once in many thousand requests, PHP's web server gave no answer. The logs help to find out why.
+    if [ "$1" -ne 0 ]; then
+        mkdir -p "$REPO/dist/logs"
+        cp "$WORK"/*.log "$SITE/administrator/logs/"*.php "$REPO/dist/logs/" 2>/dev/null || true
+    fi
     stop_server "$SERVER_PID"
     stop_server "$OTHER_PID"
     stop_server "$APPS_PID"
     rm -rf "$WORK"
 }
-trap cleanup EXIT
+trap 'cleanup $?' EXIT
 
 pass() { echo "  ok    $1"; }
 fail() { echo "  FAIL  $1" >&2; exit 1; }

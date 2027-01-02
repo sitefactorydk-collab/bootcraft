@@ -10,4 +10,6 @@ Tell us, if you can:
 
 Please give us time to publish a fix before you tell others.
 
-Only the newest version gets fixes. Until version 1.0, use Bootcraft on test websites only.
+Only the newest version gets fixes. Joomla offers it to you under **System > Update > Extensions**.
+
+Nobody independent has reviewed the code yet. What the makers have checked is in [decision 0025](docs/decisions/0025-stable-release.md).
