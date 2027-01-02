@@ -369,6 +369,8 @@ If the project holds copies of `PLAN.md` or `README.md`, replace them with the n
 - The version is 1.2.0, not a beta.
 - The [test with a screen reader](docs/user-tests/4.0b-header-with-screen-reader.md) is postponed. It was not done. The release notes say so.
 
+**Open on 2 January 2027:** the release. Everything else is met, see the [handover](docs/handovers/4.0b.md).
+
 **Done when:**
 - All three elements work by keyboard, with a screen reader and on small screens, in Cassiopeia and in a simple template.
 - A header that stays at the top covers neither the focus nor the target of a link.
