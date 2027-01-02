@@ -346,6 +346,8 @@ If the project holds copies of `PLAN.md` or `README.md`, replace them with the n
 
 **First step, done on 2 January 2027:** in Joomla 5.4.12 and 6.2.2, a plugin can fill a position without a module in the database.
 
+**Open on 2 January 2027:** the [test of the menu with a screen reader](docs/user-tests/4.0a-menu-with-screen-reader.md), and the release. Everything else is met, see the [handover](docs/handovers/4.0a.md).
+
 **Done when:**
 - A header with a menu and a footer can be designed without code, and appear on the chosen pages in Cassiopeia and in a simple template.
 - The menu works by keyboard, with a screen reader and on small screens.
