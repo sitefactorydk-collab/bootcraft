@@ -36,6 +36,8 @@ async function createMenu(page: Page): Promise<void> {
 
   const add = async (name: string, parent = '1') => {
     const url = `option=com_menus&view=item&layout=edit&client_id=0&menutype=${MENU}`;
+    // Joomla remembers the type that somebody has chosen in its window.
+    await send(page, url, 'item.setType', { id: '0', type: btoa('{"id":0,"title":"url"}'), menutype: MENU });
     const html = await send(page, url, 'item.apply', {
       id: '0', title: name, alias: `${name}-${run}`.toLowerCase().replace(/\W+/g, '-'), type: 'url', link: `#${name}`,
       menutype: MENU, parent_id: parent, published: '1', access: '1', language: '*', client_id: '0', browserNav: '0',
