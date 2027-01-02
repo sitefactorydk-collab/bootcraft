@@ -50,6 +50,14 @@ If content has custom fields in the CMS, an implementation of `FieldValues` give
 $renderer = new PageRenderer($registry, $links, fields: $fields);
 ```
 
+The menus of the CMS and the address of the home page come through `Navigation`. It decides what this visitor may see, and in which language. Without it, the element `menu` shows nothing:
+
+```php
+$renderer = new PageRenderer($registry, $links, navigation: $navigation);
+```
+
+`Starters::page('header', $siteName, $menuName)` is what a new header begins with, and the same for `footer`.
+
 If several layouts stand on one page of the website, for example in widgets, give each one a prefix for its ids. Otherwise, two copies would have the same ids, and styles, tabs and windows would reach the wrong one:
 
 ```php
@@ -102,7 +110,7 @@ await createEditor(container, { page, schema, host });
 - `isUnsaved` says that the page is not stored yet, for example because it comes from `HtmlImport`.
 - `design` is optional: `{ design: $design->toArray(), css: $design->css() }`. If the user may change it, `host.saveDesign()` must exist. What it gets must go through `Design::fromJson()`.
 - `unavailable` is optional: the ids of `$page->unavailable()`, which the editor must not change.
-- `host` is what the CMS provides: texts, saving, choosing files (`media`), custom fields (`fields`), the style sheets of the website, and closing. See `editor/src/host.ts`. For Joomla, it is in `joomla/editor/`.
+- `host` is what the CMS provides: texts, saving, choosing files (`media`), custom fields (`fields`), menus (`navigation`), the style sheets of the website, and closing. See `editor/src/host.ts`. For Joomla, it is in `joomla/editor/`.
 
 What the editor sends to `host.save()` must go through `$reader->read()`, like any other input.
 

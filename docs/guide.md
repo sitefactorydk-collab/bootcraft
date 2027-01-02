@@ -7,6 +7,7 @@ This guide is for everybody who uses Bootcraft: from installing it to reporting 
 - [Your first page](#your-first-page)
 - [Articles](#articles)
 - [Modules](#modules)
+- [Header and footer](#header-and-footer)
 - [The editor](#the-editor)
 - [Elements](#elements)
 - [Styles, colours and fonts](#styles-colours-and-fonts)
@@ -48,13 +49,13 @@ You need:
 2. Open **System > Install > Extensions > Upload Package File**, and drop the ZIP there.
 3. Open **Components > Bootcraft**. An empty list of pages means that everything is ready.
 
-**Update:** Joomla finds new versions itself and shows them under **System > Update > Extensions**. If a new version is not there yet, press **Check For Updates**. Make a backup first. Your pages, articles and modules stay as they are.
+**Update:** Joomla finds new versions itself and shows them under **System > Update > Extensions**. If a new version is not there yet, press **Check For Updates**. Make a backup first. Your pages, articles, modules, headers and footers stay as they are.
 
 Joomla only offers finished versions. If you want to try betas, set **System > Global Configuration > Installer > Minimum Stability** to **Beta**. This counts for all extensions.
 
 An older version cannot be installed over a newer one. To go back, restore the backup.
 
-**Uninstall:** Open **System > Manage > Extensions**, search for Bootcraft, and uninstall the entry of the type **Package**. **This also deletes all pages with their versions, saved sections and custom elements.** Articles keep their text, but lose their layout. Menu items that show these pages stay, and must be deleted by hand.
+**Uninstall:** Open **System > Manage > Extensions**, search for Bootcraft, and uninstall the entry of the type **Package**. **This also deletes all pages with their versions, headers and footers, saved sections and custom elements.** Articles keep their text, but lose their layout. Menu items that show these pages stay, and must be deleted by hand.
 
 ## Your first page
 
@@ -127,6 +128,50 @@ Title, position, menu assignment, access and dates are in Joomla's form, as with
 
 If you disable Bootcraft, its modules disappear from the website until you enable it again. If you uninstall it, they are deleted.
 
+## Header and footer
+
+Design the header and the footer of the website in the same editor as your pages. You need neither code nor a module for them.
+
+1. Open **Components > Bootcraft > Header and Footer**, and press **New Header** or **New Footer**.
+2. Enter a title for yourself, and check the **Position**. It says where your template shows the header or footer. The usual one for your template is chosen already.
+3. Press **Edit content**. The editor opens with the name of your website and its main menu. Choose your logo, change the rest as you like, and press **Save**.
+4. Press **Header and footer settings**, and set the **Status** to **Published**. Visitors now see it on all pages.
+
+**Shown On** decides on which pages it appears: on all, only on those of certain menu items, or on all except those. On a website in several languages, it can also have a **Language**. A page shows one header and one footer at most. If several fit, one for chosen menu items comes before one for a language, and that before one for all pages.
+
+**To hide the header on some pages,** for example on a landing page, make another one for these menu items, and delete everything in it. An empty header shows nothing, also not the other one.
+
+### The menu
+
+The element **Menu** shows a menu of Joomla. You change its entries under **Menus**, as always. Visitors see only the entries that they may open, in their language.
+
+- **Menu button** decides on which screens a button opens the menu. At first, it does on phones and tablets.
+- **Submenus** open with a click on the arrow, not when the mouse moves over them. So they also work by touch and by keyboard. Escape closes them.
+- Give every menu its own **Name of the menu**, such as "Main menu" and "Legal". Screen readers say it.
+- Icons, pictures and CSS classes of menu items are not shown.
+
+### In Cassiopeia
+
+- The position `topbar` is at the top of the coloured header, and `footer` is the coloured footer. Texts there are white by themselves. If you choose a light background for your section, choose a dark **Text colour**, too.
+- Cassiopeia also shows its own logo. To hide it, open **System > Site Template Styles > Cassiopeia > Advanced**, and set **Brand** to **No**.
+- If there is a module with the same menu, unpublish it under **Content > Site Modules**.
+- Cassiopeia's error pages do not have the position `topbar`, so they show the footer, but not the header.
+
+### In another template
+
+Choose a position at the top or bottom of your template. If it has none, whoever takes care of the template can add two lines to its `index.php`, and the names of both positions to `templateDetails.xml`:
+
+```html
+<jdoc:include type="modules" name="bootcraft-header" style="none" />
+<jdoc:include type="modules" name="bootcraft-footer" style="none" />
+```
+
+Good to know:
+
+- The preview shows the header on a white background, and not on that of your template. Publish it only for one menu item at first, and look at it there.
+- Changing headers and footers needs the permission **Edit Headers and Footers**. At first, only Super Users have it.
+- If you disable Bootcraft, the website works without them, until you enable it again.
+
 ## The editor
 
 | Area | What it does |
@@ -175,6 +220,7 @@ If you use a large zoom, the areas of the editor stand below each other instead 
 | Card | A box with an image, a title, a text and a button |
 | Alert, Badge | Something that visitors should notice |
 | Table | Prices, opening hours and other data. You can paste cells from a spreadsheet |
+| Menu, Logo | The way through the website, see [Header and footer](#header-and-footer). They also work on pages |
 | Divider, Spacer | A line or some space between two parts |
 | Accordion, Tabs, Carousel, Modal | Content that opens or changes, see [below](#accordion-tabs-carousel-and-modal) |
 | Progress bar, Counter | Numbers |
@@ -182,7 +228,7 @@ If you use a large zoom, the areas of the editor stand below each other instead 
 
 Every setting explains itself in a short text below it. An element without content says so in the preview, and visitors do not see it.
 
-Some elements bring their own words for visitors, for example "Load video" or "Next slide". They are always English at first. **If your page is in another language, change them in the settings of the element.**
+Some elements bring their own words for visitors, for example "Load video", "Next slide" or "Main menu". They are always English at first. **If your page is in another language, change them in the settings of the element.**
 
 ## Styles, colours and fonts
 
@@ -265,7 +311,7 @@ Visitors then get to the translation with Joomla's language switcher, and search
 
 **Components > Multilingual Associations** works with pages, too. It shows the settings of two pages side by side. **Copy Reference to Target** makes the copy for the other language and connects it at once.
 
-Articles are connected in Joomla's own form, as always. Modules have a language in their form.
+Articles are connected in Joomla's own form, as always. Modules, headers and footers have a language in their form. The element **Menu** shows the entries in the language of the page, and **Logo** leads to its home page.
 
 ## Versions
 
@@ -309,13 +355,14 @@ Joomla's usual permissions apply: Create, Delete, Edit, Edit State and Edit Own.
 | Permission | Allows |
 |---|---|
 | Edit Colours and Fonts | Changing the global colours and fonts of the website |
+| Edit Headers and Footers | Making, changing, publishing and deleting them |
 | Use Raw HTML | Adding and changing raw HTML, which can hold scripts |
 | Connect AI Apps | Connecting an AI app that acts for the user |
 | Create Elements | Making and importing custom elements as drafts |
 | Approve Elements | Approving and deleting custom elements |
 | Use Custom Code | Saving and approving elements with JavaScript |
 
-At first, only Super Users have these six. **Use Raw HTML**, **Approve Elements** and **Use Custom Code** are for people whom you trust completely.
+At first, only Super Users have these seven. **Use Raw HTML**, **Approve Elements** and **Use Custom Code** are for people whom you trust completely.
 
 ## AI apps, custom elements and add-ons
 
@@ -362,14 +409,14 @@ The [FAQ](../examples/joomla/plg_bootcraft_examplefaq) is an example. `composer 
 
 ## What Bootcraft cannot do yet
 
-- The editor works in pages, articles and modules. A header and footer, forms, popups and dynamic content come later.
+- A header that stays at the top while scrolling, a search, a language switcher and a login for the header come next. Until then, use Joomla's modules for the last three. Forms, popups and dynamic content come later.
 - In articles and modules, the editor only opens in the administration. AI apps work with pages only.
 - The value of a custom field cannot be used inside another element, for example as the address of a button.
-- Only pages and saved sections can be exported, not the layouts of articles and modules. To move such a layout, save its sections to the library.
+- Only pages and saved sections can be exported, not the layouts of articles, modules, headers and footers. To move such a layout, save its sections to the library.
 - The administration and the editor are only in English. Your pages can be in any language. If you want to translate Bootcraft, see [Translate Bootcraft](translating.md).
 - Saved sections and modules are not connected with their translations.
 - Joomla's search finds the text of articles, but not that of pages.
-- Content plugins, such as `{loadposition}`, work in articles, but not on pages or in modules.
+- Content plugins, such as `{loadposition}`, work in articles, but not on pages, in modules, headers or footers.
 - Pictures for a gallery must be chosen one by one.
 - Texts in lists, tabs and accordion titles can only be written on the right, not on the page.
 - In the preview, links can have another colour than on the page.
@@ -393,6 +440,7 @@ The plan is in [PLAN.md](../PLAN.md).
 | A page made worse by mistake | **Undo**, or restore an earlier one under **Versions** |
 | An article shows only its text, without the layout | The text was changed without Bootcraft. Open the article with **Edit with Bootcraft**, and choose **Use the last layout**. If this is so for all articles, check that the plugin **System - Bootcraft** is enabled |
 | "This did not work" after an import, or AI access does not work | The reason is in the log `com_bootcraft.php`, in the folder for logs of your Joomla, at first `administrator/logs` |
+| The header or footer does not appear | Is it published, and not empty? Does your template have the **Position** that you chose? Is there another one for the same menu item? If all of this is right, check that the plugin **System - Bootcraft** is enabled |
 | The editor stays empty | Reload it. If it stays empty, please report it with the messages of the browser, as described below |
 
 ## Report a problem

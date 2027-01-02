@@ -47,6 +47,7 @@ Names are camelCase. Every setting has `type`, `title`, `description` and `defau
 | `icon` | | The name of an icon, such as `"telephone"`, or `""`. The names are in `build/icons.txt`. |
 | `html` | `maxLength` | Raw HTML. Only our own elements can have it, and users need a permission, see [decision 0015](decisions/0015-raw-html-and-other-content-elements.md). |
 | `field` | | The name of a custom field of the CMS, such as `"opening-hours"`, or `""`. Only our own elements can have it, see [decision 0023](decisions/0023-modules-and-custom-fields.md). |
+| `menu` | | The name of a menu of the CMS, such as `"mainmenu"`, or `""`. Only our own elements can have it, see [decision 0026](decisions/0026-header-and-footer.md). |
 | `list` | `item`, `maxItems` | A list of objects, see below |
 
 With `"responsive": true` the value is an object: `{"base": 12, "md": 6}`. `base` is required. The other sizes are `sm`, `md`, `lg`, `xl` and `xxl`, and a value applies from its size upwards.
@@ -93,10 +94,13 @@ A template is one tag that contains everything else.
 | `{"icon": "symbol"}` | An icon, in the size and colour of the text around it. Screen readers skip it, so add a text if it says something. |
 | `{"html": "code"}` | An `html` setting, not escaped |
 | `{"tag": "div", "field": "price", "fieldLabel": "showLabel"}` | A tag with the value of a custom field, as the CMS makes it. `fieldLabel` is a `boolean` setting. Without a value, the tag is left out. |
+| `{"tag": "nav", "menu": "menu"}` | A tag that is left out if the menu has no entries for this visitor |
+| `{"menuList": "menu", "submenus": "submenus"}` | The entries of a menu as a list, with buttons for what is below them. `submenus` is a `boolean` setting. |
+| `{"tag": "a", "home": true}` | A link to the home page. Only for our own elements. |
 | `{"slot": "children"}` | The elements inside this one |
 | `{"slot": "labels"}` | Their labels, see [Labels](#labels). Directly inside `div`, `nav`, `ul` or `ol`. |
 | `{"each": "questions", "content": []}` | Repeats the content for every entry of a list. Inside, the settings of the entry can be used, and those around it. If both have the same name, the entry comes first. |
-| `"if": {"setting": "title"}` | Only if the setting is not empty or is on. Also `"is": value` and `"isNot": value`. In a list of conditions, all must apply. In `{"any": [a, b]}`, one of them is enough. In a loop, `{"position": "first"}` is true for the first entry, and `{"position": "later"}` for all others. |
+| `"if": {"setting": "title"}` | Only if the setting is not empty or is on. `"empty": true` is the opposite: only if it is empty or off. Also `"is": value` and `"isNot": value`, which cannot stand next to `empty`. In a list of conditions, all must apply. In `{"any": [a, b]}`, one of them is enough. In a loop, `{"position": "first"}` is true for the first entry, and `{"position": "later"}` for all others. |
 
 One tag can have `"styles": true`, see [Styles](#styles).
 

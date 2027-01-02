@@ -457,6 +457,10 @@ Add ideas here instead of extending the current milestone.
 - Custom fields: a type of field that holds a layout, for contacts, users and others.
 - Custom fields: our own pages can have them. Useful with 4.1 and 4.2.
 - Custom fields: show those of the article in a module next to it, and groups of fields.
+- Header and footer: "Save as Copy", export and import, AI access, and a button for administrators on the website that opens the editor.
+- Header and footer: rules for access levels, such as another header for members, and dates.
+- Menu: open submenus with the mouse without a click, icons and pictures of menu items, and wide submenus with columns.
+- Menu: let add-ons and custom elements use menus. Tell AI apps which menus there are.
 - Modules: AI access, and the editor on the website itself.
 - Modules: a preview as wide as the position, and columns that follow the width of the position instead of the screen.
 - Editor: the title of the browser tab says "Page editor" also for articles and modules.

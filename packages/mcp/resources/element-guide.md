@@ -200,7 +200,7 @@ One tag holds everything else. Each part of `content` is one of these:
 | `{"slot": "children"}` | The elements inside this one, exactly once, if `children` is not empty |
 | `{"each": "items", "content": []}` | Repeats the content for every entry of a list. Inside, use the settings of the entry. |
 
-`"if": {"setting": "title"}` on any part leaves it out if the setting is empty or off. `"is": "left"` and `"isNot": "left"` compare. In a list of conditions, all must apply. `{"any": [{"setting": "a"}, {"setting": "b"}]}` applies if one of them does. Inside `each`, `{"position": "first"}` applies to the first entry, and `{"position": "later"}` to all others.
+`"if": {"setting": "title"}` on any part leaves it out if the setting is empty or off. `{"setting": "title", "empty": true}` is the opposite. `"is": "left"` and `"isNot": "left"` compare. In a list of conditions, all must apply. `{"any": [{"setting": "a"}, {"setting": "b"}]}` applies if one of them does. Inside `each`, `{"position": "first"}` applies to the first entry, and `{"position": "later"}` to all others.
 
 Fixed text is not possible, because nobody could change or translate it. Use a setting with a default.
 

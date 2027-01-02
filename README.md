@@ -2,7 +2,7 @@
 
 Bootcraft is an open source visual page builder for Joomla, built on [GrapesJS](https://github.com/GrapesJS/grapesjs) and [Bootstrap 5](https://getbootstrap.com). A WordPress version is planned.
 
-> **Status: version 1.0.0 for Joomla.** It is in the [list of releases](https://github.com/sitefactorydk-collab/bootcraft/releases). Nobody independent has checked its security yet, and it was not tested with a screen reader. Please read the [release notes](docs/releases/1.0.0.md) before you use it on a live website. The features below are goals unless marked as done.
+> **Status: version 1.1.0 for Joomla.** It is in the [list of releases](https://github.com/sitefactorydk-collab/bootcraft/releases). Nobody independent has checked its security yet, and it was not tested with a screen reader. Please read the [release notes](docs/releases/1.1.0.md) before you use it on a live website. The features below are goals unless marked as done.
 
 ## Why Bootcraft?
 
@@ -60,7 +60,9 @@ This is the overview. See [PLAN.md](PLAN.md) for the detailed milestones and cur
 - [x] Stable version 1.0, with tested updates from every beta
 
 ### 4. Advanced features
-- [ ] Header and footer made in the editor
+- [x] Header and footer made in the editor, for the whole website or for certain menu items and languages
+- [x] Menu with submenus and a version for small screens, and logo
+- [ ] Search, language switcher and login, and a header that stays at the top
 - [ ] Dynamic content and loops
 - [ ] Form builder
 - [ ] Popups
@@ -109,8 +111,8 @@ A small page looks like this:
 
 ```text
 packages/          Code shared by every CMS
-  elements/        Element definitions with their CSS and JavaScript, page templates, page format, validation and
-                   JSON Schema
+  elements/        Element definitions with their CSS and JavaScript, page templates, what a new header begins with,
+                   page format, validation and JSON Schema
   renderer/        PHP renderer with no CMS code
   editor/          Visual editor in TypeScript, with GrapesJS as its canvas
   mcp/             MCP server for AI apps: protocol, tools, sign-in, and the guide for making elements
@@ -120,7 +122,7 @@ joomla/
   editor/          Connects the editor to Joomla
   package/         Installable Joomla package
   modules/         A layout in any position of the template
-  plugins/         The layout of articles, copies of modules, and the address for AI apps
+  plugins/         The layout of articles, copies of modules, headers and footers, and the address for AI apps
 examples/          Example add-on: a FAQ with search
 wordpress/         Added in the WordPress phase (planned)
 build/             Scripts for the editor, the installable ZIP and the JSON Schema
@@ -173,9 +175,9 @@ The editor tests also run PHP, because they compare the preview with the public 
 
 The version and display name are set in `project.json`. If `updateServer` holds an address there, `composer build` also writes the update file, now `dist/extension.xml`. Publish it at that address, together with the ZIP of the same build. Upload the ZIP first. See [decision 0018](docs/decisions/0018-update-server.md).
 
-A version such as `1.1.0-beta1` is only offered to people who ask for betas. Before you build one, enter the last stable version in `project.json`, with the checksum of its published ZIP: `"stable": { "version": "1.0.0", "sha512": "..." }`.
+A version such as `1.2.0-beta1` is only offered to people who ask for betas. Before you build one, enter the last stable version in `project.json`, with the checksum of its published ZIP: `"stable": { "version": "1.0.0", "sha512": "..." }`.
 
-To test everything on a new Joomla site, from the update from the last published version to pages, articles, modules, custom fields, versions and permissions, raw HTML, AI access, add-ons and custom elements, compile the editor with `npm run build`, create an empty MySQL or MariaDB database and run this on Linux, macOS or WSL:
+To test everything on a new Joomla site, from the update from the last published version to pages, articles, modules, headers and footers, custom fields, versions and permissions, raw HTML, AI access, add-ons and custom elements, compile the editor with `npm run build`, create an empty MySQL or MariaDB database and run this on Linux, macOS or WSL:
 
 ```bash
 DB_USER=root DB_PASS=root DB_NAME=bootcraft_test tests/joomla/install-cycle.sh 6.2.2
