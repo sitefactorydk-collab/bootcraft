@@ -316,16 +316,45 @@ test('the editor shows a header and a footer where visitors see them', async ({ 
     await expect(editor.canvas.locator('[inert] main')).toContainText('Home');
 
     // It is as usable as a page alone.
+    const diag = async (when: string) => {
+      const info = await place.evaluate((el) => {
+        const d = el.ownerDocument;
+        const r = (e: Element) => {
+          const { x, y, width, height } = e.getBoundingClientRect();
+          return [x, y, width, height].map(Math.round).join(',');
+        };
+        const out = [`scroll ${d.documentElement.scrollTop} ${d.documentElement.scrollHeight} ${d.defaultView?.innerWidth}x${d.defaultView?.innerHeight}`];
+        for (let e: Element | null = el; e; e = e.parentElement) out.push(`${e.localName}.${e.className} ${r(e)}`);
+        for (const e of d.body.children) out.push(`body> ${e.localName}#${e.id}.${e.className} ${r(e)}`);
+        const logo = el.querySelector('.bootcraft-logo, p') as Element;
+        const b = logo.getBoundingClientRect();
+        let hit = d.elementFromPoint(b.x + b.width / 2, b.y + b.height * 0.9);
+        const hits = [];
+        for (; hit; hit = hit.parentElement) hits.push(`${hit.localName}.${hit.className}`);
+        out.push(`logo ${r(logo)} hit ${hits.join(' < ')}`);
+        return out.join(' | ');
+      });
+      console.log('DIAG2', kind, when, info);
+      const shot = (await page.screenshot({ type: 'jpeg', quality: 25, clip: { x: 250, y: 48, width: 1020, height: 260 } })).toString('base64');
+      for (let i = 0; i * 4000 < shot.length; i++) console.log(`SHOT ${when} ${String(i).padStart(3, '0')} ${shot.slice(i * 4000, i * 4000 + 4000)}`);
+    };
+    await diag('before');
     await editor.drag(editor.item('Button'), editor.canvas.locator('[inert] main'), { x: 0.5, y: 0.3 });
     await expect(editor.message).toContainText('Button was not added');
+    await diag('between');
+    await place.evaluate((el) => {
+      const seen: string[] = [];
+      (el.ownerDocument.defaultView as unknown as { seen: string[] }).seen = seen;
+      for (const type of ['dragenter', 'dragover', 'drop', 'mousemove', 'mouseup'])
+        el.ownerDocument.addEventListener(type, (e) => {
+          const t = e.target as Element;
+          const line = `${type} ${t.localName}.${t.className} ${(e as MouseEvent).clientX},${(e as MouseEvent).clientY}`;
+          if (seen.at(-1) !== line) seen.push(line);
+        }, true);
+    });
     await editor.drag(editor.item('Button'), place.locator('p, .bootcraft-logo').first(), { x: 0.5, y: 0.9 });
-    for (const wait of [0, 1500]) {
-      await page.waitForTimeout(wait);
-      console.log('DIAG', kind, wait, await editor.message.textContent(), await editor.panel.innerText().then((x) => x.slice(0, 200)));
-    }
-    console.log('BOX', JSON.stringify(await place.locator('p, .bootcraft-logo').first().boundingBox()));
-    console.log('CANVAS', (await place.innerHTML()).slice(0, 1500));
-    console.log('SHOT', (await page.screenshot({ type: 'jpeg', quality: 35 })).toString('base64'));
+    console.log('DIAG3', await editor.message.textContent(), await place.evaluate((el) => (el.ownerDocument.defaultView as unknown as { seen: string[] }).seen.slice(-25).join(' ; ')));
+    await diag('after');
     await editor.panel.getByRole('textbox', { name: 'Label' }).fill('Book a table');
     await expect(place.getByText('Book a table')).toBeVisible();
     const { root } = await editor.save();
