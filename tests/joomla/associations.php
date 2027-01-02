@@ -162,6 +162,13 @@ foreach (['everywhere' => '/en', 'in Danish' => '/da'] as $title => $folder) {
     $home = editorOptions($html)['navigation']['home'] ?? '';
     $own  = array_column(editorOptions($html)['tools']['languages'] ?? [], 'isCurrent', 'tag');
     check("and the languages of \"$title\"", $own === ['en-GB' => $folder === '/en', 'da-DK' => $folder === '/da']);
+    $to   = ltrim(editorOptions($html)['aroundUrl'] ?? '', '/');
+    $page = $visitor->get($to);
+    check("and \"$title\" on a page in this language", has($to, ltrim($folder, '/')) && has(
+        $page,
+        'data-bootcraft-place',
+        $folder === '/en' ? 'lang="en-gb"' : 'lang="da-dk"'
+    ), $to);
     check("the editor shows the menus of \"$title\"", str_ends_with(rtrim($home, '/'), $folder), $home);
 }
 

@@ -10,6 +10,7 @@ namespace Sitefactory\Bootcraft\Administrator\Part;
 
 use Joomla\CMS\Access\Access;
 use Joomla\CMS\Application\CMSApplicationInterface;
+use Joomla\CMS\Component\ComponentHelper;
 use Joomla\CMS\Language\Multilanguage;
 use Joomla\CMS\Menu\AbstractMenu;
 use Joomla\CMS\Router\Route;
@@ -40,14 +41,16 @@ final class Surroundings
      */
     public function address(object $part): ?string
     {
-        $item = $this->menuItem($part);
+        $language = $this->language($part);
+        $item     = $this->menuItem($part, $language);
 
         if ($item === null) {
             return null;
         }
 
-        $language = $item->language !== '*' && Multilanguage::isEnabled() ? "&lang=$item->language" : '';
-        $address  = new Uri(Route::link('site', "index.php?Itemid=$item->id$language", false));
+        // Without one, Joomla would redirect to the language of the browser.
+        $in      = $language === '*' ? '' : '&lang=' . ($item->language === '*' ? $language : $item->language);
+        $address = new Uri(Route::link('site', "index.php?Itemid=$item->id$in", false));
         $address->setVar(self::ID, (string) $part->id);
         $address->setVar(self::KEY, $this->key((int) $part->id));
 
@@ -68,7 +71,7 @@ final class Surroundings
     /**
      * The home page if the header or footer is there, or else the first page where it is.
      */
-    private function menuItem(object $part): ?object
+    private function menuItem(object $part, string $language): ?object
     {
         /** @var AbstractMenu $menu */
         $menu     = $this->app->getMenu('site');
@@ -78,7 +81,7 @@ final class Surroundings
             && in_array((int) $item->access, $levels, true)
             && $this->isShownOn($part, $item));
         $isHome   = static fn (object $item): bool => (int) $item->home === 1;
-        $isOwn    = static fn (object $item): bool => $item->language === $part->language;
+        $isOwn    = static fn (object $item): bool => $item->language === $language;
         $matches  = [
             static fn (object $item): bool => $isHome($item) && $isOwn($item),
             $isHome,
@@ -95,6 +98,18 @@ final class Surroundings
         }
 
         return null;
+    }
+
+    /**
+     * The language of the page, or "*" on a website that does not separate languages.
+     */
+    private function language(object $part): string
+    {
+        return match (true) {
+            !Multilanguage::isEnabled() => '*',
+            $part->language === '*'     => (string) ComponentHelper::getParams('com_languages')->get('site', 'en-GB'),
+            default                     => $part->language,
+        };
     }
 
     private function isShownOn(object $part, object $item): bool
