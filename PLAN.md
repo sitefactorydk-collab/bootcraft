@@ -3,7 +3,7 @@
 The plan has five phases, split into milestones. **Each milestone is worked on in its own chat.** The Git repository and this file carry the work from one chat to the next.
 
 - **Repository:** https://github.com/sitefactorydk-collab/bootcraft
-- **Current milestone:** 3.4, waiting for the release
+- **Current milestone:** 4.0
 
 ## Status
 
@@ -34,7 +34,7 @@ Use: `Not started`, `In progress`, `Blocked` or `Done`.
 | 3.1 Articles | Done | 1.0.0-beta2 | 1 January 2027 |
 | 3.2 Module and custom fields | Done | 1.0.0-beta3 | 1 January 2027 |
 | 3.3 Multilingual sites, import and export | Done | 1.0.0-beta4 | 2 January 2027 |
-| 3.4 Stable release 1.0 | In progress | 1.0.0 | |
+| 3.4 Stable release 1.0 | Done | 1.0.0 | 2 January 2027 |
 | **Phase 4: Advanced features** | | | |
 | 4.0 Header and footer | Not started | | |
 | 4.1 Dynamic content | Not started | | |
@@ -316,7 +316,7 @@ If the project holds copies of `PLAN.md` or `README.md`, replace them with the n
 
 **Build:** bug fixes, upgrade tests from every beta, complete documentation, and submission to the Joomla extension directory. See [decision 0025](docs/decisions/0025-stable-release.md).
 
-**Decided by the project owner on 2 January 2027:** 1.0.0 follows directly after beta4, without a release candidate, an independent security review, a test with a screen reader, and a test with people outside the project. The release notes say so.
+**Decided by the project owner on 2 January 2027:** 1.0.0 follows directly after beta4, without a release candidate, an independent security review, a test with a screen reader, and a test with people outside the project. The release notes say so. He submits Bootcraft to Joomla's directory of extensions later.
 
 **Done when:** no known serious bugs remain, and version 1.0 is published.
 
@@ -459,7 +459,8 @@ Add ideas here instead of extending the current milestone.
 - AI access: apps with addresses such as `cursor://`. They cannot register now.
 - Not done before 1.0: the [test with a screen reader](docs/user-tests/2.6b-screen-reader.md), postponed from 2.6b. The tasks and a test page are ready.
 - Not done before 1.0: a security review by an independent person, and a test with people outside the project.
-- A demo website, and pictures for Joomla's directory of extensions.
+- Submit Bootcraft to Joomla's directory of extensions. Only the project owner can do this. The [texts](docs/releases/joomla-directory.md) are ready, pictures are missing. Update the version in them first.
+- A demo website.
 - Custom elements: an editor for them in the administration, and earlier versions.
 - Definitions: say which setting names an entry of a list. Now it is always the first text, such as the year in a timeline.
 - Custom elements: show line by line what a change changes.

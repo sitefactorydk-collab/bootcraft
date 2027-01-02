@@ -2,5 +2,9 @@
     "displayName": "Bootcraft",
     "version": "1.0.0",
     "updateServer": "https://www.sitefactory.dk/cms-extensions/joomla/pkg_bootcraft/extension.xml",
-    "downloads": "https://www.sitefactory.dk/cms-extensions/joomla/pkg_bootcraft"
+    "downloads": "https://www.sitefactory.dk/cms-extensions/joomla/pkg_bootcraft",
+    "stable": {
+        "version": "1.0.0",
+        "sha512": "4768f338c9157d471e3bcc0fefdd62457a645cd717a6c83ed286a50de92be992e27430e00fd712dcb2a6d266cc51ed7a0a868572f6c3ee0295f4151d44998ec9"
+    }
 }
