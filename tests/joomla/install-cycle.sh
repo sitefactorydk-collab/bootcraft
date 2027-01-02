@@ -3,7 +3,7 @@
 # Installs, updates and uninstalls the package on a new, real Joomla site and checks every step.
 # The update starts from an earlier version that was published. upgrade.php makes content in it and compares it afterwards.
 # In between, pages.php tests the pages themselves, versions.php their versions, two people on one page and saved sections,
-# articles.php Joomla's articles, modules.php modules, parts.php headers and footers, tools.php search and login, fields.php custom fields, design.php styles, media.php images and videos, html.php raw HTML, updates.php updates
+# articles.php Joomla's articles, modules.php modules, parts.php headers and footers, tools.php search and login, search.php what visitors find, fields.php custom fields, design.php styles, media.php images and videos, html.php raw HTML, updates.php updates
 # through Joomla, transfer.php export and import between two sites, associations.php pages in several languages, ai.php AI access, addons.php add-ons, and elements.php elements that are made on the website.
 #
 # Usage:   tests/joomla/install-cycle.sh <joomla-version> [browser ...]
@@ -82,10 +82,11 @@ count_records() {
               + (SELECT COUNT(*) FROM t_schemas s LEFT JOIN t_extensions e USING (extension_id)
                  WHERE e.extension_id IS NULL)
               + (SELECT COUNT(*) FROM t_history WHERE item_id LIKE '%bootcraft%')
+              + (SELECT COUNT(*) FROM t_finder_links WHERE url LIKE '%bootcraft%')
               + (SELECT COUNT(*) FROM t_associations WHERE context LIKE '%bootcraft%')"
 }
 
-# The plugin for AI apps, or that for articles.
+# The plugin for AI apps, for articles, or for Smart Search.
 plugin_enabled() { sql "SELECT enabled FROM t_extensions WHERE type = 'plugin' AND element = 'bootcraft' AND folder = '$1'"; }
 
 # The newest file with changes of the database, which is the version that Joomla remembers.
@@ -223,6 +224,7 @@ expect 'database is up to date' "$(database_version "$REPO")" \
     "$(sql "SELECT version_id FROM t_schemas JOIN t_extensions USING (extension_id) WHERE element = 'com_bootcraft'")"
 expect 'the plugin for AI apps is installed and switched on' 1 "$(plugin_enabled webservices)"
 expect 'the plugin for articles is installed and switched on' 1 "$(plugin_enabled system)"
+expect 'the plugin for Smart Search is installed and switched on' 1 "$(plugin_enabled finder)"
 expect 'the module is installed and switched on' 1 \
     "$(sql "SELECT enabled FROM t_extensions WHERE type = 'module' AND element = 'mod_bootcraft'")"
 # PHP can keep Joomla's old list of namespaces for some seconds after an update. The website must not break. Somebody
@@ -273,6 +275,7 @@ php "$REPO/tests/joomla/articles.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_P
 php "$REPO/tests/joomla/modules.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" || fail 'modules'
 php "$REPO/tests/joomla/parts.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" || fail 'headers and footers'
 php "$REPO/tests/joomla/tools.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" || fail 'search and login'
+php "$REPO/tests/joomla/search.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" || fail 'what visitors find'
 php "$REPO/tests/joomla/fields.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" || fail 'custom fields'
 php "$REPO/tests/joomla/design.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" || fail 'styles'
 php "$REPO/tests/joomla/media.php" "$SITE" "http://127.0.0.1:$PORT" "$ADMIN_PASSWORD" || fail 'media'
@@ -307,12 +310,16 @@ echo 'Reinstall and downgrade'
 PAGES="$(sql 'SELECT COUNT(*), MD5(GROUP_CONCAT(MD5(content) ORDER BY id)) FROM t_bootcraft_pages')"
 sql "UPDATE t_extensions SET enabled = 0 WHERE type = 'plugin' AND element = 'bootcraft'"
 joomla extension:install --path="$NEW_ZIP" >"$WORK/out" || { cat "$WORK/out" >&2; fail 'installs over itself'; }
-expect 'a plugin that was switched off stays off' 00 "$(plugin_enabled webservices)$(plugin_enabled system)"
+expect 'a plugin that was switched off stays off' 000 \
+    "$(plugin_enabled webservices)$(plugin_enabled system)$(plugin_enabled finder)"
 expect 'pages are kept' "$PAGES" "$(sql 'SELECT COUNT(*), MD5(GROUP_CONCAT(MD5(content) ORDER BY id)) FROM t_bootcraft_pages')"
 joomla extension:install --path="$OLD_ZIP" >"$WORK/out" 2>&1 || true
 expect 'an older version is refused' "$NEW_VERSION" "$(installed_version pkg_bootcraft)"
 
 echo 'Uninstall'
+# As if a page were still in Smart Search.
+sql "INSERT INTO t_finder_links (url, route, title, indexdate, md5sum, state, access, language, type_id, object)
+     VALUES ('index.php?option=com_bootcraft&view=page&id=1', 'index.php', 'Left', NOW(), '', 1, 1, '*', 1, '')"
 [ "$(sql "SELECT COUNT(*) FROM t_history WHERE item_id LIKE '%bootcraft%'")" -gt 0 ] || fail 'there are versions to delete'
 joomla extension:remove "$(sql "SELECT extension_id FROM t_extensions WHERE element = 'pkg_bootcraft'")" >"$WORK/out" \
     || { cat "$WORK/out" >&2; fail 'uninstalls'; }

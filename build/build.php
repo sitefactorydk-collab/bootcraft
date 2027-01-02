@@ -211,7 +211,7 @@ try {
     createZip($component, ROOT . '/joomla/component', $markers, sharedFiles() + editorFiles());
     $parts = ['packages/com_bootcraft.zip' => $component];
 
-    foreach (['system', 'webservices'] as $group) {
+    foreach (['finder', 'system', 'webservices'] as $group) {
         $plugin                    = "plg_{$group}_bootcraft.zip";
         $parts["packages/$plugin"] = "$output/$plugin";
         createZip("$output/$plugin", ROOT . "/joomla/plugins/$group/bootcraft", $markers);

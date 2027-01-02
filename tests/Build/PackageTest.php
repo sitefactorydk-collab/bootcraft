@@ -135,7 +135,9 @@ final class PackageTest extends TestCase
     {
         $files = self::$component;
 
-        foreach (['plg_system_bootcraft', 'plg_webservices_bootcraft', 'mod_bootcraft'] as $name) {
+        $names = ['plg_finder_bootcraft', 'plg_system_bootcraft', 'plg_webservices_bootcraft', 'mod_bootcraft'];
+
+        foreach ($names as $name) {
             $file = self::$directory . '/part.zip';
             file_put_contents($file, self::$package["packages/$name.zip"]);
 
@@ -238,7 +240,7 @@ final class PackageTest extends TestCase
 
     public function testThePluginsAreComplete(): void
     {
-        foreach (['system', 'webservices'] as $group) {
+        foreach (['finder', 'system', 'webservices'] as $group) {
             $file = self::$directory . "/$group.zip";
             file_put_contents($file, self::$package["packages/plg_{$group}_bootcraft.zip"]);
             $plugin   = self::readZip($file);

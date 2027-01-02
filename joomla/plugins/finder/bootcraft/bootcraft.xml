@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<extension type="plugin" group="finder" method="upgrade">
+    <name>plg_finder_bootcraft</name>
+    <author>Sitefactory</author>
+    <creationDate>2027-01</creationDate>
+    <copyright>(C) 2026 Sitefactory</copyright>
+    <license>GNU General Public License version 2 or later; see LICENSE</license>
+    <authorUrl>https://github.com/sitefactorydk-collab/bootcraft</authorUrl>
+    <version>{{VERSION}}</version>
+    <description>PLG_FINDER_BOOTCRAFT_XML_DESCRIPTION</description>
+    <namespace path="src">Sitefactory\Bootcraft\Plugin\Finder</namespace>
+    <scriptfile>script.php</scriptfile>
+    <files>
+        <folder>language</folder>
+        <folder plugin="bootcraft">services</folder>
+        <folder>src</folder>
+    </files>
+</extension>
