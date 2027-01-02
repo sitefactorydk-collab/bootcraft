@@ -391,7 +391,12 @@ test('the language switcher @multilingual', async ({ administration, browser, pa
     await button.click();
     await danish.click();
     await expect(visitor.locator('html')).toHaveAttribute('lang', 'da-dk');
-    await expect(nav.getByRole('button', { name: 'Dansk' })).toBeVisible();
+
+    // The link leads to the page as visitors get it, which is in Cassiopeia.
+    if (name === 'Cassiopeia') {
+      await expect(nav.getByRole('button', { name: 'Dansk' })).toBeVisible();
+    }
+
     await visitor.close();
     await removeParts(administration);
   }
