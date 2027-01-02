@@ -7,7 +7,7 @@
 import { h, uniqueId } from './dom';
 import { iconControl } from './icon-control';
 import { tableControl } from './table-control';
-import type { FieldValue, MediaLibrary, Translate } from './host';
+import type { FieldValue, MediaLibrary, Navigation, Translate } from './host';
 import { embedControl, mediaControl } from './media-control';
 import { defaults } from './page';
 import type { RichText } from './rich-text';
@@ -37,6 +37,8 @@ export interface Tools {
   media?: MediaLibrary | undefined;
   /** The custom fields to choose from. */
   fields?: FieldValue[] | undefined;
+  /** The menus to choose from. */
+  menus?: Navigation['menus'] | undefined;
 }
 
 type Change = (value: unknown) => void;
@@ -183,6 +185,8 @@ function field(
       return iconControl(label, String(value), onChange, tools, describedBy);
     case 'field':
       return customField(label, String(value), onChange, tools, describedBy);
+    case 'menu':
+      return menu(label, String(value), onChange, tools, describedBy);
     case 'embed':
       return embedControl(label, String(value), onChange, tools, describedBy);
     case 'html':
@@ -360,36 +364,44 @@ export function select(
   return labelled(label, input);
 }
 
-/** One of the custom fields of the article. A name that is not among them stays until somebody chooses another one. */
-function customField(
+/** One of the custom fields of the article. */
+function customField(label: string, value: string, onChange: Change, tools: Tools, describedBy?: string): HTMLElement {
+  const { fields, translate } = tools;
+  const note = fields === undefined ? 'noFieldsHere' : fields.length === 0 ? 'noFields' : null;
+  const texts = { choose: translate('chooseField'), missing: translate('fieldMissing', value) };
+
+  return byNameControl(label, value, onChange, fields ?? [], texts, note === null ? '' : translate(note), describedBy);
+}
+
+/** One of the menus of the website. */
+function menu(label: string, value: string, onChange: Change, tools: Tools, describedBy?: string): HTMLElement {
+  const { menus = [], translate } = tools;
+  const texts = { choose: translate('chooseMenu'), missing: translate('menuMissing', value) };
+
+  return byNameControl(label, value, onChange, menus, texts, menus.length > 0 ? '' : translate('noMenus'), describedBy);
+}
+
+/** Something that the CMS knows by a name. A name that is not among them stays until somebody chooses another one. */
+function byNameControl(
   label: string,
   value: string,
   onChange: Change,
-  { fields, translate }: Tools,
+  all: { name: string; title: string }[],
+  texts: { choose: string; missing: string },
+  note: string,
   describedBy?: string,
 ): HTMLElement {
-  const known = (fields ?? []).map(({ name, title }) => ({ name, title }));
-
-  if (value !== '' && known.every(({ name }) => name !== value)) {
-    known.push({ name: value, title: translate('fieldMissing', value) });
-  }
-
+  const isMissing = value !== '' && all.every(({ name }) => name !== value);
   const input = h(
     'select',
     { id: uniqueId(), 'aria-describedby': describedBy, change: () => onChange(input.value) },
-    h('option', { value: '' }, translate('chooseField')),
-    ...known.map(({ name, title }) => h('option', { value: name }, title)),
+    h('option', { value: '' }, texts.choose),
+    ...all.map(({ name, title }) => h('option', { value: name }, title)),
+    isMissing ? h('option', { value }, texts.missing) : null,
   );
   input.value = value;
 
-  const note = fields === undefined ? 'noFieldsHere' : fields.length === 0 ? 'noFields' : null;
-
-  return h(
-    'div',
-    {},
-    labelled(label, input),
-    note === null ? null : h('p', { class: 'bootcraft-help' }, translate(note)),
-  );
+  return h('div', {}, labelled(label, input), note === '' ? null : h('p', { class: 'bootcraft-help' }, note));
 }
 
 function buttons(setting: Setting, label: string, value: unknown, onChange: Change, describedBy?: string): HTMLElement {

@@ -20,7 +20,7 @@ use Sitefactory\Bootcraft\Elements\Problem;
 defined('_JEXEC') or die;
 
 /**
- * What the models of articles and modules have in common: layouts that belong to something of Joomla. It is for
+ * What the models of articles, modules, headers and footers have in common. It is for
  * models that implement EditableContent.
  */
 trait SavesContent
@@ -34,7 +34,7 @@ trait SavesContent
     private array $saved = ['content' => '', 'revision' => ''];
 
     /**
-     * "article" or "module".
+     * "article", "module" or "part".
      */
     abstract private static function kind(): string;
 

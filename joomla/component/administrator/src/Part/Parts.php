@@ -1,0 +1,120 @@
+<?php
+
+/**
+ * @package    Bootcraft
+ * @copyright  (C) 2026 Sitefactory
+ * @license    GPL-2.0-or-later
+ */
+
+namespace Sitefactory\Bootcraft\Administrator\Part;
+
+use Joomla\CMS\Application\SiteApplication;
+use Joomla\Database\DatabaseInterface;
+use Joomla\Database\ParameterType;
+use Sitefactory\Bootcraft\Administrator\Module\Layouts;
+use stdClass;
+
+defined('_JEXEC') or die;
+
+/**
+ * Headers and footers in the database, and how they get into the positions of the template.
+ */
+final class Parts
+{
+    public const TABLE = '#__bootcraft_parts';
+
+    public const HEADER = 'header';
+
+    public const FOOTER = 'footer';
+
+    public const KINDS = [self::HEADER, self::FOOTER];
+
+    /** For templates that are made for it. Other positions can be used, too. */
+    public const POSITIONS = [self::HEADER => 'bootcraft-header', self::FOOTER => 'bootcraft-footer'];
+
+    /** Where the module finds the part. */
+    private const PROPERTY = 'bootcraftPart';
+
+    public function __construct(private readonly DatabaseInterface $db)
+    {
+    }
+
+    /**
+     * The header and the footer of the page that the visitor sees, with their content. One without any content is left
+     * out. So an empty header for some menu items hides the header there.
+     *
+     * @return  list<object>
+     */
+    public function onPage(SiteApplication $app): array
+    {
+        $query = $this->db->createQuery()
+            ->select($this->db->quoteName(['id', 'title', 'kind', 'position', 'language', 'assignment', 'menu_items']))
+            ->from($this->db->quoteName(self::TABLE))
+            ->where($this->db->quoteName('published') . ' = 1');
+        $parts = $this->db->setQuery($query)->loadObjectList();
+
+        if ($parts === []) {
+            return [];
+        }
+
+        $chosen = PartRules::choose(
+            $parts,
+            // As Joomla does for modules.
+            $app->getInput()->getInt('Itemid', 0),
+            $app->getLanguageFilter() ? $app->getLanguage()->getTag() : null
+        );
+        $shown  = [];
+
+        foreach ($chosen as $part) {
+            $part->content = $this->content((int) $part->id);
+
+            if ($part->position !== '' && (json_decode($part->content)->root ?? []) !== []) {
+                $shown[] = $part;
+            }
+        }
+
+        return $shown;
+    }
+
+    /**
+     * A part in the form that Joomla has for modules. It is not in the database, so its number is 0.
+     */
+    public static function asModule(object $part): stdClass
+    {
+        return (object) [
+            'id'            => 0,
+            'title'         => $part->title,
+            'module'        => Layouts::MODULE,
+            'name'          => substr(Layouts::MODULE, 4),
+            'position'      => strtolower($part->position),
+            'content'       => '',
+            'showtitle'     => 0,
+            'control'       => '',
+            // Some positions put a frame around every module. This leaves it out.
+            'params'        => '{"style":"System-none"}',
+            'menuid'        => 0,
+            'style'         => null,
+            'custom_data'   => '',
+            self::PROPERTY  => $part,
+        ];
+    }
+
+    /**
+     * The part in a module that asModule() has made, or null if it is one from the database.
+     */
+    public static function inModule(object $module): ?object
+    {
+        return $module->{self::PROPERTY} ?? null;
+    }
+
+    private function content(int $id): string
+    {
+        $query = $this->db->createQuery()
+            ->select($this->db->quoteName('content'))
+            ->from($this->db->quoteName(self::TABLE))
+            ->where($this->db->quoteName('id') . ' = :id')
+            ->bind(':id', $id, ParameterType::INTEGER);
+
+        return (string) $this->db->setQuery($query)->loadResult();
+    }
+}

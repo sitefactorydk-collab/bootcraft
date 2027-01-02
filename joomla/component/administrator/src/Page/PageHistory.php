@@ -17,7 +17,7 @@ use Joomla\Database\ParameterType;
 defined('_JEXEC') or die;
 
 /**
- * Earlier versions of the content of pages, articles or modules, in Joomla's own history table.
+ * Earlier versions of the content of pages, articles, modules, headers and footers, in Joomla's own history table.
  *
  * Joomla's way to restore them is not used: in Joomla 5.4, it writes into the table without PageModel, so nothing would
  * check the content, and it would also bring back the status and the access level.
@@ -32,7 +32,7 @@ final class PageHistory
     private const TABLE = '#__history';
 
     /**
-     * @param   string  $kind  "page", "article" or "module".
+     * @param   string  $kind  "page", "article", "module" or "part".
      */
     public function __construct(private readonly DatabaseInterface $db, private readonly string $kind = 'page')
     {

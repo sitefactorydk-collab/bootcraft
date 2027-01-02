@@ -1,0 +1,91 @@
+{
+    "schemaVersion": 2,
+    "root": [
+        {
+            "id": "s1",
+            "type": "section",
+            "version": 1,
+            "props": {},
+            "styles": {
+                "paddingTop": {
+                    "base": 32
+                },
+                "paddingBottom": {
+                    "base": 24
+                }
+            },
+            "children": [
+                {
+                    "id": "s2",
+                    "type": "row",
+                    "version": 1,
+                    "props": {
+                        "gap": {
+                            "base": "medium"
+                        },
+                        "verticalAlign": {
+                            "base": "center"
+                        },
+                        "horizontalAlign": {
+                            "base": "between"
+                        }
+                    },
+                    "children": [
+                        {
+                            "id": "s3",
+                            "type": "column",
+                            "version": 1,
+                            "props": {
+                                "span": {
+                                    "base": 12,
+                                    "md": "auto"
+                                }
+                            },
+                            "styles": {
+                                "paddingTop": {
+                                    "base": 16
+                                }
+                            },
+                            "children": [
+                                {
+                                    "id": "s4",
+                                    "type": "text",
+                                    "version": 1,
+                                    "props": {
+                                        "content": "<p>© {site}</p>"
+                                    },
+                                    "children": []
+                                }
+                            ]
+                        },
+                        {
+                            "id": "s5",
+                            "type": "column",
+                            "version": 1,
+                            "props": {
+                                "span": {
+                                    "base": 12,
+                                    "md": "auto"
+                                }
+                            },
+                            "children": [
+                                {
+                                    "id": "s6",
+                                    "type": "menu",
+                                    "version": 1,
+                                    "props": {
+                                        "menu": "{menu}",
+                                        "label": "Footer",
+                                        "button": "never",
+                                        "submenus": false
+                                    },
+                                    "children": []
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

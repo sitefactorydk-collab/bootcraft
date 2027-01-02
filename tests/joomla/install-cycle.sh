@@ -29,7 +29,7 @@ PORT="${PORT:-8090}"
 
 # The version that the update starts from: the last one that was published. With ONLY_UPDATE=1, everything after the
 # update is left out, to test the update from an older version: OLD_COMMIT=v1.0.0-beta1 ONLY_UPDATE=1
-OLD_COMMIT="${OLD_COMMIT:-v1.0.0-beta4}"
+OLD_COMMIT="${OLD_COMMIT:-v1.0.0}"
 
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 WORK="$(mktemp -d)"

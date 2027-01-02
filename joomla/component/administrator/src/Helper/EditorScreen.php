@@ -19,19 +19,21 @@ use Sitefactory\Bootcraft\Administrator\Extension\BootcraftComponent;
 use Sitefactory\Bootcraft\Administrator\Model\DesignModel;
 use Sitefactory\Bootcraft\Administrator\Model\LibraryModel;
 use Sitefactory\Bootcraft\Elements\EditorSchema;
+use Sitefactory\Bootcraft\Site\Service\SiteNavigation;
 
 defined('_JEXEC') or die;
 
 /**
- * Loads the editor and hands it what it needs to know, for a page, an article or a module.
+ * Loads the editor and hands it what it needs to know, for a page, an article, a module, a header or a footer.
  */
 final class EditorScreen
 {
     /**
-     * @param   array<string, mixed>  $own  What is different between pages, articles and modules. See Options in
-     *                                      joomla/editor/main.ts.
+     * @param   array<string, mixed>  $own       What is different between pages, articles and the others. See Options
+     *                                           in joomla/editor/main.ts.
+     * @param   string                $language  The language of what is edited, or "*". Menus are shown in it.
      */
-    public static function prepare(HtmlDocument $document, array $own): void
+    public static function prepare(HtmlDocument $document, array $own, string $language = '*'): void
     {
         $assets = $document->getWebAssetManager();
         $assets->getRegistry()->addExtensionRegistryFile('com_bootcraft');
@@ -53,6 +55,7 @@ final class EditorScreen
             'design'        => $design->describe() + ['mayChange' => $design->mayChange()],
             'mayUseLibrary' => $library->mayUse(),
             'mayStore'      => $library->mayAdd(),
+            'navigation'    => (new SiteNavigation($app, $language))->describe(),
             'formUrl'       => Route::_('index.php?option=com_bootcraft', false),
             'canvasUrl'     => $site . 'index.php?option=com_bootcraft&view=canvas&tmpl=component',
             'bootstrapUrl'  => $site . 'media/vendor/bootstrap/css/bootstrap.min.css',

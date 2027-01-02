@@ -7,6 +7,7 @@
  *        php tests/editor/php.php render < pages.json   For each page, the HTML that visitors get.
  *        php tests/editor/php.php css < pages.json      For each page, the CSS of its styles.
  *        php tests/editor/php.php clean < texts.json    Each formatted text after cleaning.
+ *        php tests/editor/php.php menu                  The entries of a menu, as the editor gets them.
  *        php tests/editor/php.php save < pages.json     Each page as it is stored.
  *
  * @package    Bootcraft
@@ -24,6 +25,8 @@ use Sitefactory\Bootcraft\Elements\Registry;
 use Sitefactory\Bootcraft\Elements\RichText;
 use Sitefactory\Bootcraft\Mcp\ElementTools;
 use Sitefactory\Bootcraft\Renderer\FieldValues;
+use Sitefactory\Bootcraft\Renderer\MenuEntry;
+use Sitefactory\Bootcraft\Renderer\Navigation;
 use Sitefactory\Bootcraft\Renderer\PageRenderer;
 
 require __DIR__ . '/../../vendor/autoload.php';
@@ -49,17 +52,41 @@ $fields = new class () implements FieldValues {
     }
 };
 
+// The editor gets these, too.
+$navigation = new class () implements Navigation {
+    public function menu(string $name): array
+    {
+        return $name !== 'mainmenu' ? [] : [
+            new MenuEntry('Home', '/', isCurrent: true),
+            new MenuEntry('A & <b> "c"', '/a?b=1&c=2', entries: [
+                new MenuEntry('Team', '/team'),
+                new MenuEntry('Only a title', entries: [new MenuEntry('Deep', '/deep', newTab: true)]),
+            ]),
+            new MenuEntry('More', entries: [new MenuEntry('Jobs', '/jobs')]),
+            new MenuEntry('Text'),
+            new MenuEntry('Not safe', 'javascript:x()'),
+        ];
+    }
+
+    public function home(): string
+    {
+        return '/en/';
+    }
+};
+
 $task   = $argv[1] ?? '';
 $reader = new PageReader($registry);
-$pages  = new PageRenderer($registry, fields: $fields);
+$pages  = new PageRenderer($registry, fields: $fields, navigation: $navigation);
 $read   = static fn (string $json): Page => $reader->read($json, mayUseHtml: true);
-$input  = $task === 'schema' ? [] : json_decode((string) stream_get_contents(STDIN), true, 512, JSON_THROW_ON_ERROR);
+$stdin  = in_array($task, ['schema', 'menu'], true) ? '[]' : (string) stream_get_contents(STDIN);
+$input  = json_decode($stdin, true, 512, JSON_THROW_ON_ERROR);
 
 $output = match ($task) {
     'schema' => (new EditorSchema($registry))->toArray(),
     'render' => array_map(static fn (string $json): string => $pages->render($read($json)), $input),
     'css'    => array_map(static fn (string $json): string => $pages->css($read($json)), $input),
     'clean'  => array_map(static fn (string $html): string => RichText::clean($html), $input),
+    'menu'   => array_map(static fn (MenuEntry $one): array => $one->toArray(), $navigation->menu('mainmenu')),
     'save'   => array_map(static fn (string $json): string => $read($json)->toJson(), $input),
 };
 

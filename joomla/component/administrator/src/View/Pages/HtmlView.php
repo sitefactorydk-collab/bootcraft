@@ -23,6 +23,7 @@ use Sitefactory\Bootcraft\Administrator\Element\ElementRepository;
 use Sitefactory\Bootcraft\Administrator\Extension\BootcraftComponent;
 use Sitefactory\Bootcraft\Administrator\Helper\AssociationsHelper;
 use Sitefactory\Bootcraft\Administrator\Model\PagesModel;
+use Sitefactory\Bootcraft\Administrator\Model\PartModel;
 
 defined('_JEXEC') or die;
 
@@ -152,6 +153,12 @@ class HtmlView extends BaseHtmlView
         $toolbar->linkButton('transfer', 'COM_BOOTCRAFT_TRANSFER')
             ->url(Route::_('index.php?option=com_bootcraft&view=transfer'))
             ->icon('icon-upload');
+
+        if (PartModel::admits($this->getCurrentUser())) {
+            $toolbar->linkButton('parts', 'COM_BOOTCRAFT_PARTS')
+                ->url(Route::_('index.php?option=com_bootcraft&view=parts'))
+                ->icon('icon-window-maximize');
+        }
 
         if (ElementRepository::admits($this->getCurrentUser())) {
             $toolbar->linkButton('elements', 'COM_BOOTCRAFT_ELEMENTS')

@@ -15,6 +15,11 @@
             description="COM_BOOTCRAFT_ACTION_DESIGN_EDIT_DESC"
         />
         <action
+            name="part.edit"
+            title="COM_BOOTCRAFT_ACTION_PART_EDIT"
+            description="COM_BOOTCRAFT_ACTION_PART_EDIT_DESC"
+        />
+        <action
             name="html.edit"
             title="COM_BOOTCRAFT_ACTION_HTML_EDIT"
             description="COM_BOOTCRAFT_ACTION_HTML_EDIT_DESC"

@@ -1,0 +1,76 @@
+{
+    "type": "logo",
+    "version": 1,
+    "title": "Logo",
+    "description": "The logo or the name of the website, with a link to the home page. Without a name, nothing is shown.",
+    "group": "content",
+    "children": [],
+    "assets": { "styles": ["logo.css"] },
+    "settings": {
+        "image": {
+            "type": "image",
+            "title": "Logo",
+            "description": "A picture of the website, or its address. Without one, the name is shown.",
+            "default": { "src": "", "width": 0, "height": 0 },
+            "example": { "src": "images/logo.svg", "width": 320, "height": 80 }
+        },
+        "name": {
+            "type": "text",
+            "title": "Name of the website",
+            "description": "Screen readers say it instead of the picture. It is always needed, also with a picture.",
+            "maxLength": 200,
+            "default": "My website",
+            "example": "Café Lindholm"
+        },
+        "showName": {
+            "type": "boolean",
+            "title": "Show the name next to the picture",
+            "description": "Switch it on if the picture does not contain the name.",
+            "default": false,
+            "if": { "setting": "image" }
+        },
+        "height": {
+            "type": "integer",
+            "title": "Height of the picture",
+            "description": "In pixels. The width follows. A value applies from its screen size upwards.",
+            "responsive": true,
+            "control": "slider",
+            "min": 16,
+            "max": 200,
+            "default": { "base": 48 },
+            "if": { "setting": "image" }
+        }
+    },
+    "template": {
+        "tag": "div",
+        "if": { "setting": "name" },
+        "classes": ["bootcraft-logo"],
+        "variables": { "--bootcraft-logo-height": { "setting": "height", "unit": "px" } },
+        "content": [
+            {
+                "tag": "a",
+                "home": true,
+                "classes": ["bootcraft-logo-link"],
+                "content": [
+                    {
+                        "tag": "img",
+                        "if": { "setting": "showName", "is": false },
+                        "source": "image",
+                        "attributes": { "alt": { "setting": "name" } }
+                    },
+                    {
+                        "tag": "img",
+                        "if": { "setting": "showName" },
+                        "source": "image",
+                        "attributes": { "alt": "" }
+                    },
+                    {
+                        "tag": "span",
+                        "if": { "any": [{ "setting": "showName" }, { "setting": "image", "empty": true }] },
+                        "content": [{ "text": "name" }]
+                    }
+                ]
+            }
+        ]
+    }
+}

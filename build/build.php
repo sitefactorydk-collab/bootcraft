@@ -66,8 +66,8 @@ function sharedFiles(): array
     $files = [];
 
     $folders = [
-        'elements/definitions', 'elements/resources', 'elements/src', 'elements/templates', 'mcp/resources',
-        'mcp/src', 'renderer/src', 'transfer/src',
+        'elements/definitions', 'elements/resources', 'elements/src', 'elements/starters', 'elements/templates',
+        'mcp/resources', 'mcp/src', 'renderer/src', 'transfer/src',
     ];
 
     foreach ($folders as $folder) {

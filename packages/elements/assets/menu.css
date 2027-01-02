@@ -1,0 +1,282 @@
+/*
+ * The same menu in two forms: all entries beside or below each other, and behind a button. These variables hold what is
+ * different, so that each screen size only has to change them.
+ */
+.bootcraft-menu {
+  --menu-button: none;
+  --menu-panel: flex;
+  --menu-place: static;
+  --menu-width: auto;
+  --menu-space: 0;
+  --menu-line: 0;
+  --menu-back: transparent;
+  --menu-color: inherit;
+  --menu-shadow: none;
+  --menu-direction: column;
+
+  display: flex;
+  position: relative;
+}
+
+.bootcraft-menu-horizontal {
+  --menu-direction: row;
+}
+
+.bootcraft-menu-always {
+  --menu-button: inline-flex;
+  --menu-panel: none;
+  --menu-place: absolute;
+  --menu-width: max-content;
+  --menu-space: 0.5rem;
+  --menu-line: 1px;
+  --menu-back: var(--bs-body-bg, #fff);
+  --menu-color: var(--bs-body-color, #212529);
+  --menu-shadow: 0 0.5rem 1rem rgb(0 0 0 / 15%);
+  --menu-direction: column;
+}
+
+@media (max-width: 575.98px) {
+  .bootcraft-menu-sm {
+    --menu-button: inline-flex;
+    --menu-panel: none;
+    --menu-place: absolute;
+    --menu-width: max-content;
+    --menu-space: 0.5rem;
+    --menu-line: 1px;
+    --menu-back: var(--bs-body-bg, #fff);
+    --menu-color: var(--bs-body-color, #212529);
+    --menu-shadow: 0 0.5rem 1rem rgb(0 0 0 / 15%);
+    --menu-direction: column;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .bootcraft-menu-md {
+    --menu-button: inline-flex;
+    --menu-panel: none;
+    --menu-place: absolute;
+    --menu-width: max-content;
+    --menu-space: 0.5rem;
+    --menu-line: 1px;
+    --menu-back: var(--bs-body-bg, #fff);
+    --menu-color: var(--bs-body-color, #212529);
+    --menu-shadow: 0 0.5rem 1rem rgb(0 0 0 / 15%);
+    --menu-direction: column;
+  }
+}
+
+@media (max-width: 991.98px) {
+  .bootcraft-menu-lg {
+    --menu-button: inline-flex;
+    --menu-panel: none;
+    --menu-place: absolute;
+    --menu-width: max-content;
+    --menu-space: 0.5rem;
+    --menu-line: 1px;
+    --menu-back: var(--bs-body-bg, #fff);
+    --menu-color: var(--bs-body-color, #212529);
+    --menu-shadow: 0 0.5rem 1rem rgb(0 0 0 / 15%);
+    --menu-direction: column;
+  }
+}
+
+@media (max-width: 1199.98px) {
+  .bootcraft-menu-xl {
+    --menu-button: inline-flex;
+    --menu-panel: none;
+    --menu-place: absolute;
+    --menu-width: max-content;
+    --menu-space: 0.5rem;
+    --menu-line: 1px;
+    --menu-back: var(--bs-body-bg, #fff);
+    --menu-color: var(--bs-body-color, #212529);
+    --menu-shadow: 0 0.5rem 1rem rgb(0 0 0 / 15%);
+    --menu-direction: column;
+  }
+}
+
+.bootcraft-menu-center {
+  justify-content: center;
+}
+
+.bootcraft-menu-end {
+  justify-content: flex-end;
+}
+
+/* The button that opens the menu. */
+.bootcraft-menu-button {
+  display: var(--menu-button);
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid currentcolor;
+  border-radius: 0.375rem;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+
+.bootcraft-menu-lines {
+  width: 1.25rem;
+  height: 0.875rem;
+  border-block: 2px solid currentcolor;
+}
+
+.bootcraft-menu-lines::before {
+  display: block;
+  margin-top: calc(0.4375rem - 3px);
+  border-top: 2px solid currentcolor;
+  content: '';
+}
+
+.bootcraft-menu-panel {
+  display: var(--menu-panel);
+  position: var(--menu-place);
+  z-index: 1000;
+  top: calc(100% + 0.25rem);
+  box-sizing: border-box;
+  width: var(--menu-width);
+  min-width: min(14rem, 100%);
+  max-width: calc(100vw - 1.5rem);
+  padding: var(--menu-space);
+  border: var(--menu-line) solid var(--bs-border-color, #dee2e6);
+  border-radius: 0.375rem;
+  background: var(--menu-back);
+  box-shadow: var(--menu-shadow);
+  color: var(--menu-color);
+}
+
+.bootcraft-menu-button[aria-expanded='true'] + .bootcraft-menu-panel {
+  display: block;
+}
+
+/* The lists. */
+.bootcraft-menu .bootcraft-menu-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bootcraft-menu-panel > .bootcraft-menu-list {
+  display: flex;
+  flex-flow: var(--menu-direction) wrap;
+  column-gap: 0.25rem;
+}
+
+.bootcraft-menu-entry {
+  display: flex;
+  position: relative;
+  flex-wrap: wrap;
+}
+
+.bootcraft-menu .bootcraft-menu-link {
+  display: inline-flex;
+  flex: 1 1 auto;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 0;
+  border-radius: 0.375rem;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+}
+
+.bootcraft-menu a.bootcraft-menu-link:hover,
+.bootcraft-menu button.bootcraft-menu-link:hover,
+.bootcraft-menu .bootcraft-menu-active > .bootcraft-menu-link {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.4em;
+}
+
+.bootcraft-menu .bootcraft-menu-toggle:not(.bootcraft-menu-link) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  min-height: 2.75rem;
+  margin-inline-start: -0.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.375rem;
+  background: none;
+  color: inherit;
+}
+
+.bootcraft-menu :is(a, button):focus-visible {
+  outline: 2px solid currentcolor;
+  outline-offset: -2px;
+  box-shadow: none;
+}
+
+.bootcraft-menu-arrow {
+  width: 0.5em;
+  height: 0.5em;
+  margin-top: -0.25em;
+  border: solid currentcolor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.bootcraft-menu-link > .bootcraft-menu-arrow {
+  margin-inline-start: 0.6em;
+}
+
+[aria-expanded='true'] > .bootcraft-menu-arrow {
+  margin-top: 0.25em;
+  transform: rotate(225deg);
+}
+
+/* What is below an entry. */
+.bootcraft-menu .bootcraft-menu-entry > .bootcraft-menu-list {
+  flex-basis: 100%;
+  padding-inline-start: 1rem;
+}
+
+.bootcraft-menu-toggle[aria-expanded='false'] + .bootcraft-menu-list {
+  display: none;
+}
+
+/* Beside each other, it opens above the page. bootcraft-menu-wide is set by menu.ts. */
+.bootcraft-menu-wide .bootcraft-menu-panel > .bootcraft-menu-list > .bootcraft-menu-entry > .bootcraft-menu-list {
+  position: absolute;
+  z-index: 1000;
+  top: calc(100% + 0.25rem);
+  box-sizing: border-box;
+  inset-inline-start: 0;
+  width: max-content;
+  min-width: 100%;
+  max-width: min(20rem, calc(100vw - 1.5rem));
+  padding: 0.5rem;
+  border: 1px solid var(--bs-border-color, #dee2e6);
+  border-radius: 0.375rem;
+  background: var(--bs-body-bg, #fff);
+  box-shadow: 0 0.5rem 1rem rgb(0 0 0 / 15%);
+  color: var(--bs-body-color, #212529);
+}
+
+/* Without JavaScript, nothing could be opened. */
+@media (scripting: none) {
+  .bootcraft-menu .bootcraft-menu-button,
+  .bootcraft-menu .bootcraft-menu-arrow,
+  .bootcraft-menu .bootcraft-menu-toggle:not(.bootcraft-menu-link) {
+    display: none;
+  }
+
+  .bootcraft-menu .bootcraft-menu-panel,
+  .bootcraft-menu .bootcraft-menu-entry > .bootcraft-menu-list {
+    display: block;
+    position: static;
+  }
+}
+
+@media print {
+  .bootcraft-menu-button {
+    display: none;
+  }
+}

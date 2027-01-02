@@ -141,7 +141,7 @@ jobs:
       fail-fast: false
       matrix:
         # Every version before the one that the job above updates from.
-        from: ['v1.0.0-beta1', 'v1.0.0-beta2', 'v1.0.0-beta3']
+        from: ['v1.0.0-beta1', 'v1.0.0-beta2', 'v1.0.0-beta3', 'v1.0.0-beta4']
         joomla: ['5.4.12', '6.2.2']
     services:
       database:

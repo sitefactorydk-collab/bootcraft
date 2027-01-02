@@ -10,7 +10,7 @@ import type { Component, Editor } from 'grapesjs';
 import { startCanvas } from '../../packages/editor/src/canvas';
 import { LABEL, OPEN, PLACEHOLDER, SLOT } from '../../packages/editor/src/canvas-element';
 import { RAW } from '../../packages/editor/src/raw-html';
-import type { FieldValue, Translate } from '../../packages/editor/src/index';
+import type { FieldValue, MenuEntry, Navigation, Translate } from '../../packages/editor/src/index';
 import { TEXTS } from '../../packages/editor/src/index';
 import type { Page } from '../../packages/editor/src/page';
 import type { Schema } from '../../packages/editor/src/schema';
@@ -38,7 +38,15 @@ const fields: FieldValue[] = [
   { name: 'empty', title: 'Empty', html: ' ', labelled: '' },
 ];
 
-export const elements = new Elements(php<Schema>('schema'), undefined, true, fields);
+export const navigation: Navigation = {
+  home: '/en/',
+  menus: [
+    { name: 'mainmenu', title: 'Main Menu', entries: php<MenuEntry[]>('menu') },
+    { name: 'empty', title: 'Empty', entries: [] },
+  ],
+};
+
+export const elements = new Elements(php<Schema>('schema'), undefined, true, fields, navigation);
 
 export const translate: Translate = (key, ...values) => {
   let i = 0;

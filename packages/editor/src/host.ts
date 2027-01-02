@@ -119,6 +119,9 @@ export const TEXTS = {
   nextArea: 'Go to the next area of the editor',
   noIcon: 'No icon',
   noFields: 'There are no custom fields for this article yet.',
+  chooseMenu: 'Choose a menu',
+  menuMissing: '%s (not available)',
+  noMenus: 'This website has no menus yet.',
   noFieldsHere: 'Custom fields can only be shown in articles.',
   noFonts: 'There are no global fonts yet. They are added under Colours and fonts.',
   noSections: 'There are no saved sections yet. Select a section on a page, and choose Save to library.',
@@ -331,6 +334,25 @@ export interface FieldValue {
   labelled: string;
 }
 
+export interface MenuEntry {
+  title: string;
+  /** As visitors get it. Empty for an entry that only holds others, or is only text. */
+  url: string;
+  isCurrent: boolean;
+  /** Whether the page belongs to it, or to an entry below it. */
+  isActive: boolean;
+  newTab: boolean;
+  entries: MenuEntry[];
+}
+
+/** The menus of the website. */
+export interface Navigation {
+  /** The address of the home page. */
+  home: string;
+  /** Those that can be chosen, with the entries that visitors see. */
+  menus: { name: string; title: string; entries: MenuEntry[] }[];
+}
+
 /** What the editor needs from the CMS around it. */
 export interface Host {
   translate: Translate;
@@ -351,6 +373,8 @@ export interface Host {
   media?: MediaLibrary;
   /** Left out if what is being edited cannot have custom fields. */
   fields?: FieldValue[];
+  /** Left out if the CMS has no menus. */
+  navigation?: Navigation;
   close(): void;
   openSettings?(): void;
   /** The address of the public page, if visitors can see it. */

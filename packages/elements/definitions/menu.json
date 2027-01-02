@@ -1,0 +1,118 @@
+{
+    "type": "menu",
+    "version": 1,
+    "title": "Menu",
+    "description": "A menu of the website, for example in a header or a footer. On small screens, a button can open it. Its entries are changed in the menu itself. Without a menu, nothing is shown.",
+    "group": "content",
+    "children": [],
+    "assets": { "styles": ["menu.css"], "scripts": ["menu.js"] },
+    "settings": {
+        "menu": {
+            "type": "menu",
+            "title": "Menu",
+            "description": "Visitors only see the entries that they may open, in their language.",
+            "default": "",
+            "example": "mainmenu"
+        },
+        "label": {
+            "type": "text",
+            "title": "Name of the menu",
+            "description": "Screen readers say it, so that people can tell several menus apart, for example: Main menu, or Legal.",
+            "maxLength": 200,
+            "default": "Main menu"
+        },
+        "layout": {
+            "type": "choice",
+            "title": "Arrangement",
+            "description": "Next to each other suits a header. Below each other suits a footer or a narrow column.",
+            "options": [
+                { "value": "horizontal", "title": "Next to each other" },
+                { "value": "vertical", "title": "Below each other" }
+            ],
+            "default": "horizontal"
+        },
+        "align": {
+            "type": "choice",
+            "title": "Alignment",
+            "description": "Where the menu stands in the space around it.",
+            "control": "buttons",
+            "options": [
+                { "value": "start", "title": "Start" },
+                { "value": "center", "title": "Centre" },
+                { "value": "end", "title": "End" }
+            ],
+            "default": "start"
+        },
+        "submenus": {
+            "type": "boolean",
+            "title": "Show submenus",
+            "description": "Entries with others below them get an arrow that opens those. Switch it off to show only the first level.",
+            "default": true
+        },
+        "button": {
+            "type": "choice",
+            "title": "Menu button",
+            "description": "On which screens a button opens the menu, because there is not enough space for all entries.",
+            "options": [
+                { "value": "never", "title": "Never" },
+                { "value": "sm", "title": "Only on phones" },
+                { "value": "md", "title": "Below 768 pixels" },
+                { "value": "lg", "title": "Below 992 pixels, phones and tablets" },
+                { "value": "xl", "title": "Below 1200 pixels" },
+                { "value": "always", "title": "Always" }
+            ],
+            "default": "lg"
+        },
+        "buttonText": {
+            "type": "text",
+            "title": "Text of the button",
+            "description": "A word next to the three lines. Screen readers say it, too. Without one, they say the name of the menu.",
+            "maxLength": 100,
+            "default": "Menu",
+            "if": { "setting": "button", "isNot": "never" }
+        }
+    },
+    "template": {
+        "tag": "nav",
+        "menu": "menu",
+        "classes": [
+            "bootcraft-menu",
+            { "setting": "layout", "class": "bootcraft-menu-{value}" },
+            { "setting": "align", "map": { "start": "", "*": "bootcraft-menu-{value}" } },
+            { "setting": "button", "map": { "never": "", "*": "bootcraft-menu-{value}" } }
+        ],
+        "attributes": { "aria-label": { "setting": "label" } },
+        "content": [
+            {
+                "tag": "button",
+                "if": { "setting": "button", "isNot": "never" },
+                "classes": ["bootcraft-menu-button"],
+                "attributes": { "aria-expanded": "false", "aria-controls": { "id": "panel" } },
+                "content": [
+                    {
+                        "tag": "span",
+                        "classes": ["bootcraft-menu-lines"],
+                        "attributes": { "aria-hidden": "true" }
+                    },
+                    {
+                        "tag": "span",
+                        "if": { "setting": "buttonText" },
+                        "content": [{ "text": "buttonText" }]
+                    },
+                    {
+                        "tag": "span",
+                        "if": { "setting": "buttonText", "empty": true },
+                        "classes": ["visually-hidden"],
+                        "content": [{ "text": "label" }]
+                    }
+                ]
+            },
+            {
+                "tag": "div",
+                "classes": ["bootcraft-menu-panel"],
+                "attributes": { "id": { "id": "panel" } },
+                "content": [{ "menuList": "menu", "submenus": "submenus" }]
+            }
+        ]
+    }
+}

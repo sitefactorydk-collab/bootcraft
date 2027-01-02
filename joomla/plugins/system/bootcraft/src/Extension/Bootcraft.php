@@ -18,6 +18,7 @@ use Joomla\CMS\Event\Model\AfterSaveEvent;
 use Joomla\CMS\Event\Model\BeforeBatchEvent;
 use Joomla\CMS\Event\Model\NormaliseRequestDataEvent;
 use Joomla\CMS\Event\Model\PrepareFormEvent;
+use Joomla\CMS\Event\Module\AfterCleanModuleListEvent;
 use Joomla\CMS\Event\Table\AfterStoreEvent;
 use Joomla\CMS\Form\FormHelper;
 use Joomla\CMS\Language\Text;
@@ -40,15 +41,18 @@ use Sitefactory\Bootcraft\Administrator\Extension\BootcraftComponent;
 use Sitefactory\Bootcraft\Administrator\Model\ArticleModel;
 use Sitefactory\Bootcraft\Administrator\Model\ModuleModel;
 use Sitefactory\Bootcraft\Administrator\Module\Layouts as ModuleLayouts;
+use Sitefactory\Bootcraft\Administrator\Part\Parts;
 use Sitefactory\Bootcraft\Elements\InvalidPage;
 use Sitefactory\Bootcraft\Site\Service\BootstrapCss;
+use Throwable;
 use WeakMap;
 
 defined('_JEXEC') or die;
 
 /**
  * Connects Joomla's articles and modules with the component: visitors see the layout of an article instead of its text,
- * and the form for articles has a button for the editor. Copies of articles and modules get the layout, too.
+ * and the form for articles has a button for the editor. Copies of articles and modules get the layout, too. It also
+ * puts the header and the footer into their positions.
  *
  * Only the page of the article itself is different. Lists, feeds, search and web services read the text, which is a
  * readable copy of the layout. If this plugin or the component is switched off, everybody sees that text.
@@ -77,6 +81,7 @@ final class Bootcraft extends CMSPlugin implements SubscriberInterface
         return [
             // Before other plugins, so that {loadmodule} and others also work inside a layout.
             'onContentPrepare'              => ['show', Priority::HIGH],
+            'onAfterCleanModuleList'        => 'showParts',
             'onBeforeCompileHead'           => 'loadBootstrap',
             'onContentPrepareForm'          => 'prepareForm',
             'onContentNormaliseRequestData' => 'completeCopy',
@@ -145,6 +150,37 @@ final class Bootcraft extends CMSPlugin implements SubscriberInterface
 
         $article->text = '<div class="' . self::CONTENT . ' ' . self::MARK . "\">\n"
             . $component->show($page, $document, new ArticleFields($article)) . "\n</div>";
+    }
+
+    /**
+     * Joomla has just found out which modules are on this page. The header and the footer join them, without a module
+     * in the database. See decision 0026.
+     */
+    public function showParts(AfterCleanModuleListEvent $event): void
+    {
+        $app = $this->getApplication();
+
+        if (!$app instanceof SiteApplication || !self::isOn()) {
+            return;
+        }
+
+        try {
+            $modules = $event->getModules();
+
+            foreach ((new Parts($this->getDatabase()))->onPage($app) as $part) {
+                // In their positions, the header comes before other modules, and the footer after them.
+                if ($part->kind === Parts::HEADER) {
+                    array_unshift($modules, Parts::asModule($part));
+                } else {
+                    $modules[] = Parts::asModule($part);
+                }
+            }
+
+            $event->updateModules($modules);
+        } catch (Throwable $e) {
+            // While an update runs, the table may be missing. The website must not depend on it.
+            Log::add("The header and the footer cannot be shown: {$e->getMessage()}", Log::ERROR, 'com_bootcraft');
+        }
     }
 
     /**

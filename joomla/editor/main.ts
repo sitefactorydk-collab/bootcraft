@@ -11,6 +11,7 @@ import type {
   FieldValue,
   Host,
   Library,
+  Navigation,
   Page,
   Problem,
   SaveResult,
@@ -26,7 +27,7 @@ import { readStyles } from './styles';
 
 /** What EditorScreen.php sends. */
 interface Options {
-  kind: 'page' | 'article' | 'module';
+  kind: 'page' | 'article' | 'module' | 'part';
   id: number;
   token: string;
   /** Belongs to the page that this window has got. */
@@ -52,6 +53,7 @@ interface Options {
   viewUrl: string | null;
   /** Left out if there cannot be any. */
   fields?: FieldValue[];
+  navigation: Navigation;
   media: MediaOptions;
 }
 
@@ -73,6 +75,7 @@ const OTHER_TEXTS: Record<Options['kind'], Partial<Record<TextKey, string>>> = {
   page: {},
   article: { editor: 'ARTICLE_EDITOR', pageSettings: 'ARTICLE_SETTINGS', viewPage: 'VIEW_ARTICLE' },
   module: { editor: 'MODULE_EDITOR', pageSettings: 'MODULE_SETTINGS' },
+  part: { editor: 'PART_EDITOR', pageSettings: 'PART_SETTINGS' },
 };
 
 function translate(key: TextKey, ...values: string[]): string {
@@ -235,6 +238,7 @@ async function start(container: HTMLElement): Promise<void> {
     canvasStyles: () => readStyles(options.canvasUrl, options.bootstrapUrl),
     close: () => close(options),
     media: mediaLibrary(options.media, translate, () => options.token),
+    navigation: options.navigation,
     openSettings: () => location.assign(options.settingsUrl),
     ...(options.viewUrl === null ? {} : { viewUrl: options.viewUrl }),
     ...(options.fields === undefined ? {} : { fields: options.fields }),

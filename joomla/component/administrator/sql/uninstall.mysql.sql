@@ -1,3 +1,4 @@
+DROP TABLE IF EXISTS `#__bootcraft_parts`;
 DROP TABLE IF EXISTS `#__bootcraft_modules`;
 DROP TABLE IF EXISTS `#__bootcraft_articles`;
 DROP TABLE IF EXISTS `#__bootcraft_sections`;
@@ -10,3 +11,4 @@ DELETE FROM `#__associations` WHERE `context` = 'com_bootcraft.item';
 DELETE FROM `#__history` WHERE `item_id` LIKE 'com\_bootcraft.page.%';
 DELETE FROM `#__history` WHERE `item_id` LIKE 'com\_bootcraft.article.%';
 DELETE FROM `#__history` WHERE `item_id` LIKE 'com\_bootcraft.module.%';
+DELETE FROM `#__history` WHERE `item_id` LIKE 'com\_bootcraft.part.%';

@@ -26,7 +26,7 @@ final class DefinitionTest extends TestCase
                 'section', 'row', 'column', 'heading', 'text', 'button', 'image', 'gallery', 'video', 'html', 'icon',
                 'list', 'divider', 'spacer', 'quote', 'card', 'alert', 'badge', 'table', 'button-group',
                 'accordion', 'accordion-item', 'tabs', 'tab', 'carousel', 'slide', 'modal', 'progress', 'counter',
-                'field',
+                'field', 'menu', 'logo',
             ],
             array_keys($all)
         );

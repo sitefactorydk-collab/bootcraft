@@ -13,6 +13,7 @@ namespace Sitefactory\Bootcraft\Elements;
 use JsonException;
 use Sitefactory\Bootcraft\Elements\Setting\FieldType;
 use Sitefactory\Bootcraft\Elements\Setting\HtmlType;
+use Sitefactory\Bootcraft\Elements\Setting\MenuType;
 use Sitefactory\Bootcraft\Elements\Setting\Setting;
 
 /**
@@ -128,6 +129,10 @@ final class Definition
             throw new InvalidDefinition('only elements of the page builder itself can have custom fields');
         }
 
+        if (str_contains($data['type'], '/') && self::has(MenuType::class, $settings)) {
+            throw new InvalidDefinition('only elements of the page builder itself can have menus');
+        }
+
         $used     = array_map(static fn (Setting $setting): ?string => $setting->group, $settings);
 
         if (array_diff(array_keys($groups), $used) !== []) {
@@ -136,7 +141,13 @@ final class Definition
 
         $assets = Shape::object($data['assets'] ?? [], 'assets', [], ['styles', 'scripts', 'bootstrap']);
 
-        TemplateChecker::check($data['template'], $settings, $data['children'] !== [], $data['label'] ?? null);
+        TemplateChecker::check(
+            $data['template'],
+            $settings,
+            $data['children'] !== [],
+            $data['label'] ?? null,
+            !str_contains($data['type'], '/')
+        );
 
         return new self(
             $data['type'],

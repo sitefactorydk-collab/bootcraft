@@ -29,13 +29,16 @@ use Sitefactory\Bootcraft\Elements\Registry;
 use Sitefactory\Bootcraft\Renderer\FieldValues;
 use Sitefactory\Bootcraft\Renderer\LinkResolver;
 use Sitefactory\Bootcraft\Renderer\MediaResolver;
+use Sitefactory\Bootcraft\Renderer\Navigation;
 use Sitefactory\Bootcraft\Renderer\NoFields;
+use Sitefactory\Bootcraft\Renderer\NoNavigation;
 use Sitefactory\Bootcraft\Renderer\PageRenderer;
 use Sitefactory\Bootcraft\Renderer\PlainLinks;
 use Sitefactory\Bootcraft\Renderer\PlainMedia;
 use Sitefactory\Bootcraft\Renderer\ReadableCopy;
 use Sitefactory\Bootcraft\Site\Service\SiteLinks;
 use Sitefactory\Bootcraft\Site\Service\SiteMedia;
+use Sitefactory\Bootcraft\Site\Service\SiteNavigation;
 use Throwable;
 
 defined('_JEXEC') or die;
@@ -97,7 +100,7 @@ class BootcraftComponent extends MVCComponent implements
      */
     public function describe(Page $page, FieldValues $fields = new NoFields()): array
     {
-        $html = $this->getRenderer(new SiteLinks(), fields: $fields)->render($page);
+        $html = $this->getRenderer(new SiteLinks(), fields: $fields, navigation: $this->navigation())->render($page);
 
         return [
             'page'        => json_decode($page->toJson()),
@@ -128,7 +131,7 @@ class BootcraftComponent extends MVCComponent implements
         $assets = $document->getWebAssetManager();
         $this->getAddOns()->useFiles($assets, $page->types());
 
-        $html = $this->getRenderer(new SiteLinks(), fields: $fields)->render($page);
+        $html = $this->getRenderer(new SiteLinks(), fields: $fields, navigation: $this->navigation())->render($page);
         $css  = $this->getCss($page, $html);
 
         if ($css !== '') {
@@ -137,6 +140,11 @@ class BootcraftComponent extends MVCComponent implements
         }
 
         return $html;
+    }
+
+    private function navigation(): Navigation
+    {
+        return new SiteNavigation(Factory::getApplication());
     }
 
     public function getPageReader(): PageReader
@@ -153,7 +161,8 @@ class BootcraftComponent extends MVCComponent implements
         LinkResolver $links,
         ?callable $onError = null,
         MediaResolver $media = new SiteMedia(),
-        FieldValues $fields = new NoFields()
+        FieldValues $fields = new NoFields(),
+        Navigation $navigation = new NoNavigation()
     ): PageRenderer {
         return new PageRenderer(
             $this->getElements(),
@@ -165,7 +174,8 @@ class BootcraftComponent extends MVCComponent implements
                 Log::add($text, Log::ERROR, 'com_bootcraft');
             },
             $media,
-            $fields
+            $fields,
+            $navigation
         );
     }
 }

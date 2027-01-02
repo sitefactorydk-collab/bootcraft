@@ -3,7 +3,7 @@
 The plan has five phases, split into milestones. **Each milestone is worked on in its own chat.** The Git repository and this file carry the work from one chat to the next.
 
 - **Repository:** https://github.com/sitefactorydk-collab/bootcraft
-- **Current milestone:** 4.0
+- **Current milestone:** 4.0a
 
 ## Status
 
@@ -36,7 +36,8 @@ Use: `Not started`, `In progress`, `Blocked` or `Done`.
 | 3.3 Multilingual sites, import and export | Done | 1.0.0-beta4 | 2 January 2027 |
 | 3.4 Stable release 1.0 | Done | 1.0.0 | 2 January 2027 |
 | **Phase 4: Advanced features** | | | |
-| 4.0 Header and footer | Not started | | |
+| 4.0a Header and footer: screen, positions and menu | In progress | 1.1.0 | |
+| 4.0b Header and footer: more elements and sticky header | Not started | | |
 | 4.1 Dynamic content | Not started | | |
 | 4.2 Loops and detail pages | Not started | | |
 | 4.3 Form builder | Not started | | |
@@ -326,27 +327,44 @@ If the project holds copies of `PLAN.md` or `README.md`, replace them with the n
 
 **Purpose:** match what people pay for in SP Page Builder Pro.
 
-### 4.0 Header and footer
+### 4.0a Header and footer: screen, positions and menu
 
 **Needs:** 3.2
 
 **Why:** with a header and footer from the same editor, the page builder can make a whole website, as Elementor Pro does.
 
-**Build:**
+**Why 4.0 is split:** it was too big for one chat. Decided by the project owner on 2 January 2027.
+
+**Build:** see [decision 0026](docs/decisions/0026-header-and-footer.md).
 - A screen "Header and footer": design them in the editor, and choose where each one appears: everywhere, or on certain menu items or in certain languages.
 - The module positions `bootcraft-header` and `bootcraft-footer`, which a template includes with `<jdoc:include type="modules" name="bootcraft-header" style="none" />`. Existing positions of other templates can be used, too. A plugin fills the position, so nobody has to create a module.
-- New elements: menu with a version for small screens, logo, search, language switcher and login. Menus come through an interface, so that WordPress can use the element in 5.3.
-- A header that stays at the top while scrolling, and a real page as the background in the editor.
-- Optional: a very simple template of our own.
+- New elements: menu with a version for small screens, and logo. Menus come through an interface, so that WordPress can use the element in 5.3.
+
+**Decided by the project owner on 2 January 2027:** no template of our own for now. The version is 1.1.0, not a beta.
 
 **Not** new types of `jdoc:include`: Joomla has no official way to add them, and stops with an error if a type is missing. It also makes the style sheets and scripts before such a tag, but after modules.
+
+**First step, done on 2 January 2027:** in Joomla 5.4.12 and 6.2.2, a plugin can fill a position without a module in the database.
 
 **Done when:**
 - A header with a menu and a footer can be designed without code, and appear on the chosen pages in Cassiopeia and in a simple template.
 - The menu works by keyboard, with a screen reader and on small screens.
 - If the page builder is switched off, the website still works, only without this header and footer.
+- Pages, articles, modules and add-ons of 1.0.0 and every beta keep working after the update.
 
-**First step:** test in Joomla 5.4 and 6 whether a plugin can fill a position without a module in the database.
+### 4.0b Header and footer: more elements and sticky header
+
+**Needs:** 4.0a
+
+**Build:**
+- New elements: search, language switcher and login.
+- A header that stays at the top while scrolling.
+- A real page as the background in the editor.
+
+**Done when:**
+- All three elements work by keyboard, with a screen reader and on small screens, in Cassiopeia and in a simple template.
+- A header that stays at the top covers neither the focus nor the target of a link.
+- The editor shows a header or footer where visitors see it.
 
 ### 4.1 Dynamic content
 
@@ -406,9 +424,9 @@ If the project holds copies of `PLAN.md` or `README.md`, replace them with the n
 
 ### 5.3 Theme builder
 
-**Needs:** 4.0
+**Needs:** 4.0b
 
-**Build:** headers and footers with the elements of 4.0, single and archive templates, with rules for where they apply.
+**Build:** headers and footers with the elements of 4.0a and 4.0b, single and archive templates, with rules for where they apply.
 
 **Done when:** it works with both block themes and classic themes.
 

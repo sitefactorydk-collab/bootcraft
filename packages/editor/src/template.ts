@@ -4,7 +4,8 @@
  * @license    GPL-2.0-or-later
  */
 
-import type { FieldValue } from './host';
+import type { FieldValue, MenuEntry, Navigation } from './host';
+import { menuList } from './menu';
 import type { RawContext } from './raw-html';
 import { rawFrame } from './raw-html';
 import { parse, RichText } from './rich-text';
@@ -83,6 +84,7 @@ export class TemplateRenderer {
     private readonly resolveMedia: ResolveMedia = asStored,
     private readonly raw: RawContext = { head: '', nothing: '', title: '' },
     private readonly fields: FieldValue[] = [],
+    private readonly navigation: Navigation = { home: '', menus: [] },
   ) {
     this.richText = new RichText(schema);
   }
@@ -100,12 +102,18 @@ export class TemplateRenderer {
     place = FIRST,
   ): Rendered | null {
     const classes = new StyleClasses(this.schema, definition, id, styles);
-    const run = new Run(document, this.schema, this.richText, id, classes, this.resolveMedia, this.raw, this.fields);
+    const run = this.run(document, id, classes);
     const [element] = run.node(definition.template, scopeOf(definition, props, place));
 
     return element === undefined
       ? null
       : { element: element as Element, slot: run.slot, labels: run.labels, spots: run.spots };
+  }
+
+  private run(document: Document, id: string, styles: StyleClasses): Run {
+    const { schema, richText, resolveMedia, raw, fields, navigation } = this;
+
+    return new Run(document, schema, richText, id, styles, resolveMedia, raw, fields, navigation);
   }
 
   /** What the element around this one shows of it in another place, or null if there is nothing. */
@@ -115,7 +123,7 @@ export class TemplateRenderer {
     }
 
     const classes = new StyleClasses(this.schema, definition, id);
-    const run = new Run(document, this.schema, this.richText, id, classes, this.resolveMedia, this.raw, this.fields);
+    const run = this.run(document, id, classes);
     const [element] = run.node(definition.label, scopeOf(definition, props, place));
 
     return (element as Element | undefined) ?? null;
@@ -144,6 +152,7 @@ class Run {
     private readonly resolveMedia: ResolveMedia,
     private readonly raw: RawContext,
     private readonly fields: FieldValue[],
+    private readonly navigation: Navigation,
   ) {}
 
   node(node: TemplateNode, scope: Scope, parent?: Element): Node[] {
@@ -183,6 +192,14 @@ class Run {
       return [rawFrame(this.document, String(scope.props[node.html]), this.id, this.raw)];
     }
 
+    if (node.menuList !== undefined) {
+      const id = idOf(this.id, 'menu') + scope.loop;
+
+      return [
+        menuList(this.document, this.entries(node.menuList, scope), id, scope.props[node.submenus as string] === true),
+      ];
+    }
+
     if (node.slot !== undefined) {
       const anchor = this.document.createComment('');
       this[node.slot === 'labels' ? 'labels' : 'slot'] = { parent: parent as Element, anchor };
@@ -208,6 +225,11 @@ class Run {
 
     // Without a value, its tag would be an empty box.
     if (node.field !== undefined && this.fieldHtml(node, scope) === '') {
+      return [];
+    }
+
+    // Nobody needs a button that opens nothing.
+    if (node.menu !== undefined && this.entries(node.menu, scope).length === 0) {
       return [];
     }
 
@@ -252,6 +274,10 @@ class Run {
     return element;
   }
 
+  private entries(setting: string, scope: Scope): MenuEntry[] {
+    return this.navigation.menus.find(({ name }) => name === scope.props[setting])?.entries ?? [];
+  }
+
   private fieldOf(node: TemplateNode, scope: Scope): FieldValue | undefined {
     return this.fields.find(({ name }) => name === scope.props[node.field as string]);
   }
@@ -283,6 +309,10 @@ class Run {
       if (width > 0 && height > 0) {
         attributes.set('width', String(width)).set('height', String(height));
       }
+    }
+
+    if (node.home === true) {
+      attributes.set('href', this.navigation.home);
     }
 
     if (node.poster !== undefined) {
@@ -464,7 +494,11 @@ function singleApplies(
   }
 
   // Without a comparison, the question is whether the setting holds anything.
-  switch (settings.get(condition.setting)?.type) {
+  return holdsSomething(value, settings.get(condition.setting), richText) !== 'empty' in condition;
+}
+
+function holdsSomething(value: unknown, setting: Setting | undefined, richText: RichText): boolean {
+  switch (setting?.type) {
     case 'boolean':
       return value === true;
     case 'link':

@@ -30,7 +30,7 @@ trait EditorTasks
     use JsonAnswer;
 
     /**
-     * "page", "article" or "module".
+     * "page", "article", "module" or "part".
      */
     abstract protected static function kind(): string;
 

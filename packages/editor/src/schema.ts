@@ -4,7 +4,7 @@
  * @license    GPL-2.0-or-later
  */
 
-import type { FieldValue } from './host';
+import type { FieldValue, Navigation } from './host';
 
 /**
  * What EditorSchema.php sends: the element definitions and the rules of the page format.
@@ -131,6 +131,7 @@ export interface Setting {
     | 'embed'
     | 'icon'
     | 'field'
+    | 'menu'
     | 'list';
   title: string;
   description: string;
@@ -154,7 +155,7 @@ export interface Setting {
 }
 
 export type Condition =
-  | { setting: string; is?: unknown; isNot?: unknown }
+  | { setting: string; is?: unknown; isNot?: unknown; empty?: true }
   | { position: 'first' | 'later' }
   | { current: boolean }
   | { any: (Condition | Condition[])[] };
@@ -196,6 +197,13 @@ export interface TemplateNode {
   /** The setting with the name of a custom field, and the one that says whether its label is shown. */
   field?: string;
   fieldLabel?: string;
+  /** The setting with the name of a menu. Without its entries, the tag is left out. */
+  menu?: string;
+  /** The list of a menu, and the setting that says whether it has submenus. */
+  menuList?: string;
+  submenus?: string;
+  /** A link to the home page. */
+  home?: true;
   classes?: ClassEntry[];
   attributes?: Record<string, AttributeValue>;
   variables?: Record<string, { setting: string; unit?: string }>;
@@ -229,12 +237,14 @@ export class Elements {
    * @param unavailable The ids of the elements that the server cannot use as they were saved.
    * @param mayUseHtml  Whether the user may add and change raw HTML. The server checks it on every save.
    * @param fields      The custom fields that can be shown, or undefined if there cannot be any here.
+   * @param navigation  The menus that can be shown.
    */
   constructor(
     readonly schema: Schema,
     readonly unavailable: Set<string> = new Set(),
     private readonly mayUseHtml = false,
     readonly fields?: FieldValue[],
+    readonly navigation: Navigation = { home: '', menus: [] },
   ) {
     const all = new Map(schema.elements.map((definition) => [definition.type, definition]));
     const layout = [...schema.root];

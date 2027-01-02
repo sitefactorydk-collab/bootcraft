@@ -277,7 +277,7 @@ final class ElementRepository implements ElementStore
     }
 
     /**
-     * How many pages, articles and modules use the element.
+     * How many pages, articles, modules, headers and footers use the element.
      */
     private function pages(string $type): int
     {
@@ -285,10 +285,10 @@ final class ElementRepository implements ElementStore
         $text  = "%\"type\":\"$type\"%";
         $count = 0;
 
-        foreach (['#__bootcraft_pages', '#__bootcraft_articles', '#__bootcraft_modules'] as $table) {
+        foreach (['pages', 'articles', 'modules', 'parts'] as $table) {
             $query = $db->createQuery()
                 ->select('COUNT(*)')
-                ->from($db->quoteName($table))
+                ->from($db->quoteName("#__bootcraft_$table"))
                 ->where($db->quoteName('content') . ' LIKE :text')
                 ->bind(':text', $text);
             $count += (int) $db->setQuery($query)->loadResult();

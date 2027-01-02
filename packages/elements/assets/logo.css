@@ -1,0 +1,60 @@
+.bootcraft-logo {
+  display: flex;
+}
+
+.bootcraft-logo-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: 100%;
+  color: inherit;
+  font-size: 1.25em;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+}
+
+.bootcraft-logo-link:hover,
+.bootcraft-logo-link:focus {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.bootcraft-logo img {
+  width: auto;
+  min-width: 0;
+  max-width: 100%;
+  height: var(--bootcraft-logo-height);
+  object-fit: contain;
+}
+
+@media (min-width: 576px) {
+  .bootcraft-logo img {
+    height: var(--bootcraft-logo-height-sm);
+  }
+}
+
+@media (min-width: 768px) {
+  .bootcraft-logo img {
+    height: var(--bootcraft-logo-height-md);
+  }
+}
+
+@media (min-width: 992px) {
+  .bootcraft-logo img {
+    height: var(--bootcraft-logo-height-lg);
+  }
+}
+
+@media (min-width: 1200px) {
+  .bootcraft-logo img {
+    height: var(--bootcraft-logo-height-xl);
+  }
+}
+
+@media (min-width: 1400px) {
+  .bootcraft-logo img {
+    height: var(--bootcraft-logo-height-xxl);
+  }
+}

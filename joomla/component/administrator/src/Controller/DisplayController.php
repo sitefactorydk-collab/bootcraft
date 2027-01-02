@@ -17,6 +17,7 @@ use Sitefactory\Bootcraft\Administrator\Element\ElementRepository;
 use Sitefactory\Bootcraft\Administrator\Model\ArticleModel;
 use Sitefactory\Bootcraft\Administrator\Model\ModuleModel;
 use Sitefactory\Bootcraft\Administrator\Model\PageModel;
+use Sitefactory\Bootcraft\Administrator\Model\PartModel;
 
 defined('_JEXEC') or die;
 
@@ -45,32 +46,37 @@ class DisplayController extends BaseController
     {
         $id = $this->input->getInt('id', 0);
 
-        // The edit screen only opens through the "edit" and "add" tasks, which check the permissions.
-        if (
-            $this->input->getCmd('view', $this->default_view) === 'page'
-            && !$this->checkEditId('com_bootcraft.edit.page', $id)
-        ) {
-            $this->setMessage(Text::sprintf('JLIB_APPLICATION_ERROR_UNHELD_ID', $id), 'error');
-            $this->setRedirect(Route::_('index.php?option=com_bootcraft&view=pages', false));
+        $kind = $this->input->getCmd('view', $this->default_view);
 
-            return $this;
+        if (in_array($kind, ['part', 'parts'], true) && !PartModel::admits($this->app->getIdentity())) {
+            throw new NotAllowed(Text::_('COM_BOOTCRAFT_PARTS_NOT_ALLOWED'), 403);
         }
 
-        // The address of the editor may be opened again after somebody else has taken the page over.
-        if ($this->input->getCmd('view') === 'page' && $this->input->getCmd('layout') === 'builder') {
-            /** @var PageModel $model */
-            $model = $this->getModel('Page', 'Administrator', ['ignore_request' => true]);
-            $other = $model->reservedBy($id);
+        if (in_array($kind, ['page', 'part'], true)) {
+            $list = Route::_("index.php?option=com_bootcraft&view={$kind}s", false);
 
-            if ($other !== null) {
-                $this->setMessage(PageController::describeReservation($other), 'warning');
-                $this->setRedirect(Route::_('index.php?option=com_bootcraft&view=pages', false));
+            // The edit screen only opens through the "edit" and "add" tasks, which check the permissions.
+            if (!$this->checkEditId("com_bootcraft.edit.$kind", $id)) {
+                $this->setMessage(Text::sprintf('JLIB_APPLICATION_ERROR_UNHELD_ID', $id), 'error');
+                $this->setRedirect($list);
 
                 return $this;
             }
-        }
 
-        $kind = $this->input->getCmd('view');
+            // The address of the editor may be opened again after somebody else has taken the page over.
+            if ($this->input->getCmd('layout') === 'builder') {
+                /** @var PageModel|PartModel $model */
+                $model = $this->getModel(ucfirst($kind), 'Administrator', ['ignore_request' => true]);
+                $other = $model->reservedBy($id);
+
+                if ($other !== null) {
+                    $this->setMessage(PageController::describeReservation($other), 'warning');
+                    $this->setRedirect($list);
+
+                    return $this;
+                }
+            }
+        }
 
         if (in_array($kind, ['article', 'module'], true)) {
             /** @var ArticleModel|ModuleModel $model */

@@ -45,6 +45,8 @@ describe('the preview has the same HTML as the public page', () => {
               code: '<i>Code</i>',
               content: '<p>Text</p>',
               label: 'Label',
+              menu: 'mainmenu',
+              name: 'Name',
               number: '1,250+',
               title: 'Title',
               divider: true,
@@ -131,6 +133,8 @@ function valuesOf(setting: Setting): unknown[] {
       return ['', 'star', 'telephone-fill'];
     case 'field':
       return ['', 'opening-hours', 'empty', 'deleted'];
+    case 'menu':
+      return ['', 'mainmenu', 'empty', 'deleted'];
     case 'embed':
       return ['', 'youtube:M7lc1UVf-VE', 'vimeo:76979871:abcdef1234'];
     case 'list': {

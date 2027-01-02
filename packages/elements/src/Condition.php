@@ -26,10 +26,11 @@ use Sitefactory\Bootcraft\Elements\Setting\Setting;
 use Sitefactory\Bootcraft\Elements\Setting\TextType;
 
 /**
- * The "if" of templates and settings: {"setting": "title"}, or with "is" or "isNot" and a value. In a list
- * of conditions, all must apply. In {"any": [...]}, one of them is enough. In a loop, {"position": "first"} is true for
- * the first entry, and {"position": "later"} for all others. In an element with a label, {"current": true} is true for
- * the one that is shown first, and {"current": false} for the others next to it.
+ * The "if" of templates and settings: {"setting": "title"}, or with "is" or "isNot" and a value.
+ * {"setting": "title", "empty": true} is the opposite of the first one. In a list of conditions, all must apply. In
+ * {"any": [...]}, one of them is enough. In a loop, {"position": "first"} is true for the first entry, and
+ * {"position": "later"} for all others. In an element with a label, {"current": true} is true for the one that is shown
+ * first, and {"current": false} for the others next to it.
  */
 final class Condition
 {
@@ -110,12 +111,18 @@ final class Condition
             return;
         }
 
-        $condition = Shape::object($condition, $where, ['setting'], ['is', 'isNot']);
-        $setting   = self::setting(
+        $condition  = Shape::object($condition, $where, ['setting'], ['is', 'isNot', 'empty']);
+        $asksEmpty = array_key_exists('empty', $condition);
+
+        if ($asksEmpty && ($condition['empty'] !== true || count($condition) !== 2)) {
+            throw new InvalidDefinition("$where/empty must be true, and cannot stand next to is or isNot");
+        }
+
+        $setting    = self::setting(
             $condition['setting'],
             $settings,
             "$where/setting",
-            count($condition) === 1 ? self::CAN_BE_EMPTY : self::CAN_BE_COMPARED
+            count($condition) === 1 || $asksEmpty ? self::CAN_BE_EMPTY : self::CAN_BE_COMPARED
         );
 
         foreach (['is', 'isNot'] as $key) {
@@ -200,6 +207,10 @@ final class Condition
             if (array_key_exists($key, $condition)) {
                 $parts[] = "$word " . json_encode($condition[$key], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
             }
+        }
+
+        if (isset($condition['empty'])) {
+            $parts[] = 'is off or empty';
         }
 
         return "\"{$condition['setting']}\" " . ($parts === [] ? 'is on or not empty' : implode(' and ', $parts));

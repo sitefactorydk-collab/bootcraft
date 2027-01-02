@@ -30,6 +30,7 @@ use Sitefactory\Bootcraft\Mcp\Refused;
 use Sitefactory\Bootcraft\Mcp\Server;
 use Sitefactory\Bootcraft\Mcp\Tools;
 use Sitefactory\Bootcraft\Site\Service\SiteLinks;
+use Sitefactory\Bootcraft\Site\Service\SiteNavigation;
 use Throwable;
 
 defined('_JEXEC') or die;
@@ -82,7 +83,7 @@ class AiController extends BaseController
                 $user,
                 Access::allows($connection->access, Access::HTML)
             );
-            $renderer  = $component->getRenderer(new SiteLinks());
+            $renderer  = $component->getRenderer(new SiteLinks(), navigation: new SiteNavigation($this->app));
             $elements  = $user->authorise(ElementRepository::CREATE, 'com_bootcraft')
                 ? new ElementRepository(Factory::getContainer()->get(DatabaseInterface::class), $user)
                 : null;

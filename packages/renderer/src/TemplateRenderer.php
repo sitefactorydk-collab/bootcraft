@@ -34,7 +34,8 @@ final class TemplateRenderer
     public function __construct(
         private readonly LinkResolver $links,
         private readonly MediaResolver $media = new PlainMedia(),
-        private readonly FieldValues $fields = new NoFields()
+        private readonly FieldValues $fields = new NoFields(),
+        private readonly Navigation $navigation = new NoNavigation()
     ) {
     }
 
@@ -102,6 +103,14 @@ final class TemplateRenderer
             return $scope->props[$node['html']];
         }
 
+        if (isset($node['menuList'])) {
+            return MenuRenderer::render(
+                $this->menu($node['menuList'], $scope),
+                $scope->id('menu'),
+                $scope->props[$node['submenus']]
+            );
+        }
+
         if (isset($node['slot'])) {
             return $slots[$node['slot']];
         }
@@ -121,6 +130,11 @@ final class TemplateRenderer
             return '';
         }
 
+        // Nobody needs a button that opens nothing.
+        if (isset($node['menu']) && $this->menu($node['menu'], $scope) === []) {
+            return '';
+        }
+
         $field = isset($node['field']) ? $this->field($node, $scope) : null;
 
         // Without a value, its tag would be an empty box.
@@ -135,6 +149,16 @@ final class TemplateRenderer
         }
 
         return $html . ($field ?? $this->content($node['content'] ?? [], $scope, $slots)) . "</$tag>";
+    }
+
+    /**
+     * @param string $name The name of the setting.
+     *
+     * @return list<MenuEntry>
+     */
+    private function menu(string $name, Scope $scope): array
+    {
+        return $scope->props[$name] === '' ? [] : $this->navigation->menu($scope->props[$name]);
     }
 
     /**
@@ -207,6 +231,11 @@ final class TemplateRenderer
 
         if (isset($node['link'])) {
             $attributes += $this->link($scope, $node['link']);
+        }
+
+        if (isset($node['home'])) {
+            $home               = $this->navigation->home();
+            $attributes['href'] = SafeUrl::isSafe($home) ? $home : '';
         }
 
         if (isset($node['source'])) {
@@ -458,13 +487,15 @@ final class TemplateRenderer
         $type = $scope->settings[$condition['setting']]->type;
 
         // Without a comparison, the question is whether the setting holds anything.
-        return match (true) {
+        $holdsSomething = match (true) {
             is_bool($value)               => $value,
             $type instanceof ListType     => $value !== [],
             is_array($value)              => ($value['url'] ?? $value['src']) !== '',
             $type instanceof RichTextType => !RichText::isEmpty($value),
             default                       => trim($value) !== '',
         };
+
+        return $holdsSomething !== isset($condition['empty']);
     }
 
     /**

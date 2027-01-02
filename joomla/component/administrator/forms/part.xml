@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form>
+    <fieldset name="details" addfieldprefix="Sitefactory\Bootcraft\Administrator\Field">
+        <field name="id" type="hidden" default="0" filter="integer"/>
+        <field name="kind" type="hidden" filter="cmd"/>
+        <field
+            name="title"
+            type="text"
+            label="JGLOBAL_TITLE"
+            description="COM_BOOTCRAFT_PARTS_TITLE_DESC"
+            required="true"
+            maxlength="255"
+        />
+    </fieldset>
+    <fieldset name="where" addfieldprefix="Sitefactory\Bootcraft\Administrator\Field">
+        <field
+            name="position"
+            type="PartPosition"
+            label="COM_BOOTCRAFT_PARTS_POSITION"
+            description="COM_BOOTCRAFT_PARTS_POSITION_DESC"
+            required="true"
+            maxlength="50"
+            filter="string"
+        />
+        <field
+            name="assignment"
+            type="list"
+            label="COM_BOOTCRAFT_PARTS_ASSIGNMENT"
+            description="COM_BOOTCRAFT_PARTS_ASSIGNMENT_DESC"
+            default="all"
+            validate="options"
+        >
+            <option value="all">COM_BOOTCRAFT_PARTS_EVERYWHERE</option>
+            <option value="selected">COM_BOOTCRAFT_PARTS_SELECTED</option>
+            <option value="except">COM_BOOTCRAFT_PARTS_EXCEPT</option>
+        </field>
+        <field
+            name="menu_items"
+            type="menuitem"
+            label="COM_BOOTCRAFT_PARTS_MENU_ITEMS"
+            multiple="true"
+            layout="joomla.form.field.groupedlist-fancy-select"
+            filter="intarray"
+            showon="assignment!:all"
+        />
+    </fieldset>
+    <fieldset name="publishing">
+        <field
+            name="published"
+            type="list"
+            label="JSTATUS"
+            default="0"
+            class="form-select-color-state"
+            validate="options"
+        >
+            <option value="1">JPUBLISHED</option>
+            <option value="0">JUNPUBLISHED</option>
+            <option value="-2">JTRASHED</option>
+        </field>
+        <field
+            name="language"
+            type="contentlanguage"
+            label="JFIELD_LANGUAGE_LABEL"
+            description="COM_BOOTCRAFT_PARTS_LANGUAGE_DESC"
+            default="*"
+            validate="options"
+        >
+            <option value="*">JALL</option>
+        </field>
+    </fieldset>
+</form>

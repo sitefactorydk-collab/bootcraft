@@ -12,6 +12,8 @@ export type {
   Conflict,
   DesignResult,
   FieldValue,
+  MenuEntry,
+  Navigation,
   Host,
   Library,
   MediaKind,

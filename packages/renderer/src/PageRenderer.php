@@ -36,9 +36,10 @@ final class PageRenderer
         private readonly ?OutputProvider $outputs = null,
         ?callable $onError = null,
         private readonly MediaResolver $media = new PlainMedia(),
-        private readonly FieldValues $fields = new NoFields()
+        private readonly FieldValues $fields = new NoFields(),
+        private readonly Navigation $navigation = new NoNavigation()
     ) {
-        $this->templates = new TemplateRenderer($links, $media, $fields);
+        $this->templates = new TemplateRenderer($links, $media, $fields, $navigation);
         $this->onError   = $onError;
     }
 
@@ -47,7 +48,15 @@ final class PageRenderer
      */
     public function with(Registry $registry): self
     {
-        return new self($registry, $this->links, $this->outputs, $this->onError, $this->media, $this->fields);
+        return new self(
+            $registry,
+            $this->links,
+            $this->outputs,
+            $this->onError,
+            $this->media,
+            $this->fields,
+            $this->navigation
+        );
     }
 
     public function render(Page $page): string

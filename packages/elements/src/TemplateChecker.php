@@ -22,6 +22,7 @@ use Sitefactory\Bootcraft\Elements\Setting\ImageType;
 use Sitefactory\Bootcraft\Elements\Setting\IntegerType;
 use Sitefactory\Bootcraft\Elements\Setting\LinkType;
 use Sitefactory\Bootcraft\Elements\Setting\ListType;
+use Sitefactory\Bootcraft\Elements\Setting\MenuType;
 use Sitefactory\Bootcraft\Elements\Setting\RichTextType;
 use Sitefactory\Bootcraft\Elements\Setting\Setting;
 use Sitefactory\Bootcraft\Elements\Setting\TextType;
@@ -145,22 +146,31 @@ final class TemplateChecker
     /** @var list<array{string, string, string}> Name, place and loop of everything that points to an id. */
     private array $references = [];
 
+    /** Whether the template belongs to an element of the page builder itself. */
+    private readonly bool $isOwn;
+
     /** Where "styles" is. With a choice of tags, the same place is checked more than once. */
     private ?string $styled = null;
 
     /**
      * @param array<string, Setting> $settings The settings that can be used at the current place.
      */
-    private function __construct(private array $settings, private readonly bool $hasLabel)
+    private function __construct(private array $settings, private readonly bool $hasLabel, bool $isOwn)
     {
+        $this->isOwn = $isOwn;
     }
 
     /**
      * @param array<string, Setting> $settings
      */
-    public static function check(mixed $template, array $settings, bool $hasChildren, mixed $label = null): void
-    {
-        $checker = new self($settings, $label !== null);
+    public static function check(
+        mixed $template,
+        array $settings,
+        bool $hasChildren,
+        mixed $label = null,
+        bool $isOwn = false
+    ): void {
+        $checker = new self($settings, $label !== null, $isOwn);
 
         if (!is_array($template) || !array_key_exists('tag', $template)) {
             throw new InvalidDefinition('template must be one tag that contains everything else');
@@ -264,6 +274,10 @@ final class TemplateChecker
         if (array_key_exists('html', $node) && self::hasHtml($this->settings)) {
             Shape::object($node, $where, ['html'], ['if']);
             $this->setting($node['html'], "$where/html", [HtmlType::class]);
+        } elseif (array_key_exists('menuList', $node) && $this->has(MenuType::class)) {
+            Shape::object($node, $where, ['menuList', 'submenus'], ['if']);
+            $this->setting($node['menuList'], "$where/menuList", [MenuType::class]);
+            $this->setting($node['submenus'], "$where/submenus", [BooleanType::class]);
         } elseif (array_key_exists('richText', $node)) {
             Shape::object($node, $where, ['richText'], ['if']);
             $this->setting($node['richText'], "$where/richText", [RichTextType::class]);
@@ -368,7 +382,16 @@ final class TemplateChecker
     {
         $optional = ['classes', 'attributes', 'variables', 'link', 'content', 'if', 'styles', 'source', 'poster'];
         // Others learn from the message what is possible, and that must not be this.
-        $isField  = array_key_exists('field', $node) && $this->hasField();
+        $isField  = array_key_exists('field', $node) && $this->has(FieldType::class);
+
+        if ($this->has(MenuType::class)) {
+            $optional[] = 'menu';
+        }
+
+        if ($this->isOwn) {
+            $optional[] = 'home';
+        }
+
         Shape::object($node, $where, $isField ? ['tag', 'field', 'fieldLabel'] : ['tag'], $optional);
 
         $tags = is_array($node['tag']) ? $this->tagMap($node['tag'], "$where/tag") : [$node['tag']];
@@ -393,12 +416,21 @@ final class TemplateChecker
         }
 
         $isLink = $tags === ['a'];
+        $isHome = array_key_exists('home', $node);
 
-        if ($isLink !== array_key_exists('link', $node)) {
+        if ($isHome && ($node['home'] !== true || !$isLink || array_key_exists('link', $node))) {
+            throw new InvalidDefinition("$where: \"home\" must be true, on the tag a, and without \"link\"");
+        }
+
+        if (array_key_exists('menu', $node)) {
+            $this->setting($node['menu'], "$where/menu", [MenuType::class]);
+        }
+
+        if (!$isHome && $isLink !== array_key_exists('link', $node)) {
             throw new InvalidDefinition("$where: \"link\" is needed on the tag a, and not allowed on other tags");
         }
 
-        if ($isLink) {
+        if ($isLink && !$isHome) {
             $this->setting($node['link'], "$where/link", [LinkType::class, ImageType::class, EmbedType::class]);
         }
 
@@ -472,10 +504,13 @@ final class TemplateChecker
         }
     }
 
-    private function hasField(): bool
+    /**
+     * @param class-string $type
+     */
+    private function has(string $type): bool
     {
         foreach ($this->settings as $setting) {
-            if ($setting->type instanceof FieldType) {
+            if ($setting->type instanceof $type) {
                 return true;
             }
         }
