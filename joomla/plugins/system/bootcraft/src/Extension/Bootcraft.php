@@ -259,14 +259,22 @@ final class Bootcraft extends CMSPlugin implements SubscriberInterface
 
         $id = $this->articleInForm();
 
-        // The number comes from the browser, and Joomla does not check whether the user may see that article.
-        if ($id > 0 && $this->hasLayout($id) && $this->articleModel()->canEdit($id)) {
-            $original                      = $this->article($id);
-            $event->getData()->articletext = $original->fulltext === ''
-                ? $original->introtext
-                : $original->introtext . '<hr id="system-readmore">' . $original->fulltext;
-            $this->copiedFrom              = $id;
+        if ($id < 1 || !$this->hasLayout($id)) {
+            return;
         }
+
+        // The number comes from the browser, and Joomla does not check whether the user may see that article.
+        if (!$this->articleModel()->canEdit($id)) {
+            $event->getData()->articletext = '';
+
+            return;
+        }
+
+        $original                      = $this->article($id);
+        $event->getData()->articletext = $original->fulltext === ''
+            ? $original->introtext
+            : $original->introtext . '<hr id="system-readmore">' . $original->fulltext;
+        $this->copiedFrom              = $id;
     }
 
     public function afterSave(Event $event): void
