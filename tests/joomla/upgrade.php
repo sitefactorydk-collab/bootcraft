@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Tests that an update keeps what people have made with an earlier version: pages, articles, modules, their
- * versions, global colours, saved sections, custom elements and connected AI apps.
+ * Tests that an update keeps what people have made with an earlier version: pages, articles, modules, headers and
+ * footers, their versions, global colours, saved sections, custom elements and connected AI apps.
  *
  * install-cycle.sh runs this twice, before and after the update. Afterwards, everything is deleted again:
  * php tests/joomla/upgrade.php <site directory> <site address> <administrator password> before <state file> <pages>
@@ -34,17 +34,23 @@ function shown(Browser $visitor, int $id, string $kind = 'page'): array
     sql("UPDATE #__modules SET published = ? WHERE module = 'mod_bootcraft' AND title LIKE 'Before %'", [
         (int) ($kind === 'module'),
     ]);
+
+    // The same for headers and footers.
+    if (hasParts()) {
+        sql("UPDATE #__bootcraft_parts SET published = ? WHERE title LIKE 'Before %'", [(int) ($kind === 'part')]);
+    }
+
     $html = $visitor->get(match ($kind) {
         'page'    => "index.php?option=com_bootcraft&view=page&id=$id",
         'article' => "index.php?option=com_content&view=article&id=$id",
-        'module'  => '',
+        'module', 'part' => '',
     });
     check("$kind $id opens", $visitor->status === 200, (string) $visitor->status);
 
     $document = new DOMDocument();
     $document->loadHTML('<?xml encoding="UTF-8">' . $html, LIBXML_NOERROR);
     $xpath = new DOMXPath($document);
-    $class = $kind === 'module' ? 'mod-bootcraft' : 'com-bootcraft-page';
+    $class = ['module' => 'mod-bootcraft', 'part' => 'bootcraft-part'][$kind] ?? 'com-bootcraft-page';
     $root  = "//div[contains(concat(' ', @class, ' '), ' $class ')]";
     $shown = [];
 
@@ -57,7 +63,31 @@ function shown(Browser $visitor, int $id, string $kind = 'page'): array
 }
 
 /**
- * Saves the layout of an article or a module, made from what the editor gets.
+ * Headers and footers came with 1.1.0.
+ */
+function hasParts(): bool
+{
+    static $has = null;
+
+    return $has ??= sql("SHOW TABLES LIKE '%bootcraft_parts'") !== [];
+}
+
+/**
+ * Everything that the earlier version has stored of a header or footer, apart from when it was changed.
+ *
+ * @param string[] $names
+ *
+ * @return array<string, mixed>
+ */
+function storedPart(int $id, array $names): array
+{
+    return sql('SELECT ' . implode(', ', $names) . ' FROM #__bootcraft_parts WHERE id = ?', [$id])[0] ?? [];
+}
+
+const PART_COLUMNS = ['title', 'kind', 'position', 'content', 'language', 'assignment', 'menu_items', 'created'];
+
+/**
+ * Saves the layout of an article, a module, a header or a footer, made from what the editor gets.
  *
  * @param string|null $content By default, the layout that it has.
  *
@@ -65,7 +95,8 @@ function shown(Browser $visitor, int $id, string $kind = 'page'): array
  */
 function saveAttached(Browser $admin, string $kind, int $id, ?string $content = null): array
 {
-    $html    = $admin->get("administrator/index.php?option=com_bootcraft&task=$kind.edit&id=$id");
+    $html    = $admin->get("administrator/index.php?option=com_bootcraft&task=$kind.edit&id=$id"
+        . ($kind === 'part' ? '&layout=builder&tmpl=component' : ''));
     $options = editorOptions($html);
     $answer  = callTask($admin, "$kind.saveContent", $options['token'] ?? 'none', [
         'id' => $id, 'content' => $content ?? editorPage($html), 'revision' => $options['revision'] ?? '',
@@ -183,7 +214,33 @@ if ($when === 'before') {
     check('visitors see it with its CSS', has($custom['shown'][0], 'Prices before', 'Haircut')
         && $custom['shown'][1] !== '', json_encode($custom));
 
+    $parts = [];
+
+    foreach (hasParts() ? ['header' => 'topbar', 'footer' => 'footer'] : [] as $kind => $position) {
+        $admin->post('administrator/index.php?option=com_bootcraft&layout=edit&id=0', [
+            'jform' => [
+                'id' => 0, 'title' => "Before $kind", 'kind' => $kind, 'position' => $position, 'published' => 1,
+                'language' => '*', 'assignment' => 'all',
+            ],
+            'task'  => 'part.save',
+            $admin->token("administrator/index.php?option=com_bootcraft&task=part.add&kind=$kind") => 1,
+        ]);
+        $id = (int) value('SELECT MAX(id) FROM #__bootcraft_parts WHERE kind = ?', [$kind]);
+        check("a $kind is made", $id > 0);
+
+        // The header keeps what every new one begins with: the logo and the main menu. The footer gets other elements.
+        $sample = $kind === 'header' ? null : (string) file_get_contents("$argv[6]/blocks.json");
+        $answer = saveAttached($admin, 'part', $id, $sample);
+        check("the content of the $kind is saved", $answer['success'], json_encode($answer));
+        $parts[$id] = ['name' => $kind, 'stored' => storedPart($id, PART_COLUMNS)];
+    }
+
+    $shownParts = $parts === [] ? [] : shown($visitor, 0, 'part');
+    check('visitors see the header and the footer', $parts === [] || (in_array('Home', $shownParts, true)
+        && count($shownParts) > 10), json_encode($shownParts));
+
     file_put_contents($file, json_encode([
+        'parts' => $parts, 'shownParts' => $shownParts,
         'custom' => $custom, 'app' => ['client' => $app->clientId, 'key' => $app->refreshKey],
         'pages' => $pages, 'articles' => $articles, 'modules' => $modules,
         'shownModules' => $modules === [] ? [] : shown($visitor, 0, 'module'), 'history' => value(HISTORY),
@@ -232,6 +289,19 @@ if ($state['modules'] !== []) {
     check('visitors still see the same in all modules', shown($visitor, 0, 'module') === $state['shownModules']);
 }
 
+if ($state['parts'] !== []) {
+    check('visitors see the same header and footer', shown($visitor, 0, 'part') === $state['shownParts']);
+
+    foreach ($state['parts'] as $id => $part) {
+        check("{$part['name']}: everything stored is the same", storedPart($id, PART_COLUMNS) === $part['stored']);
+        $answer = saveAttached($admin, 'part', $id);
+        check("{$part['name']}: it can be opened and saved", $answer['success']
+            && storedPart($id, PART_COLUMNS) === $part['stored'], json_encode($answer));
+    }
+
+    check('visitors still see the same header and footer', shown($visitor, 0, 'part') === $state['shownParts']);
+}
+
 $custom = $state['custom'];
 check('visitors see the same custom element', shownElement($visitor, $custom['id']) === $custom['shown']);
 $app = new App("$address/" . API);
@@ -278,6 +348,11 @@ foreach (array_keys($state['modules']) as $id) {
     sql('DELETE FROM #__modules_menu WHERE moduleid = ?', [$id]);
     sql('DELETE FROM #__bootcraft_modules WHERE module_id = ?', [$id]);
     sql('DELETE FROM #__history WHERE item_id = ?', ["com_bootcraft.module.$id"]);
+}
+
+foreach (array_keys($state['parts']) as $id) {
+    sql('DELETE FROM #__bootcraft_parts WHERE id = ?', [$id]);
+    sql('DELETE FROM #__history WHERE item_id = ?', ["com_bootcraft.part.$id"]);
 }
 
 sql('DELETE FROM #__bootcraft_settings');
